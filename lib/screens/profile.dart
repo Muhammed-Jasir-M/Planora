@@ -1,5 +1,7 @@
 import 'package:dedo/screens/home/widgets/buildstat_card.dart';
 import 'package:dedo/screens/home/widgets/notificationToggleTile.dart';
+import 'package:dedo/utils/constants/sizes.dart';
+import 'package:dedo/widgets/appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
@@ -9,33 +11,28 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        title: const Text("PROFILE"),
-        centerTitle: true,
-      ),
+      appBar: DAppBar(title: const Text("PROFILE")),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(DSizes.md),
         children: [
           Column(
             children: const [
               CircleAvatar(
                 radius: 50,
-                backgroundImage: NetworkImage(
-                  "https://media.licdn.com/dms/image/v2/D4E35AQFDQPGzJcqHug/profile-framedphoto-shrink_400_400/profile-framedphoto-shrink_400_400/0/1732880984213?e=1746943200&v=beta&t=aBYT05KDeCbqwgzlvmHcfzaRK_Rl_aq5or9aleJqQcs",
-                ),
+                backgroundImage: AssetImage("assets/images/dp.png"),
               ),
-              SizedBox(height: 10),
+              SizedBox(height: DSizes.sm),
               Text(
-                "Jasir Mooliyathodi",
+                "John Doe",
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
-              Text("Flutter Developer", style: TextStyle(color: Colors.grey)),
             ],
           ),
-          const SizedBox(height: 30),
 
-          //Graph Card
+          const SizedBox(height: DSizes.spaceBtwSections),
+          const SizedBox(height: DSizes.spaceBtwSections),
+
+          // Graph Card
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
@@ -153,6 +150,7 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+
           SizedBox(height: 20),
           NotificationToggleTile(
             initialValue: true, // or false, based on user settings

@@ -24,6 +24,7 @@ void main() async {
   final taskRepo = TaskRepository(dbHelper);
 
   final notificationHelper = NotificationHelper();
+
   runApp(
     MultiBlocProvider(
       providers: [

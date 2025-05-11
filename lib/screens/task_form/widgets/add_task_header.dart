@@ -17,7 +17,7 @@ class AddTaskHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.task_alt, size: 50, color: DColors.darkerGrey),
-            const SizedBox(height: DSizes.spaceBtwItems),
+            const SizedBox(height: DSizes.spaceBtwSections),
             Text(
               isEditing ? 'Edit Task' : 'Create New Task',
               style: Theme.of(

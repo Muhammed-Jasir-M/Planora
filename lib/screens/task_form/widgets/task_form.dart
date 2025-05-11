@@ -2,6 +2,7 @@ import 'package:dedo/bloc/category/category_bloc.dart';
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/models/category_model.dart';
 import 'package:dedo/models/task_model.dart';
+import 'package:dedo/screens/category/category.dart';
 import 'package:dedo/screens/task_form/widgets/add_task_header.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
@@ -48,19 +49,19 @@ class _TaskFormState extends State<DTaskForm> {
   int _selectedColorIndex = 0;
 
   final List<Color> _colorOptions = [
-    Colors.red,
-    Colors.yellow,
-    Colors.blue,
-    Colors.green,
-    Colors.purple,
+    Color(0xFFE17055),
+    Color(0xFF0984E3),
+    Color(0xFF00B894),
+    Color(0xFFFDCB6E),
+    Color(0xFF6C5CE7),
+    Color(0xFFFD79A8),
   ];
 
   @override
   void initState() {
-    context.read<CategoryBloc>().add(LoadCategories());
-
     if (widget.isEditing && widget.task != null) {
       final task = widget.task!;
+      final categoryState = context.read<CategoryBloc>().state;
 
       _titleController.text = task.title;
       _noteController.text = task.note;
@@ -70,9 +71,19 @@ class _TaskFormState extends State<DTaskForm> {
       _selectedRemind = task.remind;
       _selectedRepeat = task.repeat;
       _selectedColorIndex = task.colorIndex;
-    }
 
-    super.initState();
+      if (categoryState is CategoryLoaded) {
+        if (categoryState.categories.isEmpty) {
+          return;
+        }
+
+        _selectedCategory = categoryState.categories.firstWhere(
+          (category) => category.id == task.categoryId,
+        );
+      }
+
+      super.initState();
+    }
   }
 
   @override
@@ -201,6 +212,7 @@ class _TaskFormState extends State<DTaskForm> {
                   readOnly: true,
                   suffixWidget: DDropdown(
                     value: _selectedRepeat.toString(),
+                    isExpanded: true,
                     onChanged: (String? newValue) {
                       setState(() {
                         _selectedRepeat = newValue!;
@@ -224,6 +236,26 @@ class _TaskFormState extends State<DTaskForm> {
                     if (state is CategoryLoading) {
                       return CircularProgressIndicator();
                     } else if (state is CategoryLoaded) {
+                      if (state.categories.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: DSizes.sm + 2,
+                          ),
+                          child: Center(
+                            child: DButton(
+                              btnTitle: 'Add Category',
+                              width: 180,
+                              height: 50,
+                              onTap:
+                                  () => DHelperFunctions.navigateToScreen(
+                                    context,
+                                    CategoryScreen(),
+                                  ),
+                            ),
+                          ),
+                        );
+                      }
+
                       return DTextFormField(
                         hintText: _selectedCategory?.name ?? "Add Category",
                         prefixIcon: Icons.category,

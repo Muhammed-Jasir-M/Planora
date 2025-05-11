@@ -1,11 +1,9 @@
 import 'package:dedo/bloc/theme/theme_bloc.dart';
 import 'package:dedo/screens/category/category.dart';
-import 'package:dedo/services/notification_service.dart';
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/text.dart';
 import 'package:dedo/utils/helper_functions.dart';
 import 'package:dedo/widgets/appbar.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,23 +36,23 @@ class DHomeAppbar extends StatelessWidget implements PreferredSizeWidget {
                 context.read<ThemeBloc>().add(
                   ThemeChangedEvent(state == ThemeMode.dark ? false : true),
                 );
-                final allowed =
-                    await NotificationService().requestNotificationPermission();
-                if (allowed) {
-                  NotificationService().showNotification(
-                    id: 1,
-                    title: "Theme Changed",
-                    body:
-                        state == ThemeMode.dark
-                            ? "Switched to light mode"
-                            : "Switched to dark mode",
-                  );
-                } else {
-                  if (kDebugMode) {
-                    print("Notification permission denied");
-                  }
-                  await NotificationService().requestNotificationPermission();
-                }
+                // final allowed =
+                //     await NotificationService().requestNotificationPermission();
+                // if (allowed) {
+                //   NotificationService().showNotification(
+                //     id: 1,
+                //     title: "Theme Changed",
+                //     body:
+                //         state == ThemeMode.dark
+                //             ? "Switched to light mode"
+                //             : "Switched to dark mode",
+                //   );
+                // } else {
+                //   if (kDebugMode) {
+                //     print("Notification permission denied");
+                //   }
+                //   await NotificationService().requestNotificationPermission();
+                // }
               },
             );
           },

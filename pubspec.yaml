@@ -36,6 +36,7 @@ dependencies:
   sqflite: ^2.4.2
   sqflite_common_ffi: ^2.3.5
   timezone: ^0.10.1
+  easy_date_timeline: ^2.0.9
 
 dev_dependencies:
   flutter_lints: ^5.0.0
@@ -47,9 +48,10 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  assets:
+    - assets/images/
+    - assets/logos/
+
   # --------------- LOCAL FONTS ------------------ #
   fonts:
     - family: Poppins
