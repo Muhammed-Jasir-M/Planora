@@ -75,7 +75,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
               const SizedBox(height: DSizes.spaceBtwItems),
 
-              const Text('Select Color:'),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Color'),
+              ),
 
               const SizedBox(height: DSizes.sm),
 

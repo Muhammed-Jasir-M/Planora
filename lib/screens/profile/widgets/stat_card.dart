@@ -1,0 +1,39 @@
+import 'package:dedo/utils/constants/sizes.dart';
+import 'package:dedo/widgets/container.dart';
+import 'package:flutter/material.dart';
+
+class StatCard extends StatelessWidget {
+  final String title;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  const StatCard({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DContainer(
+      padding: const EdgeInsets.all(DSizes.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color),
+
+          const SizedBox(height: DSizes.xs),
+
+          Text(value, style: Theme.of(context).textTheme.bodyMedium),
+
+          const SizedBox(height: DSizes.xs),
+
+          Text(title, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}

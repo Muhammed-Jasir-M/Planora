@@ -17,8 +17,8 @@ class CategoryItem extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 8),
       child: ListTile(
         leading: Container(
-          width: 24,
-          height: 24,
+          width: 30,
+          height: 30,
           decoration: BoxDecoration(
             color: Color(category.color),
             shape: BoxShape.circle,

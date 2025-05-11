@@ -113,13 +113,13 @@ class DTaskTile extends StatelessWidget {
       case 0:
         return Colors.red;
       case 1:
-        return Colors.yellow;
-      case 2:
         return Colors.blue;
-      case 3:
+      case 2:
         return Colors.green;
-      case 4:
+      case 3:
         return Colors.purple;
+      case 4:
+        return Colors.indigo;
       default:
         return Colors.red;
     }

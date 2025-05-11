@@ -12,7 +12,7 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:intl/intl.dart';
 
 class DTaskList extends StatelessWidget {
-  DTaskList({
+  const DTaskList({
     super.key,
     required this.selectedDate,
     required this.currentFilter,

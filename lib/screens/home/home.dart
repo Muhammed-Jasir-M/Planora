@@ -1,17 +1,16 @@
 import 'package:dedo/bloc/category/category_bloc.dart';
 import 'package:dedo/bloc/task/task_bloc.dart';
-import 'package:dedo/screens/category/category_list_view.dart';
-import 'package:dedo/screens/home/widgets/categoy_chip.dart';
+import 'package:dedo/screens/category/category_detail.dart';
+import 'package:dedo/screens/home/widgets/category_container.dart';
+import 'package:dedo/screens/home/widgets/date_timeline.dart';
 import 'package:dedo/screens/home/widgets/home_appbar.dart';
 import 'package:dedo/screens/home/widgets/task_list.dart';
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/enum.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
-import 'package:dedo/widgets/container.dart';
 import 'package:dedo/widgets/filter_chip.dart';
 import 'package:dedo/widgets/text_form_field.dart';
-import 'package:easy_date_timeline/easy_date_timeline.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -33,8 +32,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void initState() {
-    context.read<TaskBloc>().add(LoadTasks());
     super.initState();
+    context.read<TaskBloc>().add(LoadTasks());
   }
 
   @override
@@ -86,57 +85,12 @@ class _HomePageState extends State<HomePage> {
                 onChanged: (value) => setState(() => searchQuery = value),
               ),
 
-              // /// Date Timeline
-              // DContainer(
-              //   child: DatePicker(
-              //     DateTime.now().subtract(Duration(days: 1000)),
-              //     height: 90,
-              //     width: 60,
-              //     initialSelectedDate: _selectedDate,
-              //     selectionColor: DColors.primary,
-              //     selectedTextColor: DColors.dark,
-              //     dateTextStyle: Theme.of(context).textTheme.titleMedium!
-              //         .copyWith(fontWeight: FontWeight.bold),
-              //     dayTextStyle: Theme.of(context).textTheme.bodySmall!,
-              //     monthTextStyle: Theme.of(context).textTheme.bodyMedium!,
-              //     onDateChange: (date) {},
-              //   ),
-              // ),
-              DContainer(
-                child: EasyDateTimeLine(
-                  initialDate: DateTime.now(),
-                  activeColor: DColors.primary,
-
-                  dayProps: const EasyDayProps(
-                    dayStructure: DayStructure.monthDayNumDayStr,
-                    inactiveDayStyle: DayStyle(
-                      borderRadius: 48.0,
-                      dayNumStyle: TextStyle(fontSize: 18.0),
-                      dayStrStyle: TextStyle(fontSize: 16.0),
-                      monthStrStyle: TextStyle(fontSize: 16.0),
-                    ),
-                    height: 56.0,
-                    width: 56.0,
-                    activeDayStyle: DayStyle(
-                      dayNumStyle: TextStyle(
-                        fontSize: 18.0,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      dayStrStyle: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      monthStrStyle: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  onDateChange: (date) {
-                    setState(() => _selectedDate = date);
-                    context.read<TaskBloc>().add(LoadTasks());
-                  },
-                ),
+              // Date Timeline
+              DDateTimeline(
+                onDateChange: (date) {
+                  setState(() => _selectedDate = date);
+                  context.read<TaskBloc>().add(LoadTasks());
+                },
               ),
 
               const SizedBox(height: DSizes.sm + DSizes.xs),
@@ -160,42 +114,64 @@ class _HomePageState extends State<HomePage> {
                       );
                     }
 
-                    return SizedBox(
-                      height: 100,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: categories.length,
-                        itemBuilder: (context, index) {
-                          final category = categories[index];
+                    return BlocBuilder<TaskBloc, TaskState>(
+                      builder: (context, taskState) {
+                        if (taskState is TaskLoaded ||
+                            taskState is TaskSuccess) {
+                          final tasks =
+                              taskState is TaskLoaded
+                                  ? taskState.tasks
+                                  : (taskState as TaskSuccess).tasks;
 
-                          final totalTasks = category.toMap().length;
+                          return ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: categories.length,
+                            itemBuilder: (context, index) {
+                              final category = categories[index];
 
-                          int completedTasks = 4;
+                              final categoryTasks =
+                                  tasks
+                                      .where(
+                                        (task) =>
+                                            task.categoryId == category.id,
+                                      )
+                                      .toList();
 
-                          final double progress =
-                              totalTasks == 0 ? 0 : completedTasks / totalTasks;
+                              final totalTasks = categoryTasks.length;
 
-                          return SizedBox(
-                            width: 150,
-                            child: DCategoryChip(
-                              category: category,
-                              taskCount: totalTasks,
-                              progress: progress,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (_) => CategoryListView(
-                                          category: category,
-                                        ),
-                                  ),
-                                );
-                              },
-                            ),
+                              final completedTasks =
+                                  categoryTasks
+                                      .where((task) => task.isCompleted)
+                                      .length;
+
+                              final double progress =
+                                  totalTasks == 0
+                                      ? 0
+                                      : completedTasks / totalTasks;
+
+                              return DCategoryContainer(
+                                category: category,
+                                taskCount: totalTasks,
+                                completedTasks: completedTasks,
+                                progress: progress,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => CategoryDetailScreen(
+                                            category: category,
+                                          ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
                           );
-                        },
-                      ),
+                        }
+
+                        return const Center(child: CircularProgressIndicator());
+                      },
                     );
                   } else if (state is CategoryError) {
                     return Center(child: Text(state.message));

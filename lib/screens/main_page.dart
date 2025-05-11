@@ -1,6 +1,6 @@
 import 'package:dedo/screens/task_form/add_task.dart';
 import 'package:dedo/screens/home/home.dart';
-import 'package:dedo/screens/profile.dart';
+import 'package:dedo/screens/profile/profile.dart';
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/helper_functions.dart';
 import 'package:dedo/widgets/bottom_navbar.dart';

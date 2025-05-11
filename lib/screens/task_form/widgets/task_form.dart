@@ -49,16 +49,17 @@ class _TaskFormState extends State<DTaskForm> {
   int _selectedColorIndex = 0;
 
   final List<Color> _colorOptions = [
-    Color(0xFFE17055),
-    Color(0xFF0984E3),
-    Color(0xFF00B894),
-    Color(0xFFFDCB6E),
-    Color(0xFF6C5CE7),
-    Color(0xFFFD79A8),
+    Colors.red,
+    Colors.blue,
+    Colors.green,
+    Colors.purple,
+    Colors.indigo,
   ];
 
   @override
   void initState() {
+    super.initState();
+
     if (widget.isEditing && widget.task != null) {
       final task = widget.task!;
       final categoryState = context.read<CategoryBloc>().state;
@@ -73,16 +74,10 @@ class _TaskFormState extends State<DTaskForm> {
       _selectedColorIndex = task.colorIndex;
 
       if (categoryState is CategoryLoaded) {
-        if (categoryState.categories.isEmpty) {
-          return;
-        }
-
         _selectedCategory = categoryState.categories.firstWhere(
           (category) => category.id == task.categoryId,
         );
       }
-
-      super.initState();
     }
   }
 
@@ -212,7 +207,6 @@ class _TaskFormState extends State<DTaskForm> {
                   readOnly: true,
                   suffixWidget: DDropdown(
                     value: _selectedRepeat.toString(),
-                    isExpanded: true,
                     onChanged: (String? newValue) {
                       setState(() {
                         _selectedRepeat = newValue!;
@@ -257,7 +251,7 @@ class _TaskFormState extends State<DTaskForm> {
                       }
 
                       return DTextFormField(
-                        hintText: _selectedCategory?.name ?? "Add Category",
+                        hintText: _selectedCategory?.name ?? "Select Category",
                         prefixIcon: Icons.category,
                         title: "Category",
                         readOnly: true,

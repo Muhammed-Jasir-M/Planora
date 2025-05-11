@@ -32,7 +32,7 @@ class DBottomNavbar extends StatelessWidget {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(CupertinoIcons.person_2_fill, color: DColors.dark),
+            icon: Icon(CupertinoIcons.person_2_fill, color: DColors.darkerGrey),
             label: 'Profile',
           ),
         ],
