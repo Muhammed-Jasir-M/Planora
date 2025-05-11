@@ -3,8 +3,8 @@ import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
-class AddTaskHeader extends StatelessWidget {
-  const AddTaskHeader({super.key, required this.isEditing});
+class TaskHeader extends StatelessWidget {
+  const TaskHeader({super.key, required this.isEditing});
 
   final bool isEditing;
 

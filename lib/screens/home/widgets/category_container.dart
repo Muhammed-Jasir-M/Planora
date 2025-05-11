@@ -23,7 +23,8 @@ class DCategoryContainer extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: DContainer(
-        width: 100,
+        width: 150,
+        height: 100,
         margin: const EdgeInsets.only(left: DSizes.xs, right: DSizes.sm),
         padding: const EdgeInsets.all(DSizes.sm),
         backgroundColor: Color(category.color),
@@ -82,7 +83,7 @@ class DCategoryContainer extends StatelessWidget {
 
             Center(
               child: Text(
-                '$taskCount Tasks',
+                '$completedTasks/$taskCount',
                 style: const TextStyle(fontSize: 12, color: Colors.black87),
               ),
             ),

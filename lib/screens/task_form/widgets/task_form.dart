@@ -3,7 +3,7 @@ import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/models/category_model.dart';
 import 'package:dedo/models/task_model.dart';
 import 'package:dedo/screens/category/category.dart';
-import 'package:dedo/screens/task_form/widgets/add_task_header.dart';
+import 'package:dedo/screens/task_form/widgets/task_header.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
 import 'package:dedo/widgets/button.dart';
@@ -60,9 +60,10 @@ class _TaskFormState extends State<DTaskForm> {
   void initState() {
     super.initState();
 
+    context.read<CategoryBloc>().add(LoadCategories());
+
     if (widget.isEditing && widget.task != null) {
       final task = widget.task!;
-      final categoryState = context.read<CategoryBloc>().state;
 
       _titleController.text = task.title;
       _noteController.text = task.note;
@@ -73,6 +74,7 @@ class _TaskFormState extends State<DTaskForm> {
       _selectedRepeat = task.repeat;
       _selectedColorIndex = task.colorIndex;
 
+      final categoryState = context.read<CategoryBloc>().state;
       if (categoryState is CategoryLoaded) {
         _selectedCategory = categoryState.categories.firstWhere(
           (category) => category.id == task.categoryId,
@@ -114,7 +116,7 @@ class _TaskFormState extends State<DTaskForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AddTaskHeader(isEditing: isEditing),
+                TaskHeader(isEditing: isEditing),
 
                 DTextFormField(
                   title: "Title",
@@ -225,69 +227,86 @@ class _TaskFormState extends State<DTaskForm> {
                   ),
                 ),
 
-                BlocBuilder<CategoryBloc, CategoryState>(
-                  builder: (context, state) {
-                    if (state is CategoryLoading) {
-                      return CircularProgressIndicator();
-                    } else if (state is CategoryLoaded) {
-                      if (state.categories.isEmpty) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: DSizes.sm + 2,
-                          ),
-                          child: Center(
-                            child: DButton(
-                              btnTitle: 'Add Category',
-                              width: 180,
-                              height: 50,
-                              onTap:
-                                  () => DHelperFunctions.navigateToScreen(
-                                    context,
-                                    CategoryScreen(),
-                                  ),
-                            ),
-                          ),
-                        );
+                BlocListener<CategoryBloc, CategoryState>(
+                  listener: (context, state) {
+                    if (state is CategorySuccess) {
+                      if (_selectedCategory == null &&
+                          state.categories.isNotEmpty) {
+                        setState(() {
+                          _selectedCategory = state.categories.first;
+                        });
                       }
-
-                      return DTextFormField(
-                        hintText: _selectedCategory?.name ?? "Select Category",
-                        prefixIcon: Icons.category,
-                        title: "Category",
-                        readOnly: true,
-                        suffixWidget: DDropdown<CategoryModel>(
-                          value: _selectedCategory,
-                          onChanged: (CategoryModel? newValue) {
-                            setState(() {
-                              _selectedCategory = newValue;
-                            });
-                          },
-                          items:
-                              state.categories.map<
-                                DropdownMenuItem<CategoryModel>
-                              >((CategoryModel category) {
-                                return DropdownMenuItem<CategoryModel>(
-                                  value: category,
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 12,
-                                        backgroundColor: Color(category.color),
-                                      ),
-                                      SizedBox(width: DSizes.md),
-                                      Text(category.name),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                        ),
-                      );
-                    } else if (state is CategoryError) {
-                      return Text('Error: ${state.message}');
-                    } else {
-                      return const Text('No categories found.');
                     }
                   },
+                  child: BlocBuilder<CategoryBloc, CategoryState>(
+                    builder: (context, state) {
+                      if (state is CategoryLoading) {
+                        return CircularProgressIndicator();
+                      } else if (state is CategoryLoaded) {
+                        if (state.categories.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: DSizes.sm + 2,
+                            ),
+                            child: Center(
+                              child: DButton(
+                                btnTitle: 'Add Category',
+                                width: 180,
+                                height: 50,
+                                onTap:
+                                    () => DHelperFunctions.navigateToScreen(
+                                      context,
+                                      CategoryScreen(),
+                                    ),
+                              ),
+                            ),
+                          );
+                        }
+
+                        return DTextFormField(
+                          hintText:
+                              _selectedCategory?.name ?? "Select Category",
+                          prefixIcon: Icons.category,
+                          title: "Category",
+                          readOnly: true,
+                          suffixWidget: DDropdown<CategoryModel>(
+                            value: _selectedCategory,
+                            onChanged: (CategoryModel? newValue) {
+                              setState(() {
+                                _selectedCategory = newValue;
+                              });
+                            },
+                            items:
+                                state.categories
+                                    .map<DropdownMenuItem<CategoryModel>>((
+                                      CategoryModel category,
+                                    ) {
+                                      return DropdownMenuItem<CategoryModel>(
+                                        value: category,
+                                        child: Row(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 12,
+                                              backgroundColor: Color(
+                                                category.color,
+                                              ),
+                                            ),
+                                            SizedBox(width: DSizes.md),
+                                            Text(category.name),
+                                          ],
+                                        ),
+                                      );
+                                    })
+                                    .toList(),
+                          ),
+                        );
+                      } else if (state is CategoryError) {
+                        return Text('Error: ${state.message}');
+                      } else {
+                        return const Text('No categories found.');
+                      }
+                    },
+                  ),
                 ),
 
                 Padding(

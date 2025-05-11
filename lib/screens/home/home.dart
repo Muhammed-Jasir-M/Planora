@@ -34,6 +34,7 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     context.read<TaskBloc>().add(LoadTasks());
+    context.read<CategoryBloc>().add(LoadCategories());
   }
 
   @override
@@ -56,6 +57,7 @@ class _HomePageState extends State<HomePage> {
               context: context,
               bgColor: Colors.green,
             );
+            context.read<TaskBloc>().add(LoadTasks());
           } else if (state is TaskError) {
             DHelperFunctions.showSnackBar(
               title: "Error",
@@ -99,7 +101,10 @@ class _HomePageState extends State<HomePage> {
               BlocBuilder<CategoryBloc, CategoryState>(
                 builder: (context, state) {
                   if (state is CategoryLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const SizedBox(
+                      height: 100,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
                   } else if (state is CategoryLoaded ||
                       state is CategorySuccess) {
                     final categories =
@@ -108,8 +113,8 @@ class _HomePageState extends State<HomePage> {
                             : (state as CategorySuccess).categories;
 
                     if (categories.isEmpty) {
-                      return const Padding(
-                        padding: EdgeInsets.all(DSizes.sm),
+                      return const SizedBox(
+                        height: 100,
                         child: Center(child: Text('No categories found')),
                       );
                     }
@@ -123,54 +128,62 @@ class _HomePageState extends State<HomePage> {
                                   ? taskState.tasks
                                   : (taskState as TaskSuccess).tasks;
 
-                          return ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: categories.length,
-                            itemBuilder: (context, index) {
-                              final category = categories[index];
+                          return SizedBox(
+                            height: 100,
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: categories.length,
+                              itemBuilder: (context, index) {
+                                final category = categories[index];
 
-                              final categoryTasks =
-                                  tasks
-                                      .where(
-                                        (task) =>
-                                            task.categoryId == category.id,
-                                      )
-                                      .toList();
+                                final categoryTasks =
+                                    tasks
+                                        .where(
+                                          (task) =>
+                                              task.categoryId == category.id,
+                                        )
+                                        .toList();
 
-                              final totalTasks = categoryTasks.length;
+                                final totalTasks = categoryTasks.length;
 
-                              final completedTasks =
-                                  categoryTasks
-                                      .where((task) => task.isCompleted)
-                                      .length;
+                                final completedTasks =
+                                    categoryTasks
+                                        .where((task) => task.isCompleted)
+                                        .length;
 
-                              final double progress =
-                                  totalTasks == 0
-                                      ? 0
-                                      : completedTasks / totalTasks;
+                                final double progress =
+                                    totalTasks == 0
+                                        ? 0
+                                        : completedTasks / totalTasks;
 
-                              return DCategoryContainer(
-                                category: category,
-                                taskCount: totalTasks,
-                                completedTasks: completedTasks,
-                                progress: progress,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (_) => CategoryDetailScreen(
-                                            category: category,
-                                          ),
-                                    ),
-                                  );
-                                },
-                              );
-                            },
+                                return DCategoryContainer(
+                                  category: category,
+                                  taskCount: totalTasks,
+                                  completedTasks: completedTasks,
+                                  progress: progress,
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (_) => CategoryDetailScreen(
+                                              category: category,
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                           );
                         }
 
-                        return const Center(child: CircularProgressIndicator());
+                        return SizedBox(
+                          height: 100,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
                       },
                     );
                   } else if (state is CategoryError) {

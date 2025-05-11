@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 class StatCard extends StatelessWidget {
   final String title;
-  final String value;
+  final int value;
   final IconData icon;
   final Color color;
 
@@ -27,7 +27,7 @@ class StatCard extends StatelessWidget {
 
           const SizedBox(height: DSizes.xs),
 
-          Text(value, style: Theme.of(context).textTheme.bodyMedium),
+          Text(value.toString(), style: Theme.of(context).textTheme.bodyMedium),
 
           const SizedBox(height: DSizes.xs),
 

@@ -23,7 +23,6 @@ class CategoryDetailScreen extends StatelessWidget {
           } else if (state is TaskLoaded) {
             final tasks = state.tasks;
 
-            // Filter by category ID
             final filteredTasks =
                 tasks.where((task) => task.categoryId == category.id).toList();
 
