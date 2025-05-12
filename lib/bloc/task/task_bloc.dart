@@ -12,15 +12,15 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final TaskRepository taskRepo;
 
   TaskBloc(this.taskRepo, this.notificationHelper) : super(TaskInitial()) {
-    notificationHelper.init();
-
     on<LoadTasks>(_onLoadTasks);
     on<AddTask>(_onAddTask);
     on<UpdateTask>(_onUpdateTask);
     on<DeleteTask>(_onDeleteTask);
     on<ToggleTaskCompletion>(_onToggleTaskCompletion);
 
-    add(LoadTasks());
+    notificationHelper.init().then((_) {
+      add(LoadTasks());
+    });
   }
 
   Future<void> _onLoadTasks(LoadTasks event, Emitter<TaskState> emit) async {

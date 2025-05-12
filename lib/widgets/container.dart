@@ -37,11 +37,11 @@ class DContainer extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(DSizes.xs),
       margin: margin,
       decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? DColors.dark : DColors.light),
+        color: backgroundColor ?? (isDark ? DColors.darkGrey : DColors.light),
         borderRadius: borderRadius ?? BorderRadius.circular(DSizes.sm),
         border:
             border ??
-            Border.all(color: isDark ? DColors.darkGrey : DColors.lightGrey),
+            Border.all(color: isDark ? DColors.dark : DColors.lightGrey),
         boxShadow: boxShadow,
       ),
       child: child,

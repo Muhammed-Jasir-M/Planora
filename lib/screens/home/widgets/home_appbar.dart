@@ -36,23 +36,6 @@ class DHomeAppbar extends StatelessWidget implements PreferredSizeWidget {
                 context.read<ThemeBloc>().add(
                   ThemeChangedEvent(state == ThemeMode.dark ? false : true),
                 );
-                // final allowed =
-                //     await NotificationService().requestNotificationPermission();
-                // if (allowed) {
-                //   NotificationService().showNotification(
-                //     id: 1,
-                //     title: "Theme Changed",
-                //     body:
-                //         state == ThemeMode.dark
-                //             ? "Switched to light mode"
-                //             : "Switched to dark mode",
-                //   );
-                // } else {
-                //   if (kDebugMode) {
-                //     print("Notification permission denied");
-                //   }
-                //   await NotificationService().requestNotificationPermission();
-                // }
               },
             );
           },

@@ -2,7 +2,6 @@ import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/screens/profile/widgets/stat_card.dart';
 import 'package:dedo/screens/profile/widgets/todo_trend_chart.dart';
 import 'package:dedo/utils/constants/sizes.dart';
-import 'package:dedo/utils/helper_functions.dart';
 import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/container.dart';
 import 'package:dedo/widgets/toggle_list_tile.dart';
@@ -15,7 +14,12 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DAppBar(title: const Text("Profile")),
+      appBar: DAppBar(
+        title: Text(
+          "Profile",
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+      ),
 
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
@@ -33,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(DSizes.md),
+            padding: const EdgeInsets.all(DSizes.sm),
             children: [
               Column(
                 children: const [
@@ -79,16 +83,16 @@ class ProfileScreen extends StatelessWidget {
 
               // Graph Card
               DContainer(
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                        DHelperFunctions.isDarkMode(context)
-                            ? Colors.white54
-                            : Colors.black12,
-                    blurRadius: 10,
-                    offset: Offset(0, 5),
-                  ),
-                ],
+                // boxShadow: [
+                //   BoxShadow(
+                //     color:
+                //         DHelperFunctions.isDarkMode(context)
+                //             ? Colors.white54
+                //             : Colors.black12,
+                //     blurRadius: 10,
+                //     offset: Offset(0, 5),
+                //   ),
+                // ],
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -118,7 +122,7 @@ class ProfileScreen extends StatelessWidget {
                 onChanged: (value) {},
               ),
 
-              const SizedBox(height: DSizes.spaceBtwSections),
+              const SizedBox(height: DSizes.spaceBtwItems),
             ],
           );
         },

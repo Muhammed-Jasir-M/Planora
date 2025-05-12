@@ -1,9 +1,11 @@
 import 'package:dedo/bloc/category/category_bloc.dart';
+import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/models/category_model.dart';
 import 'package:dedo/screens/category/widgets/category_item.dart';
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
+import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/button.dart';
 import 'package:dedo/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
   final _nameController = TextEditingController();
 
   Color _selectedColor = DColors.categoryColors.first;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<CategoryBloc>().add(LoadCategories());
+  }
 
   @override
   void dispose() {
@@ -50,10 +58,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
         }
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: DAppBar(
+          showBackArrow: true,
           title: Text(
             'Categories',
-            style: Theme.of(context).textTheme.titleLarge,
+            style: Theme.of(context).textTheme.headlineMedium,
           ),
         ),
 
@@ -159,6 +168,25 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           return CategoryItem(
                             category: category,
                             onDelete: () {
+                              final taskState = context.read<TaskBloc>().state;
+
+                              if (taskState is TaskLoaded) {
+                                final hasTasks = taskState.tasks.any(
+                                  (task) => task.categoryId == category.id,
+                                );
+
+                                if (hasTasks) {
+                                  DHelperFunctions.showSnackBar(
+                                    title: "Cannot Delete",
+                                    message: "Category has associated tasks",
+                                    icon: Icons.error,
+                                    context: context,
+                                    bgColor: Colors.red,
+                                  );
+                                  return;
+                                }
+                              }
+
                               context.read<CategoryBloc>().add(
                                 DeleteCategory(category.id),
                               );

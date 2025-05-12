@@ -1,6 +1,5 @@
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/sizes.dart';
-import 'package:dedo/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 class DButton extends StatelessWidget {
@@ -28,8 +27,6 @@ class DButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -50,13 +47,7 @@ class DButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null)
-                Icon(
-                  icon,
-                  color:
-                      iconColor ??
-                      (isDark ? DColors.darkerGrey : DColors.lightGrey),
-                  size: 30,
-                ),
+                Icon(icon, color: iconColor ?? DColors.black, size: 26),
 
               if (icon != null) const SizedBox(width: DSizes.md),
 

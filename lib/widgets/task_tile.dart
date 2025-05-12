@@ -86,7 +86,7 @@ class DTaskTile extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Container(height: 60, width: 2, color: Colors.grey.shade200),
+                Container(height: 80, width: 2, color: Colors.grey.shade200),
 
                 const SizedBox(width: DSizes.md),
 

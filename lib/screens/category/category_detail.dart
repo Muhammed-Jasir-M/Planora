@@ -16,7 +16,13 @@ class CategoryDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DAppBar(title: Text('${category.name} Tasks')),
+      appBar: DAppBar(
+        showBackArrow: true,
+        title: Text(
+          '${category.name} Tasks',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+      ),
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
           if (state is TaskLoading) {

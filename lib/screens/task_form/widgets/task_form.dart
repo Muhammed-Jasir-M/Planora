@@ -97,6 +97,10 @@ class _TaskFormState extends State<DTaskForm> {
     return BlocListener<TaskBloc, TaskState>(
       listener: (context, state) {
         if (state is TaskSuccess) {
+          if (isEditing) {
+            Navigator.pop(context);
+          }
+
           Navigator.pop(context);
         } else if (state is TaskError) {
           DHelperFunctions.showSnackBar(
@@ -253,11 +257,21 @@ class _TaskFormState extends State<DTaskForm> {
                                 btnTitle: 'Add Category',
                                 width: 180,
                                 height: 50,
-                                onTap:
-                                    () => DHelperFunctions.navigateToScreen(
-                                      context,
-                                      CategoryScreen(),
+                                onTap: () async {
+                                  await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => CategoryScreen(),
                                     ),
+                                  );
+
+                                  if (mounted) {
+                                    // ignore: use_build_context_synchronously
+                                    context.read<CategoryBloc>().add(
+                                      LoadCategories(),
+                                    );
+                                  }
+                                },
                               ),
                             ),
                           );

@@ -100,7 +100,7 @@ class _HomePageState extends State<HomePage> {
 
                 Text(
                   "Categories",
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
 
                 const SizedBox(height: DSizes.sm),
@@ -142,7 +142,7 @@ class _HomePageState extends State<HomePage> {
                               height: 100,
                               child: ListView.builder(
                                 shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
+                                physics: const ClampingScrollPhysics(),
                                 scrollDirection: Axis.horizontal,
                                 itemCount: categories.length,
                                 itemBuilder: (context, index) {
@@ -278,6 +278,8 @@ class _HomePageState extends State<HomePage> {
                     currentSort: currentSort,
                   ),
                 ),
+
+                const SizedBox(height: DSizes.spaceBtwItems),
               ],
             ),
           ),

@@ -19,40 +19,45 @@ class NotificationService {
     // Prevent re-initialization
     if (_isInitialized) return;
 
-    // Initialize timezone
-    await _initializeTimeZone();
+    try {
+      // Initialize timezone
+      await _initializeTimeZone();
 
-    // Android initialization settings
-    const AndroidInitializationSettings initAndroidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+      // Android initialization settings
+      const AndroidInitializationSettings initAndroidSettings =
+          AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    // iOS initialization settings
-    const DarwinInitializationSettings initIOSSettings =
-        DarwinInitializationSettings(
-          requestAlertPermission: true,
-          requestBadgePermission: true,
-          requestSoundPermission: true,
-        );
+      // iOS initialization settings
+      const DarwinInitializationSettings initIOSSettings =
+          DarwinInitializationSettings(
+            requestAlertPermission: true,
+            requestBadgePermission: true,
+            requestSoundPermission: true,
+          );
 
-    // Combined initialization settings
-    const InitializationSettings initSettings = InitializationSettings(
-      android: initAndroidSettings,
-      iOS: initIOSSettings,
-    );
+      // Combined initialization settings
+      const InitializationSettings initSettings = InitializationSettings(
+        android: initAndroidSettings,
+        iOS: initIOSSettings,
+      );
 
-    // Initialize the plugin
-    await notificationPlugin.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: (NotificationResponse response) {
-        // Handle notification tap
-        if (response.payload != null) {
-          debugPrint('Notification payload: ${response.payload}');
-        }
-      },
-    );
+      // Initialize the plugin
+      await notificationPlugin.initialize(
+        initSettings,
+        onDidReceiveNotificationResponse: (NotificationResponse response) {
+          // Handle notification tap
+          if (response.payload != null) {
+            debugPrint('Notification payload: ${response.payload}');
+          }
+        },
+      );
 
-    _isInitialized = true;
-    debugPrint('Notification service initialized');
+      _isInitialized = true;
+      debugPrint('Notification service initialized');
+    } catch (e) {
+      debugPrint('Initialization failed: $e');
+      _isInitialized = false;
+    }
   }
 
   Future<void> _initializeTimeZone() async {
