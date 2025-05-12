@@ -54,7 +54,7 @@ class DHelperFunctions {
     required IconData icon,
     required BuildContext context,
     required Color bgColor,
-    Duration duration = const Duration(seconds: 3),
+    Duration duration = const Duration(seconds: 1),
     SnackBarAction? action,
   }) {
     ScaffoldMessenger.of(context).showSnackBar(

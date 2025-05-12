@@ -49,45 +49,6 @@ class ProfileScreen extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: DSizes.spaceBtwSections),
-
-              // Graph Card
-              DContainer(
-                boxShadow: [
-                  BoxShadow(
-                    color:
-                        DHelperFunctions.isDarkMode(context)
-                            ? Colors.white54
-                            : Colors.black12,
-                    blurRadius: 10,
-                    offset: Offset(0, 5),
-                  ),
-                ],
-                padding: const EdgeInsets.all(DSizes.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Todo Completion Trend",
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-
-                    const SizedBox(height: DSizes.md),
-
-                    DTodoTrendChart(weeklyData: weeklyCompletion),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: DSizes.md),
-
-              DToggleListTile(
-                title: "Notifications",
-                iconEnabled: Icons.notifications_active,
-                iconDisabled: Icons.notifications_off,
-                onChanged: (value) {},
-              ),
-
               const SizedBox(height: DSizes.md),
 
               Row(
@@ -113,6 +74,51 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
+
+              const SizedBox(height: DSizes.md),
+
+              // Graph Card
+              DContainer(
+                boxShadow: [
+                  BoxShadow(
+                    color:
+                        DHelperFunctions.isDarkMode(context)
+                            ? Colors.white54
+                            : Colors.black12,
+                    blurRadius: 10,
+                    offset: Offset(0, 5),
+                  ),
+                ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Text(
+                      "Todo Completion Trend",
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+
+                    const SizedBox(height: DSizes.md),
+
+                    DTodoTrendChart(weeklyData: weeklyCompletion),
+                  ],
+                ),
+              ),
+
+              DToggleListTile(
+                title: "Notifications",
+                iconEnabled: Icons.notifications_active,
+                iconDisabled: Icons.notifications_off,
+                onChanged: (value) {},
+              ),
+
+              DToggleListTile(
+                title: "Dark Mode",
+                iconEnabled: Icons.nightlight_round,
+                iconDisabled: Icons.nightlight_outlined,
+                onChanged: (value) {},
+              ),
+
+              const SizedBox(height: DSizes.spaceBtwSections),
             ],
           );
         },

@@ -20,6 +20,7 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return DContainer(
       padding: const EdgeInsets.all(DSizes.md),
+      width: 50,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

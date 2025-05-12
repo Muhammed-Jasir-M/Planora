@@ -47,226 +47,239 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: DHomeAppbar(),
-      body: BlocListener<TaskBloc, TaskState>(
-        listener: (context, state) {
-          if (state is TaskSuccess) {
-            DHelperFunctions.showSnackBar(
-              title: "Success",
-              message: state.message,
-              icon: Icons.check_circle,
-              context: context,
-              bgColor: Colors.green,
-            );
-            context.read<TaskBloc>().add(LoadTasks());
-          } else if (state is TaskError) {
-            DHelperFunctions.showSnackBar(
-              title: "Error",
-              message: state.message,
-              icon: Icons.error,
-              context: context,
-              bgColor: Colors.red,
-            );
-          }
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// Search bar
-              DTextFormField(
-                controller: _searchController,
-                hintText: "Search tasks...",
-                prefixIcon: Icons.search,
-                title: "",
-                suffixIcon: Icons.clear,
-                onIconPressed: () {
-                  _searchController.clear();
-                  setState(() => searchQuery = '');
-                },
-                onChanged: (value) => setState(() => searchQuery = value),
-              ),
+      body: SingleChildScrollView(
+        child: BlocListener<TaskBloc, TaskState>(
+          listener: (context, state) {
+            if (state is TaskSuccess) {
+              DHelperFunctions.showSnackBar(
+                title: "Success",
+                message: state.message,
+                icon: Icons.check_circle,
+                context: context,
+                bgColor: Colors.green,
+              );
+              context.read<TaskBloc>().add(LoadTasks());
+            } else if (state is TaskError) {
+              DHelperFunctions.showSnackBar(
+                title: "Error",
+                message: state.message,
+                icon: Icons.error,
+                context: context,
+                bgColor: Colors.red,
+              );
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                /// Search bar
+                DTextFormField(
+                  controller: _searchController,
+                  hintText: "Search tasks...",
+                  prefixIcon: Icons.search,
+                  title: "",
+                  suffixIcon: Icons.clear,
+                  onIconPressed: () {
+                    _searchController.clear();
+                    setState(() => searchQuery = '');
+                  },
+                  onChanged: (value) => setState(() => searchQuery = value),
+                ),
 
-              // Date Timeline
-              DDateTimeline(
-                onDateChange: (date) {
-                  setState(() => _selectedDate = date);
-                  context.read<TaskBloc>().add(LoadTasks());
-                },
-              ),
+                // Date Timeline
+                DDateTimeline(
+                  onDateChange: (date) {
+                    setState(() => _selectedDate = date);
+                    context.read<TaskBloc>().add(LoadTasks());
+                  },
+                ),
 
-              const SizedBox(height: DSizes.sm + DSizes.xs),
+                const SizedBox(height: DSizes.sm + DSizes.xs),
 
-              /// Category Row
-              BlocBuilder<CategoryBloc, CategoryState>(
-                builder: (context, state) {
-                  if (state is CategoryLoading) {
-                    return const SizedBox(
-                      height: 100,
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  } else if (state is CategoryLoaded ||
-                      state is CategorySuccess) {
-                    final categories =
-                        state is CategoryLoaded
-                            ? state.categories
-                            : (state as CategorySuccess).categories;
+                Text(
+                  "Categories",
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
 
-                    if (categories.isEmpty) {
+                const SizedBox(height: DSizes.sm),
+
+                /// Category Row
+                BlocBuilder<CategoryBloc, CategoryState>(
+                  builder: (context, state) {
+                    if (state is CategoryLoading) {
                       return const SizedBox(
-                        height: 100,
-                        child: Center(child: Text('No categories found')),
+                        height: 50,
+                        child: Center(child: CircularProgressIndicator()),
                       );
-                    }
+                    } else if (state is CategoryLoaded ||
+                        state is CategorySuccess) {
+                      final categories =
+                          state is CategoryLoaded
+                              ? state.categories
+                              : (state as CategorySuccess).categories;
 
-                    return BlocBuilder<TaskBloc, TaskState>(
-                      builder: (context, taskState) {
-                        if (taskState is TaskLoaded ||
-                            taskState is TaskSuccess) {
-                          final tasks =
-                              taskState is TaskLoaded
-                                  ? taskState.tasks
-                                  : (taskState as TaskSuccess).tasks;
-
-                          return SizedBox(
-                            height: 100,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              itemCount: categories.length,
-                              itemBuilder: (context, index) {
-                                final category = categories[index];
-
-                                final categoryTasks =
-                                    tasks
-                                        .where(
-                                          (task) =>
-                                              task.categoryId == category.id,
-                                        )
-                                        .toList();
-
-                                final totalTasks = categoryTasks.length;
-
-                                final completedTasks =
-                                    categoryTasks
-                                        .where((task) => task.isCompleted)
-                                        .length;
-
-                                final double progress =
-                                    totalTasks == 0
-                                        ? 0
-                                        : completedTasks / totalTasks;
-
-                                return DCategoryContainer(
-                                  category: category,
-                                  taskCount: totalTasks,
-                                  completedTasks: completedTasks,
-                                  progress: progress,
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (_) => CategoryDetailScreen(
-                                              category: category,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-                          );
-                        }
-
-                        return SizedBox(
-                          height: 100,
-                          child: const Center(
-                            child: CircularProgressIndicator(),
+                      if (categories.isEmpty) {
+                        return const SizedBox(
+                          height: 50,
+                          child: Center(
+                            child: Text('No categories availablel'),
                           ),
                         );
-                      },
-                    );
-                  } else if (state is CategoryError) {
-                    return Center(child: Text(state.message));
-                  } else {
-                    return const Center(child: Text('No categories found'));
-                  }
-                },
-              ),
+                      }
 
-              const SizedBox(height: DSizes.sm + DSizes.xs),
+                      return BlocBuilder<TaskBloc, TaskState>(
+                        builder: (context, taskState) {
+                          if (taskState is TaskLoaded ||
+                              taskState is TaskSuccess) {
+                            final tasks =
+                                taskState is TaskLoaded
+                                    ? taskState.tasks
+                                    : (taskState as TaskSuccess).tasks;
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Tasks",
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
+                            return SizedBox(
+                              height: 100,
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                scrollDirection: Axis.horizontal,
+                                itemCount: categories.length,
+                                itemBuilder: (context, index) {
+                                  final category = categories[index];
 
-                  Row(
-                    children: [
-                      PopupMenuButton<SortOption>(
-                        tooltip: "Sort Tasks",
-                        icon: const Icon(Icons.sort),
-                        onSelected: (SortOption sort) {
-                          setState(() {
-                            currentSort = sort;
-                          });
+                                  final categoryTasks =
+                                      tasks
+                                          .where(
+                                            (task) =>
+                                                task.categoryId == category.id,
+                                          )
+                                          .toList();
+
+                                  final totalTasks = categoryTasks.length;
+
+                                  final completedTasks =
+                                      categoryTasks
+                                          .where((task) => task.isCompleted)
+                                          .length;
+
+                                  final double progress =
+                                      totalTasks == 0
+                                          ? 0
+                                          : completedTasks / totalTasks;
+
+                                  return DCategoryContainer(
+                                    category: category,
+                                    taskCount: totalTasks,
+                                    completedTasks: completedTasks,
+                                    progress: progress,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (_) => CategoryDetailScreen(
+                                                category: category,
+                                              ),
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            );
+                          }
+
+                          return SizedBox(
+                            height: 50,
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
                         },
-                        itemBuilder:
-                            (context) => [
-                              const PopupMenuItem(
-                                value: SortOption.newest,
-                                child: Text("Newest First"),
-                              ),
-                              const PopupMenuItem(
-                                value: SortOption.oldest,
-                                child: Text("Oldest First"),
-                              ),
-                              const PopupMenuItem(
-                                value: SortOption.titleAsc,
-                                child: Text("Title (A-Z)"),
-                              ),
-                              const PopupMenuItem(
-                                value: SortOption.titleDesc,
-                                child: Text("Title (Z-A)"),
-                              ),
-                            ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                      );
+                    } else if (state is CategoryError) {
+                      return Center(child: Text(state.message));
+                    } else {
+                      return const Center(child: Text('No categories found'));
+                    }
+                  },
+                ),
 
-              const SizedBox(height: DSizes.sm),
+                const SizedBox(height: DSizes.sm + DSizes.xs),
 
-              /// Task status chip
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildFilterChip("All", TaskFilter.all),
-                    const SizedBox(width: DSizes.xs),
-                    _buildFilterChip("Pending", TaskFilter.pending),
-                    const SizedBox(width: DSizes.xs),
-                    _buildFilterChip("Completed", TaskFilter.completed),
+                    Text(
+                      "Tasks",
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+
+                    Row(
+                      children: [
+                        PopupMenuButton<SortOption>(
+                          tooltip: "Sort Tasks",
+                          icon: const Icon(Icons.sort),
+                          onSelected: (SortOption sort) {
+                            setState(() {
+                              currentSort = sort;
+                            });
+                          },
+                          itemBuilder:
+                              (context) => [
+                                const PopupMenuItem(
+                                  value: SortOption.newest,
+                                  child: Text("Newest First"),
+                                ),
+                                const PopupMenuItem(
+                                  value: SortOption.oldest,
+                                  child: Text("Oldest First"),
+                                ),
+                                const PopupMenuItem(
+                                  value: SortOption.titleAsc,
+                                  child: Text("Title (A-Z)"),
+                                ),
+                                const PopupMenuItem(
+                                  value: SortOption.titleDesc,
+                                  child: Text("Title (Z-A)"),
+                                ),
+                              ],
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-              ),
 
-              const SizedBox(height: DSizes.sm),
+                const SizedBox(height: DSizes.sm),
 
-              /// Task List
-              Expanded(
-                child: DTaskList(
-                  selectedDate: _selectedDate,
-                  currentFilter: currentFilter,
-                  searchQuery: searchQuery,
-                  currentSort: currentSort,
+                /// Task status chip
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _buildFilterChip("All", TaskFilter.all),
+                      const SizedBox(width: DSizes.xs),
+                      _buildFilterChip("Pending", TaskFilter.pending),
+                      const SizedBox(width: DSizes.xs),
+                      _buildFilterChip("Completed", TaskFilter.completed),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+
+                const SizedBox(height: DSizes.sm),
+
+                /// Task List
+                Expanded(
+                  child: DTaskList(
+                    selectedDate: _selectedDate,
+                    currentFilter: currentFilter,
+                    searchQuery: searchQuery,
+                    currentSort: currentSort,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

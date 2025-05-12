@@ -72,6 +72,8 @@ class DTaskList extends StatelessWidget {
 
           // Task list
           return ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
             itemCount: filteredTasks.length,
             itemBuilder: (context, index) {
               final task = filteredTasks[index];

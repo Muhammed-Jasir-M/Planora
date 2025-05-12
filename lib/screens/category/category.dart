@@ -60,6 +60,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         body: Padding(
           padding: const EdgeInsets.all(DSizes.md),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DTextFormField(
                 title: "Title",
@@ -75,9 +76,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
               const SizedBox(height: DSizes.spaceBtwItems),
 
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Color'),
+              Text(
+                'Color',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                ),
               ),
 
               const SizedBox(height: DSizes.sm),
@@ -121,9 +125,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
               const SizedBox(height: DSizes.spaceBtwSections),
 
-              const Text(
-                'Your Categories:',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Center(
+                child: const Text(
+                  'Your Categories',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
               ),
 
               const SizedBox(height: DSizes.sm),
@@ -194,5 +200,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
 
     context.read<CategoryBloc>().add(AddCategory(category));
+
+    _nameController.clear();
   }
 }

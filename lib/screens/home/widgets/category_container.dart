@@ -23,10 +23,9 @@ class DCategoryContainer extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: DContainer(
-        width: 150,
-        height: 100,
+        width: 160,
         margin: const EdgeInsets.only(left: DSizes.xs, right: DSizes.sm),
-        padding: const EdgeInsets.all(DSizes.sm),
+        padding: const EdgeInsets.all(DSizes.xs),
         backgroundColor: Color(category.color),
         boxShadow: [
           BoxShadow(
@@ -53,39 +52,57 @@ class DCategoryContainer extends StatelessWidget {
             const SizedBox(height: DSizes.sm),
 
             // Circular progress with percentage
-            Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  SizedBox(
-                    width: 50,
-                    height: 50,
-                    child: CircularProgressIndicator(
-                      value: progress,
-                      backgroundColor: Colors.black12,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.teal),
-                      strokeWidth: 6,
-                    ),
-                  ),
-                  Text(
-                    '${(progress * 100).toInt()}%',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                ],
-              ),
+            // Center(
+            //   child: Stack(
+            //     alignment: Alignment.center,
+            //     children: [
+            //       SizedBox(
+            //         width: 30,
+            //         height: 30,
+            //         child: CircularProgressIndicator(
+            //           value: progress,
+            //           backgroundColor: Colors.black12,
+            //           valueColor: AlwaysStoppedAnimation<Color>(Colors.teal),
+            //           strokeWidth: 6,
+            //         ),
+            //       ),
+            //       Text(
+            //         '${(progress * 100).toInt()}%',
+            //         style: const TextStyle(
+            //           fontSize: 12,
+            //           fontWeight: FontWeight.bold,
+            //           color: Colors.black87,
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
+            // const SizedBox(height: DSizes.sm),
+
+            // Progress bar with percentage
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LinearProgressIndicator(
+                  value: progress,
+                  backgroundColor: Colors.black12,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.teal),
+                  minHeight: 6,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                const SizedBox(height: DSizes.xs),
+                Text(
+                  '${(progress * 100).toInt()}% completed',
+                  style: TextStyle(fontSize: 10, color: Colors.black54),
+                ),
+              ],
             ),
 
             const SizedBox(height: DSizes.sm),
 
-            Center(
-              child: Text(
-                '$completedTasks/$taskCount',
-                style: const TextStyle(fontSize: 12, color: Colors.black87),
-              ),
+            Text(
+              '$taskCount Tasks',
+              style: const TextStyle(fontSize: 12, color: Colors.black87),
             ),
           ],
         ),

@@ -316,7 +316,12 @@ class _TaskFormState extends State<DTaskForm> {
                     children: [
                       Text(
                         'Color',
-                        style: Theme.of(context).textTheme.titleSmall,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
                       ),
 
                       const SizedBox(height: DSizes.sm),
