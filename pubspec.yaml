@@ -18,6 +18,7 @@ environment:
 dependencies:
   cupertino_icons: ^1.0.8
   date_picker_timeline: ^1.2.6
+  easy_date_timeline: ^2.0.9
   equatable: ^2.0.7
   fl_chart: ^0.71.0
   flutter:
@@ -36,7 +37,6 @@ dependencies:
   sqflite: ^2.4.2
   sqflite_common_ffi: ^2.3.5
   timezone: ^0.10.1
-  easy_date_timeline: ^2.0.9
 
 dev_dependencies:
   flutter_lints: ^5.0.0

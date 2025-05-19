@@ -54,12 +54,12 @@ class DColors {
   static const Color white = Color(0xFFFFFFFF);
 
   // Category colors
-  static const List<Color> categoryColors = [
-    Color(0xFFE17055),
-    Color(0xFF0984E3),
-    Color(0xFF00B894),
-    Color(0xFFFDCB6E),
-    Color(0xFF6C5CE7),
-    Color(0xFFFD79A8),
+  static List<Color> categoryColors = [
+    Color(0xFFFFCDD2),
+    Color(0xFFBBDEFB),
+    Color(0xFFC8E6C9),
+    Color(0xFFFFF9C4),
+    Color(0xFFE1BEE7),
+    Color(0xFFF8BBD0),
   ];
 }

@@ -10,6 +10,7 @@ class TaskModel {
   final String repeat;
   bool isCompleted;
   final String? categoryId;
+  DateTime? completedAt;
 
   TaskModel({
     this.id,
@@ -23,6 +24,7 @@ class TaskModel {
     this.repeat = '',
     this.isCompleted = false,
     this.categoryId,
+    this.completedAt,
   });
 
   Map<String, dynamic> toMap() {
@@ -38,6 +40,7 @@ class TaskModel {
       'repeat': repeat,
       'isCompleted': isCompleted ? 1 : 0,
       'categoryId': categoryId,
+      'completedAt': completedAt?.toIso8601String(),
     };
   }
 
@@ -54,6 +57,10 @@ class TaskModel {
       repeat: map['repeat'],
       isCompleted: map['isCompleted'] == 1,
       categoryId: map['categoryId'],
+      completedAt:
+          map['completedAt'] != null
+              ? DateTime.parse(map['completedAt'])
+              : null,
     );
   }
 }

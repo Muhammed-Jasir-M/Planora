@@ -45,3 +45,5 @@ class ToggleTaskCompletion extends TaskEvent {
   @override
   List<Object> get props => [taskId, isCompleted];
 }
+
+class LoadWeeklyStats extends TaskEvent {}

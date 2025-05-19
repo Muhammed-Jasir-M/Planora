@@ -49,11 +49,12 @@ class _TaskFormState extends State<DTaskForm> {
   int _selectedColorIndex = 0;
 
   final List<Color> _colorOptions = [
-    Colors.red,
-    Colors.blue,
-    Colors.green,
-    Colors.purple,
-    Colors.indigo,
+    Color(0xFFFFCDD2),
+    Color(0xFFBBDEFB),
+    Color(0xFFC8E6C9),
+    Color(0xFFFFF9C4),
+    Color(0xFFE1BEE7),
+    Color(0xFFF8BBD0),
   ];
 
   @override

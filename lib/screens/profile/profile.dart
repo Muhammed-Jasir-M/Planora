@@ -8,8 +8,20 @@ import 'package:dedo/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Dispatch event to load weekly stats from BLoC
+    context.read<TaskBloc>().add(LoadWeeklyStats());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,16 +95,6 @@ class ProfileScreen extends StatelessWidget {
 
               // Graph Card
               DContainer(
-                // boxShadow: [
-                //   BoxShadow(
-                //     color:
-                //         DHelperFunctions.isDarkMode(context)
-                //             ? Colors.white54
-                //             : Colors.black12,
-                //     blurRadius: 10,
-                //     offset: Offset(0, 5),
-                //   ),
-                // ],
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -103,7 +105,34 @@ class ProfileScreen extends StatelessWidget {
 
                     const SizedBox(height: DSizes.md),
 
-                    DTodoTrendChart(weeklyData: weeklyCompletion),
+                    BlocBuilder<TaskBloc, TaskState>(
+                      builder: (context, state) {
+                        if (state is TaskLoading || state is TaskInitial) {
+                          return const SizedBox(
+                            height: 200,
+                            child: Center(child: CircularProgressIndicator()),
+                          );
+                        } else if (state is TaskStatsLoaded) {
+                          return DTodoTrendChart(weeklyData: state.weeklyStats);
+                        } else if (state is TaskError) {
+                          return SizedBox(
+                            height: 200,
+                            child: Center(
+                              child: Text(
+                                'Error: ${state.message}',
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                            ),
+                          );
+                        } else {
+                          // fallback if no stats loaded yet
+                          return const SizedBox(
+                            height: 200,
+                            child: Center(child: Text('No data')),
+                          );
+                        }
+                      },
+                    ),
                   ],
                 ),
               ),

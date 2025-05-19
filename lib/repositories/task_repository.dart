@@ -63,4 +63,28 @@ class TaskRepository {
       whereArgs: [id],
     );
   }
+
+  Future<List<double>> getWeeklyCompletionStats() async {
+    final db = await dbHelper.database;
+    final now = DateTime.now();
+
+    List<double> counts = List.filled(7, 0);
+    final result = await db.query(
+      'tasks',
+      where: 'isCompleted = 1 AND completedAt IS NOT NULL',
+    );
+
+    for (var row in result) {
+      final completedAtRaw = row['completedAt'];
+      if (completedAtRaw is String) {
+        DateTime completedAt = DateTime.parse(completedAtRaw);
+        int dayDiff = now.difference(completedAt).inDays;
+        if (dayDiff >= 0 && dayDiff < 7) {
+          counts[6 - dayDiff] += 1;
+        }
+      }
+    }
+
+    return counts;
+  }
 }

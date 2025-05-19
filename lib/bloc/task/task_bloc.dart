@@ -27,7 +27,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     emit(TaskLoading());
     try {
       final tasks = await taskRepo.getAllTasks();
-      emit(TaskLoaded(tasks));
+      final weeklyStats = await taskRepo.getWeeklyCompletionStats(); // Add this
+      emit(TaskLoaded(tasks, weeklyStats: weeklyStats)); // Modify here
     } catch (e) {
       emit(TaskError(e.toString()));
     }
@@ -39,11 +40,13 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final taskId = await taskRepo.insertTask(event.task);
       await notificationHelper.scheduleTaskNotifications(event.task);
       final tasks = await taskRepo.getAllTasks();
+      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
       emit(
         TaskSuccess(
           tasks: tasks,
           message: 'Task added successfully',
           taskId: taskId,
+          weeklyStats: weeklyStats,
         ),
       );
     } catch (e) {
@@ -57,11 +60,13 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final taskId = await taskRepo.updateTask(event.task);
       await notificationHelper.updateTaskNotifications(event.task);
       final tasks = await taskRepo.getAllTasks();
+      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
       emit(
         TaskSuccess(
           tasks: tasks,
           message: 'Task updated successfully',
           taskId: taskId,
+          weeklyStats: weeklyStats,
         ),
       );
     } catch (e) {
@@ -78,7 +83,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
       await taskRepo.deleteTask(event.taskId);
       final tasks = await taskRepo.getAllTasks();
-      emit(TaskSuccess(tasks: tasks, message: 'Task deleted successfully'));
+      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
+      emit(
+        TaskSuccess(
+          tasks: tasks,
+          message: 'Task deleted successfully',
+          weeklyStats: weeklyStats,
+        ),
+      );
     } catch (e) {
       emit(TaskError(e.toString()));
     }
@@ -109,12 +121,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       );
 
       final tasks = await taskRepo.getAllTasks();
+      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
 
       emit(
         TaskSuccess(
           tasks: tasks,
           message: 'Task marked as ${newStatus ? 'completed' : 'pending'}',
           taskId: event.taskId,
+          weeklyStats: weeklyStats,
         ),
       );
     } catch (e) {
