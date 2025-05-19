@@ -12,6 +12,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final TaskRepository taskRepo;
 
   TaskBloc(this.taskRepo, this.notificationHelper) : super(TaskInitial()) {
+    on<LoadWeeklyStats>(_onLoadWeeklyStats);
     on<LoadTasks>(_onLoadTasks);
     on<AddTask>(_onAddTask);
     on<UpdateTask>(_onUpdateTask);
@@ -21,6 +22,51 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     notificationHelper.init().then((_) {
       add(LoadTasks());
     });
+  }
+  Future<void> _onLoadWeeklyStats(
+    LoadWeeklyStats event,
+    Emitter<TaskState> emit,
+  ) async {
+    emit(TaskLoading());
+
+    try {
+      final allTasks = await taskRepo.getAllTasks();
+
+      final Map<String, int> completedPerDay = {
+        'Mon': 0,
+        'Tue': 0,
+        'Wed': 0,
+        'Thu': 0,
+        'Fri': 0,
+        'Sat': 0,
+        'Sun': 0,
+      };
+
+      for (var task in allTasks) {
+        if (task.isCompleted && task.date != null) {
+          final weekday = DateTime.parse(task.date!).weekday;
+          final dayLabel =
+              ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][weekday - 1];
+          completedPerDay[dayLabel] = completedPerDay[dayLabel]! + 1;
+        }
+      }
+
+      // Convert to list in order: Mon -> Sun
+      final weeklyStats =
+          [
+            'Mon',
+            'Tue',
+            'Wed',
+            'Thu',
+            'Fri',
+            'Sat',
+            'Sun',
+          ].map((day) => completedPerDay[day]!.toDouble()).toList();
+
+      emit(TaskStatsLoaded(weeklyStats));
+    } catch (e) {
+      emit(TaskError('Failed to load weekly stats: $e'));
+    }
   }
 
   Future<void> _onLoadTasks(LoadTasks event, Emitter<TaskState> emit) async {

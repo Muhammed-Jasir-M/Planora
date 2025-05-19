@@ -41,6 +41,7 @@ class DBHelper {
         repeat TEXT,
         colorIndex INTEGER,
         isCompleted INTEGER NOT NULL DEFAULT 0,
+        completedAt TEXT,
         categoryId TEXT,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
       )

@@ -107,29 +107,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     BlocBuilder<TaskBloc, TaskState>(
                       builder: (context, state) {
-                        if (state is TaskLoading || state is TaskInitial) {
-                          return const SizedBox(
-                            height: 200,
-                            child: Center(child: CircularProgressIndicator()),
-                          );
-                        } else if (state is TaskStatsLoaded) {
+                        if (state is TaskStatsLoaded) {
                           return DTodoTrendChart(weeklyData: state.weeklyStats);
-                        } else if (state is TaskError) {
-                          return SizedBox(
-                            height: 200,
-                            child: Center(
-                              child: Text(
-                                'Error: ${state.message}',
-                                style: const TextStyle(color: Colors.red),
-                              ),
-                            ),
-                          );
+                        } else if (state is TaskLoading) {
+                          return const CircularProgressIndicator();
                         } else {
-                          // fallback if no stats loaded yet
-                          return const SizedBox(
-                            height: 200,
-                            child: Center(child: Text('No data')),
-                          );
+                          return const Text('No data');
                         }
                       },
                     ),
