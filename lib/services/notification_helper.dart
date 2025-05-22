@@ -1,73 +1,122 @@
 import 'package:dedo/models/task_model.dart';
 import 'package:dedo/services/notification_service.dart';
-import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-class NotificationHelper {
-  static final NotificationHelper _instance = NotificationHelper._internal();
+class TaskNotificationHelper {
+  final NotificationService _notificationService;
 
-  factory NotificationHelper() => _instance;
+  TaskNotificationHelper(this._notificationService);
 
-  NotificationHelper._internal();
-
-  final NotificationService _notificationService = NotificationService();
-
-  // Initialize the notification helper
-  Future<void> init() async {
-    await _notificationService.initNotification();
-    await _notificationService.requestNotificationPermission();
-  }
-
-  // Schedule notifications for a task
+  // Schedule all relevant notifications for a task
   Future<void> scheduleTaskNotifications(TaskModel task) async {
     try {
-      await _notificationService.scheduleTaskReminder(task);
-      debugPrint('Scheduled notifications for task: ${task.title}');
+      // Parse task times
+      final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+      final startTime = _parseTime(task.startTime, taskDate);
+      final endTime = _parseTime(task.endTime, taskDate);
+
+      // Schedule reminder (if in future)
+      if (task.remind > 0) {
+        final reminderTime = startTime.subtract(Duration(minutes: task.remind));
+        if (reminderTime.isAfter(DateTime.now())) {
+          await _notificationService.scheduleNotification(
+            id: _generateId(task.id!, 'reminder'),
+            title: '🔔 Reminder: ${task.title}',
+            body: 'Starts in ${task.remind} minutes',
+            scheduledTime: reminderTime,
+          );
+        }
+      }
+
+      // Schedule start notification
+      if (startTime.isAfter(DateTime.now())) {
+        await _notificationService.scheduleNotification(
+          id: _generateId(task.id!, 'start'),
+          title: '⏰ ${task.title}',
+          body: 'Task is starting now',
+          scheduledTime: startTime,
+        );
+      }
+
+      // Schedule end notification (if end time is after start)
+      if (endTime.isAfter(startTime) && endTime.isAfter(DateTime.now())) {
+        await _notificationService.scheduleNotification(
+          id: _generateId(task.id!, 'end'),
+          title: '✅ ${task.title}',
+          body: 'Task is ending now',
+          scheduledTime: endTime,
+        );
+      }
+
+      // Handle repeating tasks
+      if (task.repeat != 'None') {
+        await _scheduleRepeatingTask(task, startTime);
+      }
     } catch (e) {
-      debugPrint('Error scheduling task notifications: $e');
+      print('Error scheduling notifications: $e');
     }
   }
 
-  // Cancel notifications for a task
+  // Cancel all notifications for a task
   Future<void> cancelTaskNotifications(TaskModel task) async {
     try {
-      await _notificationService.cancelTaskNotifications(task);
-      debugPrint('Cancelled notifications for task: ${task.title}');
+      await _notificationService.cancelNotification(
+        _generateId(task.id!, 'reminder'),
+      );
+      await _notificationService.cancelNotification(
+        _generateId(task.id!, 'start'),
+      );
+      await _notificationService.cancelNotification(
+        _generateId(task.id!, 'end'),
+      );
+      await _notificationService.cancelNotification(
+        _generateId(task.id!, 'repeat'),
+      );
     } catch (e) {
-      debugPrint('Error cancelling task notifications: $e');
+      print('Error cancelling notifications: $e');
     }
   }
 
-  // Update notifications for a task (cancel and reschedule)
-  Future<void> updateTaskNotifications(TaskModel task) async {
-    try {
-      // Cancel existing notifications
-      await cancelTaskNotifications(task);
-
-      // Schedule new notifications
-      await scheduleTaskNotifications(task);
-
-      debugPrint('Updated notifications for task: ${task.title}');
-    } catch (e) {
-      debugPrint('Error updating task notifications: $e');
-    }
+  // Helper to parse time strings (e.g., "10:30 AM")
+  DateTime _parseTime(String timeString, DateTime date) {
+    final format = DateFormat('hh:mm a');
+    final time = format.parse(timeString);
+    return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
-  // Handle task deletion
-  Future<void> handleTaskDeletion(TaskModel task) async {
-    await cancelTaskNotifications(task);
+  // Generate unique ID for each notification type
+  int _generateId(int taskId, String type) {
+    const typeCodes = {'reminder': 1, 'start': 2, 'end': 3, 'repeat': 4};
+    return taskId * 10 + typeCodes[type]!;
   }
 
-  // Handle task completion toggle
-  Future<void> handleTaskCompletionToggle(
+  // Schedule repeating task notifications
+  Future<void> _scheduleRepeatingTask(
     TaskModel task,
-    bool isCompleted,
+    DateTime firstOccurrence,
   ) async {
-    if (isCompleted) {
-      // If task is marked as completed, cancel notifications
-      await cancelTaskNotifications(task);
-    } else {
-      // If task is marked as incomplete, reschedule notifications
-      await updateTaskNotifications(task);
+    final repeatInterval = _getRepeatInterval(task.repeat);
+    if (repeatInterval == null) return;
+
+    await _notificationService.scheduleNotification(
+      id: _generateId(task.id!, 'repeat'),
+      title: '🔄 ${task.title}',
+      body: 'Your repeating task is due',
+      scheduledTime: firstOccurrence.add(repeatInterval),
+    );
+  }
+
+  Duration? _getRepeatInterval(String repeat) {
+    switch (repeat) {
+      case 'Daily':
+        return const Duration(days: 1);
+      case 'Weekly':
+        return const Duration(days: 7);
+      case 'Monthly':
+        // Approximate - exact monthly would need more complex logic
+        return const Duration(days: 30);
+      default:
+        return null;
     }
   }
 }

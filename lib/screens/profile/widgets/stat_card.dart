@@ -21,13 +21,6 @@ class StatCard extends StatelessWidget {
     return DContainer(
       width: 120,
       padding: const EdgeInsets.all(DSizes.md),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.1),
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-      ],
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

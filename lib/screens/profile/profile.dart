@@ -1,4 +1,5 @@
 import 'package:dedo/bloc/task/task_bloc.dart';
+import 'package:dedo/bloc/theme/theme_bloc.dart';
 import 'package:dedo/screens/profile/widgets/stat_card.dart';
 import 'package:dedo/screens/profile/widgets/todo_trend_chart.dart';
 import 'package:dedo/utils/constants/sizes.dart';
@@ -16,6 +17,9 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  bool _notificationsEnabled = true;
+  bool _darkModeEnabled = false;
+
   @override
   void initState() {
     super.initState();
@@ -39,6 +43,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           int pendingTasks = 0;
           int streakDays = 0;
 
+          List<double> weeklyStats = List.filled(7, 0);
+
           if (state is TaskLoaded) {
             completedTasks =
                 state.tasks.where((task) => task.isCompleted).length;
@@ -48,6 +54,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           if (state is StreakLoaded) {
             streakDays = state.streakDays;
+          }
+
+          if (state is WeeklyStatsLoaded) {
+            weeklyStats = state.weeklyStats;
           }
 
           return ListView(
@@ -69,28 +79,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: DSizes.md),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  StatCard(
-                    title: 'Done',
-                    value: completedTasks,
-                    icon: Icons.check_circle,
-                    color: Colors.green,
-                  ),
-                  StatCard(
-                    title: 'Pending',
-                    value: pendingTasks,
-                    icon: Icons.access_time,
-                    color: Colors.orange,
-                  ),
-                  StatCard(
-                    title: 'Streak',
-                    value: streakDays,
-                    icon: Icons.local_fire_department,
-                    color: Colors.red,
-                  ),
-                ],
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
+                child: Row(
+                  children: [
+                    StatCard(
+                      title: 'Done',
+                      value: completedTasks,
+                      icon: Icons.check_circle,
+                      color: Colors.green,
+                    ),
+                    SizedBox(height: DSizes.sm),
+                    StatCard(
+                      title: 'Pending',
+                      value: pendingTasks,
+                      icon: Icons.access_time,
+                      color: Colors.orange,
+                    ),
+                    SizedBox(height: DSizes.sm),
+                    StatCard(
+                      title: 'Streak',
+                      value: streakDays,
+                      icon: Icons.local_fire_department,
+                      color: Colors.red,
+                    ),
+                  ],
+                ),
               ),
 
               const SizedBox(height: DSizes.md),
@@ -107,46 +121,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     const SizedBox(height: DSizes.md),
 
-                    BlocBuilder<TaskBloc, TaskState>(
-                      builder: (context, state) {
-                        return Column(
-                          children: [
-                            if (state is WeeklyStatsLoaded)
-                              DTodoTrendChart(
-                                weeklyData: state.weeklyStats,
-                                lineColor: Colors.blueAccent,
-                                areaColor: Colors.lightBlue,
-                              ),
-                            if (state is TaskLoading &&
-                                state is! WeeklyStatsLoaded)
-                              const CircularProgressIndicator(),
-                            if (state is TaskError)
-                              Text(
-                                'Error loading stats: ${state.message}',
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                          ],
-                        );
-                      },
-                    ),
+                    DTodoTrendChart(weeklyData: weeklyStats),
                   ],
                 ),
               ),
+
+              const SizedBox(height: DSizes.sm),
 
               DToggleListTile(
                 title: "Notifications",
                 iconEnabled: Icons.notifications_active,
                 iconDisabled: Icons.notifications_off,
-                onChanged: (value) {},
+                initialValue: _notificationsEnabled,
+                onChanged: (value) {
+                  setState(() => _notificationsEnabled = value);
+                },
               ),
 
               DToggleListTile(
                 title: "Dark Mode",
                 iconEnabled: Icons.nightlight_round,
                 iconDisabled: Icons.nightlight_outlined,
-                onChanged: (value) {},
+                initialValue: _darkModeEnabled,
+                onChanged: (value) {
+                  setState(() => _darkModeEnabled = value);
+                  context.read<ThemeBloc>().add(ThemeChangedEvent(value));
+                },
               ),
 
               const SizedBox(height: DSizes.spaceBtwItems),

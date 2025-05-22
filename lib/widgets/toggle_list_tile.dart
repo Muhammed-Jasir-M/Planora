@@ -3,20 +3,33 @@ import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
-class DToggleListTile extends StatelessWidget {
+class DToggleListTile extends StatefulWidget {
   const DToggleListTile({
     super.key,
     required this.onChanged,
-    this.isEnabled = false,
+    this.initialValue = false,
     required this.title,
     required this.iconEnabled,
     required this.iconDisabled,
   });
 
-  final bool isEnabled;
+  final bool initialValue;
   final String title;
   final IconData iconEnabled, iconDisabled;
-  final Function(bool)? onChanged;
+  final Function(bool) onChanged;
+
+  @override
+  State<DToggleListTile> createState() => _DToggleListTileState();
+}
+
+class _DToggleListTileState extends State<DToggleListTile> {
+  late bool _isEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    _isEnabled = widget.initialValue;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,18 +38,32 @@ class DToggleListTile extends StatelessWidget {
         vertical: DSizes.sm,
         horizontal: DSizes.sm,
       ),
-      child: SwitchListTile(
-        tileColor:
+      child: Card(
+        elevation: 0,
+        color:
             DHelperFunctions.isDarkMode(context)
                 ? DColors.darkGrey
                 : DColors.lightGrey,
-        title: Text(title),
-        subtitle: Text(isEnabled ? 'Enabled' : 'Disabled'),
-        value: isEnabled,
-        onChanged: onChanged,
-        secondary: Icon(
-          isEnabled ? iconEnabled : iconDisabled,
-          color: isEnabled ? Colors.green : Colors.white38,
+        child: SwitchListTile(
+          title: Text(widget.title),
+          subtitle: Text(_isEnabled ? 'Enabled' : 'Disabled'),
+          value: _isEnabled,
+          onChanged: (value) {
+            setState(() => _isEnabled = value);
+            widget.onChanged(value);
+          },
+          secondary: Container(
+            decoration: BoxDecoration(
+              color: _isEnabled ? DColors.primary : Colors.grey,
+              shape: BoxShape.circle,
+            ),
+            padding: const EdgeInsets.all(DSizes.sm),
+            child: Icon(
+              _isEnabled ? widget.iconEnabled : widget.iconDisabled,
+              color: _isEnabled ? Colors.green : Colors.white,
+            ),
+          ),
+          activeColor: DColors.primary,
         ),
       ),
     );

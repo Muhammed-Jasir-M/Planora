@@ -115,7 +115,24 @@ class DTaskList extends StatelessWidget {
     // Date filtering
     final dateString = DateFormat('dd/MM/yyyy').format(selectedDate);
 
-    var filteredTasks = tasks.where((task) => task.date == dateString).toList();
+    var filteredTasks =
+        tasks.where((task) {
+          // Handle repeating tasks
+          if (task.repeat == 'Daily') {
+            return true; // Daily tasks show every day
+          } else if (task.repeat == 'Weekly') {
+            // Weekly tasks show on the same weekday
+            final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+            return taskDate.weekday == selectedDate.weekday;
+          } else if (task.repeat == 'Monthly') {
+            // Monthly tasks show on the same day of month
+            final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+            return taskDate.day == selectedDate.day;
+          } else {
+            // None - only show on the exact date
+            return task.date == dateString;
+          }
+        }).toList();
 
     // Status filtering
     if (currentFilter == TaskFilter.pending) {
@@ -123,22 +140,6 @@ class DTaskList extends StatelessWidget {
     } else if (currentFilter == TaskFilter.completed) {
       filteredTasks = filteredTasks.where((task) => task.isCompleted).toList();
     }
-
-    // Handle repeating tasks
-    filteredTasks =
-        filteredTasks.where((task) {
-          if (task.repeat == 'Daily') {
-            return true;
-          } else if (task.repeat == 'Weekly') {
-            final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
-            return taskDate.weekday == selectedDate.weekday;
-          } else if (task.repeat == 'Monthly') {
-            final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
-            return taskDate.day == selectedDate.day;
-          } else {
-            return task.date == dateString;
-          }
-        }).toList();
 
     // Search filtering
     if (searchQuery.isNotEmpty) {

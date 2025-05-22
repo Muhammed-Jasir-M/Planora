@@ -22,7 +22,7 @@ class DBottomNavbar extends StatelessWidget {
       child: NavigationBar(
         height: 80,
         indicatorColor:
-            isDark ? DColors.primary.withValues(alpha: 0.4) : DColors.primary,
+            isDark ? DColors.primary.withValues(alpha: 0.6) : DColors.primary,
         backgroundColor: isDark ? DColors.darkGrey : DColors.lightGrey,
         elevation: 3,
         selectedIndex: currentIndex,

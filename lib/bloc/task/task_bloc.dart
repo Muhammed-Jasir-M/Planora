@@ -8,8 +8,8 @@ part 'task_event.dart';
 part 'task_state.dart';
 
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
-  final NotificationHelper notificationHelper;
   final TaskRepository taskRepo;
+  final TaskNotificationHelper notificationHelper;
 
   TaskBloc(this.taskRepo, this.notificationHelper) : super(TaskInitial()) {
     on<LoadTasks>(_onLoadTasks);
@@ -32,7 +32,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final tasks = await taskRepo.getAllTasks();
       emit(TaskLoaded(tasks: tasks));
     } catch (e) {
-      emit(TaskError(e.toString()));
+      emit(TaskError('Failed to load tasks: $e'));
     }
   }
 
@@ -52,7 +52,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         ),
       );
     } catch (e) {
-      emit(TaskError(e.toString()));
+      emit(TaskError('Failed to add task: $e'));
     }
   }
 
@@ -60,8 +60,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     emit(TaskLoading());
 
     try {
+      await notificationHelper.cancelTaskNotifications(event.task);
+
       final taskId = await taskRepo.updateTask(event.task);
-      await notificationHelper.updateTaskNotifications(event.task);
+      await notificationHelper.scheduleTaskNotifications(event.task);
 
       final tasks = await taskRepo.getAllTasks();
       emit(
@@ -72,7 +74,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         ),
       );
     } catch (e) {
-      emit(TaskError(e.toString()));
+      emit(TaskError('Failed to update task: $e'));
     }
   }
 
@@ -82,14 +84,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     try {
       final task = await taskRepo.getTaskById(event.taskId);
 
-      if (task != null) {
-        await notificationHelper.handleTaskDeletion(task);
-      }
+      if (task != null) await notificationHelper.cancelTaskNotifications(task);
 
       await taskRepo.deleteTask(event.taskId, event.deleteAllRepeatTasks);
 
       final tasks = await taskRepo.getAllTasks();
-
       emit(
         TaskSuccess(
           tasks: tasks,
@@ -98,7 +97,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         ),
       );
     } catch (e) {
-      emit(TaskError(e.toString()));
+      emit(TaskError('Failed to delete task: $e'));
     }
   }
 
@@ -118,14 +117,17 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final newStatus = !task.isCompleted;
       await taskRepo.toggleTaskCompletion(event.taskId, newStatus);
 
-      final updatedTask = await taskRepo.getTaskById(task.id!);
-      await notificationHelper.handleTaskCompletionToggle(
-        updatedTask!,
-        newStatus,
-      );
+      final updatedTask = await taskRepo.getTaskById(event.taskId);
+
+      if (updatedTask != null) {
+        if (newStatus) {
+          await notificationHelper.cancelTaskNotifications(updatedTask);
+        } else {
+          await notificationHelper.scheduleTaskNotifications(updatedTask);
+        }
+      }
 
       final tasks = await taskRepo.getAllTasks();
-
       emit(
         TaskSuccess(
           tasks: tasks,
@@ -134,7 +136,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         ),
       );
     } catch (e) {
-      emit(TaskError(e.toString()));
+      emit(TaskError('Failed to toggle completion: $e'));
     }
   }
 

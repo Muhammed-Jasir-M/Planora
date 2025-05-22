@@ -6,6 +6,7 @@ import 'package:dedo/db/db_helper.dart';
 import 'package:dedo/repositories/category_repository.dart';
 import 'package:dedo/repositories/task_repository.dart';
 import 'package:dedo/services/notification_helper.dart';
+import 'package:dedo/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
@@ -20,15 +21,17 @@ void main() async {
   final categoryRepo = CategoryRepository(dbHelper);
   final taskRepo = TaskRepository(dbHelper);
 
-  final notificationHelper = NotificationHelper();
-  await notificationHelper.init();
+  final notificationService = NotificationService();
+  await notificationService.init();
+
+  final taskNotificationHelper = TaskNotificationHelper(notificationService);
 
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => ThemeBloc()),
         BlocProvider(
-          create: (context) => TaskBloc(taskRepo, notificationHelper),
+          create: (context) => TaskBloc(taskRepo, taskNotificationHelper),
         ),
         BlocProvider(create: (context) => CategoryBloc(categoryRepo)),
       ],

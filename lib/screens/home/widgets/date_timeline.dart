@@ -29,7 +29,7 @@ class DDateTimeline extends StatelessWidget {
             dayNumStyle: Theme.of(context).textTheme.titleLarge,
             dayStrStyle: Theme.of(context).textTheme.bodySmall,
             decoration: BoxDecoration(
-              color: isDark ? DColors.darkGrey : DColors.lightGrey,
+              color: isDark ? DColors.darkerGrey : DColors.lightGrey,
               borderRadius: BorderRadius.circular(48.0),
             ),
           ),
