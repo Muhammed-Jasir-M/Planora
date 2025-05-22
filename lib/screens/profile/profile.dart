@@ -107,13 +107,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     BlocBuilder<TaskBloc, TaskState>(
                       builder: (context, state) {
-                        if (state is TaskStatsLoaded) {
-                          return DTodoTrendChart(weeklyData: state.weeklyStats);
-                        } else if (state is TaskLoading) {
-                          return const CircularProgressIndicator();
-                        } else {
-                          return const Text('No data');
-                        }
+                        return Column(
+                          children: [
+                            if (state is WeeklyStatsLoaded)
+                              DTodoTrendChart(
+                                weeklyData: state.weeklyStats,
+                                lineColor: Colors.blueAccent,
+                                areaColor: Colors.lightBlue,
+                              ),
+                            if (state is TaskLoading &&
+                                state is! WeeklyStatsLoaded)
+                              const CircularProgressIndicator(),
+                            if (state is TaskError)
+                              Text(
+                                'Error loading stats: ${state.message}',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                          ],
+                        );
                       },
                     ),
                   ],

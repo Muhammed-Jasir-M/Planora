@@ -1,5 +1,6 @@
 import 'package:dedo/db/db_helper.dart';
 import 'package:dedo/models/task_model.dart';
+import 'package:flutter/material.dart';
 
 class TaskRepository {
   final DBHelper dbHelper;
@@ -86,5 +87,36 @@ class TaskRepository {
     }
 
     return counts;
+  }
+
+  Future<List<double>> getCurrentWeekCompletionStats() async {
+    final db = await dbHelper.database;
+    final now = DateTime.now();
+    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+
+    final results = await db.query(
+      'tasks',
+      where: 'isCompleted = 1 AND date >= ?',
+      whereArgs: [startOfWeek.toIso8601String()],
+    );
+
+    List<double> dailyCounts = List.filled(7, 0);
+
+    for (var row in results) {
+      final dateStr = row['date'] as String?;
+      if (dateStr != null) {
+        try {
+          final date = DateTime.parse(dateStr);
+          final dayOfWeek = date.weekday - 1; // 0=Monday, 6=Sunday
+          if (dayOfWeek >= 0 && dayOfWeek < 7) {
+            dailyCounts[dayOfWeek] += 1;
+          }
+        } catch (e) {
+          debugPrint('Error parsing date: $e');
+        }
+      }
+    }
+
+    return dailyCounts;
   }
 }

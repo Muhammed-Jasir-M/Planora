@@ -12,67 +12,23 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final TaskRepository taskRepo;
 
   TaskBloc(this.taskRepo, this.notificationHelper) : super(TaskInitial()) {
-    on<LoadWeeklyStats>(_onLoadWeeklyStats);
     on<LoadTasks>(_onLoadTasks);
     on<AddTask>(_onAddTask);
     on<UpdateTask>(_onUpdateTask);
     on<DeleteTask>(_onDeleteTask);
     on<ToggleTaskCompletion>(_onToggleTaskCompletion);
+    on<LoadWeeklyStats>(_onLoadWeeklyStats);
 
     add(LoadTasks());
-  }
-  Future<void> _onLoadWeeklyStats(
-    LoadWeeklyStats event,
-    Emitter<TaskState> emit,
-  ) async {
-    emit(TaskLoading());
-
-    try {
-      final allTasks = await taskRepo.getAllTasks();
-
-      final Map<String, int> completedPerDay = {
-        'Mon': 0,
-        'Tue': 0,
-        'Wed': 0,
-        'Thu': 0,
-        'Fri': 0,
-        'Sat': 0,
-        'Sun': 0,
-      };
-
-      for (var task in allTasks) {
-        if (task.isCompleted) {
-          final weekday = DateTime.parse(task.date).weekday;
-          final dayLabel =
-              ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][weekday - 1];
-          completedPerDay[dayLabel] = completedPerDay[dayLabel]! + 1;
-        }
-      }
-
-      // Convert to list in order: Mon -> Sun
-      final weeklyStats =
-          [
-            'Mon',
-            'Tue',
-            'Wed',
-            'Thu',
-            'Fri',
-            'Sat',
-            'Sun',
-          ].map((day) => completedPerDay[day]!.toDouble()).toList();
-
-      emit(TaskStatsLoaded(weeklyStats));
-    } catch (e) {
-      emit(TaskError('Failed to load weekly stats: $e'));
-    }
+    add(LoadWeeklyStats());
   }
 
   Future<void> _onLoadTasks(LoadTasks event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
+
     try {
       final tasks = await taskRepo.getAllTasks();
-      final weeklyStats = await taskRepo.getWeeklyCompletionStats(); // Add this
-      emit(TaskLoaded(tasks, weeklyStats: weeklyStats)); // Modify here
+      emit(TaskLoaded(tasks: tasks));
     } catch (e) {
       emit(TaskError(e.toString()));
     }
@@ -80,17 +36,17 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
   Future<void> _onAddTask(AddTask event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
+
     try {
       final taskId = await taskRepo.insertTask(event.task);
       await notificationHelper.scheduleTaskNotifications(event.task);
+
       final tasks = await taskRepo.getAllTasks();
-      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
       emit(
         TaskSuccess(
           tasks: tasks,
           message: 'Task added successfully',
           taskId: taskId,
-          weeklyStats: weeklyStats,
         ),
       );
     } catch (e) {
@@ -100,17 +56,17 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
   Future<void> _onUpdateTask(UpdateTask event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
+
     try {
       final taskId = await taskRepo.updateTask(event.task);
       await notificationHelper.updateTaskNotifications(event.task);
+
       final tasks = await taskRepo.getAllTasks();
-      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
       emit(
         TaskSuccess(
           tasks: tasks,
           message: 'Task updated successfully',
           taskId: taskId,
-          weeklyStats: weeklyStats,
         ),
       );
     } catch (e) {
@@ -120,21 +76,18 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
   Future<void> _onDeleteTask(DeleteTask event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
+
     try {
       final task = await taskRepo.getTaskById(event.taskId);
+
       if (task != null) {
         await notificationHelper.handleTaskDeletion(task);
       }
+
       await taskRepo.deleteTask(event.taskId);
       final tasks = await taskRepo.getAllTasks();
-      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
-      emit(
-        TaskSuccess(
-          tasks: tasks,
-          message: 'Task deleted successfully',
-          weeklyStats: weeklyStats,
-        ),
-      );
+
+      emit(TaskSuccess(tasks: tasks, message: 'Task deleted successfully'));
     } catch (e) {
       emit(TaskError(e.toString()));
     }
@@ -154,29 +107,36 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
 
       final newStatus = !task.isCompleted;
-
       await taskRepo.toggleTaskCompletion(event.taskId, newStatus);
 
       final updatedTask = await taskRepo.getTaskById(task.id!);
-
       await notificationHelper.handleTaskCompletionToggle(
         updatedTask!,
         newStatus,
       );
 
       final tasks = await taskRepo.getAllTasks();
-      final weeklyStats = await taskRepo.getWeeklyCompletionStats();
-
       emit(
         TaskSuccess(
           tasks: tasks,
           message: 'Task marked as ${newStatus ? 'completed' : 'pending'}',
           taskId: event.taskId,
-          weeklyStats: weeklyStats,
         ),
       );
     } catch (e) {
       emit(TaskError(e.toString()));
+    }
+  }
+
+  Future<void> _onLoadWeeklyStats(
+    LoadWeeklyStats event,
+    Emitter<TaskState> emit,
+  ) async {
+    try {
+      final weeklyStats = await taskRepo.getCurrentWeekCompletionStats();
+      emit(WeeklyStatsLoaded(weeklyStats));
+    } catch (e) {
+      emit(TaskError('Failed to load weekly stats: $e'));
     }
   }
 }
