@@ -5,12 +5,14 @@ class TaskModel {
   final String date;
   final String startTime;
   final String endTime;
-  final int colorIndex;
+  final int color;
   final int remind;
   final String repeat;
   bool isCompleted;
   final String? categoryId;
-  DateTime? completedAt;
+  String? completedAt;
+  String? updatedAt;
+  String? createdAt;
 
   TaskModel({
     this.id,
@@ -19,12 +21,14 @@ class TaskModel {
     this.date = '',
     this.startTime = '',
     this.endTime = '',
-    this.colorIndex = 0,
+    required this.color,
     this.remind = 0,
     this.repeat = '',
     this.isCompleted = false,
     this.categoryId,
     this.completedAt,
+    this.createdAt,
+    this.updatedAt,
   });
 
   Map<String, dynamic> toMap() {
@@ -35,12 +39,14 @@ class TaskModel {
       'date': date,
       'startTime': startTime,
       'endTime': endTime,
-      'colorIndex': colorIndex,
+      'color': color,
       'remind': remind,
       'repeat': repeat,
       'isCompleted': isCompleted ? 1 : 0,
       'categoryId': categoryId,
-      'completedAt': completedAt?.toIso8601String(),
+      'completedAt': completedAt,
+      'createdAt': createdAt,
+      'updatedAt': updatedAt,
     };
   }
 
@@ -52,15 +58,14 @@ class TaskModel {
       date: map['date'],
       startTime: map['startTime'],
       endTime: map['endTime'],
-      colorIndex: map['colorIndex'],
+      color: map['color'],
       remind: map['remind'],
       repeat: map['repeat'],
       isCompleted: map['isCompleted'] == 1,
       categoryId: map['categoryId'],
-      completedAt:
-          map['completedAt'] != null
-              ? DateTime.parse(map['completedAt'])
-              : null,
+      completedAt: map['completedAt'],
+      createdAt: map['createdAt'],
+      updatedAt: map['updatedAt'],
     );
   }
 }

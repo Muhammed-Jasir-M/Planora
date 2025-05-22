@@ -27,12 +27,9 @@ class DBottomNavbar extends StatelessWidget {
         selectedIndex: currentIndex,
         onDestinationSelected: onIndexChange,
         destinations: const [
+          NavigationDestination(icon: Icon(CupertinoIcons.home), label: 'Home'),
           NavigationDestination(
-            icon: Icon(CupertinoIcons.home, color: DColors.black),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(CupertinoIcons.person_2_fill, color: DColors.darkerGrey),
+            icon: Icon(CupertinoIcons.person_2_fill),
             label: 'Profile',
           ),
         ],

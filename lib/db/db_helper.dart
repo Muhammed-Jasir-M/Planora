@@ -43,6 +43,8 @@ class DBHelper {
         isCompleted INTEGER NOT NULL DEFAULT 0,
         completedAt TEXT,
         categoryId TEXT,
+        createdAt TEXT,
+        updatedAt TEXT,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
       )
     ''');

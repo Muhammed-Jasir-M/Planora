@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dedo/bloc/category/category_bloc.dart';
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/screens/category/category_detail.dart';
@@ -24,6 +26,9 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   DateTime _selectedDate = DateTime.now();
 
+  Timer? _debounceTimer;
+  final Duration _debounceDelay = const Duration(milliseconds: 500);
+
   TaskFilter currentFilter = TaskFilter.all;
   SortOption currentSort = SortOption.newest;
 
@@ -39,8 +44,20 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _handleDateChange(DateTime date) {
+    // Cancel any previous timer
+    _debounceTimer?.cancel();
+
+    // Start a new timer
+    _debounceTimer = Timer(_debounceDelay, () {
+      setState(() => _selectedDate = date);
+      context.read<TaskBloc>().add(LoadTasks());
+    });
   }
 
   @override
@@ -89,18 +106,13 @@ class _HomePageState extends State<HomePage> {
                 ),
 
                 // Date Timeline
-                DDateTimeline(
-                  onDateChange: (date) {
-                    setState(() => _selectedDate = date);
-                    context.read<TaskBloc>().add(LoadTasks());
-                  },
-                ),
+                DDateTimeline(onDateChange: _handleDateChange),
 
-                const SizedBox(height: DSizes.sm + DSizes.xs),
+                const SizedBox(height: DSizes.sm),
 
                 Text(
                   "Categories",
-                  style: Theme.of(context).textTheme.headlineSmall,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
 
                 const SizedBox(height: DSizes.sm),
@@ -206,7 +218,7 @@ class _HomePageState extends State<HomePage> {
                   },
                 ),
 
-                const SizedBox(height: DSizes.sm + DSizes.xs),
+                const SizedBox(height: DSizes.sm),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

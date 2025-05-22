@@ -58,7 +58,7 @@ class DCategoryContainer extends StatelessWidget {
 
             const SizedBox(height: DSizes.sm),
 
-            // Progress bar with percentage
+            // Progress bar with status text
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -71,8 +71,8 @@ class DCategoryContainer extends StatelessWidget {
                 ),
                 const SizedBox(height: DSizes.xs),
                 Text(
-                  '${(progress * 100).toInt()}% completed',
-                  style: TextStyle(fontSize: 10, color: Colors.black54),
+                  '$completedTasks of $taskCount completed',
+                  style: const TextStyle(fontSize: 10, color: Colors.black54),
                 ),
               ],
             ),

@@ -60,7 +60,7 @@ class CategoryDetailScreen extends StatelessWidget {
                             date: task.date,
                             repeat: task.repeat,
                             remind: task.remind,
-                            colorIndex: task.colorIndex,
+                            color: task.color,
                             isCompleted: task.isCompleted,
                           ),
                         ),

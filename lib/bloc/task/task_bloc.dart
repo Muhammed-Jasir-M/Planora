@@ -19,9 +19,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<DeleteTask>(_onDeleteTask);
     on<ToggleTaskCompletion>(_onToggleTaskCompletion);
 
-    notificationHelper.init().then((_) {
-      add(LoadTasks());
-    });
+    add(LoadTasks());
   }
   Future<void> _onLoadWeeklyStats(
     LoadWeeklyStats event,
@@ -43,8 +41,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       };
 
       for (var task in allTasks) {
-        if (task.isCompleted && task.date != null) {
-          final weekday = DateTime.parse(task.date!).weekday;
+        if (task.isCompleted) {
+          final weekday = DateTime.parse(task.date).weekday;
           final dayLabel =
               ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][weekday - 1];
           completedPerDay[dayLabel] = completedPerDay[dayLabel]! + 1;

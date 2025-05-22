@@ -46,6 +46,7 @@ class DTaskList extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    const SizedBox(height: DSizes.sm),
                     Icon(
                       Icons.task_alt,
                       size: 60,
@@ -94,7 +95,7 @@ class DTaskList extends StatelessWidget {
                         date: task.date,
                         repeat: task.repeat,
                         remind: task.remind,
-                        colorIndex: task.colorIndex,
+                        color: task.color,
                         isCompleted: task.isCompleted,
                       ),
                     ),

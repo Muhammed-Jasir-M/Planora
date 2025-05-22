@@ -39,7 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           int pendingTasks = 0;
           int streakDays = 7;
 
-          List<double> weeklyCompletion = [2, 3, 1, 4, 3, 5, 2];
+          // List<double> weeklyCompletion = [2, 3, 1, 4, 3, 5, 2];
 
           if (state is TaskLoaded) {
             completedTasks =

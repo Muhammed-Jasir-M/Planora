@@ -105,15 +105,18 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             _selectedColor = color;
                           });
                         },
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: color,
-                            shape: BoxShape.circle,
-                            border:
-                                _selectedColor == color
-                                    ? Border.all(color: Colors.black, width: 2)
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: DSizes.sm),
+                          child: CircleAvatar(
+                            radius: 14,
+                            backgroundColor: color,
+                            child:
+                                _selectedColor.value == color.value
+                                    ? Icon(
+                                      Icons.done,
+                                      color: Colors.black,
+                                      size: DSizes.iconSm,
+                                    )
                                     : null,
                           ),
                         ),

@@ -13,14 +13,14 @@ class DTaskTile extends StatelessWidget {
     required this.date,
     required this.repeat,
     required this.remind,
-    required this.colorIndex,
+    required this.color,
     required this.isCompleted,
   });
 
   final String title, note;
   final String startTime, endTime, date, repeat;
   final int remind;
-  final int colorIndex;
+  final int color;
   final bool isCompleted;
 
   @override
@@ -30,7 +30,7 @@ class DTaskTile extends StatelessWidget {
       padding: EdgeInsets.all(DSizes.md),
       margin: EdgeInsets.only(bottom: DSizes.sm + DSizes.xs),
       borderRadius: BorderRadius.circular(DSizes.md),
-      backgroundColor: _getColor(colorIndex),
+      backgroundColor: Color(color),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -43,7 +43,7 @@ class DTaskTile extends StatelessWidget {
                   title,
                   style: Theme.of(
                     context,
-                  ).textTheme.titleLarge!.copyWith(color: DColors.light),
+                  ).textTheme.titleLarge!.copyWith(color: DColors.black),
                 ),
 
                 SizedBox(height: DSizes.sm),
@@ -53,7 +53,7 @@ class DTaskTile extends StatelessWidget {
                     Icon(
                       Icons.access_time_rounded,
                       size: 18,
-                      color: DColors.lightContainer,
+                      color: DColors.black,
                     ),
 
                     SizedBox(width: DSizes.sm),
@@ -62,7 +62,7 @@ class DTaskTile extends StatelessWidget {
                       "$startTime - $endTime",
                       style: Theme.of(
                         context,
-                      ).textTheme.bodySmall!.copyWith(color: DColors.light),
+                      ).textTheme.bodySmall!.copyWith(color: DColors.black),
                     ),
                   ],
                 ),
@@ -75,7 +75,7 @@ class DTaskTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyLarge!.copyWith(color: DColors.lightGrey),
+                  ).textTheme.bodyLarge!.copyWith(color: DColors.black),
                 ),
               ],
             ),
@@ -86,7 +86,7 @@ class DTaskTile extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Container(height: 80, width: 2, color: Colors.grey.shade200),
+                Container(height: 80, width: 2, color: Colors.grey.shade900),
 
                 const SizedBox(width: DSizes.md),
 
@@ -95,7 +95,7 @@ class DTaskTile extends StatelessWidget {
                   child: Text(
                     isCompleted ? "Completed" : "Pending",
                     style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                      color: isCompleted ? Colors.white : Colors.white70,
+                      color: isCompleted ? Colors.black : Colors.black45,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -106,22 +106,5 @@ class DTaskTile extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  _getColor(int colorIndex) {
-    switch (colorIndex) {
-      case 0:
-        return Colors.red;
-      case 1:
-        return Colors.blue;
-      case 2:
-        return Colors.green;
-      case 3:
-        return Colors.purple;
-      case 4:
-        return Colors.indigo;
-      default:
-        return Colors.red;
-    }
   }
 }

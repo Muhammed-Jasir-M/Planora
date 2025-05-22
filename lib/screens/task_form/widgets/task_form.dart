@@ -46,8 +46,6 @@ class _TaskFormState extends State<DTaskForm> {
   String _selectedRepeat = 'None';
   List<String> repeatList = ["None", "Daily", "Weakly", "Monthly"];
 
-  int _selectedColorIndex = 0;
-
   final List<Color> _colorOptions = [
     Color(0xFFFFCDD2),
     Color(0xFFBBDEFB),
@@ -56,6 +54,8 @@ class _TaskFormState extends State<DTaskForm> {
     Color(0xFFE1BEE7),
     Color(0xFFF8BBD0),
   ];
+
+  Color _selectedColor = Color(0xFFFFCDD2);
 
   @override
   void initState() {
@@ -73,7 +73,7 @@ class _TaskFormState extends State<DTaskForm> {
       endTime = task.endTime;
       _selectedRemind = task.remind;
       _selectedRepeat = task.repeat;
-      _selectedColorIndex = task.colorIndex;
+      _selectedColor = Color(task.color);
 
       final categoryState = context.read<CategoryBloc>().state;
       if (categoryState is CategoryLoaded) {
@@ -349,7 +349,7 @@ class _TaskFormState extends State<DTaskForm> {
                           return GestureDetector(
                             onTap: () {
                               setState(() {
-                                _selectedColorIndex = index;
+                                _selectedColor = color;
                               });
                             },
                             child: Padding(
@@ -358,10 +358,10 @@ class _TaskFormState extends State<DTaskForm> {
                                 radius: 14,
                                 backgroundColor: color,
                                 child:
-                                    _selectedColorIndex == index
+                                    _selectedColor.value == color.value
                                         ? Icon(
                                           Icons.done,
-                                          color: Colors.white,
+                                          color: Colors.black,
                                           size: DSizes.iconSm,
                                         )
                                         : null,
@@ -490,9 +490,16 @@ class _TaskFormState extends State<DTaskForm> {
       endTime: endTime,
       remind: _selectedRemind,
       repeat: _selectedRepeat,
-      colorIndex: _selectedColorIndex,
+      color: _selectedColor.value,
       categoryId: _selectedCategory!.id,
-      isCompleted: widget.isEditing ? widget.task?.isCompleted ?? false : false,
+      isCompleted:
+          widget.isEditing ? (widget.task?.isCompleted ?? false) : false,
+      createdAt:
+          widget.isEditing
+              ? widget.task?.createdAt
+              : DateTime.now().toIso8601String(),
+      updatedAt: DateTime.now().toIso8601String(),
+      completedAt: widget.isEditing ? widget.task?.completedAt : null,
     );
 
     if (widget.isEditing) {
