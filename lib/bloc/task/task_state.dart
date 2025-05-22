@@ -48,3 +48,12 @@ class WeeklyStatsLoaded extends TaskState {
   @override
   List<Object> get props => [weeklyStats];
 }
+
+class StreakLoaded extends TaskState {
+  final int streakDays;
+
+  const StreakLoaded(this.streakDays);
+
+  @override
+  List<Object> get props => [streakDays];
+}

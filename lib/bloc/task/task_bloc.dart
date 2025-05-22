@@ -18,9 +18,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<DeleteTask>(_onDeleteTask);
     on<ToggleTaskCompletion>(_onToggleTaskCompletion);
     on<LoadWeeklyStats>(_onLoadWeeklyStats);
+    on<LoadStreak>(_onLoadStreak);
 
     add(LoadTasks());
     add(LoadWeeklyStats());
+    add(LoadStreak());
   }
 
   Future<void> _onLoadTasks(LoadTasks event, Emitter<TaskState> emit) async {
@@ -116,6 +118,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       );
 
       final tasks = await taskRepo.getAllTasks();
+
       emit(
         TaskSuccess(
           tasks: tasks,
@@ -137,6 +140,15 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       emit(WeeklyStatsLoaded(weeklyStats));
     } catch (e) {
       emit(TaskError('Failed to load weekly stats: $e'));
+    }
+  }
+
+  Future<void> _onLoadStreak(LoadStreak event, Emitter<TaskState> emit) async {
+    try {
+      final streak = await taskRepo.getCurrentStreak();
+      emit(StreakLoaded(streak));
+    } catch (e) {
+      emit(TaskError('Failed to load streak: $e'));
     }
   }
 }

@@ -19,8 +19,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // Dispatch event to load weekly stats from BLoC
     context.read<TaskBloc>().add(LoadWeeklyStats());
+    context.read<TaskBloc>().add(LoadStreak());
   }
 
   @override
@@ -37,15 +37,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         builder: (context, state) {
           int completedTasks = 0;
           int pendingTasks = 0;
-          int streakDays = 7;
-
-          // List<double> weeklyCompletion = [2, 3, 1, 4, 3, 5, 2];
+          int streakDays = 0;
 
           if (state is TaskLoaded) {
             completedTasks =
                 state.tasks.where((task) => task.isCompleted).length;
             pendingTasks =
                 state.tasks.where((task) => !task.isCompleted).length;
+          }
+
+          if (state is StreakLoaded) {
+            streakDays = state.streakDays;
           }
 
           return ListView(

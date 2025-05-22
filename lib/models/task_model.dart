@@ -63,7 +63,7 @@ class TaskModel {
       repeat: map['repeat'],
       isCompleted: map['isCompleted'] == 1,
       categoryId: map['categoryId'],
-      completedAt: map['completedAt'],
+      completedAt: map['completedAt'] ?? '',
       createdAt: map['createdAt'],
       updatedAt: map['updatedAt'],
     );

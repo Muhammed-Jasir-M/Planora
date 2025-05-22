@@ -23,7 +23,7 @@ class DCategoryContainer extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: DContainer(
-        width: 120,
+        width: 150,
         margin: const EdgeInsets.only(left: DSizes.xs, right: DSizes.sm),
         padding: const EdgeInsets.all(DSizes.sm),
         backgroundColor: Color(category.color),

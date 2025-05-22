@@ -39,7 +39,7 @@ class DBHelper {
         endTime TEXT,
         remind INTEGER,
         repeat TEXT,
-        colorIndex INTEGER,
+        color INTEGER,
         isCompleted INTEGER NOT NULL DEFAULT 0,
         completedAt TEXT,
         categoryId TEXT,

@@ -47,3 +47,5 @@ class ToggleTaskCompletion extends TaskEvent {
 }
 
 class LoadWeeklyStats extends TaskEvent {}
+
+class LoadStreak extends TaskEvent {}

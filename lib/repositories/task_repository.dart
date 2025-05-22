@@ -57,36 +57,18 @@ class TaskRepository {
 
   Future<int> toggleTaskCompletion(int id, bool isCompleted) async {
     final db = await dbHelper.database;
+    final now = DateTime.now().toIso8601String();
+
     return await db.update(
       'tasks',
-      {'isCompleted': isCompleted ? 1 : 0},
+      {
+        'isCompleted': isCompleted ? 1 : 0,
+        'completedAt': isCompleted ? now : null,
+        'updatedAt': now,
+      },
       where: 'id = ?',
       whereArgs: [id],
     );
-  }
-
-  Future<List<double>> getWeeklyCompletionStats() async {
-    final db = await dbHelper.database;
-    final now = DateTime.now();
-
-    List<double> counts = List.filled(7, 0);
-    final result = await db.query(
-      'tasks',
-      where: 'isCompleted = 1 AND completedAt IS NOT NULL',
-    );
-
-    for (var row in result) {
-      final completedAtRaw = row['completedAt'];
-      if (completedAtRaw is String) {
-        DateTime completedAt = DateTime.parse(completedAtRaw);
-        int dayDiff = now.difference(completedAt).inDays;
-        if (dayDiff >= 0 && dayDiff < 7) {
-          counts[6 - dayDiff] += 1;
-        }
-      }
-    }
-
-    return counts;
   }
 
   Future<List<double>> getCurrentWeekCompletionStats() async {
@@ -118,5 +100,50 @@ class TaskRepository {
     }
 
     return dailyCounts;
+  }
+
+  Future<int> getCurrentStreak() async {
+    final db = await dbHelper.database;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    // Get all completed tasks with their completion dates
+    final results = await db.query(
+      'tasks',
+      where: 'isCompleted = 1 AND completedAt IS NOT NULL',
+      orderBy: 'completedAt DESC',
+    );
+
+    int streak = 0;
+    DateTime currentDate = today;
+
+    // Convert all completion dates to unique dates
+    final completionDates =
+        results
+            .map((row) {
+              final completedAt = row['completedAt'] as String?;
+              if (completedAt != null) {
+                final dateTime = DateTime.parse(completedAt);
+                return DateTime(dateTime.year, dateTime.month, dateTime.day);
+              }
+              return null;
+            })
+            .whereType<DateTime>()
+            .toSet()
+            .toList()
+          ..sort((a, b) => b.compareTo(a));
+
+    // Calculate streak
+    for (final date in completionDates) {
+      if (date.isAtSameMomentAs(currentDate)) {
+        streak++;
+        currentDate = currentDate.subtract(const Duration(days: 1));
+      } else if (date.isBefore(currentDate)) {
+        // If we find a date before our current streak, break
+        break;
+      }
+    }
+
+    return streak;
   }
 }
