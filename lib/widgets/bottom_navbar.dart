@@ -21,7 +21,8 @@ class DBottomNavbar extends StatelessWidget {
       borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       child: NavigationBar(
         height: 80,
-        indicatorColor: DColors.primary,
+        indicatorColor:
+            isDark ? DColors.primary.withValues(alpha: 0.4) : DColors.primary,
         backgroundColor: isDark ? DColors.darkGrey : DColors.lightGrey,
         elevation: 3,
         selectedIndex: currentIndex,

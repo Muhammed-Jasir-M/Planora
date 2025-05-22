@@ -124,6 +124,22 @@ class DTaskList extends StatelessWidget {
       filteredTasks = filteredTasks.where((task) => task.isCompleted).toList();
     }
 
+    // Handle repeating tasks
+    filteredTasks =
+        filteredTasks.where((task) {
+          if (task.repeat == 'Daily') {
+            return true;
+          } else if (task.repeat == 'Weekly') {
+            final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+            return taskDate.weekday == selectedDate.weekday;
+          } else if (task.repeat == 'Monthly') {
+            final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+            return taskDate.day == selectedDate.day;
+          } else {
+            return task.date == dateString;
+          }
+        }).toList();
+
     // Search filtering
     if (searchQuery.isNotEmpty) {
       filteredTasks =

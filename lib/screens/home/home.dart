@@ -108,7 +108,7 @@ class _HomePageState extends State<HomePage> {
                 // Date Timeline
                 DDateTimeline(onDateChange: _handleDateChange),
 
-                const SizedBox(height: DSizes.sm),
+                const SizedBox(height: DSizes.sm + DSizes.xs),
 
                 Text(
                   "Categories",

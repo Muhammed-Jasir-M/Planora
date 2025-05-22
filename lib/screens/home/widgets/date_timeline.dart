@@ -45,12 +45,8 @@ class DDateTimeline extends StatelessWidget {
           ),
           todayHighlightColor: DColors.primary.withValues(alpha: 0.4),
           todayStyle: DayStyle(
-            dayNumStyle: Theme.of(
-              context,
-            ).textTheme.titleLarge!.copyWith(color: Colors.black),
-            dayStrStyle: Theme.of(
-              context,
-            ).textTheme.bodySmall!.copyWith(color: Colors.black),
+            dayNumStyle: Theme.of(context).textTheme.titleLarge,
+            dayStrStyle: Theme.of(context).textTheme.bodySmall,
           ),
         ),
         onDateChange: onDateChange,

@@ -38,8 +38,22 @@ class TaskRepository {
     );
   }
 
-  Future<int> deleteTask(int id) async {
+  Future<int> deleteTask(int id, bool deleteAllRepeatTasks) async {
     final db = await dbHelper.database;
+
+    if (deleteAllRepeatTasks) {
+      final task = await getTaskById(id);
+      if (task != null) {
+        if (task.repeat != 'None') {
+          return await db.delete(
+            'tasks',
+            where: 'title = ? AND note = ?',
+            whereArgs: [task.title, task.note],
+          );
+        }
+      }
+    }
+
     return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 

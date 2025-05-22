@@ -86,10 +86,17 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         await notificationHelper.handleTaskDeletion(task);
       }
 
-      await taskRepo.deleteTask(event.taskId);
+      await taskRepo.deleteTask(event.taskId, event.deleteAllRepeatTasks);
+
       final tasks = await taskRepo.getAllTasks();
 
-      emit(TaskSuccess(tasks: tasks, message: 'Task deleted successfully'));
+      emit(
+        TaskSuccess(
+          tasks: tasks,
+          message:
+              'Task${event.deleteAllRepeatTasks ? 's' : ''} deleted successfully',
+        ),
+      );
     } catch (e) {
       emit(TaskError(e.toString()));
     }

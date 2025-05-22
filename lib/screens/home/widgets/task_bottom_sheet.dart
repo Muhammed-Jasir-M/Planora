@@ -56,17 +56,35 @@ Future<dynamic> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
 
             DButton(
               onTap: () {
-                context.read<TaskBloc>().add(DeleteTask(task.id!));
+                context.read<TaskBloc>().add(DeleteTask(taskId: task.id!));
                 Navigator.pop(context);
               },
               icon: Icons.delete,
-              btnTitle: "Delete Task",
+              btnTitle: "Delete ${task.repeat != 'None' ? 'this' : ''} Task",
               width: double.infinity,
               height: 55,
               btnColor: Colors.red,
             ),
 
             SizedBox(height: DSizes.spaceBtwSections),
+
+            if (task.repeat != 'None')
+              DButton(
+                onTap: () {
+                  context.read<TaskBloc>().add(
+                    DeleteTask(taskId: task.id!, deleteAllRepeatTasks: true),
+                  );
+                  Navigator.pop(context);
+                },
+                icon: Icons.delete_sweep,
+                btnTitle: "Delete All Repeating Task",
+                width: double.infinity,
+                height: 55,
+                btnColor: Colors.red,
+              ),
+
+            if (task.repeat != 'None')
+              SizedBox(height: DSizes.spaceBtwSections),
 
             DButton(
               icon: Icons.close,
