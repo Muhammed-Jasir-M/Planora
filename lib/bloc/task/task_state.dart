@@ -22,13 +22,27 @@ class TaskLoaded extends TaskState {
 
 class TaskSuccess extends TaskState {
   final List<TaskModel> tasks;
+  final List<double> weeklyStats;
+  final int streakDays;
   final String message;
   final int? taskId;
 
-  const TaskSuccess({required this.tasks, required this.message, this.taskId});
+  const TaskSuccess({
+    required this.tasks,
+    required this.weeklyStats,
+    required this.streakDays,
+    required this.message,
+    this.taskId,
+  });
 
   @override
-  List<Object> get props => [tasks, message, taskId ?? 0];
+  List<Object> get props => [
+    tasks,
+    weeklyStats,
+    streakDays,
+    message,
+    taskId ?? 0,
+  ];
 }
 
 class TaskError extends TaskState {
@@ -38,6 +52,21 @@ class TaskError extends TaskState {
 
   @override
   List<Object> get props => [message];
+}
+
+class TaskDataLoaded extends TaskState {
+  final List<TaskModel> tasks;
+  final List<double> weeklyStats;
+  final int streakDays;
+
+  const TaskDataLoaded({
+    required this.tasks,
+    required this.weeklyStats,
+    required this.streakDays,
+  });
+
+  @override
+  List<Object> get props => [tasks, weeklyStats, streakDays];
 }
 
 class WeeklyStatsLoaded extends TaskState {

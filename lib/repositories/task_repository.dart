@@ -14,7 +14,7 @@ class TaskRepository {
 
   Future<List<TaskModel>> getAllTasks() async {
     final db = await dbHelper.database;
-    final results = await db.query('tasks');
+    final results = await db.query('tasks', orderBy: 'createdAt DESC');
     return results.map((result) => TaskModel.fromMap(result)).toList();
   }
 
@@ -24,6 +24,21 @@ class TaskRepository {
       'tasks',
       where: 'categoryId = ?',
       whereArgs: [categoryId],
+      orderBy: 'createdAt DESC',
+    );
+    return results.map((result) => TaskModel.fromMap(result)).toList();
+  }
+
+  Future<List<TaskModel>> getTasksByDateRange(
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    final db = await dbHelper.database;
+    final results = await db.query(
+      'tasks',
+      where: 'date >= ? AND date <= ?',
+      whereArgs: [startDate.toIso8601String(), endDate.toIso8601String()],
+      orderBy: 'date ASC',
     );
     return results.map((result) => TaskModel.fromMap(result)).toList();
   }
@@ -43,14 +58,12 @@ class TaskRepository {
 
     if (deleteAllRepeatTasks) {
       final task = await getTaskById(id);
-      if (task != null) {
-        if (task.repeat != 'None') {
-          return await db.delete(
-            'tasks',
-            where: 'title = ? AND note = ?',
-            whereArgs: [task.title, task.note],
-          );
-        }
+      if (task != null && task.repeat != 'None') {
+        return await db.delete(
+          'tasks',
+          where: 'title = ? AND note = ? AND repeat = ?',
+          whereArgs: [task.title, task.note, task.repeat],
+        );
       }
     }
 
@@ -88,31 +101,51 @@ class TaskRepository {
   Future<List<double>> getCurrentWeekCompletionStats() async {
     final db = await dbHelper.database;
     final now = DateTime.now();
+
+    // Get start of current week (Monday)
     final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+    final startOfWeekDate = DateTime(
+      startOfWeek.year,
+      startOfWeek.month,
+      startOfWeek.day,
+    );
+
+    // Get end of current week (Sunday)
+    final endOfWeek = startOfWeekDate.add(
+      const Duration(days: 6, hours: 23, minutes: 59, seconds: 59),
+    );
+
+    debugPrint(
+      'Loading week stats from ${startOfWeekDate.toIso8601String()} to ${endOfWeek.toIso8601String()}',
+    );
 
     final results = await db.query(
       'tasks',
-      where: 'isCompleted = 1 AND date >= ?',
-      whereArgs: [startOfWeek.toIso8601String()],
+      where: 'isCompleted = 1 AND completedAt >= ? AND completedAt <= ?',
+      whereArgs: [
+        startOfWeekDate.toIso8601String(),
+        endOfWeek.toIso8601String(),
+      ],
     );
 
     List<double> dailyCounts = List.filled(7, 0);
 
     for (var row in results) {
-      final dateStr = row['date'] as String?;
-      if (dateStr != null) {
+      final completedAtStr = row['completedAt'] as String?;
+      if (completedAtStr != null) {
         try {
-          final date = DateTime.parse(dateStr);
-          final dayOfWeek = date.weekday - 1; // 0=Monday, 6=Sunday
+          final completedAt = DateTime.parse(completedAtStr);
+          final dayOfWeek = completedAt.weekday - 1; // 0=Monday, 6=Sunday
           if (dayOfWeek >= 0 && dayOfWeek < 7) {
             dailyCounts[dayOfWeek] += 1;
           }
         } catch (e) {
-          debugPrint('Error parsing date: $e');
+          debugPrint('Error parsing completedAt date: $e');
         }
       }
     }
 
+    debugPrint('Weekly stats: $dailyCounts');
     return dailyCounts;
   }
 
@@ -121,43 +154,216 @@ class TaskRepository {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    // Get all completed tasks with their completion dates
+    // Get all completed tasks with their completion dates, ordered by date
     final results = await db.query(
       'tasks',
       where: 'isCompleted = 1 AND completedAt IS NOT NULL',
       orderBy: 'completedAt DESC',
     );
 
+    if (results.isEmpty) return 0;
+
+    // Convert completion dates to unique dates (remove time component)
+    final completionDates = <DateTime>{};
+
+    for (var row in results) {
+      final completedAtStr = row['completedAt'] as String?;
+      if (completedAtStr != null) {
+        try {
+          final completedAt = DateTime.parse(completedAtStr);
+          final dateOnly = DateTime(
+            completedAt.year,
+            completedAt.month,
+            completedAt.day,
+          );
+          completionDates.add(dateOnly);
+        } catch (e) {
+          debugPrint('Error parsing completedAt date for streak: $e');
+        }
+      }
+    }
+
+    // Sort dates in descending order
+    final sortedDates =
+        completionDates.toList()..sort((a, b) => b.compareTo(a));
+
     int streak = 0;
     DateTime currentDate = today;
 
-    // Convert all completion dates to unique dates
-    final completionDates =
-        results
-            .map((row) {
-              final completedAt = row['completedAt'] as String?;
-              if (completedAt != null) {
-                final dateTime = DateTime.parse(completedAt);
-                return DateTime(dateTime.year, dateTime.month, dateTime.day);
-              }
-              return null;
-            })
-            .whereType<DateTime>()
-            .toSet()
-            .toList()
-          ..sort((a, b) => b.compareTo(a));
+    // Check if today has completed tasks, if not start from yesterday
+    if (sortedDates.isNotEmpty && !sortedDates.contains(today)) {
+      currentDate = today.subtract(const Duration(days: 1));
+    }
 
-    // Calculate streak
-    for (final date in completionDates) {
+    // Calculate consecutive days
+    for (final date in sortedDates) {
       if (date.isAtSameMomentAs(currentDate)) {
         streak++;
         currentDate = currentDate.subtract(const Duration(days: 1));
       } else if (date.isBefore(currentDate)) {
-        // If we find a date before our current streak, break
+        // Found a gap in consecutive days
         break;
       }
     }
 
+    debugPrint('Current streak: $streak days');
     return streak;
+  }
+
+  // Additional analytics methods
+  Future<Map<String, int>> getTaskCompletionSummary() async {
+    final db = await dbHelper.database;
+    final results = await db.query('tasks');
+
+    int completed = 0;
+    int pending = 0;
+    int overdue = 0;
+    final now = DateTime.now();
+
+    for (var row in results) {
+      final isCompleted = (row['isCompleted'] as int) == 1;
+      if (isCompleted) {
+        completed++;
+      } else {
+        pending++;
+        // Check if task is overdue
+        final dueDateStr = row['date'] as String?;
+        if (dueDateStr != null) {
+          try {
+            final dueDate = DateTime.parse(dueDateStr);
+            if (dueDate.isBefore(now)) {
+              overdue++;
+            }
+          } catch (e) {
+            debugPrint('Error parsing due date: $e');
+          }
+        }
+      }
+    }
+
+    return {
+      'completed': completed,
+      'pending': pending,
+      'overdue': overdue,
+      'total': results.length,
+    };
+  }
+
+  Future<List<double>> getMonthlyCompletionStats() async {
+    final db = await dbHelper.database;
+    final now = DateTime.now();
+    final startOfMonth = DateTime(now.year, now.month, 1);
+    final endOfMonth = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
+
+    final results = await db.query(
+      'tasks',
+      where: 'isCompleted = 1 AND completedAt >= ? AND completedAt <= ?',
+      whereArgs: [startOfMonth.toIso8601String(), endOfMonth.toIso8601String()],
+    );
+
+    // Group by day of month
+    final daysInMonth = endOfMonth.day;
+    List<double> dailyCounts = List.filled(daysInMonth, 0);
+
+    for (var row in results) {
+      final completedAtStr = row['completedAt'] as String?;
+      if (completedAtStr != null) {
+        try {
+          final completedAt = DateTime.parse(completedAtStr);
+          if (completedAt.month == now.month && completedAt.year == now.year) {
+            final dayOfMonth = completedAt.day - 1; // 0-indexed
+            if (dayOfMonth >= 0 && dayOfMonth < dailyCounts.length) {
+              dailyCounts[dayOfMonth] += 1;
+            }
+          }
+        } catch (e) {
+          debugPrint('Error parsing date for monthly stats: $e');
+        }
+      }
+    }
+
+    return dailyCounts;
+  }
+
+  Future<Map<String, double>> getCategoryCompletionStats() async {
+    final db = await dbHelper.database;
+    final results = await db.query('tasks');
+
+    final categoryStats = <String, Map<String, int>>{};
+
+    for (var row in results) {
+      final categoryId = row['categoryId'] as String? ?? 'Uncategorized';
+      final isCompleted = (row['isCompleted'] as int) == 1;
+
+      categoryStats.putIfAbsent(categoryId, () => {'completed': 0, 'total': 0});
+      categoryStats[categoryId]!['total'] =
+          categoryStats[categoryId]!['total']! + 1;
+
+      if (isCompleted) {
+        categoryStats[categoryId]!['completed'] =
+            categoryStats[categoryId]!['completed']! + 1;
+      }
+    }
+
+    // Convert to completion percentages
+    final completionRates = <String, double>{};
+    categoryStats.forEach((category, stats) {
+      final total = stats['total']!;
+      final completed = stats['completed']!;
+      completionRates[category] = total > 0 ? (completed / total) * 100 : 0.0;
+    });
+
+    return completionRates;
+  }
+
+  Future<int> getLongestStreak() async {
+    final db = await dbHelper.database;
+
+    final results = await db.query(
+      'tasks',
+      where: 'isCompleted = 1 AND completedAt IS NOT NULL',
+      orderBy: 'completedAt ASC',
+    );
+
+    if (results.isEmpty) return 0;
+
+    final completionDates = <DateTime>{};
+
+    for (var row in results) {
+      final completedAtStr = row['completedAt'] as String?;
+      if (completedAtStr != null) {
+        try {
+          final completedAt = DateTime.parse(completedAtStr);
+          final dateOnly = DateTime(
+            completedAt.year,
+            completedAt.month,
+            completedAt.day,
+          );
+          completionDates.add(dateOnly);
+        } catch (e) {
+          debugPrint('Error parsing date for longest streak: $e');
+        }
+      }
+    }
+
+    final sortedDates = completionDates.toList()..sort();
+
+    int longestStreak = 0;
+    int currentStreak = 1;
+
+    for (int i = 1; i < sortedDates.length; i++) {
+      final currentDate = sortedDates[i];
+      final previousDate = sortedDates[i - 1];
+
+      if (currentDate.difference(previousDate).inDays == 1) {
+        currentStreak++;
+      } else {
+        longestStreak =
+            longestStreak > currentStreak ? longestStreak : currentStreak;
+        currentStreak = 1;
+      }
+    }
+
+    return longestStreak > currentStreak ? longestStreak : currentStreak;
   }
 }

@@ -11,6 +11,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final TaskRepository taskRepo;
   final TaskNotificationHelper notificationHelper;
 
+  // Store current data for composite states
+  List<TaskModel> _currentTasks = [];
+  List<double> _currentWeeklyStats = List.filled(7, 0);
+  int _currentStreak = 0;
+
   TaskBloc(this.taskRepo, this.notificationHelper) : super(TaskInitial()) {
     on<LoadTasks>(_onLoadTasks);
     on<AddTask>(_onAddTask);
@@ -19,10 +24,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<ToggleTaskCompletion>(_onToggleTaskCompletion);
     on<LoadWeeklyStats>(_onLoadWeeklyStats);
     on<LoadStreak>(_onLoadStreak);
+    on<RefreshAllData>(_onRefreshAllData);
 
-    add(LoadTasks());
-    add(LoadWeeklyStats());
-    add(LoadStreak());
+    // Load initial data
+    add(RefreshAllData());
   }
 
   Future<void> _onLoadTasks(LoadTasks event, Emitter<TaskState> emit) async {
@@ -30,7 +35,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
     try {
       final tasks = await taskRepo.getAllTasks();
-      emit(TaskLoaded(tasks: tasks));
+      _currentTasks = tasks;
+      emit(_buildCompositeState());
     } catch (e) {
       emit(TaskError('Failed to load tasks: $e'));
     }
@@ -43,10 +49,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final taskId = await taskRepo.insertTask(event.task);
       await notificationHelper.scheduleTaskNotifications(event.task);
 
-      final tasks = await taskRepo.getAllTasks();
+      // Refresh all data after adding task
+      await _refreshAllData();
+
       emit(
         TaskSuccess(
-          tasks: tasks,
+          tasks: _currentTasks,
+          weeklyStats: _currentWeeklyStats,
+          streakDays: _currentStreak,
           message: 'Task added successfully',
           taskId: taskId,
         ),
@@ -65,10 +75,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final taskId = await taskRepo.updateTask(event.task);
       await notificationHelper.scheduleTaskNotifications(event.task);
 
-      final tasks = await taskRepo.getAllTasks();
+      // Refresh all data after updating task
+      await _refreshAllData();
+
       emit(
         TaskSuccess(
-          tasks: tasks,
+          tasks: _currentTasks,
+          weeklyStats: _currentWeeklyStats,
+          streakDays: _currentStreak,
           message: 'Task updated successfully',
           taskId: taskId,
         ),
@@ -88,10 +102,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
       await taskRepo.deleteTask(event.taskId, event.deleteAllRepeatTasks);
 
-      final tasks = await taskRepo.getAllTasks();
+      // Refresh all data after deleting task
+      await _refreshAllData();
+
       emit(
         TaskSuccess(
-          tasks: tasks,
+          tasks: _currentTasks,
+          weeklyStats: _currentWeeklyStats,
+          streakDays: _currentStreak,
           message:
               'Task${event.deleteAllRepeatTasks ? 's' : ''} deleted successfully',
         ),
@@ -127,10 +145,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         }
       }
 
-      final tasks = await taskRepo.getAllTasks();
+      // Refresh all data after toggling completion
+      await _refreshAllData();
+
       emit(
         TaskSuccess(
-          tasks: tasks,
+          tasks: _currentTasks,
+          weeklyStats: _currentWeeklyStats,
+          streakDays: _currentStreak,
           message: 'Task marked as ${newStatus ? 'completed' : 'pending'}',
           taskId: event.taskId,
         ),
@@ -146,7 +168,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   ) async {
     try {
       final weeklyStats = await taskRepo.getCurrentWeekCompletionStats();
-      emit(WeeklyStatsLoaded(weeklyStats));
+      _currentWeeklyStats = weeklyStats;
+      emit(_buildCompositeState());
     } catch (e) {
       emit(TaskError('Failed to load weekly stats: $e'));
     }
@@ -155,9 +178,45 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   Future<void> _onLoadStreak(LoadStreak event, Emitter<TaskState> emit) async {
     try {
       final streak = await taskRepo.getCurrentStreak();
-      emit(StreakLoaded(streak));
+      _currentStreak = streak;
+      emit(_buildCompositeState());
     } catch (e) {
       emit(TaskError('Failed to load streak: $e'));
     }
+  }
+
+  Future<void> _onRefreshAllData(
+    RefreshAllData event,
+    Emitter<TaskState> emit,
+  ) async {
+    emit(TaskLoading());
+
+    try {
+      await _refreshAllData();
+      emit(_buildCompositeState());
+    } catch (e) {
+      emit(TaskError('Failed to refresh data: $e'));
+    }
+  }
+
+  Future<void> _refreshAllData() async {
+    // Load all data concurrently for better performance
+    final futures = await Future.wait([
+      taskRepo.getAllTasks(),
+      taskRepo.getCurrentWeekCompletionStats(),
+      taskRepo.getCurrentStreak(),
+    ]);
+
+    _currentTasks = futures[0] as List<TaskModel>;
+    _currentWeeklyStats = futures[1] as List<double>;
+    _currentStreak = futures[2] as int;
+  }
+
+  TaskState _buildCompositeState() {
+    return TaskDataLoaded(
+      tasks: _currentTasks,
+      weeklyStats: _currentWeeklyStats,
+      streakDays: _currentStreak,
+    );
   }
 }
