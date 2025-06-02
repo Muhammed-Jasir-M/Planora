@@ -120,101 +120,126 @@ class _HomePageState extends State<HomePage> {
                 /// Category Row
                 BlocBuilder<CategoryBloc, CategoryState>(
                   builder: (context, state) {
+                    // Handle loading state
                     if (state is CategoryLoading) {
                       return const SizedBox(
-                        height: 50,
+                        height: 100,
                         child: Center(child: CircularProgressIndicator()),
                       );
-                    } else if (state is CategoryLoaded ||
-                        state is CategorySuccess) {
-                      final categories =
-                          state is CategoryLoaded
-                              ? state.categories
-                              : (state as CategorySuccess).categories;
+                    }
 
-                      if (categories.isEmpty) {
-                        return const SizedBox(
-                          height: 50,
-                          child: Center(
-                            child: Text('No categories availablel'),
+                    // Handle error state
+                    if (state is CategoryError) {
+                      return SizedBox(
+                        height: 100,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.error, color: Colors.red),
+                              SizedBox(height: 8),
+                              Text(state.message),
+                            ],
                           ),
-                        );
-                      }
+                        ),
+                      );
+                    }
 
-                      return BlocBuilder<TaskBloc, TaskState>(
-                        builder: (context, taskState) {
-                          if (taskState is TaskLoaded ||
-                              taskState is TaskSuccess) {
-                            final tasks =
-                                taskState is TaskLoaded
-                                    ? taskState.tasks
-                                    : (taskState as TaskSuccess).tasks;
+                    // Get categories from either CategoryLoaded or CategorySuccess state
+                    List<dynamic> categories = [];
+                    if (state is CategoryLoaded) {
+                      categories = state.categories;
+                    } else if (state is CategorySuccess) {
+                      categories = state.categories;
+                    }
 
-                            return SizedBox(
-                              height: 100,
-                              child: ListView.builder(
-                                shrinkWrap: true,
-                                physics: const ClampingScrollPhysics(),
-                                scrollDirection: Axis.horizontal,
-                                itemCount: categories.length,
-                                itemBuilder: (context, index) {
-                                  final category = categories[index];
+                    // Handle empty categories
+                    if (categories.isEmpty) {
+                      return SizedBox(
+                        height: 100,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.category_outlined,
+                                size: 32,
+                                color: Colors.grey,
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'No categories available',
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
 
-                                  final categoryTasks =
-                                      tasks
-                                          .where(
-                                            (task) =>
-                                                task.categoryId == category.id,
-                                          )
-                                          .toList();
+                    // Build category list with task counts
+                    return BlocBuilder<TaskBloc, TaskState>(
+                      builder: (context, taskState) {
+                        // Get tasks from either TaskLoaded or TaskSuccess state
+                        List<dynamic> tasks = [];
+                        if (taskState is TaskDataLoaded) {
+                          tasks = taskState.tasks;
+                        } else if (taskState is TaskSuccess) {
+                          tasks = taskState.tasks;
+                        }
 
-                                  final totalTasks = categoryTasks.length;
+                        return SizedBox(
+                          height: 100,
+                          child: ListView.builder(
+                            shrinkWrap: true,
+                            physics: const ClampingScrollPhysics(),
+                            scrollDirection: Axis.horizontal,
+                            itemCount: categories.length,
+                            itemBuilder: (context, index) {
+                              final category = categories[index];
 
-                                  final completedTasks =
-                                      categoryTasks
-                                          .where((task) => task.isCompleted)
-                                          .length;
+                              final categoryTasks =
+                                  tasks
+                                      .where(
+                                        (task) =>
+                                            task.categoryId == category.id,
+                                      )
+                                      .toList();
 
-                                  final double progress =
-                                      totalTasks == 0
-                                          ? 0
-                                          : completedTasks / totalTasks;
+                              final totalTasks = categoryTasks.length;
 
-                                  return DCategoryContainer(
-                                    category: category,
-                                    taskCount: totalTasks,
-                                    completedTasks: completedTasks,
-                                    progress: progress,
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder:
-                                              (_) => CategoryDetailScreen(
-                                                category: category,
-                                              ),
-                                        ),
-                                      );
-                                    },
+                              final completedTasks =
+                                  categoryTasks
+                                      .where((task) => task.isCompleted)
+                                      .length;
+
+                              final double progress =
+                                  totalTasks == 0
+                                      ? 0
+                                      : completedTasks / totalTasks;
+
+                              return DCategoryContainer(
+                                category: category,
+                                taskCount: totalTasks,
+                                completedTasks: completedTasks,
+                                progress: progress,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (_) => CategoryDetailScreen(
+                                            category: category,
+                                          ),
+                                    ),
                                   );
                                 },
-                              ),
-                            );
-                          }
-
-                          return SizedBox(
-                            height: 50,
-                            child: const Center(
-                              child: CircularProgressIndicator(),
-                            ),
-                          );
-                        },
-                      );
-                    } else if (state is CategoryError) {
-                      return Center(child: Text(state.message));
-                    } else {
-                      return const Center(child: Text('No categories found'));
-                    }
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    );
                   },
                 ),
 
@@ -227,7 +252,6 @@ class _HomePageState extends State<HomePage> {
                       "Tasks",
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
-
                     Row(
                       children: [
                         PopupMenuButton<SortOption>(
@@ -282,7 +306,8 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: DSizes.sm),
 
                 /// Task List
-                Expanded(
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.5,
                   child: DTaskList(
                     selectedDate: _selectedDate,
                     currentFilter: currentFilter,

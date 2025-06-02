@@ -3,7 +3,6 @@ import 'package:dedo/repositories/task_repository.dart';
 import 'package:dedo/services/notification_helper.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 part 'task_event.dart';
 part 'task_state.dart';
 

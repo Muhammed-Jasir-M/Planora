@@ -14,8 +14,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<AddCategory>(_onAddCategory);
     on<UpdateCategory>(_onUpdateCategory);
     on<DeleteCategory>(_onDeleteCategory);
-
-    add(LoadCategories());
   }
 
   Future<void> _onLoadCategories(
@@ -25,6 +23,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     emit(CategoryLoading());
     try {
       final categories = await categoryRepo.getAllCategories();
+      print("Loaded categories: ${categories.length}");
       emit(CategoryLoaded(categories));
     } catch (e) {
       emit(CategoryError(e.toString()));

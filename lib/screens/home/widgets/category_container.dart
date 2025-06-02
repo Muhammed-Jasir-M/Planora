@@ -49,14 +49,14 @@ class DCategoryContainer extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
 
-            const SizedBox(height: DSizes.sm),
+            const SizedBox(height: DSizes.xs),
 
             Text(
               '$taskCount Tasks',
               style: const TextStyle(fontSize: 12, color: Colors.black87),
             ),
 
-            const SizedBox(height: DSizes.sm),
+            const SizedBox(height: DSizes.xs),
 
             // Progress bar with status text
             Column(

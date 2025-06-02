@@ -1,5 +1,6 @@
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/bloc/theme/theme_bloc.dart';
+import 'package:dedo/models/task_model.dart';
 import 'package:dedo/screens/profile/widgets/stat_card.dart';
 import 'package:dedo/screens/profile/widgets/todo_trend_chart.dart';
 import 'package:dedo/utils/constants/sizes.dart';
@@ -8,6 +9,7 @@ import 'package:dedo/widgets/container.dart';
 import 'package:dedo/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -149,7 +151,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: DSizes.md),
 
           // Trend Chart
-          _buildTrendChartSection(weeklyStats),
+          BlocBuilder<TaskBloc, TaskState>(
+            builder: (context, state) {
+              if (state is TaskDataLoaded) {
+                final tasks = state.tasks;
+                final weeklyStats = getWeeklyStats(tasks);
+
+                return _buildTrendChartSection(weeklyStats);
+              } else {
+                return const SizedBox.shrink(); // Or a loading/error widget
+              }
+            },
+          ),
 
           const SizedBox(height: DSizes.md),
 
@@ -259,6 +272,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return 'Legendary! 🏆';
   }
 
+  List<double> getWeeklyStats(List<TaskModel> tasks) {
+    final today = DateTime.now();
+    List<double> stats = List.filled(7, 0); // One for each day (Mon-Sun)
+
+    for (var task in tasks) {
+      DateTime taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+      int dayDiff = today.difference(taskDate).inDays;
+
+      if (dayDiff >= 0 && dayDiff < 7) {
+        int index = 6 - dayDiff; // Most recent day is last
+        stats[index]++;
+      }
+    }
+
+    return stats;
+  }
+
   Widget _buildTrendChartSection(List<double> weeklyStats) {
     final totalWeeklyTasks = weeklyStats.fold(0.0, (sum, count) => sum + count);
     final averageDaily = totalWeeklyTasks / 7;
@@ -271,7 +301,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Weekly Completion Trend",
+                "Progress at a Glance",
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),

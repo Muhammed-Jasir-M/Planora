@@ -27,7 +27,7 @@ class CategoryDetailScreen extends StatelessWidget {
         builder: (context, state) {
           if (state is TaskLoading) {
             return const Center(child: CircularProgressIndicator());
-          } else if (state is TaskLoaded) {
+          } else if (state is TaskDataLoaded) {
             final tasks = state.tasks;
 
             final filteredTasks =
