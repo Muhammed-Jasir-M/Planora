@@ -1,104 +1,129 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/models/task_model.dart';
 import 'package:dedo/screens/task_form/edit_task.dart';
-import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
-import 'package:dedo/widgets/button.dart';
-import 'package:dedo/widgets/container.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
-Future<dynamic> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
+Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
   return showModalBottomSheet(
     context: context,
-    builder: (BuildContext context) {
-      return DContainer(
-        padding: const EdgeInsets.all(DSizes.md),
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(DSizes.sm),
-          topRight: Radius.circular(DSizes.sm),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DButton(
-              onTap: () {
-                context.read<TaskBloc>().add(
-                  ToggleTaskCompletion(task.id!, task.isCompleted),
-                );
-                Navigator.pop(context);
-              },
-              icon: task.isCompleted ? Icons.pending_actions : Icons.check,
-              btnTitle:
-                  task.isCompleted ? "Mark as Pending" : "Mark as Completed",
-              width: double.infinity,
-              height: 55,
-              btnColor: Colors.blue,
-            ),
-
-            SizedBox(height: DSizes.spaceBtwSections),
-
-            DButton(
-              onTap: () {
-                DHelperFunctions.navigateToScreen(
-                  context,
-                  EditTaskScreen(task: task),
-                );
-              },
-              icon: Icons.edit,
-              btnTitle: "Edit Task",
-              width: double.infinity,
-              height: 55,
-              btnColor: Colors.green,
-            ),
-
-            SizedBox(height: DSizes.spaceBtwSections),
-
-            DButton(
-              onTap: () {
-                context.read<TaskBloc>().add(DeleteTask(taskId: task.id!));
-                Navigator.pop(context);
-              },
-              icon: Icons.delete,
-              btnTitle: "Delete ${task.repeat != 'None' ? 'this' : ''} Task",
-              width: double.infinity,
-              height: 55,
-              btnColor: Colors.red,
-            ),
-
-            SizedBox(height: DSizes.spaceBtwSections),
-
-            if (task.repeat != 'None')
-              DButton(
-                onTap: () {
-                  context.read<TaskBloc>().add(
-                    DeleteTask(taskId: task.id!, deleteAllRepeatTasks: true),
-                  );
-                  Navigator.pop(context);
-                },
-                icon: Icons.delete_sweep,
-                btnTitle: "Delete All Repeating Task",
-                width: double.infinity,
-                height: 55,
-                btnColor: Colors.red,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withOpacity(0.1),
+    isScrollControlled: true,
+    builder: (_) {
+      return ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 15.0, sigmaY: 15.0),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(25),
               ),
-
-            if (task.repeat != 'None')
-              SizedBox(height: DSizes.spaceBtwSections),
-
-            DButton(
-              icon: Icons.close,
-              onTap: () => Navigator.pop(context),
-              btnTitle: "Close",
-              width: double.infinity,
-              height: 55,
-              btnColor: Colors.white,
-              textColor: Colors.black,
-              showBorder: true,
+              border: Border.all(color: Colors.white.withOpacity(0.3)),
             ),
-          ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _glassButton(
+                  context,
+                  icon: task.isCompleted ? Icons.pending_actions : Icons.check,
+                  text:
+                      task.isCompleted
+                          ? 'Mark as Pending'
+                          : 'Mark as Completed',
+                  onTap: () {
+                    context.read<TaskBloc>().add(
+                      ToggleTaskCompletion(task.id!, task.isCompleted),
+                    );
+                    Navigator.pop(context);
+                  },
+                ),
+                _glassButton(
+                  context,
+                  icon: Icons.edit,
+                  text: 'Edit Task',
+                  onTap: () {
+                    DHelperFunctions.navigateToScreen(
+                      context,
+                      EditTaskScreen(task: task),
+                    );
+                  },
+                ),
+                _glassButton(
+                  context,
+                  icon: Icons.delete,
+                  text: "Delete ${task.repeat != 'None' ? 'this' : ''} Task",
+                  textColor: Colors.red,
+                  iconColor: Colors.red,
+                  onTap: () {
+                    context.read<TaskBloc>().add(DeleteTask(taskId: task.id!));
+                    Navigator.pop(context);
+                  },
+                ),
+                if (task.repeat != 'None')
+                  _glassButton(
+                    context,
+                    icon: Icons.delete_sweep,
+                    text: 'Delete All Repeating Task',
+                    textColor: Colors.red,
+                    iconColor: Colors.red,
+                    onTap: () {
+                      context.read<TaskBloc>().add(
+                        DeleteTask(
+                          taskId: task.id!,
+                          deleteAllRepeatTasks: true,
+                        ),
+                      );
+                      Navigator.pop(context);
+                    },
+                  ),
+                const SizedBox(height: 4),
+                _glassButton(
+                  context,
+                  icon: Icons.close,
+                  text: 'Close',
+                  onTap: () => Navigator.pop(context),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     },
+  );
+}
+
+Widget _glassButton(
+  BuildContext context, {
+  required IconData icon,
+  required String text,
+  required VoidCallback onTap,
+  Color textColor = Colors.black,
+  Color iconColor = Colors.black,
+}) {
+  return InkWell(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 20),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: iconColor),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(text, style: TextStyle(fontSize: 16, color: textColor)),
+          ),
+        ],
+      ),
+    ),
   );
 }

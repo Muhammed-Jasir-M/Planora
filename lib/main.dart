@@ -7,6 +7,7 @@ import 'package:dedo/repositories/category_repository.dart';
 import 'package:dedo/repositories/task_repository.dart';
 import 'package:dedo/services/notification_helper.dart';
 import 'package:dedo/services/notification_service.dart';
+import 'package:dedo/services/permission_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
@@ -23,6 +24,7 @@ void main() async {
 
   final notificationService = NotificationService();
   await notificationService.init();
+  await AppPermissions.requestNotificationPermissions();
 
   final taskNotificationHelper = TaskNotificationHelper(notificationService);
 
