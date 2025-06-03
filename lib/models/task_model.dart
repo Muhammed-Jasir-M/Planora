@@ -31,6 +31,40 @@ class TaskModel {
     this.updatedAt,
   });
 
+  TaskModel copyWith({
+    int? id,
+    String? title,
+    String? note,
+    String? date,
+    String? startTime,
+    String? endTime,
+    int? color,
+    int? remind,
+    String? repeat,
+    bool? isCompleted,
+    String? categoryId,
+    String? completedAt,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return TaskModel(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      date: date ?? this.date,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      color: color ?? this.color,
+      remind: remind ?? this.remind,
+      repeat: repeat ?? this.repeat,
+      isCompleted: isCompleted ?? this.isCompleted,
+      categoryId: categoryId ?? this.categoryId,
+      completedAt: completedAt ?? this.completedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

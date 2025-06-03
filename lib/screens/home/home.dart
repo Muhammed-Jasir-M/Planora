@@ -7,6 +7,7 @@ import 'package:dedo/screens/home/widgets/category_container.dart';
 import 'package:dedo/screens/home/widgets/date_timeline.dart';
 import 'package:dedo/screens/home/widgets/home_appbar.dart';
 import 'package:dedo/screens/home/widgets/task_list.dart';
+import 'package:dedo/services/notification_service.dart';
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/enum.dart';
 import 'package:dedo/utils/constants/sizes.dart';
@@ -299,6 +300,22 @@ class _HomePageState extends State<HomePage> {
                       _buildFilterChip("Pending", TaskFilter.pending),
                       const SizedBox(width: DSizes.xs),
                       _buildFilterChip("Completed", TaskFilter.completed),
+                      ElevatedButton(
+                        onPressed: () async {
+                          await NotificationService().scheduleNotification(
+                            id: 9999,
+                            title: 'Test Notification',
+                            body: 'This is a test notification',
+                            scheduledTime: DateTime.now().add(
+                              Duration(seconds: 10),
+                            ),
+                          );
+                          print(
+                            'Test notification scheduled for 10 seconds from now',
+                          );
+                        },
+                        child: Text('Test Notification'),
+                      ),
                     ],
                   ),
                 ),

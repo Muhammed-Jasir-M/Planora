@@ -1,6 +1,5 @@
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/bloc/theme/theme_bloc.dart';
-import 'package:dedo/models/task_model.dart';
 import 'package:dedo/screens/profile/widgets/stat_card.dart';
 import 'package:dedo/screens/profile/widgets/todo_trend_chart.dart';
 import 'package:dedo/utils/constants/sizes.dart';
@@ -9,7 +8,6 @@ import 'package:dedo/widgets/container.dart';
 import 'package:dedo/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -19,7 +17,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // Settings states
   bool _notificationsEnabled = true;
   bool _darkModeEnabled = false;
 
@@ -29,7 +26,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _loadProfileData();
   }
 
-  /// Dispatches events to load tasks, weekly stats and streak info.
   void _loadProfileData() {
     final taskBloc = context.read<TaskBloc>();
     taskBloc.add(LoadTasks());
@@ -49,7 +45,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Builds the app bar with a refresh button.
   PreferredSizeWidget _buildAppBar() {
     return DAppBar(
       title: Text("Profile", style: Theme.of(context).textTheme.headlineMedium),
@@ -63,9 +58,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Main content builder depending on TaskState.
   Widget _buildProfileContent(BuildContext context, TaskState state) {
-    // Default values
     int completedTasks = 0;
     int pendingTasks = 0;
     int totalTasks = 0;
@@ -74,30 +67,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool isLoading = false;
     String? errorMessage;
 
-    // Handle loading and error states
     if (state is TaskLoading) {
       isLoading = true;
     } else if (state is TaskError) {
       errorMessage = state.message;
-    }
+    } else if (state is TaskDataLoaded) {
+      final tasks = state.tasks;
+      final stats = state.weeklyStats;
+      final streak = state.streakDays;
 
-    // Extract tasks for completed and pending counts
-    if (state is TaskLoaded || state is TaskSuccess) {
-      final tasks =
-          state is TaskLoaded ? state.tasks : (state as TaskSuccess).tasks;
       completedTasks = tasks.where((task) => task.isCompleted).length;
       pendingTasks = tasks.where((task) => !task.isCompleted).length;
       totalTasks = tasks.length;
-    }
-
-    // Extract streak days
-    if (state is StreakLoaded) {
-      streakDays = state.streakDays;
-    }
-
-    // Extract weekly stats data
-    if (state is WeeklyStatsLoaded) {
-      weeklyStats = state.weeklyStats;
+      weeklyStats = stats;
+      streakDays = streak;
     }
 
     return RefreshIndicator(
@@ -131,18 +114,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           const SizedBox(height: DSizes.md),
 
-          // Show trend chart only when task data is loaded
-          BlocBuilder<TaskBloc, TaskState>(
-            builder: (context, state) {
-              if (state is TaskDataLoaded) {
-                final tasks = state.tasks;
-                final weeklyStats = getWeeklyCompletedStats(tasks);
-                return _buildTrendChartSection(weeklyStats);
-              } else {
-                return const SizedBox.shrink();
-              }
-            },
-          ),
+          if (state is TaskDataLoaded)
+            _buildTrendChartSection(state.weeklyStats),
 
           const SizedBox(height: DSizes.md),
 
@@ -158,7 +131,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Profile header with avatar and name.
   Widget _buildProfileHeader() {
     return Column(
       children: [
@@ -196,7 +168,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Error message UI
   Widget _buildErrorMessage(String errorMessage) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: DSizes.sm),
@@ -221,7 +192,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Cards showing completed, pending tasks and streak
   Widget _buildStatisticsSection(
     int completed,
     int pending,
@@ -269,7 +239,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Returns a friendly streak message based on streak length.
   String _getStreakMessage(int streak) {
     if (streak == 0) return 'Start today!';
     if (streak == 1) return 'Great start!';
@@ -278,27 +247,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return 'Legendary! 🏆';
   }
 
-  /// Calculates weekly stats from the list of tasks.
-  /// Returns a list with counts per day for the last 7 days.
-  List<double> getWeeklyCompletedStats(List<TaskModel> tasks) {
-    final today = DateTime.now();
-    List<double> stats = List.filled(7, 0); // Monday to Sunday
-
-    for (var task in tasks) {
-      if (!task.isCompleted) continue; // count only completed
-
-      DateTime taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
-      int dayDiff = today.difference(taskDate).inDays;
-
-      if (dayDiff >= 0 && dayDiff < 7) {
-        int index = 6 - dayDiff; // Recent days on the right
-        stats[index]++;
-      }
-    }
-    return stats;
-  }
-
-  /// Trend chart section showing weekly task trends.
   Widget _buildTrendChartSection(List<double> weeklyStats) {
     final totalWeeklyTasks = weeklyStats.fold(0.0, (sum, count) => sum + count);
     final averageDaily = totalWeeklyTasks / 7;
@@ -307,7 +255,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header row with title and total tasks count
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -346,7 +293,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Detailed analytics including completion rate and best day.
   Widget _buildDetailedAnalytics(
     int completed,
     int total,
@@ -409,7 +355,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Helper widget for each analytic item with icon, value, and title.
   Widget _buildAnalyticItem(
     String title,
     String value,
@@ -444,7 +389,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Settings section with toggles for notifications and dark mode.
   Widget _buildSettingsSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -466,7 +410,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           initialValue: _notificationsEnabled,
           onChanged: (value) {
             setState(() => _notificationsEnabled = value);
-            // Optionally save the preference here
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(
@@ -484,7 +427,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           initialValue: _darkModeEnabled,
           onChanged: (value) {
             setState(() => _darkModeEnabled = value);
-            // Notify ThemeBloc to change app theme
             context.read<ThemeBloc>().add(ThemeChangedEvent(value));
           },
         ),

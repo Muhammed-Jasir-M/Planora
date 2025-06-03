@@ -10,14 +10,13 @@ class TaskNotificationHelper {
   // Schedule all relevant notifications for a task
   Future<void> scheduleTaskNotifications(TaskModel task) async {
     try {
-      // Parse task times
       final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
       final startTime = _parseTime(task.startTime, taskDate);
       final endTime = _parseTime(task.endTime, taskDate);
 
-      // Schedule reminder (if in future)
       if (task.remind > 0) {
         final reminderTime = startTime.subtract(Duration(minutes: task.remind));
+        print('Scheduling reminder at $reminderTime'); // <-- Add here
         if (reminderTime.isAfter(DateTime.now())) {
           await _notificationService.scheduleNotification(
             id: _generateId(task.id!, 'reminder'),
@@ -28,7 +27,7 @@ class TaskNotificationHelper {
         }
       }
 
-      // Schedule start notification
+      print('Scheduling start notification at $startTime'); // <-- Add here
       if (startTime.isAfter(DateTime.now())) {
         await _notificationService.scheduleNotification(
           id: _generateId(task.id!, 'start'),
@@ -38,7 +37,7 @@ class TaskNotificationHelper {
         );
       }
 
-      // Schedule end notification (if end time is after start)
+      print('Scheduling end notification at $endTime'); // <-- Add here
       if (endTime.isAfter(startTime) && endTime.isAfter(DateTime.now())) {
         await _notificationService.scheduleNotification(
           id: _generateId(task.id!, 'end'),
@@ -48,13 +47,21 @@ class TaskNotificationHelper {
         );
       }
 
-      // Handle repeating tasks
       if (task.repeat != 'None') {
         await _scheduleRepeatingTask(task, startTime);
       }
     } catch (e) {
       print('Error scheduling notifications: $e');
     }
+    print('Scheduling notifications for task: ${task.title}');
+    print(
+      'Task date: ${task.date}, startTime: ${task.startTime}, endTime: ${task.endTime}',
+    );
+    final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+    final startTime = _parseTime(task.startTime, taskDate);
+    print('Parsed startTime: $startTime');
+    final endTime = _parseTime(task.endTime, taskDate);
+    print('Parsed endTime: $endTime');
   }
 
   // Cancel all notifications for a task

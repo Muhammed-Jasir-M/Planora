@@ -38,7 +38,9 @@ class NotificationService {
   Future<void> _setupTimeZone() async {
     tz_data.initializeTimeZones();
     final timeZone = await FlutterTimezone.getLocalTimezone();
+    print('Local timezone detected: $timeZone'); // <-- Add this line
     tz.setLocalLocation(tz.getLocation(timeZone));
+    print('Timezone set to: ${tz.local.name}'); // <-- Add this line
   }
 
   NotificationDetails _notificationDetails() {

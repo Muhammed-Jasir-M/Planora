@@ -46,7 +46,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
     try {
       final taskId = await taskRepo.insertTask(event.task);
-      await notificationHelper.scheduleTaskNotifications(event.task);
+      final taskWithId = event.task.copyWith(id: taskId);
+      await notificationHelper.scheduleTaskNotifications(taskWithId);
 
       // Refresh all data after adding task
       await _refreshAllData();
