@@ -300,22 +300,6 @@ class _HomePageState extends State<HomePage> {
                       _buildFilterChip("Pending", TaskFilter.pending),
                       const SizedBox(width: DSizes.xs),
                       _buildFilterChip("Completed", TaskFilter.completed),
-                      ElevatedButton(
-                        onPressed: () async {
-                          await NotificationService().scheduleNotification(
-                            id: 9999,
-                            title: 'Test Notification',
-                            body: 'This is a test notification',
-                            scheduledTime: DateTime.now().add(
-                              Duration(seconds: 10),
-                            ),
-                          );
-                          print(
-                            'Test notification scheduled for 10 seconds from now',
-                          );
-                        },
-                        child: Text('Test Notification'),
-                      ),
                     ],
                   ),
                 ),
