@@ -27,15 +27,14 @@ class DContainer extends StatelessWidget {
     this.width,
     this.boxShadow,
     this.shape,
-  }) : assert(
-         shape != BoxShape.circle || borderRadius == null,
-         'Cannot provide both circle shape and borderRadius',
-       );
+  });
 
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
+
     final effectiveShape = shape ?? BoxShape.rectangle;
+
     final effectiveBorderRadius =
         effectiveShape == BoxShape.circle
             ? null
@@ -53,7 +52,6 @@ class DContainer extends StatelessWidget {
             border ??
             Border.all(
               color: isDark ? DColors.dark : DColors.lightGrey,
-              // Adjust border width for circular shape if needed
               width: effectiveShape == BoxShape.circle ? 1.5 : 1.0,
             ),
         boxShadow: boxShadow,

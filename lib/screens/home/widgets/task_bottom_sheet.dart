@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:dedo/widgets/container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dedo/bloc/task/task_bloc.dart';
@@ -21,7 +22,7 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
             child: Container(
               height: MediaQuery.of(context).size.height,
               width: double.infinity,
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.grey.withValues(alpha: 0.5),
             ),
           ),
 
@@ -32,20 +33,18 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(25),
               ),
-              child: Container(
+              child: DContainer(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(25),
-                  ),
-                  border: Border.all(color: Colors.white.withOpacity(0.3)),
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(25),
                 ),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _glassButton(
-                      context,
+                      context: context,
                       icon:
                           task.isCompleted
                               ? Icons.pending_actions
@@ -61,8 +60,9 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                         Navigator.pop(context);
                       },
                     ),
+
                     _glassButton(
-                      context,
+                      context: context,
                       icon: Icons.edit,
                       text: 'Edit Task',
                       onTap: () {
@@ -72,8 +72,9 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                         );
                       },
                     ),
+
                     _glassButton(
-                      context,
+                      context: context,
                       icon: Icons.delete,
                       text:
                           "Delete ${task.repeat != 'None' ? 'this' : ''} Task",
@@ -86,9 +87,10 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                         Navigator.pop(context);
                       },
                     ),
+
                     if (task.repeat != 'None')
                       _glassButton(
-                        context,
+                        context: context,
                         icon: Icons.delete_sweep,
                         text: 'Delete All Repeating Task',
                         textColor: Colors.red,
@@ -103,9 +105,11 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                           Navigator.pop(context);
                         },
                       ),
+
                     const SizedBox(height: 4),
+
                     _glassButton(
-                      context,
+                      context: context,
                       icon: Icons.close,
                       text: 'Close',
                       onTap: () => Navigator.pop(context),
@@ -121,21 +125,24 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
   );
 }
 
-Widget _glassButton(
-  BuildContext context, {
+Widget _glassButton({
+  required BuildContext context,
   required IconData icon,
   required String text,
   required VoidCallback onTap,
   Color textColor = Colors.black,
   Color iconColor = Colors.black,
+  EdgeInsetsGeometry? padding,
+  margin,
 }) {
   return InkWell(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 20),
+      padding:
+          padding ?? const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+      margin: margin ?? const EdgeInsets.symmetric(vertical: 4, horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
+        color: Colors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(

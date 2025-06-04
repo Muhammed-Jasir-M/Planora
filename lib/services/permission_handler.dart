@@ -22,4 +22,8 @@ class AppPermissions {
       ],
     ].request();
   }
+
+  static Future<void> openAppSettings() async {
+    await openAppSettings();
+  }
 }

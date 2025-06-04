@@ -15,7 +15,7 @@ class DProfileHeader extends StatelessWidget {
           children: [
             const CircleAvatar(
               radius: 50,
-              backgroundImage: AssetImage("assets/images/dp.png"),
+              backgroundImage: AssetImage("assets/images/dp1.png"),
             ),
           ],
         ),

@@ -4,6 +4,7 @@ import 'package:dedo/screens/profile/widgets/analytics.dart';
 import 'package:dedo/screens/profile/widgets/profile_header.dart';
 import 'package:dedo/screens/profile/widgets/statistics_section.dart';
 import 'package:dedo/screens/profile/widgets/trend_chart_section.dart';
+import 'package:dedo/services/permission_handler.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/toggle_list_tile.dart';
@@ -19,12 +20,21 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   bool _notificationsEnabled = true;
-  bool _darkModeEnabled = false;
+  late bool _darkModeEnabled;
 
   @override
   void initState() {
     super.initState();
     _loadProfileData();
+    _loadNotificationStatus();
+
+    final themeMode = context.read<ThemeBloc>().state;
+    _darkModeEnabled = themeMode == ThemeMode.dark;
+  }
+
+  Future<void> _loadNotificationStatus() async {
+    final enabled = await AppPermissions.checkNotificationPermissions();
+    setState(() => _notificationsEnabled = enabled);
   }
 
   void _loadProfileData() {
@@ -185,7 +195,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         DToggleListTile(
           title: "Dark Mode",
-          iconEnabled: Icons.nightlight_round,
+          iconEnabled: Icons.wb_sunny,
           iconDisabled: Icons.nightlight_outlined,
           initialValue: _darkModeEnabled,
           onChanged: (value) {
