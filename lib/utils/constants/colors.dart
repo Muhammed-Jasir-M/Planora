@@ -4,7 +4,7 @@ class DColors {
   DColors._();
 
   // App Theme Colors
-  static const Color primary = Color.fromARGB(255, 136, 136, 136);
+  static const Color primary = Color.fromARGB(255, 0, 242, 255);
   static const Color secondary = Color(0xFFFFE24B);
   static const Color accent = Color(0xFFB0C7FF);
 
