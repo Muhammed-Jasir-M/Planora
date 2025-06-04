@@ -27,52 +27,101 @@ class CategoryDetailScreen extends StatelessWidget {
         builder: (context, state) {
           if (state is TaskLoading) {
             return const Center(child: CircularProgressIndicator());
-          } else if (state is TaskDataLoaded) {
-            final tasks = state.tasks;
+          }
 
-            final filteredTasks =
-                tasks.where((task) => task.categoryId == category.id).toList();
+          // Handle error state
+          if (state is TaskError) {
+            return SizedBox(
+              height: 100,
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error, color: Colors.red),
+                    SizedBox(height: 8),
+                    Text(state.message),
+                  ],
+                ),
+              ),
+            );
+          }
 
-            if (filteredTasks.isEmpty) {
-              return const Center(child: Text("No tasks in this category"));
-            }
+          List<dynamic> tasks = [];
+          if (state is TaskDataLoaded) {
+            tasks = state.tasks;
+          } else if (state is TaskSuccess) {
+            tasks = state.tasks;
+          }
 
-            return Padding(
-              padding: const EdgeInsets.all(DSizes.md),
-              child: ListView.builder(
-                itemCount: filteredTasks.length,
-                itemBuilder: (context, index) {
-                  final task = filteredTasks[index];
+          // Handle empty categories
+          if (tasks.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.task_alt_outlined, size: 32, color: Colors.grey),
+                  SizedBox(height: DSizes.sm),
+                  Text(
+                    'No tasks available',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ],
+              ),
+            );
+          }
 
-                  return AnimationConfiguration.staggeredList(
-                    position: index,
-                    child: SlideAnimation(
-                      child: FadeInAnimation(
-                        child: GestureDetector(
-                          onTap: () {
-                            taskOptionsBottomSheet(context, task);
-                          },
-                          child: DTaskTile(
-                            title: task.title,
-                            note: task.note,
-                            startTime: task.startTime,
-                            endTime: task.endTime,
-                            date: task.date,
-                            repeat: task.repeat,
-                            remind: task.remind,
-                            color: task.color,
-                            isCompleted: task.isCompleted,
-                          ),
+          final filteredTasks =
+              tasks.where((task) => task.categoryId == category.id).toList();
+
+          if (filteredTasks.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.task_alt_outlined, size: 32, color: Colors.grey),
+                  SizedBox(height: DSizes.sm),
+                  Text(
+                    'No tasks in this category',
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.all(DSizes.md),
+            child: ListView.builder(
+              itemCount: filteredTasks.length,
+              itemBuilder: (context, index) {
+                final task = filteredTasks[index];
+
+                return AnimationConfiguration.staggeredList(
+                  position: index,
+                  child: SlideAnimation(
+                    child: FadeInAnimation(
+                      child: GestureDetector(
+                        onTap: () {
+                          taskOptionsBottomSheet(context, task);
+                        },
+                        child: DTaskTile(
+                          title: task.title,
+                          note: task.note,
+                          startTime: task.startTime,
+                          endTime: task.endTime,
+                          date: task.date,
+                          repeat: task.repeat,
+                          remind: task.remind,
+                          color: task.color,
+                          isCompleted: task.isCompleted,
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-            );
-          } else {
-            return const Center(child: Text('No Tasks found'));
-          }
+                  ),
+                );
+              },
+            ),
+          );
         },
       ),
     );

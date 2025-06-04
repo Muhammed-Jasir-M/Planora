@@ -79,7 +79,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   }
 
   Widget _buildEmptyState() {
-    return Container(
+    return SizedBox(
       height: 200,
       child: Center(
         child: Column(

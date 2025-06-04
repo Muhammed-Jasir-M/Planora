@@ -96,7 +96,8 @@ class _HomePageState extends State<HomePage> {
                   hintText: "Search tasks...",
                   prefixIcon: Icons.search,
                   title: "",
-                  suffixIcon: Icons.clear,
+                  suffixIcon:
+                      _searchController.text.isNotEmpty ? Icons.clear : null,
                   onIconPressed: () {
                     _searchController.clear();
                     setState(() => searchQuery = '');
@@ -179,7 +180,7 @@ class _HomePageState extends State<HomePage> {
                     // Build category list with task counts
                     return BlocBuilder<TaskBloc, TaskState>(
                       builder: (context, taskState) {
-                        // Get tasks from either TaskLoaded or TaskSuccess state
+                        // Get tasks from either TaskDataLoaded or TaskSuccess state
                         List<dynamic> tasks = [];
                         if (taskState is TaskDataLoaded) {
                           tasks = taskState.tasks;

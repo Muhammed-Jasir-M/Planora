@@ -149,59 +149,96 @@ class _CategoryScreenState extends State<CategoryScreen> {
               Expanded(
                 child: BlocBuilder<CategoryBloc, CategoryState>(
                   builder: (context, state) {
+                    // Handle loading state
                     if (state is CategoryLoading) {
-                      return const Center(child: CircularProgressIndicator());
-                    } else if (state is CategoryLoaded ||
-                        state is CategorySuccess) {
-                      final categories =
-                          (state is CategoryLoaded)
-                              ? state.categories
-                              : (state as CategorySuccess).categories;
-
-                      if (categories.isEmpty) {
-                        return const Center(
-                          child: Text('No categories added yet'),
-                        );
-                      }
-
-                      return ListView.builder(
-                        itemCount: categories.length,
-                        itemBuilder: (context, index) {
-                          final category = categories[index];
-                          return CategoryItem(
-                            category: category,
-                            onDelete: () {
-                              final taskState = context.read<TaskBloc>().state;
-
-                              if (taskState is TaskLoaded) {
-                                final hasTasks = taskState.tasks.any(
-                                  (task) => task.categoryId == category.id,
-                                );
-
-                                if (hasTasks) {
-                                  DHelperFunctions.showSnackBar(
-                                    title: "Cannot Delete",
-                                    message: "Category has associated tasks",
-                                    icon: Icons.error,
-                                    context: context,
-                                    bgColor: Colors.red,
-                                  );
-                                  return;
-                                }
-                              }
-
-                              context.read<CategoryBloc>().add(
-                                DeleteCategory(category.id),
-                              );
-                            },
-                          );
-                        },
+                      return const SizedBox(
+                        height: 100,
+                        child: Center(child: CircularProgressIndicator()),
                       );
-                    } else if (state is CategoryError) {
-                      return Center(child: Text(state.message));
-                    } else {
-                      return const Center(child: Text('No categories found'));
                     }
+
+                    // Handle error state
+                    if (state is CategoryError) {
+                      return SizedBox(
+                        height: 100,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.error, color: Colors.red),
+                              SizedBox(height: 8),
+                              Text(state.message),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    // Get categories from either CategoryLoaded or CategorySuccess state
+                    List<dynamic> categories = [];
+                    if (state is CategoryLoaded) {
+                      categories = state.categories;
+                    } else if (state is CategorySuccess) {
+                      categories = state.categories;
+                    }
+
+                    // Handle empty categories
+                    if (categories.isEmpty) {
+                      return SizedBox(
+                        height: 100,
+                        child: Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.category_outlined,
+                                size: 32,
+                                color: Colors.grey,
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'No categories available',
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      itemCount: categories.length,
+                      itemBuilder: (context, index) {
+                        final category = categories[index];
+                        return CategoryItem(
+                          category: category,
+                          onDelete: () {
+                            final taskState = context.read<TaskBloc>().state;
+
+                            if (taskState is TaskDataLoaded) {
+                              final hasTasks = taskState.tasks.any(
+                                (task) => task.categoryId == category.id,
+                              );
+
+                              if (hasTasks) {
+                                DHelperFunctions.showSnackBar(
+                                  title: "Cannot Delete",
+                                  message: "Category has associated tasks",
+                                  icon: Icons.error,
+                                  context: context,
+                                  bgColor: Colors.red,
+                                );
+                                return;
+                              }
+                            }
+
+                            context.read<CategoryBloc>().add(
+                              DeleteCategory(category.id),
+                            );
+                          },
+                        );
+                      },
+                    );
                   },
                 ),
               ),

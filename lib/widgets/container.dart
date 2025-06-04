@@ -13,6 +13,7 @@ class DContainer extends StatelessWidget {
   final double? height;
   final double? width;
   final List<BoxShadow>? boxShadow;
+  final BoxShape? shape;
 
   const DContainer({
     super.key,
@@ -25,6 +26,7 @@ class DContainer extends StatelessWidget {
     this.height,
     this.width,
     this.boxShadow,
+    this.shape,
   });
 
   @override
@@ -43,6 +45,7 @@ class DContainer extends StatelessWidget {
             border ??
             Border.all(color: isDark ? DColors.dark : DColors.lightGrey),
         boxShadow: boxShadow,
+        shape: shape ?? BoxShape.rectangle,
       ),
       child: child,
     );

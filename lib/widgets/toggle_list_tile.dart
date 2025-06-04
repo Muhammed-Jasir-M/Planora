@@ -1,6 +1,7 @@
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
+import 'package:dedo/widgets/container.dart';
 import 'package:flutter/material.dart';
 
 class DToggleListTile extends StatefulWidget {
@@ -52,11 +53,9 @@ class _DToggleListTileState extends State<DToggleListTile> {
             setState(() => _isEnabled = value);
             widget.onChanged(value);
           },
-          secondary: Container(
-            decoration: BoxDecoration(
-              color: _isEnabled ? DColors.primary : Colors.grey,
-              shape: BoxShape.circle,
-            ),
+          secondary: DContainer(
+            backgroundColor: _isEnabled ? DColors.primary : Colors.grey,
+            shape: BoxShape.circle,
             padding: const EdgeInsets.all(DSizes.sm),
             child: Icon(
               _isEnabled ? widget.iconEnabled : widget.iconDisabled,
@@ -64,6 +63,9 @@ class _DToggleListTileState extends State<DToggleListTile> {
             ),
           ),
           activeColor: DColors.primary,
+          activeTrackColor: DColors.primary.withValues(alpha: 0.5),
+          inactiveThumbColor: Colors.grey,
+          inactiveTrackColor: Colors.grey.withValues(alpha: 0.5),
         ),
       ),
     );

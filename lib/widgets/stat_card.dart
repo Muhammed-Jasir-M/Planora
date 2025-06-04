@@ -21,16 +21,14 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DContainer(
-      padding: const EdgeInsets.all(DSizes.md),
+      padding: const EdgeInsets.all(DSizes.sm),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
+          DContainer(
+            padding: const EdgeInsets.all(DSizes.sm),
+            backgroundColor: color.withValues(alpha: 0.1),
+            shape: BoxShape.circle,
             child: Icon(icon, color: color, size: 24),
           ),
 
