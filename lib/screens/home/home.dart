@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:dedo/bloc/category/category_bloc.dart';
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/screens/category/category_detail.dart';
@@ -7,7 +6,6 @@ import 'package:dedo/screens/home/widgets/category_container.dart';
 import 'package:dedo/screens/home/widgets/date_timeline.dart';
 import 'package:dedo/screens/home/widgets/home_appbar.dart';
 import 'package:dedo/screens/home/widgets/task_list.dart';
-import 'package:dedo/services/notification_service.dart';
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/enum.dart';
 import 'package:dedo/utils/constants/sizes.dart';

@@ -1,7 +1,9 @@
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/bloc/theme/theme_bloc.dart';
+import 'package:dedo/screens/username/username.dart';
 import 'package:dedo/screens/profile/widgets/stat_card.dart';
 import 'package:dedo/screens/profile/widgets/todo_trend_chart.dart';
+import 'package:dedo/services/user_services.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/container.dart';
@@ -140,29 +142,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
               radius: 50,
               backgroundImage: AssetImage("assets/images/dp.png"),
             ),
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.green,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                padding: const EdgeInsets.all(4),
-                child: const Icon(
-                  Icons.verified,
-                  color: Colors.white,
-                  size: 16,
-                ),
-              ),
-            ),
           ],
         ),
+
         const SizedBox(height: DSizes.sm),
-        const Text(
-          "John Doe",
+        Text(
+          '${UserService.username}',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        TextButton.icon(
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const UsernameScreen()),
+            );
+          },
+          icon: const Icon(Icons.edit, size: 16),
+          label: const Text('Edit'),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero),
         ),
       ],
     );
