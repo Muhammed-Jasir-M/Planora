@@ -42,6 +42,7 @@ void main() async {
         BlocProvider(create: (context) => CategoryBloc(categoryRepo)),
       ],
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         home: hasUsername ? const MyApp() : const UsernameScreen(),
       ),
     ),
