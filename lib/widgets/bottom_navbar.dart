@@ -21,25 +21,24 @@ class DBottomNavbar extends StatelessWidget {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Container(
           height: 80,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
+            color: Colors.transparent, // 🧊 Keep it truly transparent
             borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: Colors.white.withOpacity(0.3), // Subtle glass border
               width: 1.2,
             ),
           ),
           child: NavigationBar(
             height: 80,
-            backgroundColor: Colors.transparent,
+            backgroundColor: Colors.transparent, // Keep nav bar background transparent too
             elevation: 0,
-            indicatorColor:
-                isDark
-                    ? DColors.primary.withValues(alpha: 0.2)
-                    : DColors.primary.withValues(alpha: 0.3),
+            indicatorColor: isDark
+                ? DColors.primary.withOpacity(0.2)
+                : DColors.primary.withOpacity(0.3),
             selectedIndex: currentIndex,
             onDestinationSelected: onIndexChange,
             destinations: const [
