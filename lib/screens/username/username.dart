@@ -10,20 +10,12 @@ class UsernameScreen extends StatefulWidget {
 }
 
 class _UsernameScreenState extends State<UsernameScreen> {
-  // Controller to get text input from the user
   final TextEditingController _controller = TextEditingController();
-
-  // Key to identify the form and validate inputs
   final _formKey = GlobalKey<FormState>();
 
-  // Function to handle submission of the username
   void _submitName() {
-    // Validate form inputs
     if (_formKey.currentState!.validate()) {
-      // Save the username to UserService after trimming spaces
       UserService.username = _controller.text.trim();
-
-      // Navigate to the main app screen and replace this one
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const MyApp()),
@@ -31,7 +23,6 @@ class _UsernameScreenState extends State<UsernameScreen> {
     }
   }
 
-  // Validation logic for username input field
   String? _validateName(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your name';
@@ -42,15 +33,15 @@ class _UsernameScreenState extends State<UsernameScreen> {
     if (value.trim().length > 30) {
       return 'Name too long (max 30 characters)';
     }
-    return null; // Valid input
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    const primaryColor = Color.fromARGB(255, 0, 242, 255);
 
     return GestureDetector(
-      // Dismiss keyboard when tapping outside text field
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         backgroundColor: theme.colorScheme.background,
@@ -59,76 +50,79 @@ class _UsernameScreenState extends State<UsernameScreen> {
           child: Center(
             child: SingleChildScrollView(
               child: Form(
-                key: _formKey, // Assign form key for validation
+                key: _formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Icon representing user/person
-                    const Icon(
-                      Icons.person_pin,
-                      size: 80,
-                      color: Colors.deepPurple,
-                    ),
-                    const SizedBox(height: 16),
+                    // App Logo
+                    Image.asset('assets/images/verified.png', height: 300),
+                    const SizedBox(height: 24),
 
-                    // Welcome text
+                    // Welcome message
                     Text(
                       "Welcome to Dedo!",
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
+                        fontSize: 26,
+                        color: primaryColor,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 8),
 
-                    // Prompt to enter username
+                    // Prompt
                     Text(
                       "What should we call you?",
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.hintColor,
+                        color: Colors.grey[600],
                       ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),
 
-                    // Input field for username
+                    // Username input
                     TextFormField(
                       controller: _controller,
                       autofocus: true,
                       textCapitalization: TextCapitalization.words,
                       textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submitName(), // Submit on done
+                      onFieldSubmitted: (_) => _submitName(),
                       maxLength: 30,
-                      validator: _validateName, // Validation logic
+                      validator: _validateName,
                       decoration: InputDecoration(
                         hintText: "Enter your name",
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
                         filled: true,
                         fillColor: theme.cardColor,
                         prefixIcon: const Icon(Icons.person_outline),
-                        counterText: '', // Hide character counter
+                        counterText: '',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: primaryColor),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: primaryColor, width: 2),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
 
-                    // Continue button to submit username
+                    // Submit button
                     SizedBox(
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
                         onPressed: _submitName,
                         style: ElevatedButton.styleFrom(
-                          elevation: 3,
-                          backgroundColor: theme.primaryColor,
+                          elevation: 4,
+                          backgroundColor: primaryColor,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                         ),
                         child: const Text(
                           "Continue",
-                          style: TextStyle(fontSize: 16),
+                          style: TextStyle(fontSize: 16, color: Colors.black),
                         ),
                       ),
                     ),
