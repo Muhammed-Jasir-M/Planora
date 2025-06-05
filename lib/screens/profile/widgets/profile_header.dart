@@ -16,11 +16,7 @@ class DProfileHeader extends StatelessWidget {
           children: [
             const CircleAvatar(
               radius: 50,
-<<<<<<< Updated upstream
               backgroundImage: AssetImage("assets/images/dp1.png"),
-=======
-              backgroundImage: AssetImage("assets/images/dp.png"), // Default profile image
->>>>>>> Stashed changes
             ),
           ],
         ),
@@ -39,13 +35,8 @@ class DProfileHeader extends StatelessWidget {
             DHelperFunctions.navigateToScreen(context, const UsernameScreen());
           },
           icon: const Icon(Icons.edit, size: 16),
-<<<<<<< Updated upstream
           label: const Text('Edit Profile'),
           style: TextButton.styleFrom(padding: EdgeInsets.zero),
-=======
-          label: const Text('Edit'),
-          style: TextButton.styleFrom(padding: EdgeInsets.zero), // Remove default padding for tighter button
->>>>>>> Stashed changes
         ),
       ],
     );

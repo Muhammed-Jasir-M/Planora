@@ -29,7 +29,6 @@ class DContainer extends StatelessWidget {
     this.width,
     this.boxShadow,
     this.shape,
-<<<<<<< Updated upstream
   });
 
   @override
@@ -38,19 +37,6 @@ class DContainer extends StatelessWidget {
 
     final effectiveShape = shape ?? BoxShape.rectangle;
 
-=======
-  }) : assert(
-         // You can't have both circle shape and borderRadius together
-         shape != BoxShape.circle || borderRadius == null,
-         'Cannot provide both circle shape and borderRadius',
-       );
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context); // Check current theme mode
-    final effectiveShape = shape ?? BoxShape.rectangle; // Default to rectangle shape
-    // If circle shape, no border radius; else use provided or default radius
->>>>>>> Stashed changes
     final effectiveBorderRadius =
         effectiveShape == BoxShape.circle
             ? null
@@ -68,10 +54,6 @@ class DContainer extends StatelessWidget {
             border ?? // Use provided border or default border with color based on theme
             Border.all(
               color: isDark ? DColors.dark : DColors.lightGrey,
-<<<<<<< Updated upstream
-=======
-              // Slightly thicker border if circle shape for better visibility
->>>>>>> Stashed changes
               width: effectiveShape == BoxShape.circle ? 1.5 : 1.0,
             ),
         boxShadow: boxShadow, // Optional shadow list
