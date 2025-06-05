@@ -14,35 +14,54 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
 void main() async {
+  // Ensure Flutter bindings are initialized before using any plugins or async operations
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize storage and check for username
+  // Initialize persistent storage for simple key-value data
   await GetStorage.init();
   final box = GetStorage();
+
+  // Check if a username is already stored to decide the initial screen
   final hasUsername = box.hasData('username');
 
-  // Initialize database and repositories
+  // Initialize database helper singleton instance
   final dbHelper = DBHelper.instance;
+
+  // Create repository instances that interact with database
   final categoryRepo = CategoryRepository(dbHelper);
   final taskRepo = TaskRepository(dbHelper);
 
-  // Initialize notifications
+  // Initialize notification service
   final notificationService = NotificationService();
   await notificationService.init();
+
+  // Request user permissions for notifications
   await AppPermissions.requestNotificationPermissions();
+
+  // Create helper to manage task notifications using the notification service
   final taskNotificationHelper = TaskNotificationHelper(notificationService);
 
+  // Run the Flutter app with multiple Bloc providers for global state management
   runApp(
     MultiBlocProvider(
       providers: [
+        // ThemeBloc to handle theme switching state
         BlocProvider(create: (context) => ThemeBloc()),
+
+        // TaskBloc to manage task-related state and send notifications
         BlocProvider(
           create: (context) => TaskBloc(taskRepo, taskNotificationHelper),
         ),
+
+        // CategoryBloc to manage category-related state
         BlocProvider(create: (context) => CategoryBloc(categoryRepo)),
       ],
+
+      // Use MaterialApp with initial screen depending on whether username exists
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+
+        // If username exists, load main app; else show username input screen
         home: hasUsername ? const MyApp() : const UsernameScreen(),
       ),
     ),

@@ -11,29 +11,41 @@ class DProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        // Stack containing profile picture (CircleAvatar)
         Stack(
           children: [
             const CircleAvatar(
               radius: 50,
+<<<<<<< Updated upstream
               backgroundImage: AssetImage("assets/images/dp1.png"),
+=======
+              backgroundImage: AssetImage("assets/images/dp.png"), // Default profile image
+>>>>>>> Stashed changes
             ),
           ],
         ),
 
         const SizedBox(height: DSizes.sm),
 
+        // Display username from UserService
         Text(
           UserService.username,
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
 
+        // Button to navigate to UsernameScreen for editing username
         TextButton.icon(
           onPressed: () {
             DHelperFunctions.navigateToScreen(context, const UsernameScreen());
           },
           icon: const Icon(Icons.edit, size: 16),
+<<<<<<< Updated upstream
           label: const Text('Edit Profile'),
           style: TextButton.styleFrom(padding: EdgeInsets.zero),
+=======
+          label: const Text('Edit'),
+          style: TextButton.styleFrom(padding: EdgeInsets.zero), // Remove default padding for tighter button
+>>>>>>> Stashed changes
         ),
       ],
     );

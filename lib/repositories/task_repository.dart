@@ -2,22 +2,26 @@ import 'package:dedo/db/db_helper.dart';
 import 'package:dedo/models/task_model.dart';
 import 'package:flutter/material.dart';
 
+/// Repository for managing tasks in the database.
 class TaskRepository {
   final DBHelper dbHelper;
 
   TaskRepository(this.dbHelper);
 
+  /// Inserts a new task and returns the inserted row ID.
   Future<int> insertTask(TaskModel task) async {
     final db = await dbHelper.database;
     return await db.insert('tasks', task.toMap());
   }
 
+  /// Retrieves all tasks ordered by creation date (newest first).
   Future<List<TaskModel>> getAllTasks() async {
     final db = await dbHelper.database;
     final results = await db.query('tasks', orderBy: 'createdAt DESC');
     return results.map((result) => TaskModel.fromMap(result)).toList();
   }
 
+  /// Gets tasks filtered by category ID, ordered by creation date.
   Future<List<TaskModel>> getTasksByCategory(String categoryId) async {
     final db = await dbHelper.database;
     final results = await db.query(
@@ -29,6 +33,7 @@ class TaskRepository {
     return results.map((result) => TaskModel.fromMap(result)).toList();
   }
 
+  /// Gets tasks filtered by a date range, ordered by date ascending.
   Future<List<TaskModel>> getTasksByDateRange(
     DateTime startDate,
     DateTime endDate,
@@ -43,6 +48,7 @@ class TaskRepository {
     return results.map((result) => TaskModel.fromMap(result)).toList();
   }
 
+  /// Updates an existing task identified by its ID.
   Future<int> updateTask(TaskModel task) async {
     final db = await dbHelper.database;
     return await db.update(
@@ -53,6 +59,9 @@ class TaskRepository {
     );
   }
 
+  /// Deletes a task by ID.
+  /// If [deleteAllRepeatTasks] is true and the task is repeating,
+  /// deletes all tasks with the same title, note, and repeat setting.
   Future<int> deleteTask(int id, bool deleteAllRepeatTasks) async {
     final db = await dbHelper.database;
 
@@ -70,6 +79,7 @@ class TaskRepository {
     return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Retrieves a single task by ID.
   Future<TaskModel?> getTaskById(int id) async {
     final db = await dbHelper.database;
     final results = await db.query(
@@ -82,6 +92,8 @@ class TaskRepository {
     return null;
   }
 
+  /// Toggles a task's completion status.
+  /// Also updates 'completedAt' and 'updatedAt' timestamps.
   Future<int> toggleTaskCompletion(int id, bool isCompleted) async {
     final db = await dbHelper.database;
     final now = DateTime.now().toIso8601String();
@@ -98,34 +110,21 @@ class TaskRepository {
     );
   }
 
+  /// Returns a list of counts of completed tasks per day for the current week (Mon-Sun).
   Future<List<double>> getCurrentWeekCompletionStats() async {
     final db = await dbHelper.database;
     final now = DateTime.now();
 
-    // Get start of current week (Monday)
     final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
-    final startOfWeekDate = DateTime(
-      startOfWeek.year,
-      startOfWeek.month,
-      startOfWeek.day,
-    );
+    final startOfWeekDate = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
+    final endOfWeek = startOfWeekDate.add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
 
-    // Get end of current week (Sunday)
-    final endOfWeek = startOfWeekDate.add(
-      const Duration(days: 6, hours: 23, minutes: 59, seconds: 59),
-    );
-
-    debugPrint(
-      'Loading week stats from ${startOfWeekDate.toIso8601String()} to ${endOfWeek.toIso8601String()}',
-    );
+    debugPrint('Loading week stats from ${startOfWeekDate.toIso8601String()} to ${endOfWeek.toIso8601String()}');
 
     final results = await db.query(
       'tasks',
       where: 'isCompleted = 1 AND completedAt >= ? AND completedAt <= ?',
-      whereArgs: [
-        startOfWeekDate.toIso8601String(),
-        endOfWeek.toIso8601String(),
-      ],
+      whereArgs: [startOfWeekDate.toIso8601String(), endOfWeek.toIso8601String()],
     );
 
     List<double> dailyCounts = List.filled(7, 0);
@@ -135,7 +134,7 @@ class TaskRepository {
       if (completedAtStr != null) {
         try {
           final completedAt = DateTime.parse(completedAtStr);
-          final dayOfWeek = completedAt.weekday - 1; // 0=Monday, 6=Sunday
+          final dayOfWeek = completedAt.weekday - 1; // 0=Monday ... 6=Sunday
           if (dayOfWeek >= 0 && dayOfWeek < 7) {
             dailyCounts[dayOfWeek] += 1;
           }
@@ -149,12 +148,12 @@ class TaskRepository {
     return dailyCounts;
   }
 
+  /// Calculates the current consecutive day streak of completed tasks.
   Future<int> getCurrentStreak() async {
     final db = await dbHelper.database;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    // Get all completed tasks with their completion dates, ordered by date
     final results = await db.query(
       'tasks',
       where: 'isCompleted = 1 AND completedAt IS NOT NULL',
@@ -163,7 +162,6 @@ class TaskRepository {
 
     if (results.isEmpty) return 0;
 
-    // Convert completion dates to unique dates (remove time component)
     final completionDates = <DateTime>{};
 
     for (var row in results) {
@@ -171,11 +169,7 @@ class TaskRepository {
       if (completedAtStr != null) {
         try {
           final completedAt = DateTime.parse(completedAtStr);
-          final dateOnly = DateTime(
-            completedAt.year,
-            completedAt.month,
-            completedAt.day,
-          );
+          final dateOnly = DateTime(completedAt.year, completedAt.month, completedAt.day);
           completionDates.add(dateOnly);
         } catch (e) {
           debugPrint('Error parsing completedAt date for streak: $e');
@@ -183,25 +177,20 @@ class TaskRepository {
       }
     }
 
-    // Sort dates in descending order
-    final sortedDates =
-        completionDates.toList()..sort((a, b) => b.compareTo(a));
+    final sortedDates = completionDates.toList()..sort((a, b) => b.compareTo(a));
 
     int streak = 0;
     DateTime currentDate = today;
 
-    // Check if today has completed tasks, if not start from yesterday
     if (sortedDates.isNotEmpty && !sortedDates.contains(today)) {
       currentDate = today.subtract(const Duration(days: 1));
     }
 
-    // Calculate consecutive days
     for (final date in sortedDates) {
       if (date.isAtSameMomentAs(currentDate)) {
         streak++;
         currentDate = currentDate.subtract(const Duration(days: 1));
       } else if (date.isBefore(currentDate)) {
-        // Found a gap in consecutive days
         break;
       }
     }
@@ -210,7 +199,7 @@ class TaskRepository {
     return streak;
   }
 
-  // Additional analytics methods
+  /// Provides a summary of task counts: completed, pending, overdue, total.
   Future<Map<String, int>> getTaskCompletionSummary() async {
     final db = await dbHelper.database;
     final results = await db.query('tasks');
@@ -226,14 +215,11 @@ class TaskRepository {
         completed++;
       } else {
         pending++;
-        // Check if task is overdue
         final dueDateStr = row['date'] as String?;
         if (dueDateStr != null) {
           try {
             final dueDate = DateTime.parse(dueDateStr);
-            if (dueDate.isBefore(now)) {
-              overdue++;
-            }
+            if (dueDate.isBefore(now)) overdue++;
           } catch (e) {
             debugPrint('Error parsing due date: $e');
           }
@@ -249,6 +235,7 @@ class TaskRepository {
     };
   }
 
+  /// Returns daily counts of completed tasks for the current month.
   Future<List<double>> getMonthlyCompletionStats() async {
     final db = await dbHelper.database;
     final now = DateTime.now();
@@ -261,7 +248,6 @@ class TaskRepository {
       whereArgs: [startOfMonth.toIso8601String(), endOfMonth.toIso8601String()],
     );
 
-    // Group by day of month
     final daysInMonth = endOfMonth.day;
     List<double> dailyCounts = List.filled(daysInMonth, 0);
 
@@ -271,7 +257,7 @@ class TaskRepository {
         try {
           final completedAt = DateTime.parse(completedAtStr);
           if (completedAt.month == now.month && completedAt.year == now.year) {
-            final dayOfMonth = completedAt.day - 1; // 0-indexed
+            final dayOfMonth = completedAt.day - 1;
             if (dayOfMonth >= 0 && dayOfMonth < dailyCounts.length) {
               dailyCounts[dayOfMonth] += 1;
             }
@@ -285,6 +271,7 @@ class TaskRepository {
     return dailyCounts;
   }
 
+  /// Returns completion rates (%) per category.
   Future<Map<String, double>> getCategoryCompletionStats() async {
     final db = await dbHelper.database;
     final results = await db.query('tasks');
@@ -296,16 +283,13 @@ class TaskRepository {
       final isCompleted = (row['isCompleted'] as int) == 1;
 
       categoryStats.putIfAbsent(categoryId, () => {'completed': 0, 'total': 0});
-      categoryStats[categoryId]!['total'] =
-          categoryStats[categoryId]!['total']! + 1;
+      categoryStats[categoryId]!['total'] = categoryStats[categoryId]!['total']! + 1;
 
       if (isCompleted) {
-        categoryStats[categoryId]!['completed'] =
-            categoryStats[categoryId]!['completed']! + 1;
+        categoryStats[categoryId]!['completed'] = categoryStats[categoryId]!['completed']! + 1;
       }
     }
 
-    // Convert to completion percentages
     final completionRates = <String, double>{};
     categoryStats.forEach((category, stats) {
       final total = stats['total']!;
@@ -316,6 +300,7 @@ class TaskRepository {
     return completionRates;
   }
 
+  /// Calculates the longest consecutive day streak of completed tasks.
   Future<int> getLongestStreak() async {
     final db = await dbHelper.database;
 
@@ -334,11 +319,7 @@ class TaskRepository {
       if (completedAtStr != null) {
         try {
           final completedAt = DateTime.parse(completedAtStr);
-          final dateOnly = DateTime(
-            completedAt.year,
-            completedAt.month,
-            completedAt.day,
-          );
+          final dateOnly = DateTime(completedAt.year, completedAt.month, completedAt.day);
           completionDates.add(dateOnly);
         } catch (e) {
           debugPrint('Error parsing date for longest streak: $e');
@@ -358,8 +339,7 @@ class TaskRepository {
       if (currentDate.difference(previousDate).inDays == 1) {
         currentStreak++;
       } else {
-        longestStreak =
-            longestStreak > currentStreak ? longestStreak : currentStreak;
+        longestStreak = longestStreak > currentStreak ? longestStreak : currentStreak;
         currentStreak = 1;
       }
     }

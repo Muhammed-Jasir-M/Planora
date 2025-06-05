@@ -20,6 +20,7 @@ class DStatisticsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
+        // Stat card for Completed tasks
         Expanded(
           child: StatCard(
             title: 'Completed',
@@ -29,12 +30,13 @@ class DStatisticsSection extends StatelessWidget {
             subtitle:
                 total > 0
                     ? '${((completed / total) * 100).toStringAsFixed(1)}%'
-                    : '0%',
+                    : '0%', // Percentage of completed tasks
           ),
         ),
 
         const SizedBox(width: DSizes.sm),
 
+        // Stat card for Pending tasks
         Expanded(
           child: StatCard(
             title: 'Pending',
@@ -44,25 +46,27 @@ class DStatisticsSection extends StatelessWidget {
             subtitle:
                 total > 0
                     ? '${((pending / total) * 100).toStringAsFixed(1)}%'
-                    : '0%',
+                    : '0%', // Percentage of pending tasks
           ),
         ),
 
         const SizedBox(width: DSizes.sm),
 
+        // Stat card for current Streak
         Expanded(
           child: StatCard(
             title: 'Streak',
             value: streak,
             icon: Icons.local_fire_department,
-            color: streak > 0 ? Colors.red : Colors.grey,
-            subtitle: _getStreakMessage(streak),
+            color: streak > 0 ? Colors.red : Colors.grey, // Red if streak positive, grey otherwise
+            subtitle: _getStreakMessage(streak), // Message based on streak value
           ),
         ),
       ],
     );
   }
 
+  // Returns streak message based on the streak count
   String _getStreakMessage(int streak) {
     if (streak == 0) return 'Start today!';
     if (streak == 1) return 'Great start!';

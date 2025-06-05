@@ -2,34 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 
+/// A collection of static utility/helper functions used across the app.
 class DHelperFunctions {
-  DHelperFunctions._();
+  DHelperFunctions._(); // Private constructor to prevent instantiation
 
+  /// Navigate to a new screen using [MaterialPageRoute]
   static void navigateToScreen(BuildContext context, Widget screen) {
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
+  /// Returns true if the current theme is in dark mode
   static bool isDarkMode(BuildContext context) {
     return Theme.of(context).brightness == Brightness.dark;
   }
 
+  /// Returns full screen size
   static Size screenSize(context) {
-    return MediaQuery.of(context!).size;
+    return MediaQuery.of(context).size;
   }
 
+  /// Returns screen height
   static double screenHeight(context) {
-    return MediaQuery.of(context!).size.height;
+    return MediaQuery.of(context).size.height;
   }
 
+  /// Returns screen width
   static double screenWidth(context) {
-    return MediaQuery.of(context!).size.width;
+    return MediaQuery.of(context).size.width;
   }
 
+  /// Formats a given [DateTime] into a human-readable string
+  /// Format: dd-MMM-yyyy (e.g., 04-Jun-2025)
   static String formatDate(DateTime? date) {
     date ??= DateTime.now();
     return DateFormat('dd-MMM-yyyy').format(date);
   }
 
+  /// Shows a simple alert dialog with [title] and [message]
   static void showAlert(String title, String message, BuildContext context) {
     showDialog(
       context: context,
@@ -48,6 +57,7 @@ class DHelperFunctions {
     );
   }
 
+  /// Displays a custom SnackBar with an icon, message and optional [action]
   static void showSnackBar({
     required String title,
     required String message,
@@ -70,25 +80,27 @@ class DHelperFunctions {
           child: Row(
             children: [
               Icon(icon, color: Colors.white, size: 40),
-              SizedBox(width: 20),
+              const SizedBox(width: 20),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleLarge!.copyWith(color: Colors.white),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleLarge!
+                          .copyWith(color: Colors.white),
                     ),
                     const SizedBox(height: DSizes.xs),
                     Text(
                       message,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium!.copyWith(color: Colors.white70),
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium!
+                          .copyWith(color: Colors.white70),
                     ),
                   ],
                 ),

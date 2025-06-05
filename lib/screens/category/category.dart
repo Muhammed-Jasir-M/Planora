@@ -19,18 +19,22 @@ class CategoryScreen extends StatefulWidget {
 }
 
 class _CategoryScreenState extends State<CategoryScreen> {
+  // Controller for the category name input field
   final _nameController = TextEditingController();
 
+  // Initially selected color for the category, default to first color
   Color _selectedColor = DColors.categoryColors.first;
 
   @override
   void initState() {
     super.initState();
+    // Load existing categories when screen initializes
     context.read<CategoryBloc>().add(LoadCategories());
   }
 
   @override
   void dispose() {
+    // Dispose the controller to free resources
     _nameController.dispose();
     super.dispose();
   }
@@ -39,6 +43,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
   Widget build(BuildContext context) {
     return BlocListener<CategoryBloc, CategoryState>(
       listener: (context, state) {
+        // Show snackbar on error state
         if (state is CategoryError) {
           DHelperFunctions.showSnackBar(
             title: "Error",
@@ -47,7 +52,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
             context: context,
             bgColor: Colors.red,
           );
-        } else if (state is CategorySuccess) {
+        } 
+        // Show snackbar on success state
+        else if (state is CategorySuccess) {
           DHelperFunctions.showSnackBar(
             title: "Success",
             message: state.message,
@@ -58,6 +65,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
         }
       },
       child: Scaffold(
+        // Custom app bar with back arrow and title
         appBar: DAppBar(
           showBackArrow: true,
           title: Text(
@@ -71,6 +79,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Input field for category title
               DTextFormField(
                 title: "Title",
                 hintText: "Enter your title",
@@ -78,6 +87,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 controller: _nameController,
                 suffixIcon: Icons.clear,
                 onIconPressed: () {
+                  // Clear input and reset color selection when suffix icon pressed
                   _nameController.clear();
                   setState(() => _selectedColor = DColors.categoryColors.first);
                 },
@@ -85,6 +95,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
               const SizedBox(height: DSizes.spaceBtwItems),
 
+              // Label for color selection
               Text(
                 'Color',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -95,37 +106,39 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
               const SizedBox(height: DSizes.sm),
 
+              // Color options displayed as selectable circles
               Wrap(
                 spacing: 8,
-                children:
-                    DColors.categoryColors.map((color) {
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedColor = color;
-                          });
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: DSizes.sm),
-                          child: CircleAvatar(
-                            radius: 14,
-                            backgroundColor: color,
-                            child:
-                                _selectedColor.value == color.value
-                                    ? Icon(
-                                      Icons.done,
-                                      color: Colors.black,
-                                      size: DSizes.iconSm,
-                                    )
-                                    : null,
-                          ),
-                        ),
-                      );
-                    }).toList(),
+                children: DColors.categoryColors.map((color) {
+                  return GestureDetector(
+                    onTap: () {
+                      // Update selected color on tap
+                      setState(() {
+                        _selectedColor = color;
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: DSizes.sm),
+                      child: CircleAvatar(
+                        radius: 14,
+                        backgroundColor: color,
+                        // Show check icon if this color is selected
+                        child: _selectedColor.value == color.value
+                            ? Icon(
+                                Icons.done,
+                                color: Colors.black,
+                                size: DSizes.iconSm,
+                              )
+                            : null,
+                      ),
+                    ),
+                  );
+                }).toList(),
               ),
 
               const SizedBox(height: DSizes.spaceBtwSections),
 
+              // Button to add a new category
               Center(
                 child: DButton(
                   btnTitle: 'Add Category',
@@ -137,6 +150,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
               const SizedBox(height: DSizes.spaceBtwSections),
 
+              // Header for the categories list
               Center(
                 child: const Text(
                   'Your Categories',
@@ -146,10 +160,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
               const SizedBox(height: DSizes.sm),
 
+              // Expanded widget to hold the categories list
               Expanded(
                 child: BlocBuilder<CategoryBloc, CategoryState>(
                   builder: (context, state) {
-                    // Handle loading state
+                    // Show loading indicator while categories load
                     if (state is CategoryLoading) {
                       return const SizedBox(
                         height: 100,
@@ -157,7 +172,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       );
                     }
 
-                    // Handle error state
+                    // Show error UI on error state
                     if (state is CategoryError) {
                       return SizedBox(
                         height: 100,
@@ -174,7 +189,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       );
                     }
 
-                    // Get categories from either CategoryLoaded or CategorySuccess state
+                    // Extract categories list from loaded or success states
                     List<dynamic> categories = [];
                     if (state is CategoryLoaded) {
                       categories = state.categories;
@@ -182,7 +197,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       categories = state.categories;
                     }
 
-                    // Handle empty categories
+                    // Show placeholder if no categories exist
                     if (categories.isEmpty) {
                       return SizedBox(
                         height: 100,
@@ -206,6 +221,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       );
                     }
 
+                    // ListView to display all categories
                     return ListView.builder(
                       itemCount: categories.length,
                       itemBuilder: (context, index) {
@@ -213,6 +229,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                         return CategoryItem(
                           category: category,
                           onDelete: () {
+                            // Check if any task exists for this category before deleting
                             final taskState = context.read<TaskBloc>().state;
 
                             if (taskState is TaskDataLoaded) {
@@ -220,6 +237,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                                 (task) => task.categoryId == category.id,
                               );
 
+                              // If tasks exist, prevent deletion and show error
                               if (hasTasks) {
                                 DHelperFunctions.showSnackBar(
                                   title: "Cannot Delete",
@@ -232,6 +250,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                               }
                             }
 
+                            // If no tasks linked, delete category
                             context.read<CategoryBloc>().add(
                               DeleteCategory(category.id),
                             );
@@ -249,7 +268,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
+  // Function to add a new category after validating input
   void _addCategory() {
+    // Show error snackbar if category name is empty
     if (_nameController.text.isEmpty) {
       DHelperFunctions.showSnackBar(
         title: "Error",
@@ -261,14 +282,17 @@ class _CategoryScreenState extends State<CategoryScreen> {
       return;
     }
 
+    // Create new category model
     final category = CategoryModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       color: _selectedColor.value,
     );
 
+    // Dispatch event to add category
     context.read<CategoryBloc>().add(AddCategory(category));
 
+    // Clear the input field after adding
     _nameController.clear();
   }
 }

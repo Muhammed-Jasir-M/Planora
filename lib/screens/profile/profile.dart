@@ -19,12 +19,14 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  // Local state for toggles
   bool _notificationsEnabled = true;
   late bool _darkModeEnabled;
 
   @override
   void initState() {
     super.initState();
+    // Load profile related data when the screen initializes
     _loadProfileData();
     _loadNotificationStatus();
 
@@ -37,11 +39,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() => _notificationsEnabled = enabled);
   }
 
+  // Method to trigger loading of task-related data from the TaskBloc
   void _loadProfileData() {
     final taskBloc = context.read<TaskBloc>();
-    taskBloc.add(LoadTasks());
-    taskBloc.add(LoadWeeklyStats());
-    taskBloc.add(LoadStreak());
+    taskBloc.add(LoadTasks());        // Load all tasks
+    taskBloc.add(LoadWeeklyStats());  // Load weekly stats for tasks
+    taskBloc.add(LoadStreak());       // Load user's task streak days
   }
 
   @override
@@ -55,11 +58,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            onPressed: _loadProfileData,
+            onPressed: _loadProfileData, // Reload data on pressing refresh
             tooltip: 'Refresh Data',
           ),
         ],
       ),
+      // Listen to TaskBloc state and rebuild UI accordingly
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
           return _buildProfileContent(context, state);
@@ -68,7 +72,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // Builds the main content of the profile screen based on the current TaskState
   Widget _buildProfileContent(BuildContext context, TaskState state) {
+    // Default values before data loads
     int completedTasks = 0;
     int pendingTasks = 0;
     int totalTasks = 0;
@@ -76,6 +82,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     List<double> weeklyStats = List.filled(7, 0);
 
     if (state is TaskDataLoaded) {
+      // Extract data from loaded state
       final tasks = state.tasks;
       final stats = state.weeklyStats;
       final streak = state.streakDays;
@@ -88,23 +95,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     return RefreshIndicator(
+      // Pull to refresh triggers data reload
       onRefresh: () async {
         _loadProfileData();
-        await Future.delayed(const Duration(milliseconds: 500));
+        await Future.delayed(const Duration(milliseconds: 500)); // Small delay for smooth UX
       },
       child: ListView(
         padding: const EdgeInsets.all(DSizes.sm),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
+          // Profile header widget (user info, avatar etc.)
           DProfileHeader(),
 
           const SizedBox(height: DSizes.md),
 
+          // Show error message if TaskError state
           if (state is TaskError) _buildErrorMessage(state.message),
 
+          // Show loading spinner while loading
           if (state is TaskLoading)
             const Center(child: CircularProgressIndicator()),
 
+          // Show statistics section with task counts and streak
           DStatisticsSection(
             completed: completedTasks,
             pending: pendingTasks,
@@ -114,11 +126,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           const SizedBox(height: DSizes.md),
 
+          // Show trend chart only when data is loaded
           if (state is TaskDataLoaded)
             DTrendChartSection(weeklyStats: state.weeklyStats),
 
           const SizedBox(height: DSizes.md),
 
+          // Show analytics widget summarizing completed tasks
           DAnalytics(
             completed: completedTasks,
             total: totalTasks,
@@ -127,6 +141,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           const SizedBox(height: DSizes.md),
 
+          // Settings toggles for notifications and dark mode
           _buildSettingsSection(),
 
           const SizedBox(height: DSizes.spaceBtwItems),
@@ -135,18 +150,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // Widget to show an error message box with a red border and icon
   Widget _buildErrorMessage(String errorMessage) {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: DSizes.sm),
       padding: const EdgeInsets.all(DSizes.md),
       decoration: BoxDecoration(
-        color: Colors.red.withValues(alpha: 0.1),
+        color: Colors.red.withValues(alpha: 0.1), // Light red background
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+        border: Border.all(color: Colors.red.withValues(alpha: 0.3)), // Red border with transparency
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: Colors.red),
+          const Icon(Icons.error_outline, color: Colors.red), // Error icon
           const SizedBox(width: DSizes.sm),
           Expanded(
             child: Text(
@@ -159,10 +175,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // Builds the settings section containing toggle switches for user preferences
   Widget _buildSettingsSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Section title "Settings"
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
           child: Text(
@@ -175,6 +193,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         const SizedBox(height: DSizes.sm),
 
+        // Toggle for notifications
         DToggleListTile(
           title: "Notifications",
           iconEnabled: Icons.notifications_active,
@@ -193,6 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           },
         ),
 
+        // Toggle for dark mode; updates the ThemeBloc when changed
         DToggleListTile(
           title: "Dark Mode",
           iconEnabled: Icons.wb_sunny,

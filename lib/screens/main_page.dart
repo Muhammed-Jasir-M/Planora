@@ -14,29 +14,34 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
+  // Current index of the selected tab in bottom navigation
   int currentIndex = 0;
 
+  // List of screens corresponding to the bottom navbar tabs
   final List<Widget> _screens = [HomePage(), ProfileScreen()];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Floating Action Button to add a new task
       floatingActionButton: FloatingActionButton(
         backgroundColor: DColors.primary,
-        onPressed:
-            () => DHelperFunctions.navigateToScreen(
-              context,
-              const AddTaskScreen(),
-            ),
+        onPressed: () => DHelperFunctions.navigateToScreen(
+          context,
+          const AddTaskScreen(),
+        ), // Navigate to AddTaskScreen on press
         tooltip: "Add Task",
         child: const Icon(Icons.add, color: DColors.dark),
       ),
 
+      // Custom Bottom Navigation Bar widget
       bottomNavigationBar: DBottomNavbar(
         currentIndex: currentIndex,
-        onIndexChange: (index) => setState(() => currentIndex = index),
+        onIndexChange: (index) => setState(() => currentIndex = index), 
+        // Update the selected tab index when user taps on a tab
       ),
 
+      // Display the screen corresponding to the selected tab
       body: _screens[currentIndex],
     );
   }

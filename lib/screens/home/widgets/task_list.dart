@@ -20,25 +20,29 @@ class DTaskList extends StatelessWidget {
     required this.currentSort,
   });
 
-  final DateTime selectedDate;
-  final TaskFilter currentFilter;
-  final String searchQuery;
-  final SortOption currentSort;
+  final DateTime selectedDate; // Currently selected date for filtering tasks
+  final TaskFilter currentFilter; // Current filter for task status (all, pending, completed)
+  final String searchQuery; // Current search string for filtering tasks by text
+  final SortOption currentSort; // Current sort option for task list ordering
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
+    final isDark = DHelperFunctions.isDarkMode(context); // Check dark mode for colors
 
     return BlocBuilder<TaskBloc, TaskState>(
       builder: (context, state) {
+        // Show loading spinner while tasks are loading
         if (state is TaskLoading) {
           return const Center(child: CircularProgressIndicator());
-        } else if (state is TaskDataLoaded) {
+        } 
+        // When tasks are loaded successfully
+        else if (state is TaskDataLoaded) {
           final tasks = state.tasks;
 
+          // Filter and sort tasks based on current filter/sort/search
           final filteredTasks = filterAndSortTasks(tasks);
 
-          // Empty Task view
+          // If no tasks after filtering, show empty state UI
           if (filteredTasks.isEmpty) {
             return Padding(
               padding: const EdgeInsets.all(DSizes.sm),
@@ -71,10 +75,10 @@ class DTaskList extends StatelessWidget {
             );
           }
 
-          // Task list
+          // Display filtered and sorted task list with animation
           return ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
+            shrinkWrap: true, // take minimum space
+            physics: const NeverScrollableScrollPhysics(), // disable scrolling (likely used inside another scrollable)
             itemCount: filteredTasks.length,
             itemBuilder: (context, index) {
               final task = filteredTasks[index];
@@ -85,6 +89,7 @@ class DTaskList extends StatelessWidget {
                   child: FadeInAnimation(
                     child: GestureDetector(
                       onTap: () {
+                        // Show bottom sheet with task options when tapped
                         taskOptionsBottomSheet(context, task);
                       },
                       child: DTaskTile(
@@ -104,44 +109,47 @@ class DTaskList extends StatelessWidget {
               );
             },
           );
-        } else {
+        } 
+        // Default fallback UI if no tasks are found
+        else {
           return const Center(child: Text('No Tasks found'));
         }
       },
     );
   }
 
+  // Function to filter and sort tasks based on date, filter, search, and sort options
   List<TaskModel> filterAndSortTasks(List<TaskModel> tasks) {
-    // Date filtering
+    // Format selectedDate to string to compare with task dates
     final dateString = DateFormat('dd/MM/yyyy').format(selectedDate);
 
     var filteredTasks =
         tasks.where((task) {
-          // Handle repeating tasks
+          // Handle repeating tasks according to their repeat type
           if (task.repeat == 'Daily') {
-            return true; // Daily tasks show every day
+            return true; // Show daily tasks every day
           } else if (task.repeat == 'Weekly') {
-            // Weekly tasks show on the same weekday
+            // Show weekly tasks on same weekday as selectedDate
             final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
             return taskDate.weekday == selectedDate.weekday;
           } else if (task.repeat == 'Monthly') {
-            // Monthly tasks show on the same day of month
+            // Show monthly tasks on same day of month as selectedDate
             final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
             return taskDate.day == selectedDate.day;
           } else {
-            // None - only show on the exact date
+            // For non-repeating tasks, show only if exact date matches
             return task.date == dateString;
           }
         }).toList();
 
-    // Status filtering
+    // Filter tasks based on completion status if filter applied
     if (currentFilter == TaskFilter.pending) {
       filteredTasks = filteredTasks.where((task) => !task.isCompleted).toList();
     } else if (currentFilter == TaskFilter.completed) {
       filteredTasks = filteredTasks.where((task) => task.isCompleted).toList();
     }
 
-    // Search filtering
+    // Filter tasks by search query if not empty (search in title or note)
     if (searchQuery.isNotEmpty) {
       filteredTasks =
           filteredTasks
@@ -155,7 +163,7 @@ class DTaskList extends StatelessWidget {
               .toList();
     }
 
-    // Sorting
+    // Sort filtered tasks based on currentSort option
     switch (currentSort) {
       case SortOption.newest:
         filteredTasks.sort((a, b) => b.startTime.compareTo(a.startTime));

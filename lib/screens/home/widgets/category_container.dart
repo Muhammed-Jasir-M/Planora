@@ -4,9 +4,19 @@ import 'package:dedo/widgets/container.dart';
 import 'package:flutter/material.dart';
 
 class DCategoryContainer extends StatelessWidget {
+  // The category to display
   final CategoryModel category;
-  final int taskCount, completedTasks;
+
+  // Total number of tasks in this category
+  final int taskCount;
+
+  // Number of completed tasks in this category
+  final int completedTasks;
+
+  // Progress value (0.0 to 1.0) for the progress bar
   final double progress;
+
+  // Optional tap callback
   final VoidCallback? onTap;
 
   const DCategoryContainer({
@@ -21,6 +31,7 @@ class DCategoryContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      // Invoke onTap callback when container is tapped
       onTap: onTap,
       child: DContainer(
         width: 150,
@@ -29,7 +40,8 @@ class DCategoryContainer extends StatelessWidget {
         backgroundColor: Color(category.color),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            // Shadow color with 10% opacity black
+            color: Colors.black.withOpacity(0.1),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
@@ -38,6 +50,7 @@ class DCategoryContainer extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Display category name
             Text(
               category.name,
               style: const TextStyle(
@@ -51,6 +64,7 @@ class DCategoryContainer extends StatelessWidget {
 
             const SizedBox(height: DSizes.xs),
 
+            // Display total task count
             Text(
               '$taskCount Tasks',
               style: const TextStyle(fontSize: 12, color: Colors.black87),
@@ -58,18 +72,19 @@ class DCategoryContainer extends StatelessWidget {
 
             const SizedBox(height: DSizes.xs),
 
-            // Progress bar with status text
+            // Progress bar and completed tasks status
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 LinearProgressIndicator(
-                  value: progress,
+                  value: progress, // progress value between 0 and 1
                   backgroundColor: Colors.black12,
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.teal),
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 const SizedBox(height: DSizes.xs),
+                // Text showing how many tasks completed out of total
                 Text(
                   '$completedTasks of $taskCount completed',
                   style: const TextStyle(fontSize: 10, color: Colors.black54),

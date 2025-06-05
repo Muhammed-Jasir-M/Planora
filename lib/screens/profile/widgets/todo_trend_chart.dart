@@ -3,9 +3,9 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 class DTodoTrendChart extends StatefulWidget {
-  final List<double> weeklyData;
-  final Color? lineColor;
-  final Color? areaColor;
+  final List<double> weeklyData; // Data points for each day of the week
+  final Color? lineColor; // Optional color for the chart line
+  final Color? areaColor; // Optional color for the area below the line
 
   const DTodoTrendChart({
     super.key,
@@ -20,25 +20,29 @@ class DTodoTrendChart extends StatefulWidget {
 
 class _DTodoTrendChartState extends State<DTodoTrendChart>
     with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _animation;
-  int? _touchedIndex;
+  late AnimationController _animationController; // Controls the chart animation
+  late Animation<double> _animation; // Animation value from 0 to 1
+  int? _touchedIndex; // Currently touched index on the chart for tooltip/highlight
 
   @override
   void initState() {
     super.initState();
+    // Initialize animation controller for 1.5 seconds animation duration
     _animationController = AnimationController(
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     );
+    // Define animation curve from 0 to 1
     _animation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
     );
+    // Start animation immediately on widget load
     _animationController.forward();
   }
 
   @override
   void dispose() {
+    // Dispose animation controller to free resources
     _animationController.dispose();
     super.dispose();
   }
@@ -46,6 +50,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   @override
   void didUpdateWidget(DTodoTrendChart oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // If weekly data changes, restart animation
     if (oldWidget.weeklyData != widget.weeklyData) {
       _animationController.reset();
       _animationController.forward();
@@ -54,10 +59,12 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
 
   @override
   Widget build(BuildContext context) {
+    // If no data or all zeros, show empty state widget
     if (widget.weeklyData.isEmpty || widget.weeklyData.every((e) => e == 0)) {
       return _buildEmptyState();
     }
 
+    // Animated builder to rebuild chart as animation progresses
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) {
@@ -66,18 +73,19 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             SizedBox(
               height: 200,
               child: LineChart(
-                _buildChartData(),
-                duration: const Duration(milliseconds: 250),
+                _buildChartData(), // Chart configuration
+                duration: const Duration(milliseconds: 250), // Refresh duration
               ),
             ),
             const SizedBox(height: 16),
-            _buildWeekdayLegend(),
+            _buildWeekdayLegend(), // Weekday labels below the chart
           ],
         );
       },
     );
   }
 
+  // Widget shown when there is no data to display
   Widget _buildEmptyState() {
     return SizedBox(
       height: 200,
@@ -85,6 +93,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // Animated scaling icon
             TweenAnimationBuilder<double>(
               duration: const Duration(milliseconds: 800),
               tween: Tween(begin: 0.0, end: 1.0),
@@ -115,8 +124,11 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
     );
   }
 
+  // Builds the chart data and style configuration
   LineChartData _buildChartData() {
+    // Determine max y-value from weekly data
     final maxY = widget.weeklyData.reduce((a, b) => a > b ? a : b);
+    // Add 20% padding above max for better visual spacing
     final adjustedMaxY = maxY > 0 ? maxY + (maxY * 0.2) : 5.0;
 
     return LineChartData(
@@ -125,6 +137,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
         drawVerticalLine: false,
         horizontalInterval: maxY > 0 ? maxY / 4 : 1,
         getDrawingHorizontalLine: (value) {
+          // Dashed horizontal grid lines
           return FlLine(
             color: Colors.grey.withOpacity(0.2),
             strokeWidth: 1,
@@ -135,14 +148,17 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
       titlesData: FlTitlesData(
         show: true,
         rightTitles: const AxisTitles(
-          sideTitles: SideTitles(showTitles: false),
+          sideTitles: SideTitles(showTitles: false), // No right titles
         ),
-        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        topTitles: const AxisTitles(
+          sideTitles: SideTitles(showTitles: false), // No top titles
+        ),
         bottomTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
             reservedSize: 30,
             getTitlesWidget: (value, meta) {
+              // Days of week labels for x-axis
               final days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
               final index = value.toInt() - 1;
               if (index >= 0 && index < days.length) {
@@ -154,6 +170,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                       horizontal: 6,
                       vertical: 2,
                     ),
+                    // Highlight today's label with background color
                     decoration:
                         isToday
                             ? BoxDecoration(
@@ -183,6 +200,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             reservedSize: 35,
             interval: maxY > 0 ? (maxY / 4).ceilToDouble() : 1,
             getTitlesWidget: (value, meta) {
+              // Show y-axis labels except for zero
               if (value == 0) return const SizedBox();
               return Padding(
                 padding: const EdgeInsets.only(right: 8.0),
@@ -211,6 +229,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
         handleBuiltInTouches: true,
         touchCallback: (FlTouchEvent event, LineTouchResponse? touchResponse) {
           setState(() {
+            // Update touched index for showing tooltip and highlight
             if (touchResponse?.lineBarSpots?.isNotEmpty == true) {
               _touchedIndex = touchResponse!.lineBarSpots!.first.spotIndex;
             } else {
@@ -222,6 +241,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
           LineChartBarData barData,
           List<int> spotIndexes,
         ) {
+          // Customize touched spot appearance: dashed vertical line + circle dot
           return spotIndexes.map((spotIndex) {
             return TouchedSpotIndicatorData(
               FlLine(
@@ -248,6 +268,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                   (widget.lineColor ?? DColors.primary).withOpacity(0.9),
           tooltipRoundedRadius: 8,
           getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+            // Tooltip content for touched spots
             return touchedBarSpots.map((barSpot) {
               final dayNames = [
                 'Monday',
@@ -278,6 +299,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
       ),
       lineBarsData: [
         LineChartBarData(
+          // Data points animated by current animation value (smooth grow)
           spots:
               widget.weeklyData.asMap().entries.map((e) {
                 final animatedValue = e.value * _animation.value;
@@ -290,6 +312,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
           isStrokeCapRound: true,
           belowBarData: BarAreaData(
             show: true,
+            // Gradient fill under line from semi-transparent to fully transparent
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -305,6 +328,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             show: true,
             getDotPainter: (spot, percent, barData, index) {
               final isHighlighted = _touchedIndex == index;
+              // Bigger white dot with border for highlighted, smaller for others
               return FlDotCirclePainter(
                 radius: isHighlighted ? 5 : 3,
                 color:
@@ -321,6 +345,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
     );
   }
 
+  // Builds the weekday legend below the chart with tap interaction
   Widget _buildWeekdayLegend() {
     final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final today = DateTime.now().weekday - 1; // 0 = Monday
@@ -340,6 +365,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             return GestureDetector(
               onTap: () {
                 setState(() {
+                  // Toggle highlight on tap
                   _touchedIndex = _touchedIndex == index ? null : index;
                 });
               },
@@ -347,6 +373,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                 duration: const Duration(milliseconds: 200),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
+                  // Highlight today's background with low opacity color
                   color:
                       isToday
                           ? (widget.lineColor ?? DColors.primary).withOpacity(
@@ -395,6 +422,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
     );
   }
 
+  // Helper to check if given day index corresponds to today
   bool _isToday(int dayIndex) {
     final today = DateTime.now().weekday - 1; // 0 = Monday
     return dayIndex == today;

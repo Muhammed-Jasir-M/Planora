@@ -11,11 +11,13 @@ import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 class CategoryDetailScreen extends StatelessWidget {
   final CategoryModel category;
 
+  // Constructor requiring a category object
   const CategoryDetailScreen({super.key, required this.category});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Custom app bar showing back arrow and category name as title
       appBar: DAppBar(
         showBackArrow: true,
         title: Text(
@@ -23,13 +25,15 @@ class CategoryDetailScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineMedium,
         ),
       ),
+      // BlocBuilder to listen to TaskBloc state changes
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
+          // Show loading indicator while tasks are loading
           if (state is TaskLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // Handle error state
+          // Show error UI if there is an error state
           if (state is TaskError) {
             return SizedBox(
               height: 100,
@@ -46,6 +50,7 @@ class CategoryDetailScreen extends StatelessWidget {
             );
           }
 
+          // Initialize tasks list
           List<dynamic> tasks = [];
           if (state is TaskDataLoaded) {
             tasks = state.tasks;
@@ -53,7 +58,7 @@ class CategoryDetailScreen extends StatelessWidget {
             tasks = state.tasks;
           }
 
-          // Handle empty categories
+          // Show message if there are no tasks at all
           if (tasks.isEmpty) {
             return Center(
               child: Column(
@@ -70,9 +75,11 @@ class CategoryDetailScreen extends StatelessWidget {
             );
           }
 
+          // Filter tasks to only those matching the selected category
           final filteredTasks =
               tasks.where((task) => task.categoryId == category.id).toList();
 
+          // Show message if no tasks exist in this category
           if (filteredTasks.isEmpty) {
             return Center(
               child: Column(
@@ -89,6 +96,7 @@ class CategoryDetailScreen extends StatelessWidget {
             );
           }
 
+          // Display the filtered list of tasks with animations and tap handlers
           return Padding(
             padding: const EdgeInsets.all(DSizes.md),
             child: ListView.builder(
@@ -102,6 +110,7 @@ class CategoryDetailScreen extends StatelessWidget {
                     child: FadeInAnimation(
                       child: GestureDetector(
                         onTap: () {
+                          // Show bottom sheet with task options when tapped
                           taskOptionsBottomSheet(context, task);
                         },
                         child: DTaskTile(
