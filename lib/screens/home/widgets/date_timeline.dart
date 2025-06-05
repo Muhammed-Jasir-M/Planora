@@ -50,7 +50,7 @@ class DDateTimeline extends StatelessWidget {
             dayStrStyle: Theme.of(context).textTheme.bodySmall,
             decoration: BoxDecoration(
               // Background color depending on theme
-              color: isDark ? DColors.darkerGrey : DColors.lightGrey,
+              color: isDark ? DColors.darkerGrey : const Color.fromARGB(255, 230, 233, 255),
               borderRadius: BorderRadius.circular(48.0),
             ),
           ),

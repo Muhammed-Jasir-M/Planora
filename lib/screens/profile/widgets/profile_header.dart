@@ -13,12 +13,15 @@ class DProfileHeader extends StatefulWidget {
 class _DProfileHeaderState extends State<DProfileHeader> {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final iconColor = isDark ? const Color.fromARGB(255, 147, 158, 255) : Colors.black;
+
     return Column(
       children: [
         // Stack containing profile picture (CircleAvatar)
         Stack(
-          children: [
-            const CircleAvatar(
+          children: const [
+            CircleAvatar(
               radius: 50,
               backgroundImage: AssetImage("assets/images/dp1.png"),
             ),
@@ -37,7 +40,7 @@ class _DProfileHeaderState extends State<DProfileHeader> {
             ),
             const SizedBox(width: 8),
             IconButton(
-              icon: const Icon(Icons.edit, size: 16, color: Colors.black),
+              icon: Icon(Icons.edit, size: 16, color: iconColor),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               onPressed: () async {
@@ -48,8 +51,7 @@ class _DProfileHeaderState extends State<DProfileHeader> {
 
                 if (changed == true) {
                   setState(() {
-                    // If your username display depends on state, update it here
-                    // For example, if username comes from UserService.username, just calling setState to refresh UI.
+                    // Refresh UI
                   });
                 }
               },

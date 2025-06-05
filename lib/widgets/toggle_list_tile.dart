@@ -86,7 +86,7 @@ class _DToggleListTileState extends State<DToggleListTile> {
             child: Icon(
               _isEnabled ? widget.iconEnabled : widget.iconDisabled,
               // Icon color green if enabled, white if disabled
-              color: _isEnabled ? Colors.green : Colors.white,
+              color: _isEnabled ? const Color.fromARGB(255, 0, 0, 0) : Colors.white,
             ),
           ),
 
