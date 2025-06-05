@@ -32,7 +32,7 @@ class DProfileHeader extends StatelessWidget {
             DHelperFunctions.navigateToScreen(context, const UsernameScreen());
           },
           icon: const Icon(Icons.edit, size: 16),
-          label: const Text('Edit'),
+          label: const Text('Edit Profile'),
           style: TextButton.styleFrom(padding: EdgeInsets.zero),
         ),
       ],
