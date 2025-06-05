@@ -1,12 +1,16 @@
-import 'package:dedo/screens/username/username.dart';
+import 'package:dedo/screens/profile/widgets/username_dialog.dart';
 import 'package:dedo/services/user_services.dart';
 import 'package:dedo/utils/constants/sizes.dart';
-import 'package:dedo/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
-class DProfileHeader extends StatelessWidget {
+class DProfileHeader extends StatefulWidget {
   const DProfileHeader({super.key});
 
+  @override
+  State<DProfileHeader> createState() => _DProfileHeaderState();
+}
+
+class _DProfileHeaderState extends State<DProfileHeader> {
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -24,19 +28,34 @@ class DProfileHeader extends StatelessWidget {
         const SizedBox(height: DSizes.sm),
 
         // Display username from UserService
-        Text(
-          UserService.username,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-        ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              UserService.username,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              icon: const Icon(Icons.edit, size: 16, color: Colors.black),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              onPressed: () async {
+                final changed = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => const UsernameDialog(),
+                );
 
-        // Button to navigate to UsernameScreen for editing username
-        TextButton.icon(
-          onPressed: () {
-            DHelperFunctions.navigateToScreen(context, const UsernameScreen());
-          },
-          icon: const Icon(Icons.edit, size: 16),
-          label: const Text('Edit Profile'),
-          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                if (changed == true) {
+                  setState(() {
+                    // If your username display depends on state, update it here
+                    // For example, if username comes from UserService.username, just calling setState to refresh UI.
+                  });
+                }
+              },
+              tooltip: 'Edit Profile',
+            ),
+          ],
         ),
       ],
     );

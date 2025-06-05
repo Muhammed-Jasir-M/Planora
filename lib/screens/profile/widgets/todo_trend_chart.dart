@@ -22,7 +22,8 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
     with SingleTickerProviderStateMixin {
   late AnimationController _animationController; // Controls the chart animation
   late Animation<double> _animation; // Animation value from 0 to 1
-  int? _touchedIndex; // Currently touched index on the chart for tooltip/highlight
+  int?
+  _touchedIndex; // Currently touched index on the chart for tooltip/highlight
 
   @override
   void initState() {
@@ -158,10 +159,13 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             showTitles: true,
             reservedSize: 30,
             getTitlesWidget: (value, meta) {
-              // Days of week labels for x-axis
-              final days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-              final index = value.toInt() - 1;
-              if (index >= 0 && index < days.length) {
+              final days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+              final intValue = value.toInt();
+
+              if (value == intValue &&
+                  intValue >= 1 &&
+                  intValue <= days.length) {
+                final index = intValue - 1;
                 final isToday = _isToday(index);
                 return Padding(
                   padding: const EdgeInsets.only(top: 8.0),
@@ -170,7 +174,6 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                       horizontal: 6,
                       vertical: 2,
                     ),
-                    // Highlight today's label with background color
                     decoration:
                         isToday
                             ? BoxDecoration(
@@ -194,6 +197,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             },
           ),
         ),
+
         leftTitles: AxisTitles(
           sideTitles: SideTitles(
             showTitles: true,
