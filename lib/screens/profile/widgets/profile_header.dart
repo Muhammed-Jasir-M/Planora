@@ -23,7 +23,7 @@ class _DProfileHeaderState extends State<DProfileHeader> {
           children: const [
             CircleAvatar(
               radius: 50,
-              backgroundImage: AssetImage("assets/images/dp1.png"),
+              backgroundImage: AssetImage("assets/images/dp.png"),
             ),
           ],
         ),
