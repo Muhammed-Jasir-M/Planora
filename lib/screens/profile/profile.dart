@@ -10,6 +10,8 @@ import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dedo/screens/pet/pet_page.dart';
+
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -56,12 +58,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadProfileData, // Reload data on pressing refresh
-            tooltip: 'Refresh Data',
-          ),
-        ],
+ 
+ 
+
+
+  IconButton(
+    icon: const Icon(Icons.refresh),
+    onPressed: _loadProfileData, // Reload data on pressing refresh
+    tooltip: 'Refresh Data',
+  ),
+],
+
       ),
       // Listen to TaskBloc state and rebuild UI accordingly
       body: BlocBuilder<TaskBloc, TaskState>(
@@ -193,24 +200,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
         const SizedBox(height: DSizes.sm),
 
-        // Toggle for notifications
-        DToggleListTile(
-          title: "Notifications",
-          iconEnabled: Icons.notifications_active,
-          iconDisabled: Icons.notifications_off,
-          initialValue: _notificationsEnabled,
-          onChanged: (value) {
-            setState(() => _notificationsEnabled = value);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Notifications ${value ? 'enabled' : 'disabled'}',
-                ),
-                duration: const Duration(seconds: 2),
-              ),
-            );
-          },
-        ),
+
 
         // Toggle for dark mode; updates the ThemeBloc when changed
         DToggleListTile(
