@@ -11,8 +11,9 @@ import 'package:dedo/utils/helper_functions.dart';
 Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
   return showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.transparent,  // Make background transparent for glass effect
-    barrierColor: Colors.transparent,     // No dimming on background
+    backgroundColor:
+        Colors.transparent, // Make background transparent for glass effect
+    barrierColor: Colors.transparent, // No dimming on background
     isScrollControlled: true,
     builder: (_) {
       return Stack(
@@ -32,7 +33,7 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
             alignment: Alignment.bottomCenter,
             child: ClipRRect(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(25),  // Rounded top corners
+                top: Radius.circular(25), // Rounded top corners
               ),
               child: DContainer(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -78,7 +79,7 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                     _glassButton(
                       context: context,
                       icon: Icons.delete,
-                      text: "Delete ${task.repeat != 'None' ? 'this' : ''} Task",
+                      text: "Delete Task",
                       textColor: Colors.red,
                       iconColor: Colors.red,
                       onTap: () {
@@ -88,24 +89,6 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                         Navigator.pop(context);
                       },
                     ),
-
-                    if (task.repeat != 'None')
-                      _glassButton(
-                        context: context,
-                        icon: Icons.delete_sweep,
-                        text: 'Delete All Repeating Task',
-                        textColor: Colors.red,
-                        iconColor: Colors.red,
-                        onTap: () {
-                          context.read<TaskBloc>().add(
-                            DeleteTask(
-                              taskId: task.id!,
-                              deleteAllRepeatTasks: true,
-                            ),
-                          );
-                          Navigator.pop(context);
-                        },
-                      ),
 
                     const SizedBox(height: 4),
 

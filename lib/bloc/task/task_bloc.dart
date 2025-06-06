@@ -100,7 +100,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
 
       if (task != null) await notificationHelper.cancelTaskNotifications(task);
 
-      await taskRepo.deleteTask(event.taskId, event.deleteAllRepeatTasks);
+      await taskRepo.deleteTask(event.taskId);
 
       // Refresh all data after deleting task
       await _refreshAllData();
@@ -110,8 +110,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           tasks: _currentTasks,
           weeklyStats: _currentWeeklyStats,
           streakDays: _currentStreak,
-          message:
-              'Task${event.deleteAllRepeatTasks ? 's' : ''} deleted successfully',
+          message: 'Task deleted successfully',
         ),
       );
     } catch (e) {

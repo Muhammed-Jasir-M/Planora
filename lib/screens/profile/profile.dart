@@ -4,14 +4,11 @@ import 'package:dedo/screens/profile/widgets/analytics.dart';
 import 'package:dedo/screens/profile/widgets/profile_header.dart';
 import 'package:dedo/screens/profile/widgets/statistics_section.dart';
 import 'package:dedo/screens/profile/widgets/trend_chart_section.dart';
-import 'package:dedo/services/permission_handler.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -22,7 +19,6 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   // Local state for toggles
-  bool _notificationsEnabled = true;
   late bool _darkModeEnabled;
 
   @override
@@ -30,23 +26,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     // Load profile related data when the screen initializes
     _loadProfileData();
-    _loadNotificationStatus();
 
     final themeMode = context.read<ThemeBloc>().state;
     _darkModeEnabled = themeMode == ThemeMode.dark;
   }
 
-  Future<void> _loadNotificationStatus() async {
-    final enabled = await AppPermissions.checkNotificationPermissions();
-    setState(() => _notificationsEnabled = enabled);
-  }
-
   // Method to trigger loading of task-related data from the TaskBloc
   void _loadProfileData() {
     final taskBloc = context.read<TaskBloc>();
-    taskBloc.add(LoadTasks());        // Load all tasks
-    taskBloc.add(LoadWeeklyStats());  // Load weekly stats for tasks
-    taskBloc.add(LoadStreak());       // Load user's task streak days
+    taskBloc.add(LoadTasks()); // Load all tasks
+    taskBloc.add(LoadWeeklyStats()); // Load weekly stats for tasks
+    taskBloc.add(LoadStreak()); // Load user's task streak days
   }
 
   @override
@@ -58,17 +48,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: Theme.of(context).textTheme.headlineMedium,
         ),
         actions: [
- 
- 
-
-
-  IconButton(
-    icon: const Icon(Icons.refresh),
-    onPressed: _loadProfileData, // Reload data on pressing refresh
-    tooltip: 'Refresh Data',
-  ),
-],
-
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _loadProfileData, // Reload data on pressing refresh
+            tooltip: 'Refresh Data',
+          ),
+        ],
       ),
       // Listen to TaskBloc state and rebuild UI accordingly
       body: BlocBuilder<TaskBloc, TaskState>(
@@ -105,7 +90,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       // Pull to refresh triggers data reload
       onRefresh: () async {
         _loadProfileData();
-        await Future.delayed(const Duration(milliseconds: 500)); // Small delay for smooth UX
+        await Future.delayed(
+          const Duration(milliseconds: 500),
+        ); // Small delay for smooth UX
       },
       child: ListView(
         padding: const EdgeInsets.all(DSizes.sm),
@@ -165,7 +152,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       decoration: BoxDecoration(
         color: Colors.red.withValues(alpha: 0.1), // Light red background
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.red.withValues(alpha: 0.3)), // Red border with transparency
+        border: Border.all(
+          color: Colors.red.withValues(alpha: 0.3),
+        ), // Red border with transparency
       ),
       child: Row(
         children: [
@@ -199,8 +188,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
 
         const SizedBox(height: DSizes.sm),
-
-
 
         // Toggle for dark mode; updates the ThemeBloc when changed
         DToggleListTile(

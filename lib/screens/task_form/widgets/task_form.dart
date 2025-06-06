@@ -43,10 +43,14 @@ class _TaskFormState extends State<DTaskForm> {
   ).format(DateTime.now().add(Duration(hours: 3))); // default end time 3h later
 
   int _selectedRemind = 5; // Reminder time in minutes
-  List<int> remindList = [5, 10, 15, 20, 30, 60]; // Options for reminder dropdown
-
-  String _selectedRepeat = 'None'; // Repeat option selected
-  List<String> repeatList = ["None", "Daily", "Weakly", "Monthly"]; // Repeat options (note: 'Weakly' typo)
+  List<int> remindList = [
+    5,
+    10,
+    15,
+    20,
+    30,
+    60,
+  ]; // Options for reminder dropdown
 
   // Available colors to pick from
   final List<Color> _colorOptions = [
@@ -77,7 +81,6 @@ class _TaskFormState extends State<DTaskForm> {
       startTime = task.startTime;
       endTime = task.endTime;
       _selectedRemind = task.remind;
-      _selectedRepeat = task.repeat;
       _selectedColor = Color(task.color);
 
       // Try to set the selected category from loaded categories
@@ -130,8 +133,9 @@ class _TaskFormState extends State<DTaskForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TaskHeader(isEditing: isEditing), // Header widget showing form title
-
+                TaskHeader(
+                  isEditing: isEditing,
+                ), // Header widget showing form title
                 // Title input field
                 DTextFormField(
                   title: "Title",
@@ -160,7 +164,9 @@ class _TaskFormState extends State<DTaskForm> {
                     await _selectDateFromPicker(context); // open date picker
                   },
                   onTap: () async {
-                    await _selectDateFromPicker(context); // open date picker on tap too
+                    await _selectDateFromPicker(
+                      context,
+                    ); // open date picker on tap too
                   },
                 ),
 
@@ -174,7 +180,10 @@ class _TaskFormState extends State<DTaskForm> {
                         title: "Start Time",
                         readOnly: true,
                         onTap: () async {
-                          await _selectTimeFromPicker(context, true); // select start time
+                          await _selectTimeFromPicker(
+                            context,
+                            true,
+                          ); // select start time
                         },
                       ),
                     ),
@@ -188,7 +197,10 @@ class _TaskFormState extends State<DTaskForm> {
                         title: "End Time",
                         readOnly: true,
                         onTap: () async {
-                          await _selectTimeFromPicker(context, false); // select end time
+                          await _selectTimeFromPicker(
+                            context,
+                            false,
+                          ); // select end time
                         },
                       ),
                     ),
@@ -205,43 +217,21 @@ class _TaskFormState extends State<DTaskForm> {
                     value: _selectedRemind.toString(),
                     onChanged: (String? newValue) {
                       setState(() {
-                        _selectedRemind = int.parse(newValue!); // update selected reminder
+                        _selectedRemind = int.parse(
+                          newValue!,
+                        ); // update selected reminder
                       });
                     },
-                    items: remindList.map((int value) {
-                      return DropdownMenuItem<String>(
-                        value: value.toString(),
-                        child: Text(
-                          '$value minutes',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-
-                // Repeat dropdown inside a read-only text field
-                DTextFormField(
-                  hintText: _selectedRepeat,
-                  prefixIcon: Icons.repeat,
-                  title: "Repeat",
-                  readOnly: true,
-                  suffixWidget: DDropdown(
-                    value: _selectedRepeat.toString(),
-                    onChanged: (String? newValue) {
-                      setState(() {
-                        _selectedRepeat = newValue!; // update repeat option
-                      });
-                    },
-                    items: repeatList.map((String value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(
-                          value,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      );
-                    }).toList(),
+                    items:
+                        remindList.map((int value) {
+                          return DropdownMenuItem<String>(
+                            value: value.toString(),
+                            child: Text(
+                              '$value minutes',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          );
+                        }).toList(),
                   ),
                 ),
 
@@ -305,34 +295,42 @@ class _TaskFormState extends State<DTaskForm> {
                             value: _selectedCategory,
                             onChanged: (CategoryModel? newValue) {
                               setState(() {
-                                _selectedCategory = newValue; // update selected category
+                                _selectedCategory =
+                                    newValue; // update selected category
                               });
                             },
-                            items: state.categories
-                                .map<DropdownMenuItem<CategoryModel>>(
-                                  (CategoryModel category) {
-                                return DropdownMenuItem<CategoryModel>(
-                                  value: category,
-                                  child: Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 12,
-                                        backgroundColor: Color(
-                                          category.color,
+                            items:
+                                state.categories
+                                    .map<DropdownMenuItem<CategoryModel>>((
+                                      CategoryModel category,
+                                    ) {
+                                      return DropdownMenuItem<CategoryModel>(
+                                        value: category,
+                                        child: Row(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 12,
+                                              backgroundColor: Color(
+                                                category.color,
+                                              ),
+                                            ),
+                                            SizedBox(width: DSizes.md),
+                                            Text(category.name),
+                                          ],
                                         ),
-                                      ),
-                                      SizedBox(width: DSizes.md),
-                                      Text(category.name),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
+                                      );
+                                    })
+                                    .toList(),
                           ),
                         );
                       } else if (state is CategoryError) {
-                        return Text('Error: ${state.message}'); // show error if category load failed
+                        return Text(
+                          'Error: ${state.message}',
+                        ); // show error if category load failed
                       } else {
-                        return const Text('No categories found.'); // fallback message
+                        return const Text(
+                          'No categories found.',
+                        ); // fallback message
                       }
                     },
                   ),
@@ -364,7 +362,8 @@ class _TaskFormState extends State<DTaskForm> {
                           return GestureDetector(
                             onTap: () {
                               setState(() {
-                                _selectedColor = color; // change selected color on tap
+                                _selectedColor =
+                                    color; // change selected color on tap
                               });
                             },
                             child: Padding(
@@ -407,7 +406,10 @@ class _TaskFormState extends State<DTaskForm> {
                                 : 'Create Task',
                         width: 180,
                         height: 50,
-                        onTap: isLoading ? null : _validateAndSubmitTask, // disable while loading
+                        onTap:
+                            isLoading
+                                ? null
+                                : _validateAndSubmitTask, // disable while loading
                       ),
                     );
                   },
@@ -429,7 +431,8 @@ class _TaskFormState extends State<DTaskForm> {
   ) async {
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.now(), // TODO: consider using existing start/end time here
+      initialTime:
+          TimeOfDay.now(), // TODO: consider using existing start/end time here
     );
 
     if (pickedTime != null) {
@@ -449,7 +452,8 @@ class _TaskFormState extends State<DTaskForm> {
   Future<void> _selectDateFromPicker(BuildContext context) async {
     DateTime? pickerDate = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(), // TODO: consider using existing _selectedDate here
+      initialDate:
+          DateTime.now(), // TODO: consider using existing _selectedDate here
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(Duration(days: 365)),
     );
@@ -513,7 +517,6 @@ class _TaskFormState extends State<DTaskForm> {
       startTime: startTime,
       endTime: endTime,
       remind: _selectedRemind,
-      repeat: _selectedRepeat,
       color: _selectedColor.value,
       categoryId: _selectedCategory!.id,
       isCompleted:

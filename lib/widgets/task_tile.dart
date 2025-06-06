@@ -11,7 +11,6 @@ class DTaskTile extends StatelessWidget {
     required this.startTime,
     required this.endTime,
     required this.date,
-    required this.repeat,
     required this.remind,
     required this.color,
     required this.isCompleted,
@@ -21,7 +20,7 @@ class DTaskTile extends StatelessWidget {
   final String title, note;
 
   // Time related info as strings
-  final String startTime, endTime, date, repeat;
+  final String startTime, endTime, date;
 
   // Reminder minutes before task start
   final int remind;
@@ -52,10 +51,9 @@ class DTaskTile extends StatelessWidget {
                 // Task title text
                 Text(
                   title,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge!
-                      .copyWith(color: DColors.black),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge!.copyWith(color: DColors.black),
                 ),
 
                 SizedBox(height: DSizes.sm),
@@ -73,10 +71,9 @@ class DTaskTile extends StatelessWidget {
 
                     Text(
                       "$startTime - $endTime",
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall!
-                          .copyWith(color: DColors.black),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall!.copyWith(color: DColors.black),
                     ),
                   ],
                 ),
@@ -88,10 +85,9 @@ class DTaskTile extends StatelessWidget {
                   note,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyLarge!
-                      .copyWith(color: DColors.black),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge!.copyWith(color: DColors.black),
                 ),
               ],
             ),
@@ -114,9 +110,9 @@ class DTaskTile extends StatelessWidget {
                   child: Text(
                     isCompleted ? "Completed" : "Pending",
                     style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          color: isCompleted ? Colors.black : Colors.black45,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      color: isCompleted ? Colors.black : Colors.black45,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

@@ -56,11 +56,6 @@ class TaskNotificationHelper {
           scheduledTime: endTime,
         );
       }
-
-      // If task has a repeat pattern other than 'None', schedule repeating notifications
-      if (task.repeat != 'None') {
-        await _scheduleRepeatingTask(task, startTime);
-      }
     } catch (e) {
       // Catch and print any errors during scheduling
       print('Error scheduling notifications: $e');
@@ -78,7 +73,7 @@ class TaskNotificationHelper {
     print('Parsed endTime: $endTime');
   }
 
-  // Cancel all notifications related to a task (reminder, start, end, repeat)
+  // Cancel all notifications related to a task (reminder, start, end)
   Future<void> cancelTaskNotifications(TaskModel task) async {
     try {
       await _notificationService.cancelNotification(
@@ -89,9 +84,6 @@ class TaskNotificationHelper {
       );
       await _notificationService.cancelNotification(
         _generateId(task.id!, 'end'),
-      );
-      await _notificationService.cancelNotification(
-        _generateId(task.id!, 'repeat'),
       );
     } catch (e) {
       print('Error cancelling notifications: $e');
@@ -108,40 +100,7 @@ class TaskNotificationHelper {
   // Generate unique notification ID based on task ID and notification type
   int _generateId(int taskId, String type) {
     // Map each notification type to a unique code
-    const typeCodes = {'reminder': 1, 'start': 2, 'end': 3, 'repeat': 4};
-    return taskId * 10 + typeCodes[type]!; // Ensure unique IDs per type and task
-  }
-
-  // Schedule repeating notifications for tasks with repeat set (Daily, Weekly, Monthly)
-  Future<void> _scheduleRepeatingTask(
-    TaskModel task,
-    DateTime firstOccurrence,
-  ) async {
-    // Get the repeat interval duration based on task.repeat string
-    final repeatInterval = _getRepeatInterval(task.repeat);
-    if (repeatInterval == null) return;
-
-    // Schedule the repeat notification at firstOccurrence + interval
-    await _notificationService.scheduleNotification(
-      id: _generateId(task.id!, 'repeat'), // Unique ID for repeating notification
-      title: '🔄 ${task.title}',
-      body: 'Your repeating task is due',
-      scheduledTime: firstOccurrence.add(repeatInterval),
-    );
-  }
-
-  // Helper to convert repeat string into a Duration object
-  Duration? _getRepeatInterval(String repeat) {
-    switch (repeat) {
-      case 'Daily':
-        return const Duration(days: 1);
-      case 'Weekly':
-        return const Duration(days: 7);
-      case 'Monthly':
-        // Approximate one month as 30 days (for simplicity)
-        return const Duration(days: 30);
-      default:
-        return null; // No repeat or unsupported value
-    }
+    const typeCodes = {'reminder': 1, 'start': 2, 'end': 3};
+    return taskId * 10 + typeCodes[type]!;
   }
 }

@@ -60,22 +60,8 @@ class TaskRepository {
   }
 
   /// Deletes a task by ID.
-  /// If [deleteAllRepeatTasks] is true and the task is repeating,
-  /// deletes all tasks with the same title, note, and repeat setting.
-  Future<int> deleteTask(int id, bool deleteAllRepeatTasks) async {
+  Future<int> deleteTask(int id) async {
     final db = await dbHelper.database;
-
-    if (deleteAllRepeatTasks) {
-      final task = await getTaskById(id);
-      if (task != null && task.repeat != 'None') {
-        return await db.delete(
-          'tasks',
-          where: 'title = ? AND note = ? AND repeat = ?',
-          whereArgs: [task.title, task.note, task.repeat],
-        );
-      }
-    }
-
     return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
@@ -116,15 +102,26 @@ class TaskRepository {
     final now = DateTime.now();
 
     final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
-    final startOfWeekDate = DateTime(startOfWeek.year, startOfWeek.month, startOfWeek.day);
-    final endOfWeek = startOfWeekDate.add(const Duration(days: 6, hours: 23, minutes: 59, seconds: 59));
+    final startOfWeekDate = DateTime(
+      startOfWeek.year,
+      startOfWeek.month,
+      startOfWeek.day,
+    );
+    final endOfWeek = startOfWeekDate.add(
+      const Duration(days: 6, hours: 23, minutes: 59, seconds: 59),
+    );
 
-    debugPrint('Loading week stats from ${startOfWeekDate.toIso8601String()} to ${endOfWeek.toIso8601String()}');
+    debugPrint(
+      'Loading week stats from ${startOfWeekDate.toIso8601String()} to ${endOfWeek.toIso8601String()}',
+    );
 
     final results = await db.query(
       'tasks',
       where: 'isCompleted = 1 AND completedAt >= ? AND completedAt <= ?',
-      whereArgs: [startOfWeekDate.toIso8601String(), endOfWeek.toIso8601String()],
+      whereArgs: [
+        startOfWeekDate.toIso8601String(),
+        endOfWeek.toIso8601String(),
+      ],
     );
 
     List<double> dailyCounts = List.filled(7, 0);
@@ -169,7 +166,11 @@ class TaskRepository {
       if (completedAtStr != null) {
         try {
           final completedAt = DateTime.parse(completedAtStr);
-          final dateOnly = DateTime(completedAt.year, completedAt.month, completedAt.day);
+          final dateOnly = DateTime(
+            completedAt.year,
+            completedAt.month,
+            completedAt.day,
+          );
           completionDates.add(dateOnly);
         } catch (e) {
           debugPrint('Error parsing completedAt date for streak: $e');
@@ -177,7 +178,8 @@ class TaskRepository {
       }
     }
 
-    final sortedDates = completionDates.toList()..sort((a, b) => b.compareTo(a));
+    final sortedDates =
+        completionDates.toList()..sort((a, b) => b.compareTo(a));
 
     int streak = 0;
     DateTime currentDate = today;
@@ -283,10 +285,12 @@ class TaskRepository {
       final isCompleted = (row['isCompleted'] as int) == 1;
 
       categoryStats.putIfAbsent(categoryId, () => {'completed': 0, 'total': 0});
-      categoryStats[categoryId]!['total'] = categoryStats[categoryId]!['total']! + 1;
+      categoryStats[categoryId]!['total'] =
+          categoryStats[categoryId]!['total']! + 1;
 
       if (isCompleted) {
-        categoryStats[categoryId]!['completed'] = categoryStats[categoryId]!['completed']! + 1;
+        categoryStats[categoryId]!['completed'] =
+            categoryStats[categoryId]!['completed']! + 1;
       }
     }
 
@@ -319,7 +323,11 @@ class TaskRepository {
       if (completedAtStr != null) {
         try {
           final completedAt = DateTime.parse(completedAtStr);
-          final dateOnly = DateTime(completedAt.year, completedAt.month, completedAt.day);
+          final dateOnly = DateTime(
+            completedAt.year,
+            completedAt.month,
+            completedAt.day,
+          );
           completionDates.add(dateOnly);
         } catch (e) {
           debugPrint('Error parsing date for longest streak: $e');
@@ -339,7 +347,8 @@ class TaskRepository {
       if (currentDate.difference(previousDate).inDays == 1) {
         currentStreak++;
       } else {
-        longestStreak = longestStreak > currentStreak ? longestStreak : currentStreak;
+        longestStreak =
+            longestStreak > currentStreak ? longestStreak : currentStreak;
         currentStreak = 1;
       }
     }

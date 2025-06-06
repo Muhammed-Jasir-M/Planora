@@ -1,21 +1,22 @@
 /// A data model representing a task item in the to-do application.
-/// Includes title, note, time details, color coding, reminders, repeat settings, 
+/// Includes title, note, time details, color coding, reminder settings,
 /// completion status, and timestamps for tracking.
 class TaskModel {
-  int? id;                     // Optional database ID for the task (nullable for tasks not yet stored).
-  final String title;          // The main title of the task.
-  final String note;           // Additional notes or details about the task.
-  final String date;           // The scheduled date for the task (as a string).
-  final String startTime;      // Start time of the task.
-  final String endTime;        // End time of the task.
-  final int color;             // Color code to visually represent or categorize the task.
-  final int remind;            // Reminder time in minutes before task start.
-  final String repeat;         // Repeat rule (e.g., "Daily", "Weekly").
-  bool isCompleted;            // Whether the task has been marked as completed.
-  final String? categoryId;    // Optional reference to a category ID (if the task is categorized).
-  String? completedAt;         // Timestamp when task was marked completed.
-  String? updatedAt;           // Timestamp of the last update.
-  String? createdAt;           // Timestamp when the task was created.
+  int?
+  id; // Optional database ID for the task (nullable for tasks not yet stored).
+  final String title; // The main title of the task.
+  final String note; // Additional notes or details about the task.
+  final String date; // The scheduled date for the task (as a string).
+  final String startTime; // Start time of the task.
+  final String endTime; // End time of the task.
+  final int color; // Color code to visually represent or categorize the task.
+  final int remind; // Reminder time in minutes before task start.
+  bool isCompleted; // Whether the task has been marked as completed.
+  final String?
+  categoryId; // Optional reference to a category ID (if the task is categorized).
+  String? completedAt; // Timestamp when task was marked completed.
+  String? updatedAt; // Timestamp of the last update.
+  String? createdAt; // Timestamp when the task was created.
 
   /// Constructs a [TaskModel] with required and optional task properties.
   /// Defaults like empty strings and `isCompleted = false` are used to simplify task creation.
@@ -28,7 +29,6 @@ class TaskModel {
     this.endTime = '',
     required this.color,
     this.remind = 0,
-    this.repeat = '',
     this.isCompleted = false,
     this.categoryId,
     this.completedAt,
@@ -47,7 +47,6 @@ class TaskModel {
     String? endTime,
     int? color,
     int? remind,
-    String? repeat,
     bool? isCompleted,
     String? categoryId,
     String? completedAt,
@@ -63,7 +62,6 @@ class TaskModel {
       endTime: endTime ?? this.endTime,
       color: color ?? this.color,
       remind: remind ?? this.remind,
-      repeat: repeat ?? this.repeat,
       isCompleted: isCompleted ?? this.isCompleted,
       categoryId: categoryId ?? this.categoryId,
       completedAt: completedAt ?? this.completedAt,
@@ -84,7 +82,6 @@ class TaskModel {
       'endTime': endTime,
       'color': color,
       'remind': remind,
-      'repeat': repeat,
       'isCompleted': isCompleted ? 1 : 0,
       'categoryId': categoryId,
       'completedAt': completedAt,
@@ -105,7 +102,6 @@ class TaskModel {
       endTime: map['endTime'],
       color: map['color'],
       remind: map['remind'],
-      repeat: map['repeat'],
       isCompleted: map['isCompleted'] == 1,
       categoryId: map['categoryId'],
       completedAt: map['completedAt'] ?? '',

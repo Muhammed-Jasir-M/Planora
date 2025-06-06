@@ -62,7 +62,6 @@ void main() async {
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         home: hasUsername ? const MyApp() : const UsernameScreen(),
-
       ),
     ),
   );

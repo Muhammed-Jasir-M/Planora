@@ -29,12 +29,11 @@ class UpdateTask extends TaskEvent {
 
 class DeleteTask extends TaskEvent {
   final int taskId;
-  final bool deleteAllRepeatTasks;
 
-  const DeleteTask({required this.taskId, this.deleteAllRepeatTasks = false});
+  const DeleteTask({required this.taskId});
 
   @override
-  List<Object> get props => [taskId, deleteAllRepeatTasks];
+  List<Object> get props => [taskId];
 }
 
 class ToggleTaskCompletion extends TaskEvent {
