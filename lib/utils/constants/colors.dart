@@ -12,7 +12,11 @@ class DColors {
   static const Gradient linearGradient = LinearGradient(
     begin: Alignment(0.0, 0.0),
     end: Alignment(0.707, -0.707),
-    colors: [Color(0xFFFF9A9E), Color(0xFFFAD0C4), Color(0xFFFAD0C4)],
+    colors: [
+      Color.fromARGB(255, 154, 109, 238),
+      Color.fromARGB(255, 93, 232, 241),
+      Color.fromARGB(255, 212, 97, 247),
+    ],
   );
 
   // Text Colors
