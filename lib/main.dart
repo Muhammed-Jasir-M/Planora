@@ -9,7 +9,6 @@ import 'package:dedo/bloc/theme/theme_bloc.dart';
 import 'package:dedo/db/db_helper.dart';
 import 'package:dedo/repositories/category_repository.dart';
 import 'package:dedo/repositories/task_repository.dart';
-import 'package:dedo/screens/pet/pet_page.dart'; // ✅ Import your pet page here
 import 'package:dedo/screens/username/username.dart';
 import 'package:dedo/services/notification_helper.dart';
 import 'package:dedo/services/notification_service.dart';
@@ -64,10 +63,6 @@ void main() async {
         debugShowCheckedModeBanner: false,
         home: hasUsername ? const MyApp() : const UsernameScreen(),
 
-        // ✅ Define routes here
-        routes: {
-          '/pet': (context) => const PetCompanionPage(),
-        },
       ),
     ),
   );
