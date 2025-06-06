@@ -22,7 +22,6 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     emit(CategoryLoading());
     try {
       final categories = await categoryRepo.getAllCategories();
-      print("Loaded categories: ${categories.length}");
       emit(CategoryLoaded(categories));
     } catch (e) {
       emit(CategoryError(e.toString()));

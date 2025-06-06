@@ -44,7 +44,6 @@ class _UsernameScreenState extends State<UsernameScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: theme.colorScheme.background,
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Center(

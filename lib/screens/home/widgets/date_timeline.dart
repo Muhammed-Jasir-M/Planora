@@ -50,7 +50,10 @@ class DDateTimeline extends StatelessWidget {
             dayStrStyle: Theme.of(context).textTheme.bodySmall,
             decoration: BoxDecoration(
               // Background color depending on theme
-              color: isDark ? DColors.darkerGrey : const Color.fromARGB(255, 230, 233, 255),
+              color:
+                  isDark
+                      ? DColors.darkerGrey
+                      : const Color.fromARGB(255, 230, 233, 255),
               borderRadius: BorderRadius.circular(48.0),
             ),
           ),
@@ -61,12 +64,16 @@ class DDateTimeline extends StatelessWidget {
 
           // Style for active (selected) day
           activeDayStyle: DayStyle(
-            dayNumStyle: Theme.of(context).textTheme.titleLarge!.copyWith(color: Colors.black),
-            dayStrStyle: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.black),
+            dayNumStyle: Theme.of(
+              context,
+            ).textTheme.titleLarge!.copyWith(color: Colors.black),
+            dayStrStyle: Theme.of(
+              context,
+            ).textTheme.bodySmall!.copyWith(color: Colors.black),
           ),
 
           // Highlight color for today with opacity
-          todayHighlightColor: DColors.primary.withOpacity(0.4),
+          todayHighlightColor: DColors.primary.withValues(alpha: 0.4),
 
           // Style for today (current date)
           todayStyle: DayStyle(

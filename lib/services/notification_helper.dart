@@ -1,5 +1,6 @@
 import 'package:dedo/models/task_model.dart';
 import 'package:dedo/services/notification_service.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class TaskNotificationHelper {
@@ -22,7 +23,7 @@ class TaskNotificationHelper {
       if (task.remind > 0) {
         // Calculate reminder time by subtracting the reminder minutes from startTime
         final reminderTime = startTime.subtract(Duration(minutes: task.remind));
-        print('Scheduling reminder at $reminderTime'); // Debug print
+        debugPrint('Scheduling reminder at $reminderTime');
 
         // Only schedule if reminder time is in the future
         if (reminderTime.isAfter(DateTime.now())) {
@@ -35,7 +36,7 @@ class TaskNotificationHelper {
         }
       }
 
-      print('Scheduling start notification at $startTime'); // Debug print
+      debugPrint('Scheduling start notification at $startTime');
       // Schedule notification at task start time if it is in the future
       if (startTime.isAfter(DateTime.now())) {
         await _notificationService.scheduleNotification(
@@ -46,7 +47,7 @@ class TaskNotificationHelper {
         );
       }
 
-      print('Scheduling end notification at $endTime'); // Debug print
+      debugPrint('Scheduling end notification at $endTime');
       // Schedule notification at task end time if it is after start and now
       if (endTime.isAfter(startTime) && endTime.isAfter(DateTime.now())) {
         await _notificationService.scheduleNotification(
@@ -57,20 +58,20 @@ class TaskNotificationHelper {
         );
       }
     } catch (e) {
-      // Catch and print any errors during scheduling
-      print('Error scheduling notifications: $e');
+      // Catch and debugPrint any errors during scheduling
+      debugPrint('Error scheduling notifications: $e');
     }
 
-    // Additional debug prints showing parsed times and task info
-    print('Scheduling notifications for task: ${task.title}');
-    print(
+    // Additional debug debugPrints showing parsed times and task info
+    debugPrint('Scheduling notifications for task: ${task.title}');
+    debugPrint(
       'Task date: ${task.date}, startTime: ${task.startTime}, endTime: ${task.endTime}',
     );
     final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
     final startTime = _parseTime(task.startTime, taskDate);
-    print('Parsed startTime: $startTime');
+    debugPrint('Parsed startTime: $startTime');
     final endTime = _parseTime(task.endTime, taskDate);
-    print('Parsed endTime: $endTime');
+    debugPrint('Parsed endTime: $endTime');
   }
 
   // Cancel all notifications related to a task (reminder, start, end)
@@ -86,7 +87,7 @@ class TaskNotificationHelper {
         _generateId(task.id!, 'end'),
       );
     } catch (e) {
-      print('Error cancelling notifications: $e');
+      debugPrint('Error cancelling notifications: $e');
     }
   }
 

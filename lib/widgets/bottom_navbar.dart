@@ -23,16 +23,23 @@ class DBottomNavbar extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context); // Check current theme
 
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)), // Rounded top corners
+      borderRadius: const BorderRadius.vertical(
+        top: Radius.circular(30),
+      ), // Rounded top corners
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15), // Glassmorphism blur effect
+        filter: ImageFilter.blur(
+          sigmaX: 15,
+          sigmaY: 15,
+        ), // Glassmorphism blur effect
         child: Container(
           height: 80,
           decoration: BoxDecoration(
-            color: Colors.transparent, // Keep background transparent for glass effect
+            color:
+                Colors
+                    .transparent, // Keep background transparent for glass effect
             borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
             border: Border.all(
-              color: Colors.white.withOpacity(0.3), // Subtle white border
+              color: Colors.white.withValues(alpha: 0.3), // Subtle white border
               width: 1.2,
             ),
           ),
@@ -40,9 +47,12 @@ class DBottomNavbar extends StatelessWidget {
             height: 80,
             backgroundColor: Colors.transparent, // Transparent to show blur
             elevation: 0, // No shadow
-            indicatorColor: isDark
-                ? DColors.primary.withOpacity(0.2)
-                : DColors.primary.withOpacity(0.3), // Indicator color based on theme
+            indicatorColor:
+                isDark
+                    ? DColors.primary.withValues(alpha: 0.2)
+                    : DColors.primary.withValues(
+                      alpha: 0.3,
+                    ), // Indicator color based on theme
             selectedIndex: currentIndex, // Current selected tab
             onDestinationSelected: onIndexChange, // Update tab selection
             destinations: const [

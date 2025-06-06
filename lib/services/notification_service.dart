@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -47,10 +48,11 @@ class NotificationService {
   // Set up timezone configuration using device's current timezone
   Future<void> _setupTimeZone() async {
     tz_data.initializeTimeZones(); // Load timezone data
-    final timeZone = await FlutterTimezone.getLocalTimezone(); // Get current timezone
-    print('Local timezone detected: $timeZone');
+    final timeZone =
+        await FlutterTimezone.getLocalTimezone(); // Get current timezone
+    debugPrint('Local timezone detected: $timeZone');
     tz.setLocalLocation(tz.getLocation(timeZone)); // Set local timezone
-    print('Timezone set to: ${tz.local.name}');
+    debugPrint('Timezone set to: ${tz.local.name}');
   }
 
   // Define notification appearance and behavior
@@ -63,10 +65,7 @@ class NotificationService {
         importance: Importance.high,
         priority: Priority.high,
       ),
-      iOS: DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-      ),
+      iOS: DarwinNotificationDetails(presentAlert: true, presentBadge: true),
     );
   }
 

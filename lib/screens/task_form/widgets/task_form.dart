@@ -274,9 +274,11 @@ class _TaskFormState extends State<DTaskForm> {
 
                                   if (mounted) {
                                     // Reload categories after returning from add screen
-                                    context.read<CategoryBloc>().add(
-                                      LoadCategories(),
-                                    );
+                                    if (context.mounted) {
+                                      context.read<CategoryBloc>().add(
+                                        LoadCategories(),
+                                      );
+                                    }
                                   }
                                 },
                               ),
@@ -372,7 +374,8 @@ class _TaskFormState extends State<DTaskForm> {
                                 radius: 14,
                                 backgroundColor: color,
                                 child:
-                                    _selectedColor.value == color.value
+                                    _selectedColor.toARGB32() ==
+                                            color.toARGB32()
                                         ? Icon(
                                           Icons.done,
                                           color: Colors.black,
@@ -431,8 +434,7 @@ class _TaskFormState extends State<DTaskForm> {
   ) async {
     final TimeOfDay? pickedTime = await showTimePicker(
       context: context,
-      initialTime:
-          TimeOfDay.now(), // TODO: consider using existing start/end time here
+      initialTime: TimeOfDay.now(),
     );
 
     if (pickedTime != null) {
@@ -452,8 +454,7 @@ class _TaskFormState extends State<DTaskForm> {
   Future<void> _selectDateFromPicker(BuildContext context) async {
     DateTime? pickerDate = await showDatePicker(
       context: context,
-      initialDate:
-          DateTime.now(), // TODO: consider using existing _selectedDate here
+      initialDate: DateTime.now(),
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(Duration(days: 365)),
     );
@@ -517,7 +518,7 @@ class _TaskFormState extends State<DTaskForm> {
       startTime: startTime,
       endTime: endTime,
       remind: _selectedRemind,
-      color: _selectedColor.value,
+      color: _selectedColor.toARGB32(),
       categoryId: _selectedCategory!.id,
       isCompleted:
           widget.isEditing ? (widget.task?.isCompleted ?? false) : false,

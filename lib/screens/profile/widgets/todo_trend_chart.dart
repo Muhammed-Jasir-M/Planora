@@ -140,7 +140,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
         getDrawingHorizontalLine: (value) {
           // Dashed horizontal grid lines
           return FlLine(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withValues(alpha: 0.2),
             strokeWidth: 1,
             dashArray: [4, 4],
           );
@@ -220,8 +220,8 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
       borderData: FlBorderData(
         show: true,
         border: Border(
-          left: BorderSide(color: Colors.grey.withOpacity(0.3)),
-          bottom: BorderSide(color: Colors.grey.withOpacity(0.3)),
+          left: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+          bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
         ),
       ),
       minX: 1,
@@ -269,7 +269,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
         touchTooltipData: LineTouchTooltipData(
           getTooltipColor:
               (touchedSpot) =>
-                  (widget.lineColor ?? DColors.primary).withOpacity(0.9),
+                  (widget.lineColor ?? DColors.primary).withValues(alpha: 0.9),
           tooltipRoundedRadius: 8,
           getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
             // Tooltip content for touched spots
@@ -322,9 +322,9 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
               end: Alignment.bottomCenter,
               colors: [
                 (widget.areaColor ?? widget.lineColor ?? DColors.primary)
-                    .withOpacity(0.3),
+                    .withValues(alpha: 0.3),
                 (widget.areaColor ?? widget.lineColor ?? DColors.primary)
-                    .withOpacity(0.0),
+                    .withValues(alpha: 0.0),
               ],
             ),
           ),
@@ -380,8 +380,8 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                   // Highlight today's background with low opacity color
                   color:
                       isToday
-                          ? (widget.lineColor ?? DColors.primary).withOpacity(
-                            0.1,
+                          ? (widget.lineColor ?? DColors.primary).withValues(
+                            alpha: 0.1,
                           )
                           : null,
                   borderRadius: BorderRadius.circular(8),

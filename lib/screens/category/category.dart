@@ -52,7 +52,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
             context: context,
             bgColor: Colors.red,
           );
-        } 
+        }
         // Show snackbar on success state
         else if (state is CategorySuccess) {
           DHelperFunctions.showSnackBar(
@@ -109,31 +109,33 @@ class _CategoryScreenState extends State<CategoryScreen> {
               // Color options displayed as selectable circles
               Wrap(
                 spacing: 8,
-                children: DColors.categoryColors.map((color) {
-                  return GestureDetector(
-                    onTap: () {
-                      // Update selected color on tap
-                      setState(() {
-                        _selectedColor = color;
-                      });
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: DSizes.sm),
-                      child: CircleAvatar(
-                        radius: 14,
-                        backgroundColor: color,
-                        // Show check icon if this color is selected
-                        child: _selectedColor.value == color.value
-                            ? Icon(
-                                Icons.done,
-                                color: Colors.black,
-                                size: DSizes.iconSm,
-                              )
-                            : null,
-                      ),
-                    ),
-                  );
-                }).toList(),
+                children:
+                    DColors.categoryColors.map((color) {
+                      return GestureDetector(
+                        onTap: () {
+                          // Update selected color on tap
+                          setState(() {
+                            _selectedColor = color;
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: DSizes.sm),
+                          child: CircleAvatar(
+                            radius: 14,
+                            backgroundColor: color,
+                            // Show check icon if this color is selected
+                            child:
+                                _selectedColor.toARGB32() == color.toARGB32()
+                                    ? Icon(
+                                      Icons.done,
+                                      color: Colors.black,
+                                      size: DSizes.iconSm,
+                                    )
+                                    : null,
+                          ),
+                        ),
+                      );
+                    }).toList(),
               ),
 
               const SizedBox(height: DSizes.spaceBtwSections),
@@ -286,7 +288,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     final category = CategoryModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
-      color: _selectedColor.value,
+      color: _selectedColor.toARGB32(),
     );
 
     // Dispatch event to add category
