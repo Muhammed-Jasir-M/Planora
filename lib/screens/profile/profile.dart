@@ -10,7 +10,7 @@ import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:dedo/screens/pet/pet_page.dart';
+
 
 
 class ProfileScreen extends StatefulWidget {
