@@ -78,7 +78,7 @@ class DTextFormField extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context);
 
     // Cursor color depends on theme
-    final cursorColor = isDark ? DColors.white : DColors.black;
+    final cursorColor = isDark ? Color.fromARGB(255, 170, 178, 250) :Color.fromARGB(255, 170, 178, 250);
 
     return Padding(
       // Vertical padding around the entire field
@@ -110,8 +110,8 @@ class DTextFormField extends StatelessWidget {
                 BoxShadow(
                   // Shadow color changes in dark/light mode for subtle effect
                   color: isDark
-                      ? Colors.black12
-                      : Colors.black.withValues(alpha: 0.05),
+                      ? const Color.fromARGB(161, 184, 189, 255)
+                      : Color.fromARGB(255, 228, 236, 255),
                   blurRadius: 5,
                   offset: const Offset(0, 2),
                 ),
