@@ -76,6 +76,7 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                       },
                     ),
 
+                    // Assuming you have this inside a widget build method
                     _glassButton(
                       context: context,
                       icon: Icons.delete,
@@ -83,10 +84,47 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                       textColor: Colors.red,
                       iconColor: Colors.red,
                       onTap: () {
-                        context.read<TaskBloc>().add(
-                          DeleteTask(taskId: task.id!),
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext dialogContext) {
+                            return AlertDialog(
+                              title: const Text('Confirm Delete'),
+                              content: const Text(
+                                'Are you sure you want to delete this task?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.of(
+                                      dialogContext,
+                                    ).pop(); // Close dialog
+                                  },
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    // Perform delete
+                                    context.read<TaskBloc>().add(
+                                      DeleteTask(taskId: task.id!),
+                                    );
+
+                                    // Close dialog and bottom sheet/page
+                                    Navigator.of(
+                                      dialogContext,
+                                    ).pop(); // Close dialog
+                                    Navigator.of(
+                                      context,
+                                    ).pop(); // Close the parent sheet/page
+                                  },
+                                  child: const Text(
+                                    'Delete',
+                                    style: TextStyle(color: Colors.red),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         );
-                        Navigator.pop(context);
                       },
                     ),
 

@@ -14,18 +14,15 @@ class _DProfileHeaderState extends State<DProfileHeader> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final iconColor = isDark ? const Color.fromARGB(255, 147, 158, 255) : Colors.black;
+    final iconColor =
+        isDark ? const Color.fromARGB(255, 147, 158, 255) : Colors.black;
 
     return Column(
       children: [
-        // Stack containing profile picture (CircleAvatar)
-        Stack(
-          children: const [
-            CircleAvatar(
-              radius: 50,
-              backgroundImage: AssetImage("assets/images/dp.png"),
-            ),
-          ],
+        // profile picture (CircleAvatar)
+        CircleAvatar(
+          radius: 50,
+          backgroundImage: AssetImage("assets/images/dp.png"),
         ),
 
         const SizedBox(height: DSizes.sm),
@@ -34,9 +31,14 @@ class _DProfileHeaderState extends State<DProfileHeader> {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              UserService.username,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            Center(
+              child: Text(
+                UserService.username,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             IconButton(

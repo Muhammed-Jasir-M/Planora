@@ -60,6 +60,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
       // Dismiss keyboard when tapping outside input
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
+        backgroundColor: Color.fromARGB(255, 232, 239, 255),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Center(
