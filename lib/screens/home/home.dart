@@ -96,6 +96,7 @@ class _HomePageState extends State<HomePage> {
                 controller: _searchController,
                 hintText: "Search tasks...",
                 prefixIcon: Icons.search,
+                showShadow: true,
                 title: "",
                 suffixIcon:
                     _searchController.text.isNotEmpty ? Icons.clear : null,
@@ -105,8 +106,6 @@ class _HomePageState extends State<HomePage> {
                 },
                 onChanged: (value) => setState(() => searchQuery = value),
               ),
-
-
 
               DDateTimeline(onDateChange: _handleDateChange),
 

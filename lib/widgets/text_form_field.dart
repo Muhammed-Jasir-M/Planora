@@ -22,6 +22,7 @@ class DTextFormField extends StatelessWidget {
     this.height = 52,
     this.maxlines = 1,
     this.validator,
+    this.showShadow = false,
   });
 
   // Controller to manage the text inside the form field
@@ -71,6 +72,8 @@ class DTextFormField extends StatelessWidget {
 
   // Optional validator function for form validation
   final String? Function(String?)? validator;
+  // BoxShadow if true
+  final bool showShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +81,10 @@ class DTextFormField extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context);
 
     // Cursor color depends on theme
-    final cursorColor = isDark ? Color.fromARGB(255, 170, 178, 250) :Color.fromARGB(255, 170, 178, 250);
+    final cursorColor =
+        isDark
+            ? Color.fromARGB(255, 170, 178, 250)
+            : Color.fromARGB(255, 170, 178, 250);
 
     return Padding(
       // Vertical padding around the entire field
@@ -93,9 +99,9 @@ class DTextFormField extends StatelessWidget {
               child: Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                    ),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 15,
+                ),
               ),
             ),
 
@@ -106,16 +112,19 @@ class DTextFormField extends StatelessWidget {
             height: maxlines > 1 ? height * maxlines * 0.7 : height,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
-              boxShadow: [
-                BoxShadow(
-                  // Shadow color changes in dark/light mode for subtle effect
-                  color: isDark
-                      ? const Color.fromARGB(161, 184, 189, 255)
-                      : Color.fromARGB(255, 228, 236, 255),
-                  blurRadius: 5,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              boxShadow:
+                  showShadow
+                      ? [
+                        BoxShadow(
+                          color:
+                              isDark
+                                  ? const Color.fromARGB(161, 184, 189, 255)
+                                  : const Color.fromARGB(255, 228, 236, 255),
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
+                      : [],
             ),
 
             // The actual text input field
@@ -133,16 +142,17 @@ class DTextFormField extends StatelessWidget {
 
               // Text style based on theme (dark/light)
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: isDark ? DColors.light : DColors.dark,
-                  ),
+                color: isDark ? DColors.light : DColors.dark,
+              ),
 
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isDark
+                  color:
+                      isDark
                           ? DColors.light.withValues(alpha: 0.5)
                           : DColors.dark.withValues(alpha: 0.5),
-                    ),
+                ),
 
                 isDense: isDense,
 
@@ -157,21 +167,22 @@ class DTextFormField extends StatelessWidget {
                 ),
 
                 // Suffix icon or custom widget, with padding and optional onPressed callback
-                suffixIcon: suffixWidget ??
+                suffixIcon:
+                    suffixWidget ??
                     (suffixIcon != null
                         ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: DSizes.sm,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: DSizes.sm,
+                          ),
+                          child: IconButton(
+                            onPressed: onIconPressed,
+                            icon: Icon(
+                              suffixIcon,
+                              size: 18,
+                              color: isDark ? DColors.grey : DColors.darkerGrey,
                             ),
-                            child: IconButton(
-                              onPressed: onIconPressed,
-                              icon: Icon(
-                                suffixIcon,
-                                size: 18,
-                                color: isDark ? DColors.grey : DColors.darkerGrey,
-                              ),
-                            ),
-                          )
+                          ),
+                        )
                         : null),
 
                 // Border styles for different states of the input
@@ -209,7 +220,9 @@ class DTextFormField extends StatelessWidget {
 
                 // Fill the background with color depending on theme or provided fillColor
                 filled: true,
-                fillColor: fillColor ?? (isDark ? DColors.darkGrey : DColors.lightGrey),
+                fillColor:
+                    fillColor ??
+                    (isDark ? DColors.darkGrey : DColors.lightGrey),
               ),
             ),
           ),

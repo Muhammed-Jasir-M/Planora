@@ -1,6 +1,7 @@
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/container.dart';
+import 'package:dedo/widgets/task_detail.bottom%20sheet.dart';
 import 'package:flutter/material.dart';
 
 class DTaskTile extends StatelessWidget {
@@ -74,115 +75,14 @@ class DTaskTile extends StatelessWidget {
                             : DColors.dark,
                     isScrollControlled: true,
                     builder:
-                        (_) => Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Title
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    title,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.headlineSmall?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  Icon(
-                                    isCompleted
-                                        ? Icons.check_circle
-                                        : Icons.pending,
-                                    color:
-                                        isCompleted
-                                            ? Colors.green
-                                            : Colors.orange,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-
-                              // Time
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.access_time,
-                                    size: 20,
-                                    color: Colors.grey,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    "$startTime - $endTime",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(color: Colors.grey[800]),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              // Date
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.calendar_today,
-                                    size: 20,
-                                    color: Colors.grey,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    date,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(color: Colors.grey[800]),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              // Reminder
-                              Row(
-                                children: [
-                                  const Icon(
-                                    Icons.notifications_active,
-                                    size: 20,
-                                    color: Colors.grey,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    "Reminds before: $remind min",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(color: Colors.grey[800]),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 16),
-
-                              // Note
-                              Text(
-                                "Note",
-                                style: Theme.of(context).textTheme.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                note,
-                                style: Theme.of(context).textTheme.bodyLarge,
-                              ),
-                            ],
-                          ),
+                        (_) => TaskDetailBottomSheet(
+                          title: title,
+                          note: note,
+                          startTime: startTime,
+                          endTime: endTime,
+                          date: date,
+                          remind: remind,
+                          isCompleted: isCompleted,
                         ),
                   );
                 },
@@ -253,12 +153,11 @@ class DTaskTile extends StatelessWidget {
 
           SizedBox(height: DSizes.xs),
 
-          // Note below the row
+          // Notes
           Text(
             note,
-            maxLines: 1, // Restrict to one line
-            overflow:
-                TextOverflow.ellipsis, // Add dots at the end if it overflows
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodyLarge!.copyWith(
               color: DColors.black,
               fontStyle: FontStyle.italic,

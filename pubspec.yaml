@@ -12,27 +12,25 @@ environment:
 
 # Dependencies your app requires to run
 dependencies:
-  cupertino_icons: ^1.0.8          # iOS style icons
-  date_picker_timeline: ^1.2.6     # Horizontal date picker widget
-  easy_date_timeline: ^2.0.9       # Another date timeline widget
-  equatable: ^2.0.7                # For value equality in Dart objects
-  fl_chart: ^0.71.0                # Charting library for Flutter
+  cupertino_icons: 1.0.8          # iOS style icons
+  easy_date_timeline: 2.0.9       # Horizontal date timeline widget
+  equatable: 2.0.7                # For value equality in Dart objects
+  fl_chart: 0.71.0                # Charting library for Flutter
   flutter:
     sdk: flutter                   # Flutter SDK
-  flutter_bloc: ^9.1.0             # Bloc state management
-  flutter_local_notifications: ^19.1.0  # Local notifications support
-  flutter_native_splash: ^2.4.6    # Native splash screen generation
-  flutter_staggered_animations: ^1.1.1  # Animation library
-  flutter_timezone: ^4.1.0         # Timezone support
-  font_awesome_flutter: ^10.8.0    # Font Awesome icons
-  get_storage: ^2.1.1              # Simple key-value storage
-  google_fonts: ^6.2.1             # Use Google Fonts in app
-  intl: ^0.19.0                   # Internationalization utilities
-  path: ^1.9.1                    # For path manipulations
-  permission_handler: ^12.0.0+1    # Request and check permissions
-  sqflite: ^2.4.2                 # SQLite database for Flutter
-  sqflite_common_ffi: ^2.3.5      # SQLite for desktop & testing
-  timezone: ^0.10.1               # Timezone conversion utilities
+  flutter_bloc: 9.1.0             # Bloc state management
+  flutter_local_notifications: 19.1.0  # Local notifications support
+  flutter_native_splash: 2.4.6    # Native splash screen generation
+  flutter_staggered_animations: 1.1.1  # Animation library
+  flutter_timezone: 4.1.0         # Timezone support
+  font_awesome_flutter: 10.8.0    # Font Awesome icons
+  get_storage: 2.1.1              # Simple key-value storage
+  google_fonts: 6.2.1             # Use Google Fonts in app
+  intl: 0.19.0                   # Internationalization utilities
+  path: 1.9.1                    # For path manipulations
+  permission_handler: 12.0.0+1    # Request and check permissions
+  sqflite: 2.4.2                 # SQLite database for Flutter
+  timezone: 0.10.1               # Timezone conversion utilities
 
 # Dependencies used only during development/testing
 dev_dependencies:
