@@ -3,19 +3,27 @@ import 'package:dedo/repositories/task_repository.dart';
 import 'package:dedo/services/notification_helper.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 part 'task_event.dart';
 part 'task_state.dart';
 
+/// BLoC responsible for managing all task-related operations.
+/// It handles loading, adding, updating, deleting tasks,
+/// as well as computing weekly stats and tracking task streaks.
 class TaskBloc extends Bloc<TaskEvent, TaskState> {
   final TaskRepository taskRepo;
   final TaskNotificationHelper notificationHelper;
 
-  // Store current data for composite states
+  // Internal state to keep current data for building composite states
   List<TaskModel> _currentTasks = [];
-  List<double> _currentWeeklyStats = List.filled(7, 0);
+  List<double> _currentWeeklyStats = List.filled(
+    7,
+    0,
+  ); // Stats for each weekday
   int _currentStreak = 0;
 
   TaskBloc(this.taskRepo, this.notificationHelper) : super(TaskInitial()) {
+    // Registering event handlers
     on<LoadTasks>(_onLoadTasks);
     on<AddTask>(_onAddTask);
     on<UpdateTask>(_onUpdateTask);
@@ -25,13 +33,13 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<LoadStreak>(_onLoadStreak);
     on<RefreshAllData>(_onRefreshAllData);
 
-    // Load initial data
+    // Load initial data on BLoC creation
     add(RefreshAllData());
   }
 
+  /// Loads all tasks and emits them as a composite state.
   Future<void> _onLoadTasks(LoadTasks event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
-
     try {
       final tasks = await taskRepo.getAllTasks();
       _currentTasks = tasks;
@@ -41,17 +49,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Adds a new task, schedules notification, and refreshes all data.
   Future<void> _onAddTask(AddTask event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
-
     try {
       final taskId = await taskRepo.insertTask(event.task);
       final taskWithId = event.task.copyWith(id: taskId);
       await notificationHelper.scheduleTaskNotifications(taskWithId);
-
-      // Refresh all data after adding task
       await _refreshAllData();
-
       emit(
         TaskSuccess(
           tasks: _currentTasks,
@@ -66,18 +71,14 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Updates an existing task, reschedules its notification, and refreshes data.
   Future<void> _onUpdateTask(UpdateTask event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
-
     try {
       await notificationHelper.cancelTaskNotifications(event.task);
-
       final taskId = await taskRepo.updateTask(event.task);
       await notificationHelper.scheduleTaskNotifications(event.task);
-
-      // Refresh all data after updating task
       await _refreshAllData();
-
       emit(
         TaskSuccess(
           tasks: _currentTasks,
@@ -92,19 +93,16 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Deletes a task, cancels its notification if present, and refreshes all data.
   Future<void> _onDeleteTask(DeleteTask event, Emitter<TaskState> emit) async {
     emit(TaskLoading());
-
     try {
       final task = await taskRepo.getTaskById(event.taskId);
-
-      if (task != null) await notificationHelper.cancelTaskNotifications(task);
-
+      if (task != null) {
+        await notificationHelper.cancelTaskNotifications(task);
+      }
       await taskRepo.deleteTask(event.taskId);
-
-      // Refresh all data after deleting task
       await _refreshAllData();
-
       emit(
         TaskSuccess(
           tasks: _currentTasks,
@@ -118,6 +116,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Toggles the completion status of a task and updates notification accordingly.
   Future<void> _onToggleTaskCompletion(
     ToggleTaskCompletion event,
     Emitter<TaskState> emit,
@@ -125,7 +124,6 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     emit(TaskLoading());
     try {
       final task = await taskRepo.getTaskById(event.taskId);
-
       if (task == null) {
         emit(TaskError('Task not found'));
         return;
@@ -135,7 +133,6 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       await taskRepo.toggleTaskCompletion(event.taskId, newStatus);
 
       final updatedTask = await taskRepo.getTaskById(event.taskId);
-
       if (updatedTask != null) {
         if (newStatus) {
           await notificationHelper.cancelTaskNotifications(updatedTask);
@@ -144,9 +141,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         }
       }
 
-      // Refresh all data after toggling completion
       await _refreshAllData();
-
       emit(
         TaskSuccess(
           tasks: _currentTasks,
@@ -161,6 +156,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Loads task completion statistics for the current week.
   Future<void> _onLoadWeeklyStats(
     LoadWeeklyStats event,
     Emitter<TaskState> emit,
@@ -174,6 +170,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Loads the current completion streak.
   Future<void> _onLoadStreak(LoadStreak event, Emitter<TaskState> emit) async {
     try {
       final streak = await taskRepo.getCurrentStreak();
@@ -184,12 +181,12 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Refreshes all task-related data (tasks, stats, streak) and emits as a combined state.
   Future<void> _onRefreshAllData(
     RefreshAllData event,
     Emitter<TaskState> emit,
   ) async {
     emit(TaskLoading());
-
     try {
       await _refreshAllData();
       emit(_buildCompositeState());
@@ -198,8 +195,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
+  /// Helper method to load all data sources concurrently and update internal state.
   Future<void> _refreshAllData() async {
-    // Load all data concurrently for better performance
     final futures = await Future.wait([
       taskRepo.getAllTasks(),
       taskRepo.getCurrentWeekCompletionStats(),
@@ -211,6 +208,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     _currentStreak = futures[2] as int;
   }
 
+  /// Combines the current tasks, weekly stats, and streak into a single unified state.
   TaskState _buildCompositeState() {
     return TaskDataLoaded(
       tasks: _currentTasks,

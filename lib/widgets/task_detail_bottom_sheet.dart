@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+/// A bottom sheet widget that displays detailed information about a task.
+/// Includes title, completion status, timing, date, reminder, and notes.
+/// Designed as a stateless widget since it only displays passed-in data.
 class TaskDetailBottomSheet extends StatelessWidget {
   final String title;
   final String note;
@@ -22,13 +25,16 @@ class TaskDetailBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Outer padding defines spacing inside the bottom sheet, ensuring content
+    // does not touch screen edges and looks visually balanced.
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: MainAxisSize.min, // Shrink-wrap height to content.
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Title + Status
+          // Header Row: Displays task title on the left, completion status icon on the right.
+          // Using Theme's headlineSmall style with bold weight for prominence.
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -39,6 +45,7 @@ class TaskDetailBottomSheet extends StatelessWidget {
                 ),
               ),
               Icon(
+                // Green check_circle if completed; orange pending icon otherwise.
                 isCompleted ? Icons.check_circle : Icons.pending,
                 color: isCompleted ? Colors.green : Colors.orange,
               ),
@@ -46,7 +53,8 @@ class TaskDetailBottomSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Time
+          // Time info with a clock icon, shows start and end time.
+          // BlueGrey color used to visually indicate secondary info.
           Row(
             children: [
               const Icon(Icons.access_time, size: 20, color: Colors.blueGrey),
@@ -59,10 +67,9 @@ class TaskDetailBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 12),
 
-          // Date
+          // Date info with calendar icon.
           Row(
             children: [
               const Icon(
@@ -79,10 +86,9 @@ class TaskDetailBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 12),
 
-          // Reminder
+          // Reminder info with notification icon and minutes before reminder.
           Row(
             children: [
               const Icon(
@@ -99,10 +105,9 @@ class TaskDetailBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 16),
 
-          // Note
+          // Note section header with medium title style and semi-bold weight.
           Text(
             "Note",
             style: Theme.of(
@@ -110,6 +115,8 @@ class TaskDetailBottomSheet extends StatelessWidget {
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
+
+          // The note content displayed with larger body text for readability.
           Text(note, style: Theme.of(context).textTheme.bodyLarge),
         ],
       ),

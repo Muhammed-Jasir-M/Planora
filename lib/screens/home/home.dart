@@ -15,6 +15,9 @@ import 'package:dedo/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+/// HomePage is the main screen displaying tasks and categories.
+/// It manages filtering, sorting, and search functionalities,
+/// while interacting with TaskBloc and CategoryBloc for state management.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -23,38 +26,51 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  // Tracks the currently selected date to filter tasks
   DateTime _selectedDate = DateTime.now();
 
+  // Timer used to debounce date changes to avoid rapid reloading
   Timer? _debounceTimer;
   final Duration _debounceDelay = const Duration(milliseconds: 500);
 
+  // Current filter applied to task list (e.g., all, pending, completed)
   TaskFilter currentFilter = TaskFilter.all;
+
+  // Current sorting option applied to the task list
   SortOption currentSort = SortOption.newest;
 
+  // Current text entered in the search bar
   String searchQuery = '';
+
+  // Controller for the search input to manage text programmatically
   final _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
+    // Initial loading of tasks and categories when the screen is created
     context.read<TaskBloc>().add(LoadTasks());
     context.read<CategoryBloc>().add(LoadCategories());
   }
 
   @override
   void dispose() {
+    // Properly cancel the debounce timer if active and dispose text controller
     _debounceTimer?.cancel();
     _searchController.dispose();
     super.dispose();
   }
 
+  /// Handles date changes from the timeline widget.
+  /// Uses debounce to delay action and reduce unnecessary state rebuilds and data fetching.
   void _handleDateChange(DateTime date) {
-    // Cancel any previous timer
+    // Cancel previous debounce timer to reset delay
     _debounceTimer?.cancel();
 
-    // Start a new timer
+    // Set a new debounce timer to update selected date and reload tasks after delay
     _debounceTimer = Timer(_debounceDelay, () {
       setState(() => _selectedDate = date);
+      // Notify TaskBloc to reload tasks for the new date filter
       context.read<TaskBloc>().add(LoadTasks());
     });
   }
@@ -63,9 +79,12 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: DHomeAppbar(),
+
+      // Listen to TaskBloc state changes to show feedback messages (success or error)
       body: BlocListener<TaskBloc, TaskState>(
         listener: (context, state) {
           if (state is TaskSuccess) {
+            // Show green success snackbar and refresh task list
             DHelperFunctions.showSnackBar(
               title: "Success",
               message: state.message,
@@ -75,6 +94,7 @@ class _HomePageState extends State<HomePage> {
             );
             context.read<TaskBloc>().add(LoadTasks());
           } else if (state is TaskError) {
+            // Show red error snackbar with relevant message
             DHelperFunctions.showSnackBar(
               title: "Error",
               message: state.message,
@@ -84,6 +104,7 @@ class _HomePageState extends State<HomePage> {
             );
           }
         },
+
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
           child: Column(
@@ -91,7 +112,8 @@ class _HomePageState extends State<HomePage> {
             children: [
               const SizedBox(height: DSizes.sm),
 
-              // Search bar
+              // Search input for filtering tasks by text query.
+              // Clears query on suffix icon press and updates state on typing.
               DTextFormField(
                 controller: _searchController,
                 hintText: "Search tasks...",
@@ -107,20 +129,25 @@ class _HomePageState extends State<HomePage> {
                 onChanged: (value) => setState(() => searchQuery = value),
               ),
 
+              // Horizontal date selector for filtering tasks by selected date
               DDateTimeline(onDateChange: _handleDateChange),
 
               const SizedBox(height: DSizes.sm + DSizes.xs),
 
+              // Section header for categories
               Text("Categories", style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: DSizes.sm),
 
+              // BlocBuilder listens to category state to display categories or loading/error UI
               BlocBuilder<CategoryBloc, CategoryState>(
                 builder: (context, state) {
                   if (state is CategoryLoading) {
+                    // Show loading spinner while categories load
                     return const Center(child: CircularProgressIndicator());
                   }
 
                   if (state is CategoryError) {
+                    // Show error message if categories failed to load
                     return Center(
                       child: Column(
                         children: [
@@ -131,6 +158,7 @@ class _HomePageState extends State<HomePage> {
                     );
                   }
 
+                  // Safely extract categories from successful states
                   List<dynamic> categories = [];
                   if (state is CategoryLoaded) {
                     categories = state.categories;
@@ -139,6 +167,7 @@ class _HomePageState extends State<HomePage> {
                   }
 
                   if (categories.isEmpty) {
+                    // Show placeholder if no categories exist
                     return Center(
                       child: Column(
                         children: const [
@@ -156,6 +185,7 @@ class _HomePageState extends State<HomePage> {
                     );
                   }
 
+                  // Nested BlocBuilder to get tasks for displaying category progress info
                   return BlocBuilder<TaskBloc, TaskState>(
                     builder: (context, taskState) {
                       List<dynamic> tasks = [];
@@ -165,6 +195,7 @@ class _HomePageState extends State<HomePage> {
                         tasks = taskState.tasks;
                       }
 
+                      // Horizontal scrollable list showing category containers with task completion stats
                       return SizedBox(
                         height: 100,
                         child: ListView.builder(
@@ -172,17 +203,24 @@ class _HomePageState extends State<HomePage> {
                           itemCount: categories.length,
                           itemBuilder: (context, index) {
                             final category = categories[index];
+
+                            // Filter tasks that belong to this category
                             final categoryTasks =
                                 tasks
                                     .where(
                                       (task) => task.categoryId == category.id,
                                     )
                                     .toList();
+
                             final totalTasks = categoryTasks.length;
+
+                            // Count how many tasks are completed for progress indicator
                             final completedTasks =
                                 categoryTasks
                                     .where((task) => task.isCompleted)
                                     .length;
+
+                            // Calculate progress ratio to show visually
                             final double progress =
                                 totalTasks == 0
                                     ? 0
@@ -194,6 +232,7 @@ class _HomePageState extends State<HomePage> {
                               completedTasks: completedTasks,
                               progress: progress,
                               onTap: () {
+                                // Navigate to detailed view for tapped category
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -215,6 +254,7 @@ class _HomePageState extends State<HomePage> {
 
               const SizedBox(height: DSizes.sm),
 
+              // Header row for task list with sorting popup menu
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -226,6 +266,7 @@ class _HomePageState extends State<HomePage> {
                     tooltip: "Sort Tasks",
                     icon: const Icon(Icons.sort),
                     onSelected: (SortOption sort) {
+                      // Update sort state and refresh list order
                       setState(() => currentSort = sort);
                     },
                     itemBuilder:
@@ -253,6 +294,7 @@ class _HomePageState extends State<HomePage> {
 
               const SizedBox(height: DSizes.sm),
 
+              // Filter chips row for quick task filtering by status
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
@@ -268,6 +310,7 @@ class _HomePageState extends State<HomePage> {
 
               const SizedBox(height: DSizes.sm),
 
+              // Main task list widget with all active filters and sorting applied
               DTaskList(
                 selectedDate: _selectedDate,
                 currentFilter: currentFilter,
@@ -283,7 +326,8 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  // Widget for filter chip
+  /// Builds a filter chip widget used for toggling task filters.
+  /// Applies current selection style and updates state on tap.
   Widget _buildFilterChip(String label, TaskFilter filter) {
     final isDark = DHelperFunctions.isDarkMode(context);
 
@@ -291,6 +335,7 @@ class _HomePageState extends State<HomePage> {
       label: label,
       isSelected: currentFilter == filter,
       onSelected: (selected) {
+        // Update current filter and refresh task list accordingly
         setState(() => currentFilter = filter);
       },
       backgroundColor: isDark ? DColors.dark : DColors.light,

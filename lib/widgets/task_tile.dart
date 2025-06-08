@@ -1,9 +1,15 @@
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/container.dart';
-import 'package:dedo/widgets/task_detail.bottom%20sheet.dart';
+import 'package:dedo/widgets/task_detail_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 
+/// A custom task tile widget showing task summary info:
+/// - Title with an eye icon button to open detailed view.
+/// - Time range and completion status chip.
+/// - A single-line truncated note preview.
+///
+/// Uses a colored background and rounded corners matching the task's color.
 class DTaskTile extends StatelessWidget {
   const DTaskTile({
     super.key,
@@ -27,15 +33,16 @@ class DTaskTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return DContainer(
       width: double.infinity,
-      padding: EdgeInsets.all(DSizes.sm),
-      margin: EdgeInsets.only(bottom: DSizes.xs),
-      borderRadius: BorderRadius.circular(DSizes.md),
-      backgroundColor: Color(color),
+      padding: EdgeInsets.all(DSizes.sm), // Uniform padding inside tile
+      margin: EdgeInsets.only(bottom: DSizes.xs), // Spacing below tile
+      borderRadius: BorderRadius.circular(DSizes.md), // Rounded corners
+      backgroundColor: Color(color), // Background color from task data
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          // Title row with eye icon on right
+          // Title row with expandable text and "eye" icon button
+          // to view detailed info in a modal bottom sheet.
           Row(
             children: [
               Expanded(
@@ -53,6 +60,8 @@ class DTaskTile extends StatelessWidget {
                       ),
                     ],
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
@@ -62,6 +71,7 @@ class DTaskTile extends StatelessWidget {
                   color: DColors.black,
                 ),
                 onPressed: () {
+                  // Show modal bottom sheet with detailed task info
                   showModalBottomSheet(
                     context: context,
                     shape: const RoundedRectangleBorder(
@@ -92,7 +102,7 @@ class DTaskTile extends StatelessWidget {
 
           SizedBox(height: DSizes.xs),
 
-          // Row with time info on left and status chip on right
+          // Row showing time range on the left and completion status chip on the right.
           Row(
             children: [
               Icon(Icons.access_time_rounded, size: 20, color: DColors.black),
@@ -105,8 +115,8 @@ class DTaskTile extends StatelessWidget {
                 ),
               ),
 
-              Spacer(),
-
+              Spacer(), // Pushes status chip to far right
+              // Status chip with gradient background and shadow
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -116,8 +126,14 @@ class DTaskTile extends StatelessWidget {
                   gradient: LinearGradient(
                     colors:
                         isCompleted
-                            ? [Color(0xFF4CAF50), Color(0xFF81C784)]
-                            : [Color(0xFFFF9800), Color(0xFFFFB74D)],
+                            ? [
+                              Color(0xFF4CAF50),
+                              Color(0xFF81C784),
+                            ] // Green gradient for completed
+                            : [
+                              Color(0xFFFF9800),
+                              Color(0xFFFFB74D),
+                            ], // Orange gradient for pending
                   ),
                   borderRadius: BorderRadius.circular(24),
                   boxShadow: [
@@ -153,7 +169,7 @@ class DTaskTile extends StatelessWidget {
 
           SizedBox(height: DSizes.xs),
 
-          // Notes
+          // Single-line preview of the note with ellipsis overflow.
           Text(
             note,
             maxLines: 1,

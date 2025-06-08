@@ -2,6 +2,8 @@ import 'package:dedo/services/user_services.dart';
 import 'package:flutter/material.dart';
 import 'package:dedo/app.dart';
 
+/// Screen to collect and set the username before entering the main app.
+/// Uses a form to validate user input and updates shared user state.
 class UsernameScreen extends StatefulWidget {
   const UsernameScreen({super.key});
 
@@ -10,19 +12,15 @@ class UsernameScreen extends StatefulWidget {
 }
 
 class _UsernameScreenState extends State<UsernameScreen> {
+  // Controller to manage the input field for username
   final TextEditingController _controller = TextEditingController();
+
+  // Key to access and validate the form state
   final _formKey = GlobalKey<FormState>();
 
-  void _submitName() {
-    if (_formKey.currentState!.validate()) {
-      UserService.username = _controller.text.trim();
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MyApp()),
-      );
-    }
-  }
-
+  /// Validates the entered username according to length constraints.
+  /// Ensures the name is not empty, not too short, and not too long.
+  /// Returns an error string if invalid, else null.
   String? _validateName(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your name';
@@ -36,28 +34,47 @@ class _UsernameScreenState extends State<UsernameScreen> {
     return null;
   }
 
+  /// Handles form submission:
+  /// - Validates input using the form key
+  /// - If valid, updates the global username in UserService
+  /// - Navigates to the main app screen, replacing current screen
+  void _submitName() {
+    if (_formKey.currentState!.validate()) {
+      UserService.username = _controller.text.trim();
+
+      // Using pushReplacement to prevent going back to username screen
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MyApp()),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Define a primary accent color used consistently for UI elements
     const primaryColor = Color.fromARGB(255, 0, 242, 255);
 
     return GestureDetector(
+      // Dismiss keyboard when tapping outside input
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Center(
+            // Allows scrolling in case of small screen or keyboard open
             child: SingleChildScrollView(
               child: Form(
                 key: _formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // App Logo
+                    // Display app logo to reinforce branding
                     Image.asset('assets/images/verified.png', height: 300),
                     const SizedBox(height: 24),
 
-                    // Welcome message
+                    // Welcoming headline, styled with app theme and accent color
                     Text(
                       "Welcome to Dedo!",
                       style: theme.textTheme.headlineSmall?.copyWith(
@@ -69,7 +86,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     ),
                     const SizedBox(height: 8),
 
-                    // Prompt
+                    // Prompt to guide user to enter their name
                     Text(
                       "What should we call you?",
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -79,7 +96,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     ),
                     const SizedBox(height: 32),
 
-                    // Username input
+                    // Input field for username with validation and styling
                     TextFormField(
                       controller: _controller,
                       autofocus: true,
@@ -93,7 +110,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
                         filled: true,
                         fillColor: theme.cardColor,
                         prefixIcon: const Icon(Icons.person_outline),
-                        counterText: '',
+                        counterText: '', // Hide character count text
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: primaryColor),
@@ -106,7 +123,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     ),
                     const SizedBox(height: 24),
 
-                    // Submit button
+                    // Submit button spans full width, with elevated styling
                     SizedBox(
                       width: double.infinity,
                       height: 50,
