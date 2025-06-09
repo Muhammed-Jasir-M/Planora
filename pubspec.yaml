@@ -1,6 +1,6 @@
 name: dedo
 description: "A new Flutter project."
-publish_to: "none"  # This app is not published to pub.dev
+publish_to: "none" # This app is not published to pub.dev
 
 # Version and build number of your app.
 # Format: major.minor.patch+buildNumber
@@ -12,56 +12,57 @@ environment:
 
 # Dependencies your app requires to run
 dependencies:
-  cupertino_icons: 1.0.8          # iOS style icons
-  easy_date_timeline: 2.0.9       # Horizontal date timeline widget
-  equatable: 2.0.7                # For value equality in Dart objects
-  fl_chart: 0.71.0                # Charting library for Flutter
+  cupertino_icons: 1.0.8
+  easy_date_timeline: 2.0.9
+  equatable: 2.0.7
+  fl_chart: 0.71.0
   flutter:
-    sdk: flutter                   # Flutter SDK
-  flutter_bloc: 9.1.0             # Bloc state management
-  flutter_local_notifications: 19.1.0  # Local notifications support
-  flutter_native_splash: 2.4.6    # Native splash screen generation
-  flutter_staggered_animations: 1.1.1  # Animation library
-  flutter_timezone: 4.1.0         # Timezone support
-  font_awesome_flutter: 10.8.0    # Font Awesome icons
-  get_storage: 2.1.1              # Simple key-value storage
-  google_fonts: 6.2.1             # Use Google Fonts in app
-  intl: 0.19.0                   # Internationalization utilities
-  path: 1.9.1                    # For path manipulations
-  permission_handler: 12.0.0+1    # Request and check permissions
-  sqflite: 2.4.2                 # SQLite database for Flutter
-  timezone: 0.10.1               # Timezone conversion utilities
+    sdk: flutter
+  flutter_bloc: 9.1.0
+  flutter_local_notifications: 19.1.0
+  flutter_native_splash: 2.4.6
+  flutter_staggered_animations: 1.1.1
+  flutter_timezone: 4.1.0
+  font_awesome_flutter: 10.8.0
+  get_storage: 2.1.1
+  google_fonts: 6.2.1
+  intl: 0.19.0
+  path: 1.9.1
+  permission_handler: 12.0.0+1
+  sqflite: 2.4.2
+  timezone: 0.10.1
+  url_launcher: ^6.3.1
 
 # Dependencies used only during development/testing
 dev_dependencies:
-  flutter_lints: ^5.0.0            # Recommended Flutter lints
+  flutter_lints: ^5.0.0 # Recommended Flutter lints
   flutter_test:
-    sdk: flutter                   # Flutter testing framework
+    sdk: flutter # Flutter testing framework
 
 flutter:
-  uses-material-design: true       # Enable Material Icons
+  uses-material-design: true # Enable Material Icons
 
   # Assets included in the app bundle
   assets:
-    - assets/images/               # Folder for app images
-    - assets/logos/                # Folder for app logos
+    - assets/images/ # Folder for app images
+    - assets/logos/ # Folder for app logos
 
   # Custom fonts bundled with the app
   fonts:
-    - family: Poppins              # Font family name used in app
+    - family: Poppins # Font family name used in app
       fonts:
         - asset: assets/fonts/poppins/Poppins-Light.ttf
-          weight: 300             # Light weight
+          weight: 300 # Light weight
         - asset: assets/fonts/poppins/Poppins-Regular.ttf
-          weight: 400             # Regular weight
+          weight: 400 # Regular weight
         - asset: assets/fonts/poppins/Poppins-Italic.ttf
-          style: italic           # Italic style
+          style: italic # Italic style
         - asset: assets/fonts/poppins/Poppins-Medium.ttf
-          weight: 500             # Medium weight
+          weight: 500 # Medium weight
         - asset: assets/fonts/poppins/Poppins-MediumItalic.ttf
           weight: 500
-          style: italic           # Medium Italic
+          style: italic # Medium Italic
         - asset: assets/fonts/poppins/Poppins-SemiBold.ttf
-          weight: 600             # SemiBold weight
+          weight: 600 # SemiBold weight
         - asset: assets/fonts/poppins/Poppins-Bold.ttf
-          weight: 800             # Bold weight
+          weight: 800 # Bold weight
