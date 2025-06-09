@@ -139,7 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           // Settings toggles for notifications and dark mode
           _buildSettingsSection(),
 
-          const SizedBox(height: DSizes.spaceBtwItems),
+          const SizedBox(height: DSizes.md),
           AboutSection(),
         ],
       ),
@@ -179,14 +179,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Section title "Settings"
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
-          child: Text(
-            "Settings",
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
+        Text(
+          "Settings",
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: DSizes.sm),
@@ -205,85 +202,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ],
     );
   }
-
-  // Widget _buildAboutSection() {
-  //   return Padding(
-  //     padding: const EdgeInsets.all(16.0),
-  //     child: Card(
-  //       elevation: 4,
-  //       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-  //       child: Padding(
-  //         padding: const EdgeInsets.all(16.0),
-  //         child: Column(
-  //           crossAxisAlignment: CrossAxisAlignment.start,
-  //           children: [
-  //             Text(
-  //               "About",
-  //               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-  //                 fontWeight: FontWeight.bold,
-  //                 color: Theme.of(context).primaryColor,
-  //               ),
-  //             ),
-  //             const SizedBox(height: 16),
-  //
-  //             _aboutTile(icon: Icons.apps, title: "App Name", value: "Dedo"),
-  //             _aboutTile(
-  //               icon: Icons.verified,
-  //               title: "Version",
-  //               value: "1.0.0",
-  //             ),
-  //             _aboutTile(
-  //               icon: Icons.description,
-  //               title: "Description",
-  //               value:
-  //                   "Dedo is a task management app designed to help users stay organized, track their daily progress, and improve productivity.",
-  //             ),
-  //             _aboutTile(
-  //               icon: Icons.person,
-  //               title: "Developed by",
-  //               value: "Nihal Mohammed V",
-  //             ),
-  //             _aboutTile(
-  //               icon: Icons.support_agent,
-  //               title: "Support",
-  //               value: "support@dedoapp.com",
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
-  //
-  // Widget _aboutTile({
-  //   required IconData icon,
-  //   required String title,
-  //   required String value,
-  // }) {
-  //   return Padding(
-  //     padding: const EdgeInsets.symmetric(vertical: 8.0),
-  //     child: Row(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         Icon(icon, color: Colors.blueAccent),
-  //         const SizedBox(width: 12),
-  //         Expanded(
-  //           child: Column(
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             children: [
-  //               Text(
-  //                 title,
-  //                 style: Theme.of(
-  //                   context,
-  //                 ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
-  //               ),
-  //               const SizedBox(height: 4),
-  //               Text(value, style: Theme.of(context).textTheme.bodyMedium),
-  //             ],
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 }
