@@ -53,7 +53,7 @@ class _DToggleListTileState extends State<DToggleListTile> {
       color:
           DHelperFunctions.isDarkMode(context)
               ? DColors.darkGrey
-              : DColors.lightGrey,
+              : DColors.primary.withValues(alpha: 0.2),
       child: SwitchListTile(
         // Main title shown beside the switch
         title: Text(widget.title),
@@ -81,8 +81,7 @@ class _DToggleListTileState extends State<DToggleListTile> {
           child: Icon(
             _isEnabled ? widget.iconEnabled : widget.iconDisabled,
             // Icon color green if enabled, white if disabled
-            color:
-                _isEnabled ? const Color.fromARGB(255, 0, 0, 0) : Colors.white,
+            color: _isEnabled ? Colors.black : Colors.white,
           ),
         ),
 

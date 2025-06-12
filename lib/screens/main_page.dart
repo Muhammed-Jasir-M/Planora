@@ -6,6 +6,8 @@ import 'package:dedo/utils/helper_functions.dart';
 import 'package:dedo/widgets/bottom_navbar.dart';
 import 'package:flutter/material.dart';
 
+/// Main page that serves as the entry point of the app
+/// Contains a bottom navigation bar to switch between Home and Profile screens
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
@@ -26,10 +28,11 @@ class _MainPageState extends State<MainPage> {
       // Floating Action Button to add a new task
       floatingActionButton: FloatingActionButton(
         backgroundColor: DColors.primary,
-        onPressed: () => DHelperFunctions.navigateToScreen(
-          context,
-          const AddTaskScreen(),
-        ), // Navigate to AddTaskScreen on press
+        onPressed:
+            () => DHelperFunctions.navigateToScreen(
+              context,
+              const AddTaskScreen(),
+            ), // Navigate to AddTaskScreen on press
         tooltip: "Add Task",
         child: const Icon(Icons.add, color: DColors.dark),
       ),
@@ -37,7 +40,7 @@ class _MainPageState extends State<MainPage> {
       // Custom Bottom Navigation Bar widget
       bottomNavigationBar: DBottomNavbar(
         currentIndex: currentIndex,
-        onIndexChange: (index) => setState(() => currentIndex = index), 
+        onIndexChange: (index) => setState(() => currentIndex = index),
         // Update the selected tab index when user taps on a tab
       ),
 

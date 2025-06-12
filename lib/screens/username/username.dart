@@ -1,4 +1,6 @@
 import 'package:dedo/services/user_services.dart';
+import 'package:dedo/widgets/button.dart';
+import 'package:dedo/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:dedo/app.dart';
 
@@ -52,19 +54,17 @@ class _UsernameScreenState extends State<UsernameScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     // Define a primary accent color used consistently for UI elements
-    const primaryColor = Color.fromARGB(255, 0, 242, 255);
+    const primaryColor = Color(0xFF00F2FF);
 
     return GestureDetector(
       // Dismiss keyboard when tapping outside input
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: Color.fromARGB(255, 232, 239, 255),
+        backgroundColor: Color(0xFFE8EFFF),
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Center(
-            // Allows scrolling in case of small screen or keyboard open
             child: SingleChildScrollView(
               child: Form(
                 key: _formKey,
@@ -78,7 +78,9 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     // Welcoming headline, styled with app theme and accent color
                     Text(
                       "Welcome to Dedo!",
-                      style: theme.textTheme.headlineSmall?.copyWith(
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 26,
                         color: primaryColor,
@@ -90,7 +92,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     // Prompt to guide user to enter their name
                     Text(
                       "What should we call you?",
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         color: Colors.grey[600],
                       ),
                       textAlign: TextAlign.center,
@@ -98,7 +100,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     const SizedBox(height: 32),
 
                     // Input field for username with validation and styling
-                    TextFormField(
+                    DTextFormField(
                       controller: _controller,
                       autofocus: true,
                       textCapitalization: TextCapitalization.words,
@@ -106,42 +108,22 @@ class _UsernameScreenState extends State<UsernameScreen> {
                       onFieldSubmitted: (_) => _submitName(),
                       maxLength: 30,
                       validator: _validateName,
-                      decoration: InputDecoration(
-                        hintText: "Enter your name",
-                        filled: true,
-                        fillColor: theme.cardColor,
-                        prefixIcon: const Icon(Icons.person_outline),
-                        counterText: '', // Hide character count text
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: primaryColor),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: primaryColor, width: 2),
-                        ),
-                      ),
+                      hintText: "Enter your name",
+                      fillColor: Theme.of(context).cardColor,
+                      prefixIcon: Icons.person_outline,
+                      title: '',
                     ),
+
                     const SizedBox(height: 24),
 
                     // Submit button spans full width, with elevated styling
-                    SizedBox(
+                    DButton(
+                      onTap: _submitName,
+                      btnTitle: "Continue",
                       width: double.infinity,
                       height: 50,
-                      child: ElevatedButton(
-                        onPressed: _submitName,
-                        style: ElevatedButton.styleFrom(
-                          elevation: 4,
-                          backgroundColor: primaryColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: const Text(
-                          "Continue",
-                          style: TextStyle(fontSize: 16, color: Colors.black),
-                        ),
-                      ),
+                      btnColor: primaryColor,
+                      borderRadius: 16,
                     ),
                   ],
                 ),

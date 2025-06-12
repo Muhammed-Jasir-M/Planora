@@ -23,6 +23,11 @@ class DTextFormField extends StatelessWidget {
     this.maxlines = 1,
     this.validator,
     this.showShadow = false,
+    this.autofocus = false,
+    this.textCapitalization,
+    this.textInputAction,
+    this.onFieldSubmitted,
+    this.maxLength,
   });
 
   // Controller to manage the text inside the form field
@@ -74,6 +79,21 @@ class DTextFormField extends StatelessWidget {
   final String? Function(String?)? validator;
   // BoxShadow if true
   final bool showShadow;
+
+  // Whether to autofocus the input field when the widget is built
+  final bool autofocus;
+
+  // Text capitalization style (e.g. none, words, sentences)
+  final TextCapitalization? textCapitalization;
+
+  // Text input action (e.g. done, next) for keyboard
+  final TextInputAction? textInputAction;
+
+  // Callback when the field is submitted (e.g. on pressing enter)
+  final ValueChanged<String>? onFieldSubmitted;
+
+  // Optional maximum length of input text
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +151,7 @@ class DTextFormField extends StatelessWidget {
             child: TextFormField(
               onTap: onTap,
               readOnly: readOnly,
-              autofocus: false,
+              autofocus: autofocus,
               controller: controller,
               maxLines: maxlines,
               keyboardType: keyboardType,
@@ -139,6 +159,10 @@ class DTextFormField extends StatelessWidget {
               textAlignVertical: TextAlignVertical.center,
               onChanged: onChanged,
               validator: validator,
+              textCapitalization: textCapitalization ?? TextCapitalization.none,
+              textInputAction: textInputAction,
+              onFieldSubmitted: onFieldSubmitted,
+              maxLength: maxLength,
 
               // Text style based on theme (dark/light)
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -153,6 +177,8 @@ class DTextFormField extends StatelessWidget {
                           ? DColors.light.withValues(alpha: 0.5)
                           : DColors.dark.withValues(alpha: 0.5),
                 ),
+
+                counterText: '',
 
                 isDense: isDense,
 

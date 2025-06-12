@@ -1,3 +1,4 @@
+import 'package:dedo/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:dedo/services/user_services.dart';
 
@@ -59,9 +60,8 @@ class _UsernameDialogState extends State<UsernameDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     // Define a custom primary color used for borders and buttons
-    const primaryColor = Color.fromARGB(255, 0, 242, 255);
+    const primaryColor = Color(0xFF00F2FF);
 
     return Dialog(
       // Rounded corners and some elevation for a floating card effect
@@ -76,7 +76,7 @@ class _UsernameDialogState extends State<UsernameDialog> {
             // Dialog title with emphasized styling
             Text(
               'Edit Username',
-              style: theme.textTheme.titleLarge?.copyWith(
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: Colors.black87,
               ),
@@ -86,46 +86,22 @@ class _UsernameDialogState extends State<UsernameDialog> {
             // Form wraps the input field to enable validation
             Form(
               key: _formKey,
-              child: TextFormField(
+              child: DTextFormField(
                 controller: _controller,
-                autofocus: true, // auto focus to bring up keyboard immediately
+                autofocus: true,
                 textCapitalization:
                     TextCapitalization.words, // capitalize each word
                 maxLength: 30, // max input length enforced by keyboard UI
                 validator: _validateName, // validation callback
-
-                decoration: InputDecoration(
-                  hintText: 'Enter your name',
-                  prefixIcon: const Icon(Icons.person_outline),
-                  filled: true,
-                  fillColor: theme.cardColor, // match card background color
-                  counterText: '', // hide character counter below the field
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-
-                  // Border styling for different field states
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                      color: primaryColor.withOpacity(0.5),
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: primaryColor, width: 2),
-                  ),
-                  errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Colors.red),
-                  ),
-                ),
-
-                // Submit form on keyboard "done" action
+                hintText: 'Enter your name',
+                prefixIcon: Icons.person_outline,
+                fillColor:
+                    Theme.of(context).cardColor, // match card background color
                 onFieldSubmitted: (_) => _submit(),
+                title: '',
               ),
             ),
+
             const SizedBox(height: 20),
 
             // Action buttons row: Cancel and Save

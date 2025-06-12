@@ -40,7 +40,7 @@ class _DProfileHeaderState extends State<DProfileHeader> {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 4),
             IconButton(
               icon: Icon(Icons.edit, size: 16, color: iconColor),
               padding: EdgeInsets.zero,

@@ -16,8 +16,8 @@ class AboutSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
           colors: [
-            Colors.white.withOpacity(0.9),
-            DColors.primary.withOpacity(0.1),
+            Colors.white.withValues(alpha: 0.9),
+            DColors.primary.withValues(alpha: 0.1),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,

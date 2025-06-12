@@ -1,4 +1,4 @@
-import 'package:dedo/screens/profile/widgets/todo_trend_chart.dart';
+import 'package:dedo/widgets/todo_trend_chart.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/container.dart';
 import 'package:flutter/material.dart';
@@ -56,13 +56,15 @@ class DTrendChartSection extends StatelessWidget {
           const SizedBox(height: DSizes.sm),
 
           // Container displaying daily average tasks text
-          DContainer(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            backgroundColor: Colors.blue.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
-            child: Text(
-              'Daily Average: ${averageDaily.toStringAsFixed(1)} tasks',
-              style: TextStyle(color: Colors.grey[600], fontSize: 12),
+          Center(
+            child: DContainer(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              backgroundColor: Colors.blue.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+              child: Text(
+                'Daily Average: ${averageDaily.toStringAsFixed(1)} tasks',
+                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+              ),
             ),
           ),
 
