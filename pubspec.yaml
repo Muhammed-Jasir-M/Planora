@@ -37,6 +37,12 @@ dev_dependencies:
   flutter_lints: ^5.0.0 # Recommended Flutter lints
   flutter_test:
     sdk: flutter # Flutter testing framework
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true # Generate icons for Android
+  ios: true # Generate icons for iOS
+  image_path: "assets/logos/app_icon.png" # Path to the app icon image
 
 flutter:
   uses-material-design: true # Enable Material Icons
