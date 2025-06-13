@@ -60,7 +60,7 @@ class DAnalytics extends StatelessWidget {
               Expanded(
                 child: _buildAnalyticItem(
                   'Completion Rate',
-                  '${completionRate.toStringAsFixed(1)}%', // Show 1 decimal place %
+                  '${completionRate.toStringAsFixed(1)}%',
                   Icons.trending_up,
                   // Color based on completion rate thresholds
                   completionRate > 70
@@ -71,6 +71,7 @@ class DAnalytics extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: DSizes.md),
+
               Expanded(
                 child: _buildAnalyticItem(
                   'Best Day',
@@ -96,7 +97,6 @@ class DAnalytics extends StatelessWidget {
   ) {
     return DContainer(
       padding: const EdgeInsets.all(DSizes.sm),
-      // Light background with the color at low opacity
       backgroundColor: color.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(DSizes.sm),
       child: Column(

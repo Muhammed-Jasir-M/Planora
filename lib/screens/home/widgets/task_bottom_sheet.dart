@@ -11,9 +11,8 @@ import 'package:dedo/utils/helper_functions.dart';
 Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
   return showModalBottomSheet(
     context: context,
-    backgroundColor:
-        Colors.transparent, // Make background transparent for glass effect
-    barrierColor: Colors.transparent, // No dimming on background
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.transparent,
     isScrollControlled: true,
     builder: (_) {
       return Stack(

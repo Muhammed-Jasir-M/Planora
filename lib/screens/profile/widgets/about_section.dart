@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:dedo/utils/constants/colors.dart';
+import 'package:dedo/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,7 +12,6 @@ class AboutSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // Adds rounded corners and a subtle gradient background with shadow
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
@@ -27,7 +27,7 @@ class AboutSection extends StatelessWidget {
             color: Colors.black12,
             blurRadius: 10,
             spreadRadius: 2,
-            offset: Offset(0, 6), // Soft shadow from below
+            offset: Offset(0, 6),
           ),
         ],
       ),
@@ -43,14 +43,8 @@ class AboutSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Section title styled with bold and larger font
-                Text(
-                  "About",
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 20),
+                Text("About", style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: DSizes.sm),
 
                 // Reusable tile components displaying app info
                 _aboutTile(

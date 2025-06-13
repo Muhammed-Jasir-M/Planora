@@ -57,6 +57,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
+
       // Listen to TaskBloc state and rebuild UI accordingly
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
@@ -84,9 +85,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             // Pull to refresh triggers data reload
             onRefresh: () async {
               _loadProfileData();
-              await Future.delayed(
-                const Duration(milliseconds: 500),
-              ); // Small delay for smooth UX
+              await Future.delayed(const Duration(milliseconds: 500));
             },
             child: ListView(
               padding: const EdgeInsets.all(DSizes.sm),
@@ -164,12 +163,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ), // Red border with transparency
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: Colors.red), // Error icon
+          const Icon(Icons.error_outline, color: Colors.red),
           const SizedBox(width: DSizes.sm),
           Expanded(
             child: Text(
               errorMessage,
-              style: const TextStyle(color: Colors.red),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.red),
             ),
           ),
         ],

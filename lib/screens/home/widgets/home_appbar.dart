@@ -32,7 +32,9 @@ class DHomeAppbar extends StatelessWidget implements PreferredSizeWidget {
             return IconButton(
               icon: Icon(
                 // Icon changes based on current theme mode
-                state == ThemeMode.dark ? Icons.nightlight_round : Icons.wb_sunny,
+                state == ThemeMode.dark
+                    ? Icons.nightlight_round
+                    : Icons.wb_sunny,
                 // Icon color adjusts for visibility depending on theme
                 color: state == ThemeMode.dark ? DColors.light : DColors.dark,
               ),

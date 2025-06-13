@@ -13,13 +13,7 @@ class EditTaskScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       // Custom app bar with back arrow and title "Edit Task"
-      appBar: DAppBar(
-        showBackArrow: true,
-        title: Text(
-          "Edit Task",
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-      ),
+      appBar: DAppBar(showBackArrow: true),
 
       // Body contains the task form widget with the task to edit and isEditing set to true
       body: DTaskForm(task: task, isEditing: true),

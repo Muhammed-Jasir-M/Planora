@@ -20,7 +20,7 @@ class _MainPageState extends State<MainPage> {
   int currentIndex = 0;
 
   // List of screens corresponding to the bottom navbar tabs
-  final List<Widget> _screens = [HomePage(), ProfileScreen()];
+  final List<Widget> _screens = [HomeScreen(), ProfileScreen()];
 
   @override
   Widget build(BuildContext context) {

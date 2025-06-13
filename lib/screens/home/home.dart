@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'package:dedo/bloc/category/category_bloc.dart';
 import 'package:dedo/bloc/task/task_bloc.dart';
-import 'package:dedo/screens/category/category_detail.dart';
-import 'package:dedo/screens/home/widgets/category_container.dart';
+import 'package:dedo/screens/home/widgets/category_list_section.dart';
 import 'package:dedo/screens/home/widgets/date_timeline.dart';
 import 'package:dedo/screens/home/widgets/home_appbar.dart';
 import 'package:dedo/screens/home/widgets/task_list.dart';
@@ -18,14 +17,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// HomePage is the main screen displaying tasks and categories.
 /// It manages filtering, sorting, and search functionalities,
 /// while interacting with TaskBloc and CategoryBloc for state management.
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomeScreenState extends State<HomeScreen> {
   // Tracks the currently selected date to filter tasks
   DateTime _selectedDate = DateTime.now();
 
@@ -93,7 +92,9 @@ class _HomePageState extends State<HomePage> {
               bgColor: Colors.green,
             );
             context.read<TaskBloc>().add(LoadTasks());
-          } else if (state is TaskError) {
+          }
+
+          if (state is TaskError) {
             // Show red error snackbar with relevant message
             DHelperFunctions.showSnackBar(
               title: "Error",
@@ -113,7 +114,6 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: DSizes.sm),
 
               // Search input for filtering tasks by text query.
-              // Clears query on suffix icon press and updates state on typing.
               DTextFormField(
                 controller: _searchController,
                 hintText: "Search tasks...",
@@ -131,127 +131,17 @@ class _HomePageState extends State<HomePage> {
 
               // Horizontal date selector for filtering tasks by selected date
               DDateTimeline(onDateChange: _handleDateChange),
-
-              const SizedBox(height: DSizes.sm + DSizes.xs),
+              const SizedBox(height: DSizes.md),
 
               // Section header for categories
-              Text("Categories", style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                "Categories",
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: DSizes.sm),
 
-              // BlocBuilder listens to category state to display categories or loading/error UI
-              BlocBuilder<CategoryBloc, CategoryState>(
-                builder: (context, state) {
-                  if (state is CategoryLoading) {
-                    // Show loading spinner while categories load
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  if (state is CategoryError) {
-                    // Show error message if categories failed to load
-                    return Center(
-                      child: Column(
-                        children: [
-                          Icon(Icons.error, color: Colors.red),
-                          Text(state.message),
-                        ],
-                      ),
-                    );
-                  }
-
-                  // Safely extract categories from successful states
-                  List<dynamic> categories = [];
-                  if (state is CategoryLoaded) {
-                    categories = state.categories;
-                  } else if (state is CategorySuccess) {
-                    categories = state.categories;
-                  }
-
-                  if (categories.isEmpty) {
-                    // Show placeholder if no categories exist
-                    return Center(
-                      child: Column(
-                        children: const [
-                          Icon(
-                            Icons.category_outlined,
-                            size: 32,
-                            color: Colors.grey,
-                          ),
-                          Text(
-                            'No categories available',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  // Nested BlocBuilder to get tasks for displaying category progress info
-                  return BlocBuilder<TaskBloc, TaskState>(
-                    builder: (context, taskState) {
-                      List<dynamic> tasks = [];
-                      if (taskState is TaskDataLoaded) {
-                        tasks = taskState.tasks;
-                      } else if (taskState is TaskSuccess) {
-                        tasks = taskState.tasks;
-                      }
-
-                      // Horizontal scrollable list showing category containers with task completion stats
-                      return SizedBox(
-                        height: 100,
-                        child: ListView.builder(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: categories.length,
-                          itemBuilder: (context, index) {
-                            final category = categories[index];
-
-                            // Filter tasks that belong to this category
-                            final categoryTasks =
-                                tasks
-                                    .where(
-                                      (task) => task.categoryId == category.id,
-                                    )
-                                    .toList();
-
-                            final totalTasks = categoryTasks.length;
-
-                            // Count how many tasks are completed for progress indicator
-                            final completedTasks =
-                                categoryTasks
-                                    .where((task) => task.isCompleted)
-                                    .length;
-
-                            // Calculate progress ratio to show visually
-                            final double progress =
-                                totalTasks == 0
-                                    ? 0
-                                    : completedTasks / totalTasks;
-
-                            return DCategoryContainer(
-                              category: category,
-                              taskCount: totalTasks,
-                              completedTasks: completedTasks,
-                              progress: progress,
-                              onTap: () {
-                                // Navigate to detailed view for tapped category
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (_) => CategoryDetailScreen(
-                                          category: category,
-                                        ),
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-
+              // Category list section displaying all categories with task counts
+              DCategoryListSection(),
               const SizedBox(height: DSizes.sm),
 
               // Header row for task list with sorting popup menu
@@ -262,6 +152,8 @@ class _HomePageState extends State<HomePage> {
                     "Tasks",
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
+
+                  // Popup menu for selecting sorting options
                   PopupMenuButton<SortOption>(
                     tooltip: "Sort Tasks",
                     icon: const Icon(Icons.sort),
@@ -291,23 +183,18 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ],
               ),
-
               const SizedBox(height: DSizes.sm),
 
               // Filter chips row for quick task filtering by status
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildFilterChip("All", TaskFilter.all),
-                    const SizedBox(width: DSizes.xs),
-                    _buildFilterChip("Pending", TaskFilter.pending),
-                    const SizedBox(width: DSizes.xs),
-                    _buildFilterChip("Completed", TaskFilter.completed),
-                  ],
-                ),
+              Row(
+                children: [
+                  _buildFilterChip("All", TaskFilter.all),
+                  const SizedBox(width: DSizes.xs),
+                  _buildFilterChip("Pending", TaskFilter.pending),
+                  const SizedBox(width: DSizes.xs),
+                  _buildFilterChip("Completed", TaskFilter.completed),
+                ],
               ),
-
               const SizedBox(height: DSizes.sm),
 
               // Main task list widget with all active filters and sorting applied
@@ -317,8 +204,7 @@ class _HomePageState extends State<HomePage> {
                 searchQuery: searchQuery,
                 currentSort: currentSort,
               ),
-
-              const SizedBox(height: DSizes.spaceBtwItems),
+              const SizedBox(height: DSizes.md),
             ],
           ),
         ),

@@ -1,7 +1,6 @@
 import 'package:dedo/bloc/category/category_bloc.dart';
-import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/models/category_model.dart';
-import 'package:dedo/screens/category/widgets/category_item.dart';
+import 'package:dedo/screens/category/widgets/all_category_list_section.dart';
 import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/utils/helper_functions.dart';
@@ -54,7 +53,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           );
         }
         // Show snackbar on success state
-        else if (state is CategorySuccess) {
+        if (state is CategorySuccess) {
           DHelperFunctions.showSnackBar(
             title: "Success",
             message: state.message,
@@ -85,7 +84,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
                 hintText: "Enter your title",
                 prefixIcon: Icons.title,
                 controller: _nameController,
-                suffixIcon: Icons.clear,
+                suffixIcon:
+                    _nameController.text.isNotEmpty ? Icons.clear : null,
                 onIconPressed: () {
                   // Clear input and reset color selection when suffix icon pressed
                   _nameController.clear();
@@ -103,7 +103,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   fontSize: 15,
                 ),
               ),
-
               const SizedBox(height: DSizes.sm),
 
               // Color options displayed as selectable circles
@@ -137,7 +136,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
                       );
                     }).toList(),
               ),
-
               const SizedBox(height: DSizes.spaceBtwSections),
 
               // Button to add a new category
@@ -149,7 +147,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   onTap: () => _addCategory(),
                 ),
               ),
-
               const SizedBox(height: DSizes.spaceBtwSections),
 
               // Header for the categories list
@@ -159,110 +156,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
-
               const SizedBox(height: DSizes.sm),
 
               // Expanded widget to hold the categories list
-              Expanded(
-                child: BlocBuilder<CategoryBloc, CategoryState>(
-                  builder: (context, state) {
-                    // Show loading indicator while categories load
-                    if (state is CategoryLoading) {
-                      return const SizedBox(
-                        height: 100,
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-
-                    // Show error UI on error state
-                    if (state is CategoryError) {
-                      return SizedBox(
-                        height: 100,
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.error, color: Colors.red),
-                              SizedBox(height: 8),
-                              Text(state.message),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    // Extract categories list from loaded or success states
-                    List<dynamic> categories = [];
-                    if (state is CategoryLoaded) {
-                      categories = state.categories;
-                    } else if (state is CategorySuccess) {
-                      categories = state.categories;
-                    }
-
-                    // Show placeholder if no categories exist
-                    if (categories.isEmpty) {
-                      return SizedBox(
-                        height: 100,
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.category_outlined,
-                                size: 32,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'No categories available',
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-
-                    // ListView to display all categories
-                    return ListView.builder(
-                      itemCount: categories.length,
-                      itemBuilder: (context, index) {
-                        final category = categories[index];
-                        return CategoryItem(
-                          category: category,
-                          onDelete: () {
-                            // Check if any task exists for this category before deleting
-                            final taskState = context.read<TaskBloc>().state;
-
-                            if (taskState is TaskDataLoaded) {
-                              final hasTasks = taskState.tasks.any(
-                                (task) => task.categoryId == category.id,
-                              );
-
-                              // If tasks exist, prevent deletion and show error
-                              if (hasTasks) {
-                                DHelperFunctions.showSnackBar(
-                                  title: "Cannot Delete",
-                                  message: "Category has associated tasks",
-                                  icon: Icons.error,
-                                  context: context,
-                                  bgColor: Colors.red,
-                                );
-                                return;
-                              }
-                            }
-
-                            // If no tasks linked, delete category
-                            context.read<CategoryBloc>().add(
-                              DeleteCategory(category.id),
-                            );
-                          },
-                        );
-                      },
-                    );
-                  },
-                ),
-              ),
+              DAllCategoryListSection(),
             ],
           ),
         ),

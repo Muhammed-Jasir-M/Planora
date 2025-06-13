@@ -1,3 +1,4 @@
+import 'package:dedo/widgets/container.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:dedo/utils/constants/sizes.dart';
@@ -69,14 +70,12 @@ class DHelperFunctions {
   }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Container(
+        content: DContainer(
           padding: const EdgeInsets.all(DSizes.sm),
           width: double.infinity,
           height: 80,
-          decoration: BoxDecoration(
-            color: bgColor,
-            borderRadius: BorderRadius.circular(DSizes.sm),
-          ),
+          backgroundColor: bgColor,
+          borderRadius: BorderRadius.circular(DSizes.sm),
           child: Row(
             children: [
               Icon(icon, color: Colors.white, size: 40),
@@ -87,20 +86,18 @@ class DHelperFunctions {
                   children: [
                     Text(
                       title,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleLarge!
-                          .copyWith(color: Colors.white),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge!.copyWith(color: Colors.white),
                     ),
                     const SizedBox(height: DSizes.xs),
                     Text(
                       message,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium!
-                          .copyWith(color: Colors.white70),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium!.copyWith(color: Colors.white70),
                     ),
                   ],
                 ),

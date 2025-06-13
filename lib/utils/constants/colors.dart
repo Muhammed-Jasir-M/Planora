@@ -4,9 +4,10 @@ class DColors {
   DColors._();
 
   // App Theme Colors
-  static const Color primary = Color.fromARGB(255, 140, 151, 239);
+  static const Color primary = Color(0xFF8C97EF);
   static const Color secondary = Color(0xFFFFE24B);
   static const Color accent = Color(0xFFB0C7FF);
+  static const primaryColor = Color(0xFF00F2FF);
 
   // Gradient Colors
   static const Gradient linearGradient = LinearGradient(

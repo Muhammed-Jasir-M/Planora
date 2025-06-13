@@ -14,8 +14,7 @@ class _DProfileHeaderState extends State<DProfileHeader> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final iconColor =
-        isDark ? const Color.fromARGB(255, 147, 158, 255) : Colors.black;
+    final iconColor = isDark ? const Color(0xFF939EFF) : Colors.black;
 
     return Column(
       children: [
@@ -24,27 +23,20 @@ class _DProfileHeaderState extends State<DProfileHeader> {
           radius: 50,
           backgroundImage: AssetImage("assets/images/dp.png"),
         ),
-
         const SizedBox(height: DSizes.sm),
 
         // Display username from UserService
         Row(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Center(
-              child: Text(
-                UserService.username,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            Text(
+              UserService.username,
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: DSizes.xs),
+
             IconButton(
               icon: Icon(Icons.edit, size: 16, color: iconColor),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
               onPressed: () async {
                 final changed = await showDialog<bool>(
                   context: context,
@@ -52,9 +44,7 @@ class _DProfileHeaderState extends State<DProfileHeader> {
                 );
 
                 if (changed == true) {
-                  setState(() {
-                    // Refresh UI
-                  });
+                  setState(() {});
                 }
               },
               tooltip: 'Edit Profile',

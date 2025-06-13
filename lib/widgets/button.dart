@@ -30,15 +30,14 @@ class DButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap, // Handle tap event
+      onTap: onTap,
       child: DContainer(
         width: width,
         height: height,
         borderRadius: BorderRadius.circular(
-          borderRadius ??
-              DSizes.buttonRadius, // Default radius if none provided
+          borderRadius ?? DSizes.buttonRadius,
         ),
-        backgroundColor: btnColor, // Background color of the button
+        backgroundColor: btnColor,
         border:
             showBorder
                 ? Border.all(color: DColors.primary, width: 2)

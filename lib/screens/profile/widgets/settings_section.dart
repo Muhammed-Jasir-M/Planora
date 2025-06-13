@@ -29,7 +29,6 @@ class DSettingsSection extends StatelessWidget {
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
-
         const SizedBox(height: DSizes.sm),
 
         // Toggle for dark mode; updates the ThemeBloc when changed

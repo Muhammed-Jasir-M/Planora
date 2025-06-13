@@ -1,4 +1,6 @@
 import 'package:dedo/services/user_services.dart';
+import 'package:dedo/utils/constants/colors.dart';
+import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/button.dart';
 import 'package:dedo/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
@@ -53,80 +55,80 @@ class _UsernameScreenState extends State<UsernameScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    // Define a primary accent color used consistently for UI elements
-    const primaryColor = Color(0xFF00F2FF);
+  void dispose() {
+    // Dispose the controller to free up resources
+    _controller.dispose();
+    super.dispose();
+  }
 
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
       // Dismiss keyboard when tapping outside input
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: Color(0xFFE8EFFF),
         body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Display app logo to reinforce branding
-                    Image.asset('assets/images/verified.png', height: 300),
-                    const SizedBox(height: 24),
+          padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(height: DSizes.md),
 
-                    // Welcoming headline, styled with app theme and accent color
-                    Text(
-                      "Welcome to Dedo!",
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 26,
-                        color: primaryColor,
-                      ),
-                      textAlign: TextAlign.center,
+                  // Display app logo to reinforce branding
+                  Image.asset('assets/logos/app_splash_logo.png', height: 300),
+                  SizedBox(height: DSizes.md),
+
+                  // Welcoming headline, styled with app theme and accent color
+                  Text(
+                    "Welcome to Dedo!",
+                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 26,
                     ),
-                    const SizedBox(height: 8),
+                  ),
+                  SizedBox(height: DSizes.sm),
 
-                    // Prompt to guide user to enter their name
-                    Text(
-                      "What should we call you?",
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.grey[600],
-                      ),
-                      textAlign: TextAlign.center,
+                  // Prompt to guide user to enter their name
+                  Text(
+                    "What should we call you?",
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  SizedBox(height: DSizes.md),
+
+                  // Input field for username with validation and styling
+                  DTextFormField(
+                    controller: _controller,
+                    autofocus: true,
+                    textCapitalization: TextCapitalization.words,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submitName(),
+                    maxLength: 30,
+                    validator: _validateName,
+                    hintText: "Enter your name",
+                    fillColor: Theme.of(context).cardColor,
+                    prefixIcon: Icons.person_outline,
+                    title: '',
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: DSizes.md,
+                      vertical: DSizes.md + DSizes.xs,
                     ),
-                    const SizedBox(height: 32),
+                  ),
+                  SizedBox(height: DSizes.md),
 
-                    // Input field for username with validation and styling
-                    DTextFormField(
-                      controller: _controller,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.words,
-                      textInputAction: TextInputAction.done,
-                      onFieldSubmitted: (_) => _submitName(),
-                      maxLength: 30,
-                      validator: _validateName,
-                      hintText: "Enter your name",
-                      fillColor: Theme.of(context).cardColor,
-                      prefixIcon: Icons.person_outline,
-                      title: '',
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Submit button spans full width, with elevated styling
-                    DButton(
-                      onTap: _submitName,
-                      btnTitle: "Continue",
-                      width: double.infinity,
-                      height: 50,
-                      btnColor: primaryColor,
-                      borderRadius: 16,
-                    ),
-                  ],
-                ),
+                  // Submit button spans full width, with elevated styling
+                  DButton(
+                    onTap: _submitName,
+                    btnTitle: "Continue",
+                    width: double.infinity,
+                    height: 50,
+                    btnColor: DColors.primary,
+                    textColor: Colors.white,
+                    borderRadius: 16,
+                  ),
+                ],
               ),
             ),
           ),

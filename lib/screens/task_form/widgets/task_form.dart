@@ -113,7 +113,8 @@ class _TaskFormState extends State<DTaskForm> {
             Navigator.pop(context); // pop once if editing
           }
           Navigator.pop(context); // pop form screen after success
-        } else if (state is TaskError) {
+        }
+        if (state is TaskError) {
           // Show error SnackBar if task submission failed
           DHelperFunctions.showSnackBar(
             title: "Error",

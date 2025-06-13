@@ -23,15 +23,14 @@ class TaskHeader extends StatelessWidget {
             Icon(Icons.task_alt, size: 50, color: DColors.darkerGrey),
 
             // Horizontal spacing between icon and text
-            const SizedBox(height: DSizes.spaceBtwSections),
+            SizedBox(height: DSizes.spaceBtwSections),
 
             // Title text changes based on whether editing or creating new task
             Text(
               isEditing ? 'Edit Task' : 'Create New Task',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -45,15 +44,20 @@ class TaskHeader extends StatelessWidget {
               ? 'Update the task details below'
               : "Fill in the details below to add a new task to your list",
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: DHelperFunctions.isDarkMode(context)
-                    ? DColors.light.withValues(alpha: 0.7) // light color with transparency in dark mode
-                    : DColors.dark.withValues(alpha: 0.7), // dark color with transparency in light mode
-              ),
+            color:
+                DHelperFunctions.isDarkMode(context)
+                    ? DColors.light.withValues(
+                      alpha: 0.7,
+                    ) // light color with transparency in dark mode
+                    : DColors.dark.withValues(
+                      alpha: 0.7,
+                    ), // dark color with transparency in light mode
+          ),
           textAlign: TextAlign.center,
         ),
 
         // Additional vertical spacing after subtitle
-        const SizedBox(height: DSizes.spaceBtwItems),
+        const SizedBox(height: DSizes.sm),
       ],
     );
   }

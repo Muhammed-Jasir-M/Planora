@@ -1,7 +1,10 @@
 import 'package:dedo/bloc/task/task_bloc.dart';
 import 'package:dedo/models/category_model.dart';
+import 'package:dedo/models/task_model.dart';
 import 'package:dedo/screens/home/widgets/task_bottom_sheet.dart';
+import 'package:dedo/utils/constants/colors.dart';
 import 'package:dedo/utils/constants/sizes.dart';
+import 'package:dedo/utils/helper_functions.dart';
 import 'package:dedo/widgets/appbar.dart';
 import 'package:dedo/widgets/task_tile.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +19,8 @@ class CategoryDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+
     return Scaffold(
       // Custom app bar showing back arrow and category name as title
       appBar: DAppBar(
@@ -25,6 +30,7 @@ class CategoryDetailScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineMedium,
         ),
       ),
+
       // BlocBuilder to listen to TaskBloc state changes
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
@@ -43,7 +49,12 @@ class CategoryDetailScreen extends StatelessWidget {
                   children: [
                     Icon(Icons.error, color: Colors.red),
                     SizedBox(height: 8),
-                    Text(state.message),
+                    Text(
+                      state.message,
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: Colors.red),
+                    ),
                   ],
                 ),
               ),
@@ -51,7 +62,7 @@ class CategoryDetailScreen extends StatelessWidget {
           }
 
           // Initialize tasks list
-          List<dynamic> tasks = [];
+          List<TaskModel> tasks = [];
           if (state is TaskDataLoaded) {
             tasks = state.tasks;
           } else if (state is TaskSuccess) {
@@ -64,11 +75,23 @@ class CategoryDetailScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.task_alt_outlined, size: 32, color: Colors.grey),
-                  SizedBox(height: DSizes.sm),
+                  Icon(
+                    Icons.task_alt,
+                    size: 50,
+                    color:
+                        isDark
+                            ? DColors.grey
+                            : DColors.darkGrey.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: DSizes.sm),
                   Text(
-                    'No tasks available',
-                    style: TextStyle(color: Colors.grey),
+                    "No tasks found",
+                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                      color:
+                          isDark
+                              ? DColors.grey
+                              : DColors.darkGrey.withValues(alpha: 0.5),
+                    ),
                   ),
                 ],
               ),
@@ -85,11 +108,23 @@ class CategoryDetailScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.task_alt_outlined, size: 32, color: Colors.grey),
-                  SizedBox(height: DSizes.sm),
+                  Icon(
+                    Icons.task_alt,
+                    size: 50,
+                    color:
+                        isDark
+                            ? DColors.grey
+                            : DColors.darkGrey.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: DSizes.sm),
                   Text(
                     'No tasks in this category',
-                    style: TextStyle(color: Colors.grey),
+                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
+                      color:
+                          isDark
+                              ? DColors.grey
+                              : DColors.darkGrey.withValues(alpha: 0.5),
+                    ),
                   ),
                 ],
               ),

@@ -28,6 +28,7 @@ class DTextFormField extends StatelessWidget {
     this.textInputAction,
     this.onFieldSubmitted,
     this.maxLength,
+    this.contentPadding,
   });
 
   // Controller to manage the text inside the form field
@@ -95,16 +96,16 @@ class DTextFormField extends StatelessWidget {
   // Optional maximum length of input text
   final int? maxLength;
 
+  // Padding inside the input field
+  final EdgeInsetsGeometry? contentPadding;
+
   @override
   Widget build(BuildContext context) {
     // Determine if dark mode is enabled
     final isDark = DHelperFunctions.isDarkMode(context);
 
     // Cursor color depends on theme
-    final cursorColor =
-        isDark
-            ? Color.fromARGB(255, 170, 178, 250)
-            : Color.fromARGB(255, 170, 178, 250);
+    final cursorColor = isDark ? Color(0xFFAAB2FA) : Color(0xFFAAB2FA);
 
     return Padding(
       // Vertical padding around the entire field
@@ -138,8 +139,8 @@ class DTextFormField extends StatelessWidget {
                         BoxShadow(
                           color:
                               isDark
-                                  ? const Color.fromARGB(161, 184, 189, 255)
-                                  : const Color.fromARGB(255, 228, 236, 255),
+                                  ? const Color(0xA0B8BDFF)
+                                  : const Color(0xFFE4ECFF),
                           blurRadius: 5,
                           offset: const Offset(0, 2),
                         ),
@@ -239,10 +240,12 @@ class DTextFormField extends StatelessWidget {
                 ),
 
                 // Padding inside the input field (horizontal and vertical)
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: DSizes.md,
-                  vertical: maxlines > 1 ? DSizes.md : DSizes.sm,
-                ),
+                contentPadding:
+                    contentPadding ??
+                    EdgeInsets.symmetric(
+                      horizontal: DSizes.md,
+                      vertical: maxlines > 1 ? DSizes.md : DSizes.sm,
+                    ),
 
                 // Fill the background with color depending on theme or provided fillColor
                 filled: true,

@@ -33,7 +33,6 @@ class DStatisticsSection extends StatelessWidget {
                     : '0%', // Percentage of completed tasks
           ),
         ),
-
         const SizedBox(width: DSizes.sm),
 
         // Stat card for Pending tasks
@@ -49,7 +48,6 @@ class DStatisticsSection extends StatelessWidget {
                     : '0%', // Percentage of pending tasks
           ),
         ),
-
         const SizedBox(width: DSizes.sm),
 
         // Stat card for current Streak
@@ -58,8 +56,13 @@ class DStatisticsSection extends StatelessWidget {
             title: 'Streak',
             value: streak,
             icon: Icons.local_fire_department,
-            color: streak > 0 ? Colors.red : Colors.grey, // Red if streak positive, grey otherwise
-            subtitle: _getStreakMessage(streak), // Message based on streak value
+            color:
+                streak > 0
+                    ? Colors.red
+                    : Colors.grey, // Red if streak positive, grey otherwise
+            subtitle: _getStreakMessage(
+              streak,
+            ), // Message based on streak value
           ),
         ),
       ],

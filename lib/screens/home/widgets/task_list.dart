@@ -28,9 +28,7 @@ class DTaskList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(
-      context,
-    ); // Check dark mode for colors
+    final isDark = DHelperFunctions.isDarkMode(context);
 
     return BlocBuilder<TaskBloc, TaskState>(
       builder: (context, state) {
@@ -38,85 +36,104 @@ class DTaskList extends StatelessWidget {
         if (state is TaskLoading) {
           return const Center(child: CircularProgressIndicator());
         }
-        // When tasks are loaded successfully
-        else if (state is TaskDataLoaded) {
-          final tasks = state.tasks;
 
-          // Filter and sort tasks based on current filter/sort/search
-          final filteredTasks = filterAndSortTasks(tasks);
+        // Show error message if tasks failed to load
+        if (state is TaskError) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: DSizes.md),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error, color: Colors.red),
+                  const SizedBox(height: DSizes.sm),
+                  Text(
+                    state.message,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(color: Colors.red),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
 
-          // If no tasks after filtering, show empty state UI
-          if (filteredTasks.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.all(DSizes.sm),
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: DSizes.sm),
-                    Icon(
-                      Icons.task_alt,
-                      size: 60,
+        List<TaskModel> tasks = [];
+        if (state is TaskDataLoaded) {
+          tasks = state.tasks;
+        } else if (state is TaskSuccess) {
+          tasks = state.tasks;
+        }
+
+        // Filter and sort tasks based on current filter/sort/search
+        final filteredTasks = filterAndSortTasks(tasks);
+
+        // If no tasks after filtering, show empty state UI
+        if (filteredTasks.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: DSizes.md),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.task_alt,
+                    size: 50,
+                    color:
+                        isDark
+                            ? DColors.grey
+                            : DColors.darkGrey.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: DSizes.sm),
+                  Text(
+                    "No tasks found",
+                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
                       color:
                           isDark
                               ? DColors.grey
                               : DColors.darkGrey.withValues(alpha: 0.5),
                     ),
-                    const SizedBox(height: DSizes.spaceBtwItems),
-                    Text(
-                      "No tasks found",
-                      style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                        color:
-                            isDark
-                                ? DColors.grey
-                                : DColors.darkGrey.withValues(alpha: 0.5),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            );
-          }
+            ),
+          );
+        }
 
-          // Display filtered and sorted task list with animation
-          return ListView.builder(
-            shrinkWrap: true, // take minimum space
-            physics:
-                const NeverScrollableScrollPhysics(), // disable scrolling (likely used inside another scrollable)
-            itemCount: filteredTasks.length,
-            itemBuilder: (context, index) {
-              final task = filteredTasks[index];
+        // Display filtered and sorted task list with animation
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: filteredTasks.length,
+          itemBuilder: (context, index) {
+            final task = filteredTasks[index];
 
-              return AnimationConfiguration.staggeredList(
-                position: index,
-                child: SlideAnimation(
-                  child: FadeInAnimation(
-                    child: GestureDetector(
-                      onTap: () {
-                        // Show bottom sheet with task options when tapped
-                        taskOptionsBottomSheet(context, task);
-                      },
-                      child: DTaskTile(
-                        title: task.title,
-                        note: task.note,
-                        startTime: task.startTime,
-                        endTime: task.endTime,
-                        date: task.date,
-                        remind: task.remind,
-                        color: task.color,
-                        isCompleted: task.isCompleted,
-                      ),
+            return AnimationConfiguration.staggeredList(
+              position: index,
+              child: SlideAnimation(
+                child: FadeInAnimation(
+                  child: GestureDetector(
+                    onTap: () {
+                      // Show bottom sheet with task options when tapped
+                      taskOptionsBottomSheet(context, task);
+                    },
+                    child: DTaskTile(
+                      title: task.title,
+                      note: task.note,
+                      startTime: task.startTime,
+                      endTime: task.endTime,
+                      date: task.date,
+                      remind: task.remind,
+                      color: task.color,
+                      isCompleted: task.isCompleted,
                     ),
                   ),
                 ),
-              );
-            },
-          );
-        }
-        // Default fallback UI if no tasks are found
-        else {
-          return const Center(child: Text('No Tasks found'));
-        }
+              ),
+            );
+          },
+        );
       },
     );
   }

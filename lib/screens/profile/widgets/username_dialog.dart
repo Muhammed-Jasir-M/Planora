@@ -1,3 +1,7 @@
+import 'package:dedo/utils/constants/colors.dart';
+import 'package:dedo/utils/constants/sizes.dart';
+import 'package:dedo/utils/helper_functions.dart';
+import 'package:dedo/widgets/button.dart';
 import 'package:dedo/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:dedo/services/user_services.dart';
@@ -60,8 +64,7 @@ class _UsernameDialogState extends State<UsernameDialog> {
 
   @override
   Widget build(BuildContext context) {
-    // Define a custom primary color used for borders and buttons
-    const primaryColor = Color(0xFF00F2FF);
+    final isDark = DHelperFunctions.isDarkMode(context);
 
     return Dialog(
       // Rounded corners and some elevation for a floating card effect
@@ -76,12 +79,9 @@ class _UsernameDialogState extends State<UsernameDialog> {
             // Dialog title with emphasized styling
             Text(
               'Edit Username',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: DSizes.sm),
 
             // Form wraps the input field to enable validation
             Form(
@@ -89,50 +89,43 @@ class _UsernameDialogState extends State<UsernameDialog> {
               child: DTextFormField(
                 controller: _controller,
                 autofocus: true,
-                textCapitalization:
-                    TextCapitalization.words, // capitalize each word
-                maxLength: 30, // max input length enforced by keyboard UI
-                validator: _validateName, // validation callback
+                textCapitalization: TextCapitalization.words,
+                maxLength: 30,
+                validator: _validateName,
                 hintText: 'Enter your name',
                 prefixIcon: Icons.person_outline,
-                fillColor:
-                    Theme.of(context).cardColor, // match card background color
+                fillColor: Theme.of(context).cardColor,
                 onFieldSubmitted: (_) => _submit(),
                 title: '',
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: DSizes.md,
+                  vertical: 12,
+                ),
               ),
             ),
-
-            const SizedBox(height: 20),
+            const SizedBox(height: DSizes.md),
 
             // Action buttons row: Cancel and Save
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(false),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.grey[700],
-                      side: BorderSide(color: Colors.grey.shade400),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text('Cancel'),
+                  child: DButton(
+                    onTap: () => Navigator.of(context).pop(false),
+                    btnTitle: 'Cancel',
+                    width: double.infinity,
+                    btnColor: isDark ? DColors.darkerGrey : DColors.white,
+                    textColor: isDark ? Colors.white : Colors.black,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: DSizes.sm),
+
                 Expanded(
-                  child: ElevatedButton(
-                    onPressed: _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      foregroundColor: Colors.black,
-                      elevation: 3,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text('Save'),
+                  child: DButton(
+                    onTap: _submit,
+                    btnTitle: 'Save',
+                    width: double.infinity,
+                    btnColor: DColors.primary,
+                    textColor: Colors.white,
                   ),
                 ),
               ],

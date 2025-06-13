@@ -1,4 +1,4 @@
-import 'package:dedo/widgets/todo_trend_chart.dart';
+import 'package:dedo/screens/profile/widgets/todo_trend_chart.dart';
 import 'package:dedo/utils/constants/sizes.dart';
 import 'package:dedo/widgets/container.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +18,6 @@ class DTrendChartSection extends StatelessWidget {
     final averageDaily = totalWeeklyTasks / 7;
 
     return DContainer(
-      // Main container wrapping the entire section
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -37,7 +36,6 @@ class DTrendChartSection extends StatelessWidget {
               // Small container showing total weekly tasks count as a badge
               DContainer(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                // Light blue background with slight transparency
                 backgroundColor: Colors.blue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
                 child: Text(
@@ -51,8 +49,6 @@ class DTrendChartSection extends StatelessWidget {
               ),
             ],
           ),
-
-          // Small vertical space between row and next container
           const SizedBox(height: DSizes.sm),
 
           // Container displaying daily average tasks text
@@ -63,12 +59,14 @@ class DTrendChartSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: Text(
                 'Daily Average: ${averageDaily.toStringAsFixed(1)} tasks',
-                style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.blue,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
-
-          // Medium vertical spacing before the chart
           const SizedBox(height: DSizes.md),
 
           // The actual line chart widget showing weekly task trend
