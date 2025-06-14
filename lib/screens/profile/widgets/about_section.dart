@@ -76,7 +76,7 @@ class AboutSection extends StatelessWidget {
                   context,
                   icon: Icons.person_rounded,
                   title: "Developed by",
-                  value: "Softwar Solutions",
+                  value: "VNJ Softworks",
                 ),
                 _divider(),
 
