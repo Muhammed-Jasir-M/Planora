@@ -87,18 +87,36 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                           context: context,
                           builder: (BuildContext dialogContext) {
                             return AlertDialog(
-                              title: const Text('Confirm Delete'),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              title: const Text(
+                                'Confirm Delete',
+                                style: TextStyle(fontWeight: FontWeight.w600),
+                              ),
                               content: const Text(
-                                'Are you sure you want to delete this task?',
+                                'Are you sure you want to delete this category?',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              actionsPadding: const EdgeInsets.only(
+                                right: 8,
+                                bottom: 8,
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () {
-                                    Navigator.of(
-                                      dialogContext,
-                                    ).pop(); // Close dialog
+                                    Navigator.of(dialogContext).pop();
                                   },
-                                  child: const Text('Cancel'),
+                                  child: const Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      color: Colors.grey,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ),
                                 TextButton(
                                   onPressed: () {
@@ -106,7 +124,7 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                                     context.read<TaskBloc>().add(
                                       DeleteTask(taskId: task.id!),
                                     );
-
+                                    //
                                     // Close dialog and bottom sheet/page
                                     Navigator.of(
                                       dialogContext,
@@ -117,7 +135,10 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                                   },
                                   child: const Text(
                                     'Delete',
-                                    style: TextStyle(color: Colors.red),
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ],

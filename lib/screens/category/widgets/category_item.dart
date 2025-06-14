@@ -19,57 +19,74 @@ class CategoryItem extends StatelessWidget {
     return Card(
       // Adds vertical spacing between category items
       margin: const EdgeInsets.symmetric(vertical: 8),
-
-      child: ListTile(
-        // Circular colored dot representing the category color
-        leading: Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: Color(category.color), // Color from category model
-            shape: BoxShape.circle,
+      elevation: 6,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          gradient: LinearGradient(
+            colors: [
+              Color(category.color),
+              Color(category.color),
+              Colors.white,
+            ],
           ),
         ),
+        child: ListTile(
+          // Displays the category name
+          title: Text(category.name),
 
-        // Displays the category name
-        title: Text(category.name),
-
-        // Delete icon button, triggers onDelete callback when tapped
-        trailing: IconButton(
-          icon: const Icon(Icons.delete, color: Colors.red),
-          onPressed: () {
-            showDialog(
-              context: context,
-              builder: (BuildContext dialogContext) {
-                return AlertDialog(
-                  title: const Text('Confirm Delete'),
-                  content: const Text(
-                    'Are you sure you want to delete this category?',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(dialogContext).pop(); // Close dialog
-                      },
-                      child: const Text('Cancel'),
+          // Delete icon button, triggers onDelete callback when tapped
+          trailing: IconButton(
+            icon: const Icon(Icons.delete, color: Colors.red),
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext dialogContext) {
+                  return AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    TextButton(
-                      onPressed: () {
-                        // Trigger the deletion
-                        onDelete();
-
-                        Navigator.of(dialogContext).pop(); // Close dialog
-                      },
-                      child: const Text(
-                        'Delete',
-                        style: TextStyle(color: Colors.red),
+                    title: const Text(
+                      'Confirm Delete',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    content: const Text(
+                      'Are you sure you want to delete this category?',
+                      style: TextStyle(fontSize: 15, color: Colors.black87),
+                    ),
+                    actionsPadding: const EdgeInsets.only(right: 8, bottom: 8),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: const Text(
+                          'Cancel',
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                );
-              },
-            );
-          },
+                      TextButton(
+                        onPressed: () {
+                          onDelete();
+                          Navigator.of(dialogContext).pop();
+                        },
+                        child: const Text(
+                          'Delete',
+                          style: TextStyle(
+                            color: Colors.red,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

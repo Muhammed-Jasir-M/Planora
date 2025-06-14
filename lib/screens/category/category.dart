@@ -142,7 +142,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
               Center(
                 child: DButton(
                   btnTitle: 'Add Category',
-                  width: 150,
+                  width: 160,
                   height: 50,
                   onTap: () => _addCategory(),
                 ),
