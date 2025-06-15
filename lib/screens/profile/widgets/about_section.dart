@@ -41,7 +41,10 @@ class AboutSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("About", style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      "About",
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
                     const SizedBox(height: DSizes.sm),
 
                     _aboutTile(
@@ -95,7 +98,7 @@ class AboutSection extends StatelessWidget {
             child: Shimmer.fromColors(
               baseColor: Colors.transparent,
               highlightColor: Colors.white.withOpacity(0.3),
-              period: const Duration(seconds: 3),
+              period: const Duration(seconds: 10),
               direction: ShimmerDirection.ltr,
               child: Container(
                 decoration: BoxDecoration(
@@ -131,37 +134,33 @@ class AboutSection extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               isLink
                   ? Tooltip(
-                      message: "Tap to copy email",
-                      child: GestureDetector(
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: value));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Email copied to clipboard'),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          value,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(
-                                color: Colors.blue,
-                                decoration: TextDecoration.underline,
-                              ),
+                    message: "Tap to copy email",
+                    child: GestureDetector(
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: value));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Email copied to clipboard'),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        value,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.blue,
+                          decoration: TextDecoration.underline,
                         ),
                       ),
-                    )
+                    ),
+                  )
                   : Text(value, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
