@@ -48,7 +48,7 @@ class DTaskTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   title,
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                  style: Theme.of(context).textTheme.headlineSmall!.copyWith(
                     color: DColors.black,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,

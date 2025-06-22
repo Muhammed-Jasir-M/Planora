@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shimmer/shimmer.dart';
 
+// A reusable widget that displays app information like name, version, description, etc.
 class AboutSection extends StatelessWidget {
   const AboutSection({super.key});
 
@@ -12,13 +13,14 @@ class AboutSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
+        // Main container with glassmorphism-style effect
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: LinearGradient(
               colors: [
                 Colors.white.withOpacity(0.9),
-                DColors.primary.withOpacity(0.1),
+                DColors.primary.withOpacity(0.1), // Slight app tint
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -28,25 +30,27 @@ class AboutSection extends StatelessWidget {
                 color: Colors.black12,
                 blurRadius: 10,
                 spreadRadius: 2,
-                offset: Offset(0, 6),
+                offset: Offset(0, 6), // Drop shadow effect
               ),
             ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10), // Apply blur
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Section title
                     Text(
                       "About",
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                     const SizedBox(height: DSizes.sm),
 
+                    // Information tiles
                     _aboutTile(
                       context,
                       icon: Icons.apps_rounded,
@@ -85,7 +89,7 @@ class AboutSection extends StatelessWidget {
                       icon: Icons.support_agent_rounded,
                       title: "Support & Feedback",
                       value: "sdedodedo80@gmail.com",
-                      isLink: true,
+                      isLink: true, // Makes it tappable to copy
                     ),
                   ],
                 ),
@@ -93,6 +97,8 @@ class AboutSection extends StatelessWidget {
             ),
           ),
         ),
+
+        // Optional shimmer effect overlay for subtle motion
         Positioned.fill(
           child: IgnorePointer(
             child: Shimmer.fromColors(
@@ -113,25 +119,29 @@ class AboutSection extends StatelessWidget {
     );
   }
 
+  // Reusable divider between items
   static Widget _divider() =>
       const Divider(height: 20, thickness: 0.6, color: Colors.grey);
 
+  // Widget that displays a single row with an icon, title and value
   static Widget _aboutTile(
     BuildContext context, {
     required IconData icon,
     required String title,
     required String value,
-    bool isLink = false,
+    bool isLink = false, // If true, value is tappable and copyable
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Icon for the tile
         Icon(icon, size: 24, color: Colors.blueAccent),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Title text (e.g., App Name)
               Text(
                 title,
                 style: Theme.of(
@@ -139,12 +149,16 @@ class AboutSection extends StatelessWidget {
                 ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
+
+              // Value text, optionally copyable
               isLink
                   ? Tooltip(
-                    message: "Tap to copy email",
+                    message: "Tap to copy email", // Tooltip on hover/tap
                     child: GestureDetector(
                       onTap: () {
-                        Clipboard.setData(ClipboardData(text: value));
+                        Clipboard.setData(
+                          ClipboardData(text: value),
+                        ); // Copy to clipboard
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Email copied to clipboard'),

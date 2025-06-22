@@ -204,8 +204,8 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             reservedSize: 35,
             interval: maxY > 0 ? (maxY / 4).ceilToDouble() : 1,
             getTitlesWidget: (value, meta) {
-              // Show y-axis labels except for zero
-              if (value == 0) return const SizedBox();
+              // Show y-axis labels except for zero and greater than highest value
+              if (value == 0 || value > maxY) return const SizedBox();
               return Padding(
                 padding: const EdgeInsets.only(right: 8.0),
                 child: Text(
@@ -310,6 +310,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                 return FlSpot(e.key.toDouble() + 1, animatedValue);
               }).toList(),
           isCurved: true,
+          preventCurveOverShooting: true,
           curveSmoothness: 0.35,
           color: widget.lineColor ?? DColors.primary,
           barWidth: 3,
