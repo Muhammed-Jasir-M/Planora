@@ -1,4 +1,5 @@
 import 'package:dedo/core/theme/bloc/theme_bloc.dart';
+import 'package:dedo/core/services/lock_gate.dart';
 import 'package:dedo/features/main/main_page.dart';
 import 'package:dedo/core/constants/text.dart';
 import 'package:dedo/core/theme/theme.dart';
@@ -29,8 +30,8 @@ class MyApp extends StatelessWidget {
           // Application title shown in OS task switcher and elsewhere
           title: DTexts.appName,
 
-          // Set the home screen of the app to MainPage widget
-          home: const MainPage(),
+          // Set the home screen of the app to MainPage wrapped in LockGate for security
+          home: const LockGate(child: MainPage()),
         );
       },
     );

@@ -15,4 +15,11 @@ class UserService {
 
   // Clear the stored username
   static Future<void> clearUsername() async => await _box.remove('username');
+
+  // App Lock preferences
+  static bool get lockEnabled => _box.read('lock_enabled') ?? false;
+  static set lockEnabled(bool val) => _box.write('lock_enabled', val);
+
+  static bool get biometricEnabled => _box.read('biometric_enabled') ?? false;
+  static set biometricEnabled(bool val) => _box.write('biometric_enabled', val);
 }
