@@ -1,7 +1,7 @@
-import 'package:dedo/bloc/theme/theme_bloc.dart';
-import 'package:dedo/screens/main_page.dart';
-import 'package:dedo/utils/constants/text.dart';
-import 'package:dedo/utils/theme/theme.dart';
+import 'package:dedo/core/theme/bloc/theme_bloc.dart';
+import 'package:dedo/features/main/main_page.dart';
+import 'package:dedo/core/constants/text.dart';
+import 'package:dedo/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
