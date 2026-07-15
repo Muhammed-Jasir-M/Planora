@@ -59,6 +59,10 @@ class DBottomNavbar extends StatelessWidget {
                 label: 'Home',
               ),
               NavigationDestination(
+                icon: Icon(CupertinoIcons.chart_bar),
+                label: 'Insights',
+              ),
+              NavigationDestination(
                 icon: Icon(CupertinoIcons.person),
                 label: 'Profile',
               ),
