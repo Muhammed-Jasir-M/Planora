@@ -10,7 +10,6 @@ import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/shared/widgets/filter_chip.dart';
-import 'package:dedo/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -44,6 +43,12 @@ class _HomeScreenState extends State<HomeScreen> {
   // Controller for the search input to manage text programmatically
   final _searchController = TextEditingController();
 
+  // State to track if user is currently searching in the App Bar
+  bool _isSearching = false;
+
+  // State to track if categories section is expanded
+  bool _showCategories = true;
+
   @override
   void initState() {
     super.initState();
@@ -74,10 +79,169 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
+  // Returns user-friendly status filter text for label indicator
+  String _getFilterName(TaskFilter filter) {
+    switch (filter) {
+      case TaskFilter.all:
+        return "All";
+      case TaskFilter.pending:
+        return "Pending";
+      case TaskFilter.completed:
+        return "Completed";
+    }
+  }
+
+  // Returns user-friendly sort option text for label indicator
+  String _getSortName(SortOption sort) {
+    switch (sort) {
+      case SortOption.newest:
+        return "Newest First";
+      case SortOption.oldest:
+        return "Oldest First";
+      case SortOption.titleAsc:
+        return "Title (A-Z)";
+      case SortOption.titleDesc:
+        return "Title (Z-A)";
+    }
+  }
+
+  // Shows a premium Bottom Sheet for consolidated status filtering and sorting
+  void _showFilterBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final isDark = DHelperFunctions.isDarkMode(context);
+
+            Widget buildModalFilterChip(String label, TaskFilter filter) {
+              return DFilterChip(
+                label: label,
+                isSelected: currentFilter == filter,
+                onSelected: (selected) {
+                  setModalState(() {
+                    setState(() {
+                      currentFilter = filter;
+                    });
+                  });
+                },
+                backgroundColor: isDark ? DColors.dark : DColors.light,
+                selectedColor: DColors.primary,
+                selectedTextColor: DColors.black,
+              );
+            }
+
+            Widget buildModalSortChip(String label, SortOption sort) {
+              return ChoiceChip(
+                label: Text(label),
+                selected: currentSort == sort,
+                onSelected: (selected) {
+                  if (selected) {
+                    setModalState(() {
+                      setState(() {
+                        currentSort = sort;
+                      });
+                    });
+                  }
+                },
+                selectedColor: DColors.primary,
+                backgroundColor: isDark ? DColors.dark : DColors.light,
+                labelStyle: TextStyle(
+                  color: currentSort == sort
+                      ? DColors.black
+                      : (isDark ? DColors.white : DColors.dark),
+                ),
+              );
+            }
+
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: DSizes.md, vertical: DSizes.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[400],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  Text(
+                    "Sort & Filter Tasks",
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  Text(
+                    "Status Filter",
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: DSizes.sm),
+                  Row(
+                    children: [
+                      buildModalFilterChip("All", TaskFilter.all),
+                      const SizedBox(width: DSizes.xs),
+                      buildModalFilterChip("Pending", TaskFilter.pending),
+                      const SizedBox(width: DSizes.xs),
+                      buildModalFilterChip("Completed", TaskFilter.completed),
+                    ],
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  Text(
+                    "Sort Options",
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: DSizes.sm),
+                  Wrap(
+                    spacing: DSizes.sm,
+                    runSpacing: DSizes.xs,
+                    children: [
+                      buildModalSortChip("Newest First", SortOption.newest),
+                      buildModalSortChip("Oldest First", SortOption.oldest),
+                      buildModalSortChip("Title (A-Z)", SortOption.titleAsc),
+                      buildModalSortChip("Title (Z-A)", SortOption.titleDesc),
+                    ],
+                  ),
+                  const SizedBox(height: DSizes.md),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DHomeAppbar(),
+      appBar: DHomeAppbar(
+        isSearching: _isSearching,
+        searchController: _searchController,
+        onSearchToggled: () {
+          setState(() {
+            _isSearching = !_isSearching;
+            if (!_isSearching) {
+              _searchController.clear();
+              searchQuery = '';
+            }
+          });
+          // Refresh list on toggle
+          context.read<TaskBloc>().add(LoadTasks());
+        },
+        onSearchChanged: (value) {
+          setState(() {
+            searchQuery = value;
+          });
+        },
+      ),
 
       // Listen to TaskBloc state changes to show feedback messages (success or error)
       body: BlocListener<TaskBloc, TaskState>(
@@ -113,86 +277,65 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               const SizedBox(height: DSizes.sm),
 
-              // Search input for filtering tasks by text query.
-              DTextFormField(
-                controller: _searchController,
-                hintText: "Search tasks...",
-                prefixIcon: Icons.search,
-                showShadow: true,
-                title: "",
-                suffixIcon:
-                    _searchController.text.isNotEmpty ? Icons.clear : null,
-                onIconPressed: () {
-                  _searchController.clear();
-                  setState(() => searchQuery = '');
-                },
-                onChanged: (value) => setState(() => searchQuery = value),
-              ),
-
               // Horizontal date selector for filtering tasks by selected date
               DDateTimeline(onDateChange: _handleDateChange),
               const SizedBox(height: DSizes.md),
 
-              // Section header for categories
-              Text(
-                "Categories",
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: DSizes.sm),
-
-              // Category list section displaying all categories with task counts
-              DCategoryListSection(),
-              const SizedBox(height: DSizes.sm),
-
-              // Header row for task list with sorting popup menu
+              // Section header for categories with expand/collapse toggle
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Tasks",
+                    "Categories",
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
-
-                  // Popup menu for selecting sorting options
-                  PopupMenuButton<SortOption>(
-                    tooltip: "Sort Tasks",
-                    icon: const Icon(Icons.sort),
-                    onSelected: (SortOption sort) {
-                      // Update sort state and refresh list order
-                      setState(() => currentSort = sort);
+                  IconButton(
+                    icon: Icon(
+                      _showCategories ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _showCategories = !_showCategories;
+                      });
                     },
-                    itemBuilder:
-                        (context) => const [
-                          PopupMenuItem(
-                            value: SortOption.newest,
-                            child: Text("Newest First"),
-                          ),
-                          PopupMenuItem(
-                            value: SortOption.oldest,
-                            child: Text("Oldest First"),
-                          ),
-                          PopupMenuItem(
-                            value: SortOption.titleAsc,
-                            child: Text("Title (A-Z)"),
-                          ),
-                          PopupMenuItem(
-                            value: SortOption.titleDesc,
-                            child: Text("Title (Z-A)"),
-                          ),
-                        ],
                   ),
                 ],
               ),
-              const SizedBox(height: DSizes.sm),
+              
+              if (_showCategories) ...[
+                const SizedBox(height: DSizes.xs),
+                // Category list section displaying all categories with task counts
+                DCategoryListSection(),
+              ],
+              const SizedBox(height: DSizes.md),
 
-              // Filter chips row for quick task filtering by status
+              // Header row for task list with consolidated sort/filter tune button
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildFilterChip("All", TaskFilter.all),
-                  const SizedBox(width: DSizes.xs),
-                  _buildFilterChip("Pending", TaskFilter.pending),
-                  const SizedBox(width: DSizes.xs),
-                  _buildFilterChip("Completed", TaskFilter.completed),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Tasks",
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "${_getFilterName(currentFilter)} · ${_getSortName(currentSort)}",
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: DColors.darkGrey.withValues(alpha: 0.7),
+                            ),
+                      ),
+                    ],
+                  ),
+
+                  // Consolidated Sort & Filter bottom sheet trigger
+                  IconButton(
+                    tooltip: "Sort & Filter",
+                    icon: const Icon(Icons.tune),
+                    onPressed: _showFilterBottomSheet,
+                  ),
                 ],
               ),
               const SizedBox(height: DSizes.sm),
@@ -209,24 +352,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  /// Builds a filter chip widget used for toggling task filters.
-  /// Applies current selection style and updates state on tap.
-  Widget _buildFilterChip(String label, TaskFilter filter) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-
-    return DFilterChip(
-      label: label,
-      isSelected: currentFilter == filter,
-      onSelected: (selected) {
-        // Update current filter and refresh task list accordingly
-        setState(() => currentFilter = filter);
-      },
-      backgroundColor: isDark ? DColors.dark : DColors.light,
-      selectedColor: DColors.primary,
-      selectedTextColor: DColors.black,
     );
   }
 }
