@@ -95,6 +95,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Turn off App Lock PIN passcode
   Future<void> _disablePinCode() async {
     await _lockService.clearPin();
+    if (!mounted) return;
     setState(() {
       _lockEnabled = false;
       UserService.lockEnabled = false;
@@ -195,7 +196,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(DSizes.sm),
+        padding: const EdgeInsets.all(DSizes.md),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           // Profile header widget (user info, avatar etc.)

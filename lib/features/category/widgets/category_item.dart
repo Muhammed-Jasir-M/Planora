@@ -41,7 +41,7 @@ class CategoryItem extends StatelessWidget {
             onPressed: () {
               showDialog(
                 context: context,
-                barrierColor: Colors.black.withOpacity(0.3),
+                barrierColor: Colors.black.withValues(alpha: 0.3),
                 builder: (BuildContext dialogContext) {
                   final isDark = Theme.of(context).brightness == Brightness.dark;
                   return Dialog(
@@ -60,11 +60,11 @@ class CategoryItem extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? Colors.white.withOpacity(0.1)
-                                  : Colors.white.withOpacity(0.7),
+                                  ? Colors.white.withValues(alpha: 0.1)
+                                  : Colors.white.withValues(alpha: 0.7),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                               ),
                             ),
                             padding: const EdgeInsets.all(20),

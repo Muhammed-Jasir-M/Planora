@@ -439,6 +439,7 @@ class _TaskFormState extends State<DTaskForm> {
     );
 
     if (pickedTime != null) {
+      if (!context.mounted) return;
       // Format time string in hh:mm a format (e.g., 08:30 PM)
       final formattedTime = pickedTime.format(context);
       setState(() {

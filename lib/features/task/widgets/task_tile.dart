@@ -1,6 +1,5 @@
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/container.dart';
 import 'package:dedo/features/task/widgets/task_detail_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 
@@ -9,7 +8,7 @@ import 'package:flutter/material.dart';
 /// - Time range and completion status chip.
 /// - A single-line truncated note preview.
 ///
-/// Uses a colored background and rounded corners matching the task's color.
+/// Uses a neutral card background with a colored left border accent matching the task's category.
 class DTaskTile extends StatelessWidget {
   const DTaskTile({
     super.key,
@@ -31,44 +30,54 @@ class DTaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DContainer(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(DSizes.sm), // Uniform padding inside tile
-      margin: EdgeInsets.only(bottom: DSizes.xs), // Spacing below tile
-      borderRadius: BorderRadius.circular(DSizes.md), // Rounded corners
-      backgroundColor: Color(color), // Background color from task data
+      padding: const EdgeInsets.all(DSizes.md), // Uniform padding inside tile
+      margin: const EdgeInsets.only(bottom: DSizes.sm), // Spacing below tile
+      decoration: BoxDecoration(
+        color: isDark ? DColors.darkGrey : Colors.white,
+        borderRadius: BorderRadius.circular(DSizes.md),
+        border: Border(
+          left: BorderSide(
+            color: Color(color),
+            width: 6, // Colored accent bar on the left
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          // Title row with expandable text and "eye" icon button
-          // to view detailed info in a modal bottom sheet.
+          // Title row with eye icon button
           Row(
             children: [
               Expanded(
                 child: Text(
                   title,
-                  style: Theme.of(context).textTheme.headlineSmall!.copyWith(
-                    color: DColors.black,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
-                    shadows: [
-                      Shadow(
-                        offset: Offset(0.5, 0.5),
-                        blurRadius: 1,
-                        color: Colors.grey.shade300,
-                      ),
-                    ],
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : DColors.dark,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               IconButton(
-                icon: const Icon(
-                  Icons.remove_red_eye,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+                icon: Icon(
+                  Icons.remove_red_eye_outlined,
                   size: 20,
-                  color: DColors.black,
+                  color: isDark ? Colors.white60 : Colors.black45,
                 ),
                 onPressed: () {
                   // Show modal bottom sheet with detailed task info
@@ -79,10 +88,7 @@ class DTaskTile extends StatelessWidget {
                         top: Radius.circular(24),
                       ),
                     ),
-                    backgroundColor:
-                        Theme.of(context).brightness == Brightness.light
-                            ? DColors.light
-                            : DColors.dark,
+                    backgroundColor: isDark ? DColors.dark : DColors.light,
                     isScrollControlled: true,
                     builder:
                         (_) => TaskDetailBottomSheet(
@@ -100,65 +106,64 @@ class DTaskTile extends StatelessWidget {
             ],
           ),
 
-          SizedBox(height: DSizes.xs),
+          const SizedBox(height: DSizes.xs),
 
-          // Row showing time range on the left and completion status chip on the right.
+          // Time range and minimal status chip
           Row(
             children: [
-              Icon(Icons.access_time_rounded, size: 20, color: DColors.black),
-              SizedBox(width: DSizes.sm),
+              Icon(
+                Icons.access_time_rounded,
+                size: 16,
+                color: isDark ? Colors.white60 : Colors.black54,
+              ),
+              const SizedBox(width: DSizes.xs),
               Text(
                 "$startTime - $endTime",
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  color: DColors.black,
-                  fontWeight: FontWeight.w600,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: isDark ? Colors.white70 : Colors.black87,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
 
-              Spacer(), // Pushes status chip to far right
-              // Status chip with gradient background and shadow
+              const Spacer(),
+
+              // Status chip (minimal styled pill)
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  horizontal: 10,
+                  vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors:
-                        isCompleted
-                            ? [
-                              Color(0xFF4CAF50),
-                              Color(0xFF81C784),
-                            ] // Green gradient for completed
-                            : [
-                              Color(0xFFFF9800),
-                              Color(0xFFFFB74D),
-                            ], // Orange gradient for pending
-                  ),
+                  color: isCompleted
+                      ? const Color(0x1F4CAF50) // Tinted green background
+                      : const Color(0x1FFF9800), // Tinted orange background
                   borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      offset: Offset(0, 2),
-                      blurRadius: 4,
-                    ),
-                  ],
+                  border: Border.all(
+                    color: isCompleted
+                        ? const Color(0x7F4CAF50)
+                        : const Color(0x7FFF9800),
+                    width: 1,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isCompleted ? Icons.check_circle : Icons.pending,
-                      size: 18,
-                      color: Colors.white,
+                      isCompleted ? Icons.check_circle_outline : Icons.pending_actions_outlined,
+                      size: 14,
+                      color: isCompleted
+                          ? const Color(0xFF4CAF50)
+                          : const Color(0xFFFF9800),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 4),
                     Text(
                       isCompleted ? "Completed" : "Pending",
-                      style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                        color: Colors.white,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: isCompleted
+                            ? const Color(0xFF4CAF50)
+                            : const Color(0xFFFF9800),
                         fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
+                        fontSize: 11,
                       ),
                     ),
                   ],
@@ -167,17 +172,16 @@ class DTaskTile extends StatelessWidget {
             ],
           ),
 
-          SizedBox(height: DSizes.xs),
+          const SizedBox(height: DSizes.sm),
 
-          // Single-line preview of the note with ellipsis overflow.
+          // Single-line preview of the note with ellipsis overflow
           Text(
             note,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyLarge!.copyWith(
-              color: DColors.black,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: isDark ? Colors.white54 : DColors.textSecondary,
               fontStyle: FontStyle.italic,
-              height: 1.3,
             ),
           ),
         ],

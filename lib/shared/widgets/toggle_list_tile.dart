@@ -86,7 +86,7 @@ class _DToggleListTileState extends State<DToggleListTile> {
         ),
 
         // Color of the toggle thumb when active
-        activeColor: DColors.primary,
+        activeThumbColor: DColors.primary,
 
         // Color of the toggle track when active (slightly transparent)
         activeTrackColor: DColors.primary.withValues(alpha: 0.5),

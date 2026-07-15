@@ -1,8 +1,11 @@
 import 'package:dedo/data/models/category_model.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/container.dart';
+import 'package:dedo/core/constants/colors.dart';
 import 'package:flutter/material.dart';
 
+/// A custom category progress display tile.
+/// Redesigned to show a neutral theme-appropriate card container and uses the category's custom color
+/// as the progress bar color and title text accent color.
 class DCategoryContainer extends StatelessWidget {
   // The category to display
   final CategoryModel category;
@@ -30,56 +33,72 @@ class DCategoryContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = Color(category.color);
+
     return GestureDetector(
       // Invoke onTap callback when container is tapped
       onTap: onTap,
-      child: DContainer(
-        width: 150,
+      child: Container(
+        width: 160,
         margin: const EdgeInsets.only(left: DSizes.xs, right: DSizes.sm),
-        padding: const EdgeInsets.all(DSizes.sm),
-        backgroundColor: Color(category.color),
-        boxShadow: [
-          BoxShadow(
-            // Shadow color with 10% opacity black
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+        padding: const EdgeInsets.all(DSizes.md),
+        decoration: BoxDecoration(
+          color: isDark ? DColors.darkGrey : Colors.white,
+          borderRadius: BorderRadius.circular(DSizes.md),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
+              blurRadius: 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+          border: Border.all(
+            color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
+            width: 1,
           ),
-        ],
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Display category name
-            Text(
-              category.name,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Category Name in Category's Color Accent
+                Text(
+                  category.name,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: accentColor,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: DSizes.xs),
+
+                // Task Count text using standard Theme color
+                Text(
+                  '$taskCount Tasks',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: isDark ? Colors.white60 : DColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                ),
+              ],
             ),
+            const SizedBox(height: DSizes.md),
 
-            const SizedBox(height: DSizes.xs),
-
-            // Display total task count
-            Text(
-              '$taskCount Tasks',
-              style: const TextStyle(fontSize: 12, color: Colors.black87),
-            ),
-
-            const SizedBox(height: DSizes.xs),
-
-            // Progress bar and completed tasks status
+            // Progress bar and completed status
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 LinearProgressIndicator(
-                  value: progress, // progress value between 0 and 1
-                  backgroundColor: Colors.black12,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.teal),
+                  value: progress,
+                  backgroundColor: isDark ? Colors.white12 : Colors.black12,
+                  valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -87,7 +106,12 @@ class DCategoryContainer extends StatelessWidget {
                 // Text showing how many tasks completed out of total
                 Text(
                   '$completedTasks of $taskCount completed',
-                  style: const TextStyle(fontSize: 10, color: Colors.black54),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: isDark ? Colors.white38 : Colors.black54,
+                        fontSize: 10,
+                      ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
