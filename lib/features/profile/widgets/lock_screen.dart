@@ -41,7 +41,11 @@ class _LockScreenState extends State<LockScreen> {
 
     // Auto-trigger biometric prompt if not setting up and enabled
     if (canUse && UserService.biometricEnabled && !widget.isSettingPin) {
-      _authenticateWithBiometrics();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _authenticateWithBiometrics();
+        }
+      });
     }
   }
 
