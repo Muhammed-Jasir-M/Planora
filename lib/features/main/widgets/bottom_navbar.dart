@@ -1,7 +1,5 @@
-import 'dart:ui';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/shared/widgets/container.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -18,57 +16,132 @@ class DBottomNavbar extends StatelessWidget {
   /// Callback to handle index changes
   final void Function(int) onIndexChange;
 
+  static const double _fabGap = 56.0;
+
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
 
-    // Glass background color
-    // final glassBg =
-    //     isDark
-    //         ? Colors.black.withValues(alpha: 0.4)
-    //         : Colors.white.withValues(alpha: 0.4);
-
     // Border color
     final borderColor =
         isDark
-            ? Colors.white.withValues(alpha: 0.15)
-            : Colors.black.withValues(alpha: 0.10);
-
-    // Indicator color
-    final indicatorColor = DColors.primary.withValues(alpha: 0.2);
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.05);
 
     return ClipRRect(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: DContainer(
-          height: 80,
-          backgroundColor: Colors.transparent,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-          border: Border.all(color: borderColor, width: 1.2),
-          child: NavigationBar(
-            height: 80,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            indicatorColor: indicatorColor,
-            selectedIndex: currentIndex,
-            onDestinationSelected: onIndexChange,
-            destinations: const [
-              NavigationDestination(
-                icon: Icon(CupertinoIcons.home),
-                label: 'Home',
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: Container(
+        height: 72,
+        decoration: BoxDecoration(
+          color: isDark ? DColors.darkContainer : Colors.white,
+          border: Border(
+            top: BorderSide(
+              color: borderColor,
+              width: 1.2,
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+              blurRadius: 12,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            _NavItem(
+              index: 0,
+              currentIndex: currentIndex,
+              icon: CupertinoIcons.home,
+              label: 'Home',
+              onTap: onIndexChange,
+            ),
+            _NavItem(
+              index: 1,
+              currentIndex: currentIndex,
+              icon: CupertinoIcons.square_list,
+              label: 'Tasks',
+              onTap: onIndexChange,
+            ),
+            const SizedBox(width: _fabGap),
+            _NavItem(
+              index: 2,
+              currentIndex: currentIndex,
+              icon: CupertinoIcons.chart_bar,
+              label: 'Insights',
+              onTap: onIndexChange,
+            ),
+            _NavItem(
+              index: 3,
+              currentIndex: currentIndex,
+              icon: CupertinoIcons.person,
+              label: 'Profile',
+              onTap: onIndexChange,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.index,
+    required this.currentIndex,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final int index;
+  final int currentIndex;
+  final IconData icon;
+  final String label;
+  final void Function(int) onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = currentIndex == index;
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final inactiveColor =
+        isDark ? const Color(0xFF9E9E9E) : DColors.textSecondary;
+
+    return Expanded(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => onTap(index),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 36,
+                height: 28,
+                alignment: Alignment.center,
+                decoration: selected
+                    ? BoxDecoration(
+                        color: DColors.primary.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      )
+                    : null,
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: selected ? DColors.primary : inactiveColor,
+                ),
               ),
-              NavigationDestination(
-                icon: Icon(CupertinoIcons.square_list),
-                label: 'Tasks',
-              ),
-              NavigationDestination(
-                icon: Icon(CupertinoIcons.chart_bar),
-                label: 'Insights',
-              ),
-              NavigationDestination(
-                icon: Icon(CupertinoIcons.person),
-                label: 'Profile',
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: selected ? DColors.primary : inactiveColor,
+                ),
               ),
             ],
           ),

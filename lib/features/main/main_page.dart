@@ -31,24 +31,29 @@ class _MainPageState extends State<MainPage> {
 
   @override
   Widget build(BuildContext context) {
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+
     return Scaffold(
-      // Floating Action Button to add a new task
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: DColors.primary,
-        onPressed:
-            () => DHelperFunctions.navigateToScreen(
-              context,
-              const AddTaskScreen(),
-            ), // Navigate to AddTaskScreen on press
-        tooltip: "Add Task",
-        child: const Icon(Icons.add, color: DColors.dark),
-      ),
+      // Floating Action Button to add a new task (center docked and hidden on keyboard open)
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: keyboardVisible
+          ? null
+          : FloatingActionButton(
+              backgroundColor: DColors.primary,
+              shape: const CircleBorder(),
+              onPressed:
+                  () => DHelperFunctions.navigateToScreen(
+                    context,
+                    const AddTaskScreen(),
+                  ), // Navigate to AddTaskScreen on press
+              tooltip: "Add Task",
+              child: const Icon(Icons.add, color: Colors.white, size: 28),
+            ),
 
       // Custom Bottom Navigation Bar widget
       bottomNavigationBar: DBottomNavbar(
         currentIndex: currentIndex,
         onIndexChange: (index) => setState(() => currentIndex = index),
-        // Update the selected tab index when user taps on a tab
       ),
 
       // Display the screen corresponding to the selected tab

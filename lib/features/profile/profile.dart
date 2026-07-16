@@ -9,6 +9,9 @@ import 'package:dedo/features/profile/widgets/settings_section.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
+import 'package:dedo/data/datasources/local/db_helper.dart';
+import 'package:dedo/features/task/bloc/task_bloc.dart';
+import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -186,6 +189,105 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _clearTasks() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Clear all tasks?"),
+        content: const Text(
+          "This will permanently delete all your tasks. This action cannot be undone.",
+        ),
+        actions: [
+          TextButton(
+            child: const Text("Cancel"),
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          TextButton(
+            child: const Text("Clear", style: TextStyle(color: Colors.red)),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    try {
+      final db = await DBHelper.instance.database;
+      await db.delete('tasks');
+      if (!mounted) return;
+      context.read<TaskBloc>().add(LoadTasks());
+      DHelperFunctions.showSnackBar(
+        title: "Tasks Cleared",
+        message: "All tasks have been successfully removed.",
+        icon: Icons.check_circle,
+        context: context,
+        bgColor: Colors.green,
+      );
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: "Clear Failed",
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: Colors.red,
+        );
+      }
+    }
+  }
+
+  Future<void> _clearCategories() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Clear all categories?"),
+        content: const Text(
+          "This will permanently delete all categories. This action cannot be undone.",
+        ),
+        actions: [
+          TextButton(
+            child: const Text("Cancel"),
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          TextButton(
+            child: const Text("Clear", style: TextStyle(color: Colors.red)),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    try {
+      final db = await DBHelper.instance.database;
+      await db.delete('categories');
+      // Set categoryId of all tasks to null
+      await db.update('tasks', {'categoryId': null});
+      if (!mounted) return;
+      context.read<CategoryBloc>().add(LoadCategories());
+      context.read<TaskBloc>().add(LoadTasks());
+      DHelperFunctions.showSnackBar(
+        title: "Categories Cleared",
+        message: "All categories have been successfully removed.",
+        icon: Icons.check_circle,
+        context: context,
+        bgColor: Colors.green,
+      );
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: "Clear Failed",
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: Colors.red,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -229,12 +331,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             canUseBiometrics: _canUseBiometrics,
             onExportBackup: _exportBackup,
             onImportBackup: _importBackup,
+            onClearTasks: _clearTasks,
+            onClearCategories: _clearCategories,
           ),
 
           const SizedBox(height: DSizes.md),
 
           // About section with app info, version etc.
-          AboutSection(),
+          const AboutSection(),
         ],
       ),
     );

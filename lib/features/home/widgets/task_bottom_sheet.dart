@@ -1,201 +1,184 @@
-import 'dart:ui';
-import 'package:dedo/shared/widgets/container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/task/edit_task.dart';
+import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 
 // Function to show the bottom sheet with task options
 Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
   return showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.transparent,
-    barrierColor: Colors.transparent,
-    isScrollControlled: true,
+    backgroundColor: isDark ? DColors.darkContainer : Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
     builder: (_) {
-      return Stack(
-        children: [
-          // Background blur and dim layer behind the sheet
-          BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 15.0, sigmaY: 15.0),
-            child: Container(
-              height: MediaQuery.of(context).size.height,
-              width: double.infinity,
-              color: Colors.grey.withValues(alpha: 0.5),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Handle indicator
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[400],
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            _taskOptionTile(
+              context: context,
+              icon: task.isCompleted ? Icons.pending_actions : Icons.check,
+              text: task.isCompleted ? 'Mark as Pending' : 'Mark as Completed',
+              iconBgColor: Colors.blue.withValues(alpha: 0.12),
+              iconColor: Colors.blue,
+              onTap: () {
+                context.read<TaskBloc>().add(
+                  ToggleTaskCompletion(task.id!, task.isCompleted),
+                );
+                Navigator.pop(context);
+              },
+            ),
+
+            _taskOptionTile(
+              context: context,
+              icon: Icons.edit_outlined,
+              text: 'Edit Task',
+              iconBgColor: Colors.orange.withValues(alpha: 0.12),
+              iconColor: Colors.orange,
+              onTap: () {
+                Navigator.pop(context); // Close sheet
+                DHelperFunctions.navigateToScreen(
+                  context,
+                  EditTaskScreen(task: task),
+                );
+              },
+            ),
+
+            _taskOptionTile(
+              context: context,
+              icon: Icons.delete_outline_rounded,
+              text: 'Delete Task',
+              iconBgColor: Colors.red.withValues(alpha: 0.12),
+              iconColor: Colors.red,
+              destructive: true,
+              onTap: () {
+                Navigator.pop(context); // Close sheet
+                _showDeleteConfirmDialog(context, task);
+              },
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Widget _taskOptionTile({
+  required BuildContext context,
+  required IconData icon,
+  required String text,
+  required Color iconBgColor,
+  required Color iconColor,
+  required VoidCallback onTap,
+  bool destructive = false,
+}) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+
+  return Material(
+    color: Colors.transparent,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: iconBgColor,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: destructive ? Colors.red : (isDark ? Colors.white : DColors.dark),
+                    ),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: isDark ? Colors.white30 : Colors.black26,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void _showDeleteConfirmDialog(BuildContext context, TaskModel task) {
+  showDialog(
+    context: context,
+    builder: (BuildContext dialogContext) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: const Text(
+          'Confirm Delete',
+          style: TextStyle(fontWeight: FontWeight.w600),
+        ),
+        content: const Text(
+          'Are you sure you want to delete this task?',
+          style: TextStyle(
+            fontSize: 15,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+            },
+            child: const Text(
+              'Cancel',
+              style: TextStyle(
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
-
-          // Glassmorphic Bottom Sheet container aligned at the bottom
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(25), // Rounded top corners
-              ),
-              child: DContainer(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                backgroundColor: Colors.white.withValues(alpha: 0.2),
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(25),
-                ),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Button to toggle task completion status
-                    _glassButton(
-                      context: context,
-                      icon:
-                          task.isCompleted
-                              ? Icons.pending_actions
-                              : Icons.check,
-                      text:
-                          task.isCompleted
-                              ? 'Mark as Pending'
-                              : 'Mark as Completed',
-                      onTap: () {
-                        context.read<TaskBloc>().add(
-                          ToggleTaskCompletion(task.id!, task.isCompleted),
-                        );
-                        Navigator.pop(context);
-                      },
-                    ),
-
-                    _glassButton(
-                      context: context,
-                      icon: Icons.edit,
-                      text: 'Edit Task',
-                      onTap: () {
-                        DHelperFunctions.navigateToScreen(
-                          context,
-                          EditTaskScreen(task: task),
-                        );
-                      },
-                    ),
-
-                    // Assuming you have this inside a widget build method
-                    _glassButton(
-                      context: context,
-                      icon: Icons.delete,
-                      text: "Delete Task",
-                      textColor: Colors.red,
-                      iconColor: Colors.red,
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext dialogContext) {
-                            return AlertDialog(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              title: const Text(
-                                'Confirm Delete',
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                              content: const Text(
-                                'Are you sure you want to delete this category?',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              actionsPadding: const EdgeInsets.only(
-                                right: 8,
-                                bottom: 8,
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.of(dialogContext).pop();
-                                  },
-                                  child: const Text(
-                                    'Cancel',
-                                    style: TextStyle(
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    // Perform delete
-                                    context.read<TaskBloc>().add(
-                                      DeleteTask(taskId: task.id!),
-                                    );
-                                    //
-                                    // Close dialog and bottom sheet/page
-                                    Navigator.of(
-                                      dialogContext,
-                                    ).pop(); // Close dialog
-                                    Navigator.of(
-                                      context,
-                                    ).pop(); // Close the parent sheet/page
-                                  },
-                                  child: const Text(
-                                    'Delete',
-                                    style: TextStyle(
-                                      color: Colors.red,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    _glassButton(
-                      context: context,
-                      icon: Icons.close,
-                      text: 'Close',
-                      onTap: () => Navigator.pop(context),
-                    ),
-                  ],
-                ),
+          TextButton(
+            onPressed: () {
+              context.read<TaskBloc>().add(
+                DeleteTask(taskId: task.id!),
+              );
+              Navigator.of(dialogContext).pop();
+            },
+            child: const Text(
+              'Delete',
+              style: TextStyle(
+                color: Colors.red,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
         ],
       );
     },
-  );
-}
-
-Widget _glassButton({
-  required BuildContext context,
-  required IconData icon,
-  required String text,
-  required VoidCallback onTap,
-  Color textColor = Colors.black,
-  Color iconColor = Colors.black,
-  EdgeInsetsGeometry? padding,
-  margin,
-}) {
-  return InkWell(
-    onTap: onTap,
-    child: Container(
-      padding:
-          padding ?? const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-      margin: margin ?? const EdgeInsets.symmetric(vertical: 4, horizontal: 20),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: iconColor),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(text, style: TextStyle(fontSize: 16, color: textColor)),
-          ),
-        ],
-      ),
-    ),
   );
 }

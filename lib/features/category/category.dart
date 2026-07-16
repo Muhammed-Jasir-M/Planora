@@ -38,6 +38,124 @@ class _CategoryScreenState extends State<CategoryScreen> {
     super.dispose();
   }
 
+  void _showAddCategorySheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      backgroundColor: Theme.of(context).brightness == Brightness.dark
+          ? DColors.dark
+          : DColors.light,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                DSizes.md,
+                DSizes.md,
+                DSizes.md,
+                MediaQuery.of(context).viewInsets.bottom + DSizes.md,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[400],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  Text(
+                    "Add New Category",
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  DTextFormField(
+                    title: "Title",
+                    hintText: "Enter category title",
+                    prefixIcon: Icons.title,
+                    controller: _nameController,
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  Text(
+                    'Color',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: DSizes.sm),
+                  Wrap(
+                    spacing: 8,
+                    children: DColors.categoryColors.map((color) {
+                      final isSelected = _selectedColor.toARGB32() == color.toARGB32();
+                      return GestureDetector(
+                        onTap: () {
+                          setModalState(() {
+                            setState(() {
+                              _selectedColor = color;
+                            });
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: DSizes.sm),
+                          child: CircleAvatar(
+                            radius: 14,
+                            backgroundColor: color,
+                            child: isSelected
+                                ? const Icon(
+                                    Icons.done,
+                                    color: Colors.black,
+                                    size: 16,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: DSizes.lg),
+                  Center(
+                    child: DButton(
+                      btnTitle: 'Add Category',
+                      width: double.infinity,
+                      height: 50,
+                      onTap: () {
+                        if (_nameController.text.isEmpty) {
+                          DHelperFunctions.showSnackBar(
+                            title: "Error",
+                            message: "Category name is required",
+                            icon: Icons.error,
+                            context: context,
+                            bgColor: Colors.red,
+                          );
+                          return;
+                        }
+                        _addCategory();
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: DSizes.sm),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<CategoryBloc, CategoryState>(
@@ -64,13 +182,20 @@ class _CategoryScreenState extends State<CategoryScreen> {
         }
       },
       child: Scaffold(
-        // Custom app bar with back arrow and title
+        // Custom app bar with back arrow, title, and action to add category
         appBar: DAppBar(
           showBackArrow: true,
           title: Text(
             'Categories',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.add_circle_outline_rounded, size: 28),
+              onPressed: _showAddCategorySheet,
+              tooltip: 'Add Category',
+            ),
+          ],
         ),
 
         body: Padding(
@@ -78,88 +203,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Input field for category title
-              DTextFormField(
-                title: "Title",
-                hintText: "Enter your title",
-                prefixIcon: Icons.title,
-                controller: _nameController,
-                suffixIcon:
-                    _nameController.text.isNotEmpty ? Icons.clear : null,
-                onIconPressed: () {
-                  // Clear input and reset color selection when suffix icon pressed
-                  _nameController.clear();
-                  setState(() => _selectedColor = DColors.categoryColors.first);
-                },
-              ),
-
-              const SizedBox(height: DSizes.spaceBtwItems),
-
-              // Label for color selection
-              Text(
-                'Color',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-              ),
-              const SizedBox(height: DSizes.sm),
-
-              // Color options displayed as selectable circles
-              Wrap(
-                spacing: 8,
-                children:
-                    DColors.categoryColors.map((color) {
-                      return GestureDetector(
-                        onTap: () {
-                          // Update selected color on tap
-                          setState(() {
-                            _selectedColor = color;
-                          });
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: DSizes.sm),
-                          child: CircleAvatar(
-                            radius: 14,
-                            backgroundColor: color,
-                            // Show check icon if this color is selected
-                            child:
-                                _selectedColor.toARGB32() == color.toARGB32()
-                                    ? Icon(
-                                      Icons.done,
-                                      color: Colors.black,
-                                      size: DSizes.iconSm,
-                                    )
-                                    : null,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-              ),
-              const SizedBox(height: DSizes.spaceBtwSections),
-
-              // Button to add a new category
-              Center(
-                child: DButton(
-                  btnTitle: 'Add Category',
-                  width: 160,
-                  height: 50,
-                  onTap: () => _addCategory(),
-                ),
-              ),
-              const SizedBox(height: DSizes.spaceBtwSections),
-
               // Header for the categories list
-              Center(
-                child: const Text(
-                  'Your Categories',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
+              const Text(
+                'Your Categories',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: DSizes.sm),
+              const SizedBox(height: DSizes.md),
 
               // Expanded widget to hold the categories list
-              DAllCategoryListSection(),
+              Expanded(child: DAllCategoryListSection()),
             ],
           ),
         ),
@@ -169,18 +221,6 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   // Function to add a new category after validating input
   void _addCategory() {
-    // Show error snackbar if category name is empty
-    if (_nameController.text.isEmpty) {
-      DHelperFunctions.showSnackBar(
-        title: "Error",
-        message: "Category name is required",
-        icon: Icons.error,
-        context: context,
-        bgColor: Colors.red,
-      );
-      return;
-    }
-
     // Create new category model
     final category = CategoryModel(
       id: DateTime.now().millisecondsSinceEpoch.toString(),

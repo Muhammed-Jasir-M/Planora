@@ -7,7 +7,6 @@ import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/core/services/user_services.dart';
-import 'package:dedo/core/theme/bloc/theme_bloc.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:dedo/features/category/category.dart';
 import 'package:flutter/material.dart';
@@ -48,22 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
         ),
         actions: [
-          /// Theme Switcher Button (toggles light/dark mode)
-          BlocBuilder<ThemeBloc, ThemeMode>(
-            builder: (context, state) {
-              return IconButton(
-                icon: Icon(
-                  state == ThemeMode.dark ? Icons.nightlight_round : Icons.wb_sunny,
-                ),
-                onPressed: () {
-                  context.read<ThemeBloc>().add(
-                        ThemeChangedEvent(state == ThemeMode.dark ? false : true),
-                      );
-                },
-              );
-            },
-          ),
-
           /// Category Manager Screen Launcher
           IconButton(
             icon: const Icon(Icons.category_outlined),

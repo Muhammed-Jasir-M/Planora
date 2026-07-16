@@ -1,9 +1,11 @@
+import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/shared/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 
 /// A section widget for settings in the profile screen
-/// Includes toggles for enabling/disabling dark mode, App PIN lock, biometrics, and local backup/restore actions.
+/// Redesigned to group options into clean, premium Card layouts.
 class DSettingsSection extends StatelessWidget {
   const DSettingsSection({
     super.key,
@@ -16,6 +18,8 @@ class DSettingsSection extends StatelessWidget {
     required this.canUseBiometrics,
     required this.onExportBackup,
     required this.onImportBackup,
+    required this.onClearTasks,
+    required this.onClearCategories,
   });
 
   final bool darkModeEnabled;
@@ -27,86 +31,178 @@ class DSettingsSection extends StatelessWidget {
   final bool canUseBiometrics;
   final VoidCallback onExportBackup;
   final VoidCallback onImportBackup;
+  final VoidCallback onClearTasks;
+  final VoidCallback onClearCategories;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Section title "Settings"
-        Text(
-          "Settings",
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        // 1. APPEARANCE CARD
+        _buildSectionCard(
+          context,
+          title: "Appearance",
+          children: [
+            DToggleListTile(
+              title: "Dark Mode",
+              iconEnabled: Icons.wb_sunny,
+              iconDisabled: Icons.nightlight_outlined,
+              initialValue: darkModeEnabled,
+              onChanged: onDarkModeChanged,
+            ),
+          ],
         ),
-        const SizedBox(height: DSizes.sm),
-
-        // Toggle for dark mode; updates the ThemeBloc when changed
-        DToggleListTile(
-          title: "Dark Mode",
-          iconEnabled: Icons.wb_sunny,
-          iconDisabled: Icons.nightlight_outlined,
-          initialValue: darkModeEnabled,
-          onChanged: onDarkModeChanged,
-        ),
-        const SizedBox(height: DSizes.sm),
-
-        // Toggle for App Lock
-        DToggleListTile(
-          title: "App Lock (PIN Passcode)",
-          iconEnabled: Icons.lock,
-          iconDisabled: Icons.lock_open,
-          initialValue: lockEnabled,
-          onChanged: onLockChanged,
-        ),
-
-        // Toggle for Biometric Unlock (shown only if App Lock is enabled and supported)
-        if (lockEnabled && canUseBiometrics) ...[
-          const SizedBox(height: DSizes.sm),
-          DToggleListTile(
-            title: "Biometric Unlock (Fingerprint / Face ID)",
-            iconEnabled: Icons.fingerprint,
-            iconDisabled: Icons.fingerprint_outlined,
-            initialValue: biometricEnabled,
-            onChanged: onBiometricChanged,
-          ),
-        ],
-
         const SizedBox(height: DSizes.md),
 
-        // Section title "Data Management"
-        Text(
-          "Data Management (Offline)",
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        // 2. SECURITY CARD
+        _buildSectionCard(
+          context,
+          title: "Security & Access",
+          children: [
+            DToggleListTile(
+              title: "App Lock (PIN Passcode)",
+              iconEnabled: Icons.lock,
+              iconDisabled: Icons.lock_open,
+              initialValue: lockEnabled,
+              onChanged: onLockChanged,
+            ),
+            if (lockEnabled && canUseBiometrics) ...[
+              const SizedBox(height: DSizes.sm),
+              DToggleListTile(
+                title: "Biometric Unlock",
+                iconEnabled: Icons.fingerprint,
+                iconDisabled: Icons.fingerprint_outlined,
+                initialValue: biometricEnabled,
+                onChanged: onBiometricChanged,
+              ),
+            ],
+          ],
         ),
-        const SizedBox(height: DSizes.sm),
+        const SizedBox(height: DSizes.md),
 
-        // Export Backup Card/ListTile
-        Card(
-          elevation: 1,
-          child: ListTile(
-            leading: const Icon(Icons.backup_outlined, color: Colors.blue),
-            title: const Text("Export Backup ZIP"),
-            subtitle: const Text("Compiles and shares a ZIP file containing your database"),
-            onTap: onExportBackup,
-          ),
-        ),
-        const SizedBox(height: DSizes.xs),
-
-        // Import Backup Card/ListTile
-        Card(
-          elevation: 1,
-          child: ListTile(
-            leading: const Icon(Icons.restore_outlined, color: Colors.green),
-            title: const Text("Restore Backup ZIP"),
-            subtitle: const Text("Restores Dedo categories and tasks from a ZIP backup"),
-            onTap: onImportBackup,
-          ),
+        // 3. DATA MANAGEMENT CARD
+        _buildSectionCard(
+          context,
+          title: "Data Management (Offline)",
+          children: [
+            _buildActionTile(
+              context,
+              icon: Icons.backup_outlined,
+              title: "Export Backup ZIP",
+              subtitle: "Export a backup copy of your database",
+              color: Colors.blue,
+              onTap: onExportBackup,
+            ),
+            const Divider(height: 16, thickness: 0.5),
+            _buildActionTile(
+              context,
+              icon: Icons.restore_outlined,
+              title: "Restore Backup ZIP",
+              subtitle: "Restore categories and tasks from a ZIP",
+              color: Colors.green,
+              onTap: onImportBackup,
+            ),
+            const Divider(height: 16, thickness: 0.5),
+            _buildActionTile(
+              context,
+              icon: Icons.delete_sweep_outlined,
+              title: "Clear All Tasks",
+              subtitle: "Permanently delete all task data",
+              color: Colors.red,
+              onTap: onClearTasks,
+            ),
+            const Divider(height: 16, thickness: 0.5),
+            _buildActionTile(
+              context,
+              icon: Icons.folder_off_outlined,
+              title: "Clear All Categories",
+              subtitle: "Permanently delete all categories",
+              color: Colors.red,
+              onTap: onClearCategories,
+            ),
+          ],
         ),
       ],
+    );
+  }
+
+  Widget _buildSectionCard(
+    BuildContext context, {
+    required String title,
+    required List<Widget> children,
+  }) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(DSizes.md),
+      decoration: BoxDecoration(
+        color: isDark ? DColors.darkContainer : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+        ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: DColors.primary,
+                ),
+          ),
+          const SizedBox(height: DSizes.md),
+          ...children,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, size: 20, color: color),
+      ),
+      title: Text(
+        title,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Colors.grey[600],
+            ),
+      ),
+      trailing: const Icon(Icons.chevron_right, size: 20),
+      onTap: onTap,
     );
   }
 }

@@ -1,11 +1,9 @@
-import 'package:dedo/core/theme/bloc/theme_bloc.dart';
 import 'package:dedo/features/category/category.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/text.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 // Custom AppBar widget for Home screen implementing PreferredSizeWidget for AppBar sizing
 class DHomeAppbar extends StatelessWidget implements PreferredSizeWidget {
@@ -82,27 +80,7 @@ class DHomeAppbar extends StatelessWidget implements PreferredSizeWidget {
                 onPressed: onSearchToggled,
               ),
 
-              /// Theme Switcher Button (toggles light/dark mode)
-              BlocBuilder<ThemeBloc, ThemeMode>(
-                builder: (context, state) {
-                  return IconButton(
-                    icon: Icon(
-                      // Icon changes based on current theme mode
-                      state == ThemeMode.dark
-                          ? Icons.nightlight_round
-                          : Icons.wb_sunny,
-                      // Icon color adjusts for visibility depending on theme
-                      color: state == ThemeMode.dark ? DColors.light : DColors.dark,
-                    ),
-                    onPressed: () async {
-                      // Dispatch ThemeChangedEvent to toggle theme mode
-                      context.read<ThemeBloc>().add(
-                            ThemeChangedEvent(state == ThemeMode.dark ? false : true),
-                          );
-                    },
-                  );
-                },
-              ),
+
 
               /// Category Screen Icon Button (navigates to Category screen)
               IconButton(

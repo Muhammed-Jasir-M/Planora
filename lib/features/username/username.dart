@@ -63,70 +63,111 @@ class _UsernameScreenState extends State<UsernameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       // Dismiss keyboard when tapping outside input
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+        body: Center(
           child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
             child: Form(
               key: _formKey,
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox(height: DSizes.md),
+                  // Display app logo or visual icon to reinforce branding
+                  Icon(
+                    Icons.task_alt_rounded,
+                    size: 96,
+                    color: DColors.primary,
+                  ),
+                  const SizedBox(height: 24),
 
-                  // Display app logo to reinforce branding
-                  Image.asset('assets/logos/app_splash_logo.png', height: 300),
-                  SizedBox(height: DSizes.md),
-
-                  // Welcoming headline, styled with app theme and accent color
+                  // Welcoming headline
                   Text(
-                    "Welcome to Dedo!",
-                    style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                    "Welcome to Dedo",
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
-                      fontSize: 26,
+                      fontSize: 32,
                     ),
                   ),
-                  SizedBox(height: DSizes.sm),
+                  const SizedBox(height: 8),
 
-                  // Prompt to guide user to enter their name
+                  // Slogan
                   Text(
-                    "What should we call you?",
-                    style: Theme.of(context).textTheme.titleMedium,
+                    "Simplicity is the ultimate sophistication.",
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: isDark ? Colors.white60 : DColors.textSecondary,
+                        ),
                   ),
-                  SizedBox(height: DSizes.md),
+                  const SizedBox(height: 36),
 
-                  // Input field for username with validation and styling
-                  DTextFormField(
-                    controller: _controller,
-                    autofocus: true,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submitName(),
-                    maxLength: 30,
-                    validator: _validateName,
-                    hintText: "Enter your name",
-                    fillColor: Theme.of(context).cardColor,
-                    prefixIcon: Icons.person_outline,
-                    title: '',
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: DSizes.md,
-                      vertical: DSizes.md + DSizes.xs,
+                  // Beautiful Raised Form Card
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: isDark ? DColors.darkContainer : Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : Colors.black.withValues(alpha: 0.05),
+                      ),
+                      boxShadow: isDark
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.03),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
                     ),
-                  ),
-                  SizedBox(height: DSizes.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "What should we call you?",
+                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                        const SizedBox(height: 16),
 
-                  // Submit button spans full width, with elevated styling
-                  DButton(
-                    onTap: _submitName,
-                    btnTitle: "Continue",
-                    width: double.infinity,
-                    height: 50,
-                    btnColor: DColors.primary,
-                    textColor: Colors.white,
-                    borderRadius: 16,
+                        // Input field for username with validation and styling
+                        DTextFormField(
+                          controller: _controller,
+                          autofocus: true,
+                          textCapitalization: TextCapitalization.words,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _submitName(),
+                          maxLength: 30,
+                          validator: _validateName,
+                          hintText: "Enter your name",
+                          fillColor: isDark ? DColors.dark : DColors.light,
+                          prefixIcon: Icons.person_outline,
+                          title: '',
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: DSizes.md,
+                            vertical: DSizes.md,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Submit button spans full width, with elevated styling
+                        DButton(
+                          onTap: _submitName,
+                          btnTitle: "Get Started",
+                          width: double.infinity,
+                          height: 50,
+                          btnColor: DColors.primary,
+                          textColor: Colors.white,
+                          borderRadius: 16,
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

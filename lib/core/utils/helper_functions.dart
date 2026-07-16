@@ -1,7 +1,6 @@
-import 'package:dedo/shared/widgets/container.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:dedo/core/constants/sizes.dart';
+import 'package:dedo/core/constants/colors.dart';
 
 /// A collection of static utility/helper functions used across the app.
 class DHelperFunctions {
@@ -65,39 +64,65 @@ class DHelperFunctions {
     required IconData icon,
     required BuildContext context,
     required Color bgColor,
-    Duration duration = const Duration(seconds: 1),
+    Duration duration = const Duration(seconds: 2),
     SnackBarAction? action,
   }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: DContainer(
-          padding: const EdgeInsets.all(DSizes.sm),
-          width: double.infinity,
-          height: 80,
-          backgroundColor: bgColor,
-          borderRadius: BorderRadius.circular(DSizes.sm),
+        content: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? DColors.darkContainer
+                : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: bgColor.withValues(alpha: 0.2),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Row(
             children: [
-              Icon(icon, color: Colors.white, size: 40),
-              const SizedBox(width: 20),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: bgColor.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: bgColor, size: 18),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       title,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleLarge!.copyWith(color: Colors.white),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
-                    const SizedBox(height: DSizes.xs),
+                    const SizedBox(height: 2),
                     Text(
                       message,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium!.copyWith(color: Colors.white70),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.color
+                                ?.withValues(alpha: 0.7),
+                          ),
                     ),
                   ],
                 ),

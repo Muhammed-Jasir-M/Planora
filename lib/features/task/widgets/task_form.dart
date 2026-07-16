@@ -44,6 +44,7 @@ class _TaskFormState extends State<DTaskForm> {
 
   int _selectedRemind = 5; // Reminder time in minutes
   List<int> remindList = [
+    0,
     5,
     10,
     15,
@@ -210,7 +211,7 @@ class _TaskFormState extends State<DTaskForm> {
 
                 // Reminder dropdown inside a read-only text field
                 DTextFormField(
-                  hintText: "$_selectedRemind minutes before",
+                  hintText: _selectedRemind == 0 ? "None" : "$_selectedRemind minutes before",
                   prefixIcon: Icons.notifications_active,
                   title: "Reminder",
                   readOnly: true,
@@ -228,7 +229,7 @@ class _TaskFormState extends State<DTaskForm> {
                           return DropdownMenuItem<String>(
                             value: value.toString(),
                             child: Text(
-                              '$value minutes',
+                              value == 0 ? 'None' : '$value minutes',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
                           );
