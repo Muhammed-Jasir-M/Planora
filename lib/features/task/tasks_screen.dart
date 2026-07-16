@@ -242,20 +242,6 @@ class _TasksScreenState extends State<TasksScreen> {
                   icon: const Icon(Icons.search),
                   onPressed: () => setState(() => _isSearching = true),
                 ),
-                BlocBuilder<ThemeBloc, ThemeMode>(
-                  builder: (context, state) {
-                    return IconButton(
-                      icon: Icon(
-                        state == ThemeMode.dark ? Icons.nightlight_round : Icons.wb_sunny,
-                      ),
-                      onPressed: () {
-                        context.read<ThemeBloc>().add(
-                              ThemeChangedEvent(state == ThemeMode.dark ? false : true),
-                            );
-                      },
-                    );
-                  },
-                ),
                 IconButton(
                   icon: const Icon(Icons.category_outlined),
                   onPressed: () => DHelperFunctions.navigateToScreen(

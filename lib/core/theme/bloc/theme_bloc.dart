@@ -13,22 +13,28 @@ class ThemeBloc extends Bloc<ThemeEvent, ThemeMode> {
   /// Listens for [ThemeChangedEvent] to update the theme and persist the new choice.
   ThemeBloc() : super(_getInitialTheme()) {
     on<ThemeChangedEvent>((event, emit) {
-      // Determine new theme mode based on event payload.
-      final newTheme = event.isDarkMode ? ThemeMode.dark : ThemeMode.light;
+      // Persist the theme choice as a string
+      String themeStr = "system";
+      if (event.themeMode == ThemeMode.light) {
+        themeStr = "light";
+      } else if (event.themeMode == ThemeMode.dark) {
+        themeStr = "dark";
+      }
+      _storage.write("themeMode", themeStr);
 
-      // Persist the user's theme preference for future app launches.
-      _storage.write("isDarkMode", event.isDarkMode);
-
-      // Emit the new theme state to update the UI reactively.
-      emit(newTheme);
+      // Emit the new theme state to update the UI
+      emit(event.themeMode);
     });
   }
 
-  /// Retrieves the initial theme mode from local storage.
-  /// Defaults to light mode if no preference is saved.
   static ThemeMode _getInitialTheme() {
     final box = GetStorage();
-    final isDarkMode = box.read("isDarkMode") ?? false;
-    return isDarkMode ? ThemeMode.dark : ThemeMode.light;
+    final themeStr = box.read("themeMode") ?? "system";
+    if (themeStr == "light") {
+      return ThemeMode.light;
+    } else if (themeStr == "dark") {
+      return ThemeMode.dark;
+    }
+    return ThemeMode.system;
   }
 }

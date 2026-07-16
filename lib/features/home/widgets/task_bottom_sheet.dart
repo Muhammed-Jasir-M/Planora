@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/task/edit_task.dart';
+import 'package:dedo/features/task/task_detail_screen.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 
@@ -35,15 +36,43 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
 
             _taskOptionTile(
               context: context,
+              icon: Icons.remove_red_eye_outlined,
+              text: 'View Details',
+              iconBgColor: Colors.purple.withValues(alpha: 0.12),
+              iconColor: Colors.purple,
+              onTap: () {
+                Navigator.pop(context); // Close sheet
+                DHelperFunctions.navigateToScreen(
+                  context,
+                  TaskDetailScreen(task: task),
+                );
+              },
+            ),
+
+            _taskOptionTile(
+              context: context,
               icon: task.isCompleted ? Icons.pending_actions : Icons.check,
               text: task.isCompleted ? 'Mark as Pending' : 'Mark as Completed',
               iconBgColor: Colors.blue.withValues(alpha: 0.12),
               iconColor: Colors.blue,
-              onTap: () {
-                context.read<TaskBloc>().add(
-                  ToggleTaskCompletion(task.id!, task.isCompleted),
+              onTap: () async {
+                final confirm = await DHelperFunctions.showConfirmDialog(
+                  context: context,
+                  title: task.isCompleted ? "Mark as Pending?" : "Mark as Completed?",
+                  message: task.isCompleted
+                      ? "Are you sure you want to mark this task as pending?"
+                      : "Are you sure you want to mark this task as completed?",
                 );
-                Navigator.pop(context);
+                if (confirm) {
+                  if (context.mounted) {
+                    context.read<TaskBloc>().add(
+                      ToggleTaskCompletion(task.id!, task.isCompleted),
+                    );
+                  }
+                }
+                if (context.mounted) {
+                  Navigator.pop(context); // Close sheet
+                }
               },
             ),
 
@@ -69,9 +98,24 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
               iconBgColor: Colors.red.withValues(alpha: 0.12),
               iconColor: Colors.red,
               destructive: true,
-              onTap: () {
-                Navigator.pop(context); // Close sheet
-                _showDeleteConfirmDialog(context, task);
+              onTap: () async {
+                final confirm = await DHelperFunctions.showConfirmDialog(
+                  context: context,
+                  title: "Delete Task",
+                  message: "Are you sure you want to delete this task?",
+                  confirmText: "Delete",
+                  isDestructive: true,
+                );
+                if (confirm) {
+                  if (context.mounted) {
+                    context.read<TaskBloc>().add(
+                      DeleteTask(taskId: task.id!),
+                    );
+                  }
+                }
+                if (context.mounted) {
+                  Navigator.pop(context); // Close sheet
+                }
               },
             ),
           ],
@@ -128,57 +172,5 @@ Widget _taskOptionTile({
         ),
       ),
     ),
-  );
-}
-
-void _showDeleteConfirmDialog(BuildContext context, TaskModel task) {
-  showDialog(
-    context: context,
-    builder: (BuildContext dialogContext) {
-      return AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        title: const Text(
-          'Confirm Delete',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-        content: const Text(
-          'Are you sure you want to delete this task?',
-          style: TextStyle(
-            fontSize: 15,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-            },
-            child: const Text(
-              'Cancel',
-              style: TextStyle(
-                color: Colors.grey,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              context.read<TaskBloc>().add(
-                DeleteTask(taskId: task.id!),
-              );
-              Navigator.of(dialogContext).pop();
-            },
-            child: const Text(
-              'Delete',
-              style: TextStyle(
-                color: Colors.red,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      );
-    },
   );
 }

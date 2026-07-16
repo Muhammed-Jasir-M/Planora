@@ -149,14 +149,7 @@ class CategoryDetailScreen extends StatelessWidget {
                           taskOptionsBottomSheet(context, task);
                         },
                         child: DTaskTile(
-                          title: task.title,
-                          note: task.note,
-                          startTime: task.startTime,
-                          endTime: task.endTime,
-                          date: task.date,
-                          remind: task.remind,
-                          color: task.color,
-                          isCompleted: task.isCompleted,
+                          task: task,
                         ),
                       ),
                     ),

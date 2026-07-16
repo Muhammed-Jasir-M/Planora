@@ -12,6 +12,8 @@ import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:dedo/data/datasources/local/db_helper.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
+import 'package:dedo/features/username/username.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,7 +29,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final LockService _lockService = LockService();
   late final BackupService _backupService = BackupService();
 
-  late bool _darkModeEnabled;
+  late ThemeMode _selectedThemeMode;
   late bool _lockEnabled;
   late bool _biometricEnabled;
   bool _canUseBiometrics = false;
@@ -35,8 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final themeMode = context.read<ThemeBloc>().state;
-    _darkModeEnabled = themeMode == ThemeMode.dark;
+    _selectedThemeMode = context.read<ThemeBloc>().state;
     _lockEnabled = UserService.lockEnabled;
     _biometricEnabled = UserService.biometricEnabled;
     _checkBiometricSupport();
@@ -288,6 +289,70 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _resetAllData() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Reset All Data?"),
+        content: const Text(
+          "This will permanently delete all tasks, categories, settings, and lock options, and return to onboarding. This cannot be undone.",
+        ),
+        actions: [
+          TextButton(
+            child: const Text("Cancel"),
+            onPressed: () => Navigator.pop(context, false),
+          ),
+          TextButton(
+            child: const Text("Reset Everything", style: TextStyle(color: Colors.red)),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    try {
+      // 1. Wipe DB tables
+      final db = await DBHelper.instance.database;
+      await db.delete('tasks');
+      await db.delete('categories');
+
+      // 2. Clear PIN configuration
+      await _lockService.clearPin();
+
+      // 3. Clear Local preferences using GetStorage
+      final box = GetStorage();
+      await box.erase(); // Erase all stored values
+
+      // Reset static variables
+      UserService.username = '';
+      UserService.lockEnabled = false;
+      UserService.biometricEnabled = false;
+
+      // 4. Force reload ThemeBloc back to system mode
+      if (!mounted) return;
+      context.read<ThemeBloc>().add(ThemeChangedEvent(ThemeMode.system));
+
+      // 5. Navigate back to onboarding screen
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const UsernameScreen()),
+        (route) => false,
+      );
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: "Reset Failed",
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: Colors.red,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -308,9 +373,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
           // Settings toggles for notifications and dark mode
           DSettingsSection(
-            darkModeEnabled: _darkModeEnabled,
-            onDarkModeChanged: (value) {
-              setState(() => _darkModeEnabled = value);
+            themeMode: _selectedThemeMode,
+            onThemeModeChanged: (value) {
+              setState(() => _selectedThemeMode = value);
               context.read<ThemeBloc>().add(ThemeChangedEvent(value));
             },
             lockEnabled: _lockEnabled,
@@ -333,6 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onImportBackup: _importBackup,
             onClearTasks: _clearTasks,
             onClearCategories: _clearCategories,
+            onResetAllData: _resetAllData,
           ),
 
           const SizedBox(height: DSizes.md),

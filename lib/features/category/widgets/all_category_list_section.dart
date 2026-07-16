@@ -13,7 +13,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 /// This section handles loading, error states,
 /// and deletion of categories with associated tasks check.
 class DAllCategoryListSection extends StatelessWidget {
-  const DAllCategoryListSection({super.key});
+  final ValueChanged<CategoryModel> onEditCategory;
+
+  const DAllCategoryListSection({super.key, required this.onEditCategory});
 
   @override
   Widget build(BuildContext context) {
@@ -103,6 +105,7 @@ class DAllCategoryListSection extends StatelessWidget {
                 },
                 child: CategoryItem(
                   category: category,
+                  onEdit: () => onEditCategory(category),
                   onDelete: () {
                     // Check if any task exists for this category before deleting
                     final taskState = context.read<TaskBloc>().state;

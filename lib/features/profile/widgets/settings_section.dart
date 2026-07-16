@@ -9,8 +9,8 @@ import 'package:flutter/material.dart';
 class DSettingsSection extends StatelessWidget {
   const DSettingsSection({
     super.key,
-    required this.darkModeEnabled,
-    required this.onDarkModeChanged,
+    required this.themeMode,
+    required this.onThemeModeChanged,
     required this.lockEnabled,
     required this.onLockChanged,
     required this.biometricEnabled,
@@ -20,10 +20,11 @@ class DSettingsSection extends StatelessWidget {
     required this.onImportBackup,
     required this.onClearTasks,
     required this.onClearCategories,
+    required this.onResetAllData,
   });
 
-  final bool darkModeEnabled;
-  final ValueChanged<bool> onDarkModeChanged;
+  final ThemeMode themeMode;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
   final bool lockEnabled;
   final ValueChanged<bool> onLockChanged;
   final bool biometricEnabled;
@@ -33,6 +34,7 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onImportBackup;
   final VoidCallback onClearTasks;
   final VoidCallback onClearCategories;
+  final VoidCallback onResetAllData;
 
   @override
   Widget build(BuildContext context) {
@@ -44,12 +46,45 @@ class DSettingsSection extends StatelessWidget {
           context,
           title: "Appearance",
           children: [
-            DToggleListTile(
-              title: "Dark Mode",
-              iconEnabled: Icons.wb_sunny,
-              iconDisabled: Icons.nightlight_outlined,
-              initialValue: darkModeEnabled,
-              onChanged: onDarkModeChanged,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Theme Mode",
+                  style: Theme.of(context).textTheme.bodySmall
+                  ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.system,
+                        icon: Icon(Icons.settings_suggest_outlined),
+                        label: Text('System'),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.light,
+                        icon: Icon(Icons.wb_sunny_outlined),
+                        label: Text('Light'),
+                      ),
+                      ButtonSegment<ThemeMode>(
+                        value: ThemeMode.dark,
+                        icon: Icon(Icons.nightlight_round),
+                        label: Text('Dark'),
+                      ),
+                    ],
+                    selected: {themeMode},
+                    onSelectionChanged: (Set<ThemeMode> selection) {
+                      onThemeModeChanged(selection.first);
+                    },
+                    style: SegmentedButton.styleFrom(
+                      selectedBackgroundColor: DColors.primary,
+                      selectedForegroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -84,7 +119,7 @@ class DSettingsSection extends StatelessWidget {
         // 3. DATA MANAGEMENT CARD
         _buildSectionCard(
           context,
-          title: "Data Management (Offline)",
+          title: "Data",
           children: [
             _buildActionTile(
               context,
@@ -120,6 +155,15 @@ class DSettingsSection extends StatelessWidget {
               subtitle: "Permanently delete all categories",
               color: Colors.red,
               onTap: onClearCategories,
+            ),
+            const Divider(height: 16, thickness: 0.5),
+            _buildActionTile(
+              context,
+              icon: Icons.delete_forever_outlined,
+              title: "Reset All Data",
+              subtitle: "Erase database, settings, and onboarding",
+              color: Colors.red,
+              onTap: onResetAllData,
             ),
           ],
         ),

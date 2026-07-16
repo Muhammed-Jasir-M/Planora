@@ -38,7 +38,15 @@ class _CategoryScreenState extends State<CategoryScreen> {
     super.dispose();
   }
 
-  void _showAddCategorySheet() {
+  void _showAddCategorySheet({CategoryModel? category}) {
+    if (category != null) {
+      _nameController.text = category.name;
+      _selectedColor = Color(category.color);
+    } else {
+      _nameController.clear();
+      _selectedColor = DColors.categoryColors.first;
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -74,7 +82,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   ),
                   const SizedBox(height: DSizes.md),
                   Text(
-                    "Add New Category",
+                    category != null ? "Edit Category" : "Add New Category",
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -127,7 +135,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   const SizedBox(height: DSizes.lg),
                   Center(
                     child: DButton(
-                      btnTitle: 'Add Category',
+                      btnTitle: category != null ? 'Update Category' : 'Add Category',
                       width: double.infinity,
                       height: 50,
                       onTap: () {
@@ -141,7 +149,16 @@ class _CategoryScreenState extends State<CategoryScreen> {
                           );
                           return;
                         }
-                        _addCategory();
+                        if (category != null) {
+                          final updated = CategoryModel(
+                            id: category.id,
+                            name: _nameController.text.trim(),
+                            color: _selectedColor.toARGB32(),
+                          );
+                          context.read<CategoryBloc>().add(UpdateCategory(updated));
+                        } else {
+                          _addCategory();
+                        }
                         Navigator.pop(context);
                       },
                     ),
@@ -153,7 +170,12 @@ class _CategoryScreenState extends State<CategoryScreen> {
           },
         );
       },
-    );
+    ).whenComplete(() {
+      _nameController.clear();
+      setState(() {
+        _selectedColor = DColors.categoryColors.first;
+      });
+    });
   }
 
   @override
@@ -192,7 +214,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
           actions: [
             IconButton(
               icon: const Icon(Icons.add_circle_outline_rounded, size: 28),
-              onPressed: _showAddCategorySheet,
+              onPressed: () => _showAddCategorySheet(),
               tooltip: 'Add Category',
             ),
           ],
@@ -211,7 +233,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
               const SizedBox(height: DSizes.md),
 
               // Expanded widget to hold the categories list
-              Expanded(child: DAllCategoryListSection()),
+              Expanded(
+                child: DAllCategoryListSection(
+                  onEditCategory: (category) => _showAddCategorySheet(category: category),
+                ),
+              ),
             ],
           ),
         ),

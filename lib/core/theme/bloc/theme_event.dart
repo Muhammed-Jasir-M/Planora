@@ -9,7 +9,7 @@ abstract class ThemeEvent {}
 /// Carries a boolean indicating whether dark mode is enabled.
 /// This event drives the theme update logic in [ThemeBloc].
 class ThemeChangedEvent extends ThemeEvent {
-  final bool isDarkMode;
+  final ThemeMode themeMode;
 
-  ThemeChangedEvent(this.isDarkMode);
+  ThemeChangedEvent(this.themeMode);
 }
