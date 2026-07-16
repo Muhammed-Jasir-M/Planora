@@ -27,12 +27,12 @@ class DColors {
 
   // Background Colors
   static const Color light = Color.fromARGB(255, 232, 239, 255);
-  static const Color dark = Color(0xFF272727);
+  static const Color dark = Color(0xFF0F111A);
   static const Color primaryBackground = Color(0xFFF3F5FF);
 
   // Background Container Colors
   static const Color lightContainer = Color(0xFFF6F6F6);
-  static const Color darkContainer = Color.fromRGBO(255, 255, 255, 0.1);
+  static const Color darkContainer = Color(0xFF1E2130);
 
   // Button Colors
   static const Color buttonPrimary = Color(0xFF4B68FF);
@@ -51,8 +51,8 @@ class DColors {
 
   // Neutral Shades
   static const Color black = Color(0xFF000000);
-  static const Color darkerGrey = Color(0xFF4F4F4F);
-  static const Color darkGrey = Color(0xFF2E2E2E);
+  static const Color darkerGrey = Color(0xFF1E2130);
+  static const Color darkGrey = Color(0xFF161824);
   static const Color grey = Color(0xFFE0E0E0);
   static const Color softGrey = Color(0xFFF4F4F4);
   static const Color lightGrey = Color(0xFFF0EDED);

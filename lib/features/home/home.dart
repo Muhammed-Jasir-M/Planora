@@ -109,35 +109,57 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(DSizes.md),
                 decoration: BoxDecoration(
-                  color: isDark ? DColors.darkGrey : Colors.white,
-                  borderRadius: BorderRadius.circular(DSizes.md),
-                  border: Border.all(
-                    color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-                    width: 1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-                      blurRadius: 6,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+                  color: isDark ? DColors.darkContainer : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: isDark
+                      ? null
+                      : Border.all(color: Colors.black.withValues(alpha: 0.05)),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text(
-                      "Hello, $username!",
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: DColors.primary.withValues(alpha: 0.15),
+                      ),
+                      child: const Icon(
+                        Icons.person,
+                        color: DColors.primary,
+                        size: 24,
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      "Here is your overview for today.",
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: isDark ? Colors.white60 : DColors.textSecondary,
+                    const SizedBox(width: DSizes.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Welcome back,",
+                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                                  color: isDark ? Colors.white60 : DColors.textSecondary,
+                                  fontWeight: FontWeight.w500,
+                                ),
                           ),
+                          const SizedBox(height: 2),
+                          Text(
+                            username,
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

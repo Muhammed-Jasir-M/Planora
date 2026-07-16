@@ -48,12 +48,12 @@ class DContainer extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(DSizes.xs), // Default padding if none
       margin: margin,
       decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? DColors.darkGrey : DColors.light), // Default bg color based on theme
+        color: backgroundColor ?? (isDark ? DColors.darkContainer : DColors.white), // Default bg color based on theme
         borderRadius: effectiveBorderRadius,
         border:
             border ?? // Use provided border or default border with color based on theme
             Border.all(
-              color: isDark ? DColors.dark : DColors.lightGrey,
+              color: isDark ? Colors.white.withValues(alpha: 0.05) : DColors.lightGrey,
               width: effectiveShape == BoxShape.circle ? 1.5 : 1.0,
             ),
         boxShadow: boxShadow, // Optional shadow list
