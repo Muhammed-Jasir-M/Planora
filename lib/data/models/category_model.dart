@@ -4,12 +4,14 @@ class CategoryModel {
   final String id;     // Unique identifier for the category.
   final String name;   // Display name of the category.
   final int color;     // Color code associated with the category (stored as ARGB int).
+  final int iconIndex; // Index of the selected icon in a predefined list.
 
-  /// Creates a [CategoryModel] with required [id], [name], and [color].
+  /// Creates a [CategoryModel] with required [id], [name], [color] and optional [iconIndex].
   const CategoryModel({
     required this.id,
     required this.name,
     required this.color,
+    this.iconIndex = 0,
   });
 
   /// Converts the [CategoryModel] into a map, typically used for storing in databases or serialization.
@@ -18,6 +20,7 @@ class CategoryModel {
       'id': id,
       'name': name,
       'color': color,
+      'iconIndex': iconIndex,
     };
   }
 
@@ -27,6 +30,7 @@ class CategoryModel {
       id: map['id'],
       name: map['name'],
       color: map['color'],
+      iconIndex: map['iconIndex'] ?? 0,
     );
   }
 

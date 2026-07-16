@@ -1,7 +1,6 @@
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/shared/widgets/toggle_list_tile.dart';
 import 'package:flutter/material.dart';
 
 /// A section widget for settings in the profile screen
@@ -51,8 +50,8 @@ class DSettingsSection extends StatelessWidget {
               children: [
                 Text(
                   "Theme Mode",
-                  style: Theme.of(context).textTheme.bodySmall
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
@@ -95,20 +94,36 @@ class DSettingsSection extends StatelessWidget {
           context,
           title: "Security & Access",
           children: [
-            DToggleListTile(
-              title: "App Lock (PIN Passcode)",
-              iconEnabled: Icons.lock,
-              iconDisabled: Icons.lock_open,
-              initialValue: lockEnabled,
+            _buildSwitchTile(
+              context,
+              icon: Icons.lock_outline_rounded,
+              title: "App Lock",
+              subtitle:
+                  lockEnabled
+                      ? "PIN required when opening Dedo"
+                      : "Protect Dedo with a PIN",
+              value: lockEnabled,
               onChanged: onLockChanged,
             ),
-            if (lockEnabled && canUseBiometrics) ...[
+            if (lockEnabled) ...[
               const SizedBox(height: DSizes.sm),
-              DToggleListTile(
+              _buildActionTile(
+                context,
+                icon: Icons.password_rounded,
+                title: "Change PIN",
+                subtitle: "Update your app lock passcode",
+                color: DColors.primary,
+                onTap: () => onLockChanged(true),
+              ),
+            ],
+            if (lockEnabled && canUseBiometrics) ...[
+              const Divider(height: 16, thickness: 0.5),
+              _buildSwitchTile(
+                context,
+                icon: Icons.fingerprint_rounded,
                 title: "Biometric Unlock",
-                iconEnabled: Icons.fingerprint,
-                iconDisabled: Icons.fingerprint_outlined,
-                initialValue: biometricEnabled,
+                subtitle: "Use fingerprint or face unlock",
+                value: biometricEnabled,
                 onChanged: onBiometricChanged,
               ),
             ],
@@ -185,17 +200,21 @@ class DSettingsSection extends StatelessWidget {
         color: isDark ? DColors.darkContainer : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+          color:
+              isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.05),
         ),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        boxShadow:
+            isDark
+                ? null
+                : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,9 +222,9 @@ class DSettingsSection extends StatelessWidget {
           Text(
             title,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: DColors.primary,
-                ),
+              fontWeight: FontWeight.bold,
+              color: DColors.primary,
+            ),
           ),
           const SizedBox(height: DSizes.md),
           ...children,
@@ -235,18 +254,59 @@ class DSettingsSection extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
+      ),
+      trailing: const Icon(Icons.chevron_right, size: 20),
+      onTap: onTap,
+    );
+  }
+
+  Widget _buildSwitchTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: DColors.primary.withValues(alpha: isDark ? 0.18 : 0.12),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, size: 20, color: DColors.primary),
+      ),
+      title: Text(
+        title,
+        style: Theme.of(
+          context,
+        ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
       ),
       subtitle: Text(
         subtitle,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Colors.grey[600],
-            ),
+          color: isDark ? Colors.white54 : Colors.grey[600],
+        ),
       ),
-      trailing: const Icon(Icons.chevron_right, size: 20),
-      onTap: onTap,
+      trailing: Switch(
+        value: value,
+        onChanged: onChanged,
+        activeThumbColor: DColors.primary,
+      ),
     );
   }
 }

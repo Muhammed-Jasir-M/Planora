@@ -139,7 +139,7 @@ class DHelperFunctions {
     );
   }
 
-  /// Displays a uniform confirmation dialog and returns a Future<bool>
+  /// Displays a uniform confirmation dialog and returns a `Future<bool>`.
   static Future<bool> showConfirmDialog({
     required BuildContext context,
     required String title,

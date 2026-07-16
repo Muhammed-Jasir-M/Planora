@@ -27,7 +27,7 @@ class DTrendChartSection extends StatelessWidget {
             children: [
               // Section title text with medium style and bold weight
               Text(
-                "Weekly Progress at a Glance",
+                "Weekly Progress",
                 style: Theme.of(
                   context,
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),

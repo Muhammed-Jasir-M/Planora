@@ -8,7 +8,6 @@ import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/shared/widgets/filter_chip.dart';
 import 'package:dedo/features/category/category.dart';
-import 'package:dedo/core/theme/bloc/theme_bloc.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +28,6 @@ class _TasksScreenState extends State<TasksScreen> {
   SortOption currentSort = SortOption.newest;
   String searchQuery = '';
   final _searchController = TextEditingController();
-  bool _isSearching = false;
 
   @override
   void initState() {
@@ -52,29 +50,7 @@ class _TasksScreenState extends State<TasksScreen> {
     });
   }
 
-  String _getFilterName(TaskFilter filter) {
-    switch (filter) {
-      case TaskFilter.all:
-        return "All";
-      case TaskFilter.pending:
-        return "Pending";
-      case TaskFilter.completed:
-        return "Completed";
-    }
-  }
 
-  String _getSortName(SortOption sort) {
-    switch (sort) {
-      case SortOption.newest:
-        return "Newest First";
-      case SortOption.oldest:
-        return "Oldest First";
-      case SortOption.titleAsc:
-        return "Title (A-Z)";
-      case SortOption.titleDesc:
-        return "Title (Z-A)";
-    }
-  }
 
   void _showFilterBottomSheet() {
     showModalBottomSheet(
@@ -120,15 +96,19 @@ class _TasksScreenState extends State<TasksScreen> {
                 selectedColor: DColors.primary,
                 backgroundColor: isDark ? DColors.dark : DColors.light,
                 labelStyle: TextStyle(
-                  color: currentSort == sort
-                      ? DColors.black
-                      : (isDark ? DColors.white : DColors.dark),
+                  color:
+                      currentSort == sort
+                          ? DColors.black
+                          : (isDark ? DColors.white : DColors.dark),
                 ),
               );
             }
 
             return Container(
-              padding: const EdgeInsets.symmetric(horizontal: DSizes.md, vertical: DSizes.lg),
+              padding: const EdgeInsets.symmetric(
+                horizontal: DSizes.md,
+                vertical: DSizes.lg,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,60 +176,22 @@ class _TasksScreenState extends State<TasksScreen> {
     return Scaffold(
       appBar: DAppBar(
         showBackArrow: false,
-        leadingIcon: _isSearching ? Icons.arrow_back : null,
-        leadingOnPressed: _isSearching
-            ? () {
-                setState(() {
-                  _isSearching = false;
-                  _searchController.clear();
-                  searchQuery = '';
-                });
-              }
-            : null,
-        title: _isSearching
-            ? TextField(
-                controller: _searchController,
-                autofocus: true,
-                onChanged: (value) => setState(() => searchQuery = value),
-                style: Theme.of(context).textTheme.titleLarge,
-                decoration: InputDecoration(
-                  hintText: "Search tasks...",
-                  border: InputBorder.none,
-                  hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: isDark ? Colors.white60 : Colors.black45,
-                      ),
+        title: Text(
+          "Tasks",
+          style: Theme.of(
+            context,
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.category_outlined),
+            onPressed:
+                () => DHelperFunctions.navigateToScreen(
+                  context,
+                  const CategoryScreen(),
                 ),
-              )
-            : Text(
-                "Task Planner",
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-        actions: _isSearching
-            ? [
-                if (_searchController.text.isNotEmpty)
-                  IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() => searchQuery = '');
-                    },
-                  ),
-              ]
-            : [
-                IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: () => setState(() => _isSearching = true),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.category_outlined),
-                  onPressed: () => DHelperFunctions.navigateToScreen(
-                    context,
-                    const CategoryScreen(),
-                  ),
-                ),
-              ],
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
@@ -259,6 +201,57 @@ class _TasksScreenState extends State<TasksScreen> {
             const SizedBox(height: DSizes.sm),
             DDateTimeline(onDateChange: _handleDateChange),
             const SizedBox(height: DSizes.md),
+            TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => searchQuery = value),
+              style: Theme.of(context).textTheme.bodyMedium,
+              decoration: InputDecoration(
+                hintText: "Search tasks",
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon:
+                    searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => searchQuery = '');
+                          },
+                        ),
+                filled: true,
+                fillColor: isDark ? DColors.darkContainer : Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: DSizes.md,
+                  vertical: DSizes.sm,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color:
+                        isDark
+                            ? Colors.white10
+                            : Colors.black.withValues(alpha: 0.06),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(
+                    color:
+                        isDark
+                            ? Colors.white10
+                            : Colors.black.withValues(alpha: 0.06),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: const BorderSide(
+                    color: DColors.primary,
+                    width: 1.4,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: DSizes.lg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -267,16 +260,8 @@ class _TasksScreenState extends State<TasksScreen> {
                   children: [
                     Text(
                       "Tasks List",
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "${_getFilterName(currentFilter)} · ${_getSortName(currentSort)}",
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: isDark ? Colors.white60 : Colors.black54,
-                          ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ],
                 ),

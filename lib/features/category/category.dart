@@ -13,6 +13,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class CategoryScreen extends StatefulWidget {
   const CategoryScreen({super.key});
 
+  static const List<IconData> categoryIcons = [
+    Icons.folder_outlined,
+    Icons.work_outline_rounded,
+    Icons.person_outline_rounded,
+    Icons.favorite_outline_rounded,
+    Icons.shopping_cart_outlined,
+    Icons.book_outlined,
+    Icons.fitness_center_rounded,
+    Icons.flight_takeoff_rounded,
+    Icons.sports_esports_outlined,
+    Icons.home_outlined,
+  ];
+
   @override
   State<CategoryScreen> createState() => _CategoryScreenState();
 }
@@ -23,6 +36,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   // Initially selected color for the category, default to first color
   Color _selectedColor = DColors.categoryColors.first;
+  int _selectedIconIndex = 0;
 
   @override
   void initState() {
@@ -42,9 +56,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
     if (category != null) {
       _nameController.text = category.name;
       _selectedColor = Color(category.color);
+      _selectedIconIndex = category.iconIndex;
     } else {
       _nameController.clear();
       _selectedColor = DColors.categoryColors.first;
+      _selectedIconIndex = 0;
     }
 
     showModalBottomSheet(
@@ -53,9 +69,10 @@ class _CategoryScreenState extends State<CategoryScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      backgroundColor: Theme.of(context).brightness == Brightness.dark
-          ? DColors.dark
-          : DColors.light,
+      backgroundColor:
+          Theme.of(context).brightness == Brightness.dark
+              ? DColors.dark
+              : DColors.light,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setModalState) {
@@ -84,8 +101,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   Text(
                     category != null ? "Edit Category" : "Add New Category",
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: DSizes.md),
                   DTextFormField(
@@ -105,37 +122,85 @@ class _CategoryScreenState extends State<CategoryScreen> {
                   const SizedBox(height: DSizes.sm),
                   Wrap(
                     spacing: 8,
-                    children: DColors.categoryColors.map((color) {
-                      final isSelected = _selectedColor.toARGB32() == color.toARGB32();
+                    children:
+                        DColors.categoryColors.map((color) {
+                          final isSelected =
+                              _selectedColor.toARGB32() == color.toARGB32();
+                          return GestureDetector(
+                            onTap: () {
+                              setModalState(() {
+                                setState(() {
+                                  _selectedColor = color;
+                                });
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: DSizes.sm),
+                              child: CircleAvatar(
+                                radius: 14,
+                                backgroundColor: color,
+                                child:
+                                    isSelected
+                                        ? const Icon(
+                                          Icons.done,
+                                          color: Colors.black,
+                                          size: 16,
+                                        )
+                                        : null,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  Text(
+                    'Icon',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: DSizes.sm),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: List.generate(CategoryScreen.categoryIcons.length, (index) {
+                      final icon = CategoryScreen.categoryIcons[index];
+                      final isSelected = _selectedIconIndex == index;
                       return GestureDetector(
                         onTap: () {
                           setModalState(() {
                             setState(() {
-                              _selectedColor = color;
+                              _selectedIconIndex = index;
                             });
                           });
                         },
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: DSizes.sm),
-                          child: CircleAvatar(
-                            radius: 14,
-                            backgroundColor: color,
-                            child: isSelected
-                                ? const Icon(
-                                    Icons.done,
-                                    color: Colors.black,
-                                    size: 16,
-                                  )
-                                : null,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: isSelected
+                                ? _selectedColor.withValues(alpha: 0.2)
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: isSelected ? _selectedColor : Colors.grey.withValues(alpha: 0.3),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Icon(
+                            icon,
+                            color: isSelected ? _selectedColor : (Theme.of(context).brightness == Brightness.dark ? Colors.white70 : Colors.black87),
+                            size: 20,
                           ),
                         ),
                       );
-                    }).toList(),
+                    }),
                   ),
                   const SizedBox(height: DSizes.lg),
                   Center(
                     child: DButton(
-                      btnTitle: category != null ? 'Update Category' : 'Add Category',
+                      btnTitle:
+                          category != null ? 'Update Category' : 'Add Category',
                       width: double.infinity,
                       height: 50,
                       onTap: () {
@@ -154,8 +219,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
                             id: category.id,
                             name: _nameController.text.trim(),
                             color: _selectedColor.toARGB32(),
+                            iconIndex: _selectedIconIndex,
                           );
-                          context.read<CategoryBloc>().add(UpdateCategory(updated));
+                          context.read<CategoryBloc>().add(
+                            UpdateCategory(updated),
+                          );
                         } else {
                           _addCategory();
                         }
@@ -174,6 +242,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
       _nameController.clear();
       setState(() {
         _selectedColor = DColors.categoryColors.first;
+        _selectedIconIndex = 0;
       });
     });
   }
@@ -211,13 +280,23 @@ class _CategoryScreenState extends State<CategoryScreen> {
             'Categories',
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.add_circle_outline_rounded, size: 28),
-              onPressed: () => _showAddCategorySheet(),
-              tooltip: 'Add Category',
-            ),
-          ],
+        ),
+        bottomNavigationBar: SafeArea(
+          minimum: const EdgeInsets.fromLTRB(
+            DSizes.md,
+            DSizes.sm,
+            DSizes.md,
+            DSizes.md,
+          ),
+          child: DButton(
+            btnTitle: 'Add Category',
+            icon: Icons.add_rounded,
+            width: double.infinity,
+            height: 52,
+            textColor: Colors.white,
+            iconColor: Colors.white,
+            onTap: () => _showAddCategorySheet(),
+          ),
         ),
 
         body: Padding(
@@ -225,17 +304,11 @@ class _CategoryScreenState extends State<CategoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header for the categories list
-              const Text(
-                'Your Categories',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: DSizes.md),
-
               // Expanded widget to hold the categories list
               Expanded(
                 child: DAllCategoryListSection(
-                  onEditCategory: (category) => _showAddCategorySheet(category: category),
+                  onEditCategory:
+                      (category) => _showAddCategorySheet(category: category),
                 ),
               ),
             ],
@@ -252,6 +325,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
       color: _selectedColor.toARGB32(),
+      iconIndex: _selectedIconIndex,
     );
 
     // Dispatch event to add category

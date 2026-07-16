@@ -14,9 +14,10 @@ class DAppTheme {
     fontFamily: 'Poppins', // Set default font family
     brightness: Brightness.light, // Light mode brightness
     primaryColor: DColors.primary, // Primary color for the app
-    scaffoldBackgroundColor: DColors.white, // Background color for Scaffold
+    scaffoldBackgroundColor: DColors.light, // Background color for Scaffold
     disabledColor: DColors.lightGrey, // Color used for disabled elements
-    appBarTheme: DAppbarTheme.lightAppbarTheme, // Custom AppBar theme for light mode
+    appBarTheme:
+        DAppbarTheme.lightAppbarTheme, // Custom AppBar theme for light mode
     textTheme: DTextTheme.lightTextTheme, // Custom text theme for light mode
     iconTheme: IconThemeData(
       color: DColors.textPrimary, // Default icon color
@@ -30,9 +31,10 @@ class DAppTheme {
     fontFamily: 'Poppins', // Set default font family
     brightness: Brightness.dark, // Dark mode brightness
     primaryColor: DColors.primary, // Primary color for the app
-    scaffoldBackgroundColor: DColors.black, // Background color for Scaffold
+    scaffoldBackgroundColor: DColors.dark, // Background color for Scaffold
     disabledColor: DColors.darkGrey, // Color used for disabled elements
-    appBarTheme: DAppbarTheme.darkAppbarTheme, // Custom AppBar theme for dark mode
+    appBarTheme:
+        DAppbarTheme.darkAppbarTheme, // Custom AppBar theme for dark mode
     textTheme: DTextTheme.darkTextTheme, // Custom text theme for dark mode
     iconTheme: IconThemeData(
       color: DColors.textWhite, // Default icon color for dark mode

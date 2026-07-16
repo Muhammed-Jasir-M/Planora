@@ -25,7 +25,7 @@ class DCategoryListSection extends StatelessWidget {
         if (state is CategoryLoading) {
           // Show loading spinner while categories load
           return const SizedBox(
-            height: 120,
+            height: 125,
             child: Center(child: CircularProgressIndicator()),
           );
         }
@@ -33,7 +33,7 @@ class DCategoryListSection extends StatelessWidget {
         if (state is CategoryError) {
           // Show error message if categories failed to load
           return SizedBox(
-            height: 120,
+            height: 125,
             child: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -63,7 +63,7 @@ class DCategoryListSection extends StatelessWidget {
         if (categories.isEmpty) {
           // Show placeholder if no categories exist
           return SizedBox(
-            height: 120,
+            height: 125,
             child: Center(
               child: Column(
                 children: [
@@ -103,7 +103,7 @@ class DCategoryListSection extends StatelessWidget {
 
             // Horizontal scrollable list showing category containers with task completion stats
             return SizedBox(
-              height: 120,
+              height: 125,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: categories.length,

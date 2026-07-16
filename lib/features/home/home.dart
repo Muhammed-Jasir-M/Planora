@@ -42,16 +42,19 @@ class _HomeScreenState extends State<HomeScreen> {
         showBackArrow: false,
         title: Text(
           "Dedo",
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         actions: [
           /// Category Manager Screen Launcher
           IconButton(
             icon: const Icon(Icons.category_outlined),
             onPressed: () {
-              DHelperFunctions.navigateToScreen(context, const CategoryScreen());
+              DHelperFunctions.navigateToScreen(
+                context,
+                const CategoryScreen(),
+              );
             },
           ),
         ],
@@ -85,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: DSizes.sm),
+              const SizedBox(height: DSizes.md),
 
               // Personalized User Greeting
               Container(
@@ -94,18 +97,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 decoration: BoxDecoration(
                   color: isDark ? DColors.darkContainer : Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: isDark
-                      ? null
-                      : Border.all(color: Colors.black.withValues(alpha: 0.05)),
-                  boxShadow: isDark
-                      ? null
-                      : [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
+                  border:
+                      isDark
+                          ? null
+                          : Border.all(
+                            color: Colors.black.withValues(alpha: 0.05),
                           ),
-                        ],
+                  boxShadow:
+                      isDark
+                          ? null
+                          : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.03),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                 ),
                 child: Row(
                   children: [
@@ -129,17 +136,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Text(
                             "Welcome back,",
-                            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                  color: isDark ? Colors.white60 : DColors.textSecondary,
-                                  fontWeight: FontWeight.w500,
-                                ),
+                            style: Theme.of(
+                              context,
+                            ).textTheme.labelLarge?.copyWith(
+                              color:
+                                  isDark
+                                      ? Colors.white60
+                                      : DColors.textSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             username,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -148,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
 
-              const SizedBox(height: DSizes.md),
+              const SizedBox(height: DSizes.lg),
 
               // Section header for categories with expand/collapse toggle
               Row(
@@ -157,12 +168,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     "Categories",
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   IconButton(
                     icon: Icon(
-                      _showCategories ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      _showCategories
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
                     ),
                     onPressed: () {
                       setState(() {
@@ -174,20 +187,19 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
 
               if (_showCategories) ...[
-                const SizedBox(height: DSizes.xs),
+                const SizedBox(height: DSizes.sm),
                 // Category list section displaying category cards with task progress
                 DCategoryListSection(),
               ],
-              const SizedBox(height: DSizes.md),
+              const SizedBox(height: DSizes.lg),
 
-              // Header for today's tasks
               Text(
                 "Today's Tasks",
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: DSizes.sm),
+              const SizedBox(height: DSizes.md),
 
               // Today's Task list
               DTaskList(

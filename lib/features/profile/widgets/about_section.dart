@@ -2,6 +2,7 @@ import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// A redesigned reusable widget that displays app information matching the application design system.
 class AboutSection extends StatelessWidget {
@@ -13,19 +14,22 @@ class AboutSection extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? DColors.darkGrey : Colors.white,
-        borderRadius: BorderRadius.circular(DSizes.md),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        color: isDark ? DColors.darkContainer : Colors.white,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? Colors.white10 : Colors.black.withValues(alpha: 0.05),
-          width: 1,
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.black.withValues(alpha: 0.05),
         ),
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       padding: const EdgeInsets.all(DSizes.md),
       child: Column(
@@ -34,8 +38,11 @@ class AboutSection extends StatelessWidget {
           // Section title
           Text(
             "About",
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: DColors.primary,
                 ),
           ),
           const SizedBox(height: DSizes.md),
@@ -78,8 +85,8 @@ class AboutSection extends StatelessWidget {
             context,
             icon: Icons.alternate_email_rounded,
             title: "Support & Feedback",
-            value: "sdedodedo80@gmail.com",
-            isLink: true, // Makes it copyable
+            value: "Contact Support",
+            isLink: true, // Launches email on tap
           ),
         ],
       ),
@@ -88,10 +95,10 @@ class AboutSection extends StatelessWidget {
 
   // Reusable divider between items
   static Widget _divider(bool isDark) => Divider(
-        height: 24,
-        thickness: 0.5,
-        color: isDark ? Colors.white12 : Colors.black12,
-      );
+    height: 24,
+    thickness: 0.5,
+    color: isDark ? Colors.white12 : Colors.black12,
+  );
 
   // Widget that displays a single row with an icon, title and value
   static Widget _aboutTile(
@@ -99,7 +106,7 @@ class AboutSection extends StatelessWidget {
     required IconData icon,
     required String title,
     required String value,
-    bool isLink = false, // If true, value is copyable
+    bool isLink = false, // If true, value is tap-to-email
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -115,38 +122,48 @@ class AboutSection extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: isDark ? Colors.white70 : Colors.black87,
-                    ),
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white70 : Colors.black87,
+                ),
               ),
               const SizedBox(height: 4),
               isLink
-                  ? Tooltip(
-                      message: "Tap to copy email",
-                      child: GestureDetector(
-                        onTap: () {
-                          Clipboard.setData(ClipboardData(text: value));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Email copied to clipboard'),
-                              duration: Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          value,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Colors.blueAccent,
-                                decoration: TextDecoration.underline,
+                  ? GestureDetector(
+                      onTap: () async {
+                        final Uri emailLaunchUri = Uri(
+                          scheme: 'mailto',
+                          path: 'sdedodedo80@gmail.com',
+                          queryParameters: {
+                            'subject': 'Dedo Support & Feedback'
+                          },
+                        );
+                        if (await canLaunchUrl(emailLaunchUri)) {
+                          await launchUrl(emailLaunchUri);
+                        } else {
+                          await Clipboard.setData(const ClipboardData(text: 'sdedodedo80@gmail.com'));
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Support email copied to clipboard'),
+                                duration: Duration(seconds: 2),
                               ),
+                            );
+                          }
+                        }
+                      },
+                      child: Text(
+                        value,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Colors.blueAccent,
+                          decoration: TextDecoration.underline,
                         ),
                       ),
                     )
                   : Text(
                       value,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: isDark ? Colors.white54 : DColors.textSecondary,
-                          ),
+                        color: isDark ? Colors.white54 : DColors.textSecondary,
+                      ),
                     ),
             ],
           ),

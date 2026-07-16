@@ -7,7 +7,7 @@ class DAppbarTheme {
 
   // Light Theme for Appbar
   static const lightAppbarTheme = AppBarTheme(
-    elevation: 2,
+    elevation: 0,
     centerTitle: true,
     scrolledUnderElevation: 0,
     backgroundColor: DColors.light,
@@ -17,7 +17,7 @@ class DAppbarTheme {
 
   // Dark Theme For Appbar
   static const darkAppbarTheme = AppBarTheme(
-    elevation: 2,
+    elevation: 0,
     centerTitle: true,
     scrolledUnderElevation: 0,
     backgroundColor: DColors.dark,

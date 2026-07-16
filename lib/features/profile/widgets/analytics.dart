@@ -41,50 +41,33 @@ class DAnalytics extends StatelessWidget {
       'Sunday',
     ];
 
-    return DContainer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Title "Analytics"
-          Text(
-            "Analytics",
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+    return Row(
+      children: [
+        Expanded(
+          child: _buildAnalyticItem(
+            'Completion Rate',
+            '${completionRate.toStringAsFixed(1)}%',
+            Icons.trending_up,
+            // Color based on completion rate thresholds
+            completionRate > 70
+                ? Colors.green
+                : completionRate > 40
+                ? Colors.orange
+                : Colors.red,
           ),
-          const SizedBox(height: DSizes.md),
+        ),
+        const SizedBox(width: DSizes.md),
 
-          // Row containing two analytic items: Completion Rate and Best Day
-          Row(
-            children: [
-              Expanded(
-                child: _buildAnalyticItem(
-                  'Completion Rate',
-                  '${completionRate.toStringAsFixed(1)}%',
-                  Icons.trending_up,
-                  // Color based on completion rate thresholds
-                  completionRate > 70
-                      ? Colors.green
-                      : completionRate > 40
-                      ? Colors.orange
-                      : Colors.red,
-                ),
-              ),
-              const SizedBox(width: DSizes.md),
-
-              Expanded(
-                child: _buildAnalyticItem(
-                  'Best Day',
-                  // Show abbreviated day name or 'N/A' if none
-                  bestDay >= 0 ? dayNames[bestDay].substring(0, 3) : 'N/A',
-                  Icons.star,
-                  Colors.amber,
-                ),
-              ),
-            ],
+        Expanded(
+          child: _buildAnalyticItem(
+            'Best Day',
+            // Show abbreviated day name or 'N/A' if none
+            bestDay >= 0 ? dayNames[bestDay].substring(0, 3) : 'N/A',
+            Icons.star,
+            Colors.amber,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

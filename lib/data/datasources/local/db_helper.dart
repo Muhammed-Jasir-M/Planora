@@ -34,7 +34,12 @@ class DBHelper {
     ); // Database filename with full path.
 
     // Open the database and create tables if necessary.
-    return await openDatabase(path, version: 1, onCreate: _createDatabase);
+    return await openDatabase(
+      path,
+      version: 2,
+      onCreate: _createDatabase,
+      onUpgrade: _upgradeDatabase,
+    );
   }
 
   /// Callback to create database schema on first database creation.
@@ -45,7 +50,8 @@ class DBHelper {
       CREATE TABLE categories (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
-        color INTEGER NOT NULL
+        color INTEGER NOT NULL,
+        iconIndex INTEGER NOT NULL DEFAULT 0
       )
     ''');
 
@@ -68,6 +74,12 @@ class DBHelper {
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
       )
     ''');
+  }
+
+  Future _upgradeDatabase(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('ALTER TABLE categories ADD COLUMN iconIndex INTEGER NOT NULL DEFAULT 0');
+    }
   }
 
   /// Closes the database connection safely.
