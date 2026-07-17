@@ -305,7 +305,12 @@ class DSettingsSection extends StatelessWidget {
       trailing: Switch(
         value: value,
         onChanged: onChanged,
-        activeThumbColor: DColors.primary,
+        thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (states.contains(WidgetState.selected)) {
+            return DColors.primary;
+          }
+          return null;
+        }),
       ),
     );
   }
