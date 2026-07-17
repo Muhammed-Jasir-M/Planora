@@ -11,6 +11,9 @@ jobs:
   build:
     name: Build Android APKs
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
