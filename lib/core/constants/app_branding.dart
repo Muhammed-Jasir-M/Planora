@@ -1,0 +1,13 @@
+/// User-visible app branding and package metadata for Planora.
+class AppBranding {
+  AppBranding._();
+
+  static const displayName = 'Planora';
+
+  /// Android applicationId / iOS bundle id.
+  static const applicationId = 'com.planora.app';
+
+  static const version = '1.0.0';
+
+  static const primaryColorHex = '#00B2E7';
+}

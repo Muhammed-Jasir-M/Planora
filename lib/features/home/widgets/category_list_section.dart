@@ -35,18 +35,35 @@ class DCategoryListSection extends StatelessWidget {
           return SizedBox(
             height: 125,
             child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error, color: Colors.red),
-                  const SizedBox(height: DSizes.sm),
-                  Text(
-                    state.message,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.red),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.error_outline, color: DColors.terracotta, size: 28),
+                      const SizedBox(height: DSizes.xs),
+                      Text(
+                        'Failed to load categories',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: DColors.terracotta,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        state.message,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: DColors.terracotta.withValues(alpha: 0.8),
+                            ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           );
@@ -66,24 +83,24 @@ class DCategoryListSection extends StatelessWidget {
             height: 125,
             child: Center(
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     Icons.category_outlined,
-                    size: 40,
-                    color:
-                        isDark
-                            ? DColors.grey
-                            : DColors.darkGrey.withValues(alpha: 0.5),
+                    size: 36,
+                    color: isDark
+                        ? DColors.darkInkSecondary
+                        : DColors.lightInkSecondary,
                   ),
-                  SizedBox(height: DSizes.sm),
+                  const SizedBox(height: DSizes.xs),
                   Text(
                     'No categories found',
-                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                      color:
-                          isDark
-                              ? DColors.grey
-                              : DColors.darkGrey.withValues(alpha: 0.5),
-                    ),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary,
+                        ),
                   ),
                 ],
               ),

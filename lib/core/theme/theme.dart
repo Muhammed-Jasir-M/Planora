@@ -5,40 +5,194 @@ import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/theme/appbar_theme.dart';
 
 class DAppTheme {
-  // Private constructor to prevent instantiation
   DAppTheme._();
+
+  static ButtonStyle _segmentedStyle({
+    required Color accent,
+    required Color base,
+    required Color labelColor,
+  }) {
+    return ButtonStyle(
+      backgroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return accent.withValues(alpha: 0.14);
+        }
+        return base;
+      }),
+      foregroundColor: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return labelColor;
+        }
+        return labelColor.withValues(alpha: 0.65);
+      }),
+      side: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return BorderSide(color: accent, width: 1.0);
+        }
+        return BorderSide.none;
+      }),
+    );
+  }
 
   // Light Theme configuration
   static final ThemeData lightTheme = ThemeData(
-    useMaterial3: true, // Use Material Design 3
-    fontFamily: 'Poppins', // Set default font family
-    brightness: Brightness.light, // Light mode brightness
-    primaryColor: DColors.primary, // Primary color for the app
-    scaffoldBackgroundColor: DColors.light, // Background color for Scaffold
-    disabledColor: DColors.lightGrey, // Color used for disabled elements
-    appBarTheme:
-        DAppbarTheme.lightAppbarTheme, // Custom AppBar theme for light mode
-    textTheme: DTextTheme.lightTextTheme, // Custom text theme for light mode
-    iconTheme: IconThemeData(
-      color: DColors.textPrimary, // Default icon color
-      size: DSizes.iconMd, // Default icon size
+    useMaterial3: true,
+    fontFamily: 'Poppins',
+    brightness: Brightness.light,
+    primaryColor: DColors.primary,
+    scaffoldBackgroundColor: DColors.bgLight,
+    disabledColor: DColors.lightGrey,
+    dividerColor: DColors.lightDivider,
+    dividerTheme: const DividerThemeData(
+      color: DColors.lightDivider,
+      thickness: 1.0,
+      space: 1,
+    ),
+    cardTheme: CardThemeData(
+      color: DColors.cardLight,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        side: const BorderSide(color: DColors.lightBorder, width: 1.0),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: DColors.cardLight,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.lightBorder, width: 1.0),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.lightBorder, width: 1.0),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.terracotta, width: 1.0),
+      ),
+    ),
+    appBarTheme: DAppbarTheme.lightAppbarTheme,
+    textTheme: DTextTheme.lightTextTheme.apply(
+      bodyColor: DColors.lightInkPrimary,
+      displayColor: DColors.lightInkPrimary,
+    ),
+    iconTheme: const IconThemeData(
+      color: DColors.darkGrey,
+      size: DSizes.iconMd,
+    ),
+    colorScheme: const ColorScheme.light(
+      surface: DColors.bgLight,
+      onSurface: DColors.lightInkPrimary,
+      primary: DColors.primary,
+      secondary: DColors.secondary,
+      tertiary: DColors.tertiary,
+      surfaceContainerHighest: DColors.cardLight,
+      outline: DColors.lightBorder,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: _segmentedStyle(
+        accent: DColors.primary,
+        base: DColors.cardLight,
+        labelColor: DColors.black,
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: DColors.primary,
+      foregroundColor: Colors.black,
+      elevation: 2,
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: DColors.primary,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+      ),
     ),
   );
 
   // Dark Theme configuration
   static final ThemeData darkTheme = ThemeData(
-    useMaterial3: true, // Use Material Design 3
-    fontFamily: 'Poppins', // Set default font family
-    brightness: Brightness.dark, // Dark mode brightness
-    primaryColor: DColors.primary, // Primary color for the app
-    scaffoldBackgroundColor: DColors.dark, // Background color for Scaffold
-    disabledColor: DColors.darkGrey, // Color used for disabled elements
-    appBarTheme:
-        DAppbarTheme.darkAppbarTheme, // Custom AppBar theme for dark mode
-    textTheme: DTextTheme.darkTextTheme, // Custom text theme for dark mode
-    iconTheme: IconThemeData(
-      color: DColors.textWhite, // Default icon color for dark mode
-      size: DSizes.iconMd, // Default icon size
+    useMaterial3: true,
+    fontFamily: 'Poppins',
+    brightness: Brightness.dark,
+    primaryColor: DColors.primary,
+    scaffoldBackgroundColor: DColors.bgDark,
+    disabledColor: DColors.darkGrey,
+    dividerColor: DColors.darkDivider,
+    dividerTheme: const DividerThemeData(
+      color: DColors.darkDivider,
+      thickness: 1.0,
+      space: 1,
+    ),
+    cardTheme: CardThemeData(
+      color: DColors.cardDark,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        side: const BorderSide(color: DColors.darkBorder, width: 1.0),
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: DColors.cardDark,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.darkBorder, width: 1.0),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.darkBorder, width: 1.0),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.primary, width: 1.5),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderSide: const BorderSide(color: DColors.terracotta, width: 1.0),
+      ),
+    ),
+    appBarTheme: DAppbarTheme.darkAppbarTheme,
+    textTheme: DTextTheme.darkTextTheme.apply(
+      bodyColor: DColors.darkInkPrimary,
+      displayColor: DColors.darkInkPrimary,
+    ),
+    iconTheme: const IconThemeData(
+      color: DColors.white,
+      size: DSizes.iconMd,
+    ),
+    colorScheme: const ColorScheme.dark(
+      surface: DColors.bgDark,
+      onSurface: DColors.darkInkPrimary,
+      primary: DColors.primary,
+      secondary: DColors.secondary,
+      tertiary: DColors.tertiary,
+      surfaceContainerHighest: DColors.cardDark,
+      outline: DColors.darkBorder,
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: _segmentedStyle(
+        accent: DColors.primary,
+        base: DColors.cardDark,
+        labelColor: DColors.white,
+      ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: DColors.primary,
+      foregroundColor: Colors.black,
+      elevation: 2,
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: DColors.primary,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(10)),
+      ),
     ),
   );
 }

@@ -1,11 +1,10 @@
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/home/widgets/task_bottom_sheet.dart';
-import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/features/task/widgets/task_tile.dart';
+]import 'package:dedo/features/task/widgets/task_tile.dart';
+import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -28,8 +27,6 @@ class DTaskList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-
     return BlocBuilder<TaskBloc, TaskState>(
       builder: (context, state) {
         // Show loading spinner while tasks are loading
@@ -71,33 +68,11 @@ class DTaskList extends StatelessWidget {
 
         // If no tasks after filtering, show empty state UI
         if (filteredTasks.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: DSizes.md),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.task_alt,
-                    size: 50,
-                    color:
-                        isDark
-                            ? DColors.grey
-                            : DColors.darkGrey.withValues(alpha: 0.5),
-                  ),
-                  const SizedBox(height: DSizes.sm),
-                  Text(
-                    "No tasks found",
-                    style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                      color:
-                          isDark
-                              ? DColors.grey
-                              : DColors.darkGrey.withValues(alpha: 0.5),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          return const DEmptyState(
+            icon: Icons.checklist_rounded,
+            title: "No tasks found",
+            subtitle: "You're all caught up! Add a new task to get started.",
+            compact: true,
           );
         }
 

@@ -10,17 +10,17 @@ This document establishes UI standards, design token usage, and component reusab
 - **Tactile & Refined Surfaces**: Avoid artificial multi-stop neon gradients and oversized bubbly containers. Use warm archival paper surfaces in Light mode (`#FBFBFA`) and deep slate charcoal in Dark mode (`#131312`).
 - **Hairline Precision**: Container borders should use subtle 1.0dp hairlines (`DColors.lightBorder` / `DColors.darkBorder`), with clean 8–10dp border radii.
 - **Purposeful Semantics**:
+  - `DColors.primary` (`0xFF00B2E7` Cyan) for primary actions, selected timeline dates, and active navigation.
   - `DColors.forestSage` (`0xFF264E36`) for completed tasks, streaks, and success states.
   - `DColors.terracotta` (`0xFFB3542B`) for urgent/high-priority tasks, overdue deadlines, and destructive actions.
   - `DColors.warmAmber` (`0xFFD97706`) for medium priority and pending tasks.
-  - `DColors.primary` (`0xFF8C97EF` / `#6366F1`) for primary actions, selected timeline dates, and active navigation.
 
 ### Colors (`lib/core/constants/colors.dart`)
-- **Brand Primary**: `DColors.primary`
+- **Brand Primary**: `DColors.primary` (`#00B2E7`)
 - **Surfaces**:
   - Light: `DColors.bgLight` (`#FBFBFA`), `DColors.cardLight` (`#FFFFFF`), `DColors.lightSurfaceSubtle` (`#F4F3EF`), `DColors.lightBorder` (`#C5C2BC`).
   - Dark: `DColors.bgDark` (`#131312`), `DColors.cardDark` (`#1C1C1A`), `DColors.darkSurfaceSubtle` (`#262624`), `DColors.darkBorder` (`#383834`).
-- **Rule**: NEVER use raw hex codes (e.g. `Color(0xFF8C97EF)`) directly in widgets. Always use `DColors.*`.
+- **Rule**: NEVER use raw hex codes (e.g. `Color(0xFF00B2E7)`) directly in widgets. Always use `DColors.*`.
 
 ### Sizes & Spacing (`lib/core/constants/sizes.dart`)
 - **Padding & Margins**: `DSizes.xs` (4), `DSizes.sm` (8), `DSizes.md` (16), `DSizes.lg` (24), `DSizes.xl` (32).
@@ -39,6 +39,10 @@ Before writing any new UI component, check and reuse these canonical shared widg
 | `DTextFormField` | Standardized input field | `controller`, `hintText`, `prefixIcon`, `title`, `validator`, `readOnly`, `onTap` |
 | `DAppBar` | Custom styled AppBar | `title`, `showBackArrow`, `leadingIcon`, `actions` |
 | `DContainer` | Tactile surface container with hairline borders | `child`, `width`, `height`, `borderRadius`, `backgroundColor`, `border` |
+| `DEmptyState` | Standard empty placeholder | `icon`, `title`, `subtitle`, `actionLabel`, `onAction` |
+| `DConfirmDialog`| Confirmation and alert dialog | `title`, `message`, `confirmLabel`, `cancelLabel`, `isDestructive` |
+| `DSectionHeading`| Heading row with action link | `title`, `buttontitle`, `onPressed` |
+| `DFloatingActionButton`| Floating action button with Cyan accent | `onPressed` |
 | `DDropdown` | Form dropdown selector | `value`, `items`, `onChanged`, `title` |
 | `DFilterChip` | Filter/category selection pill | `label`, `isSelected`, `onSelected` |
 | `DToggleListTile`| Settings toggle tile | `title`, `subtitle`, `value`, `onChanged`, `icon` |

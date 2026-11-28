@@ -5,6 +5,7 @@ import 'package:dedo/features/home/widgets/task_list.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
+import 'package:dedo/core/constants/text.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/core/services/user_services.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
@@ -41,7 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: DAppBar(
         showBackArrow: false,
         title: Text(
-          "Dedo",
+          DTexts.appName,
           style: Theme.of(
             context,
           ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -95,24 +96,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(DSizes.md),
                 decoration: BoxDecoration(
-                  color: isDark ? DColors.darkContainer : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border:
-                      isDark
-                          ? null
-                          : Border.all(
-                            color: Colors.black.withValues(alpha: 0.05),
+                  color: isDark ? DColors.cardDark : DColors.cardLight,
+                  borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                  border: Border.all(
+                    color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                    width: 1.0,
+                  ),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
                           ),
-                  boxShadow:
-                      isDark
-                          ? null
-                          : [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.03),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
+                        ],
                 ),
                 child: Row(
                   children: [

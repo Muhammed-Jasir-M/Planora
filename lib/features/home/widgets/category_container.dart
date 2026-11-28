@@ -45,21 +45,20 @@ class DCategoryContainer extends StatelessWidget {
         margin: const EdgeInsets.only(right: DSizes.sm),
         padding: const EdgeInsets.all(DSizes.md),
         decoration: BoxDecoration(
-          color: isDark ? DColors.darkContainer : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow:
-              isDark
-                  ? null
-                  : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+          color: isDark ? DColors.cardDark : DColors.cardLight,
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+          boxShadow: isDark
+              ? null
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
           border: Border.all(
-            color: accentColor.withValues(alpha: isDark ? 0.35 : 0.22),
-            width: 1.2,
+            color: isDark ? DColors.darkBorder : DColors.lightBorder,
+            width: 1.0,
           ),
         ),
         child: Column(

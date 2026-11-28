@@ -23,14 +23,14 @@ class DSizes {
   static const double buttonHeight = 48.0;
   static const double buttonWidth = 120.0;
   static const double buttonRadius = 12.0;
-  static const double buttonElevation = 4.0;
+  static const double buttonElevation = 0.0;
 
   // AppBar
   static const double appBarHeight = 56.0;
 
   // Spacing
   static const double defaultSpace = 16.0;
-  static const double spaceBtwItems = 2.0;
+  static const double spaceBtwItems = 16.0;
   static const double spaceBtwSections = 30.0;
   static const double spaceBtwInputFields = 16.0;
 
@@ -38,12 +38,14 @@ class DSizes {
   static const double borderRadiusSm = 4.0;
   static const double borderRadiusMd = 8.0;
   static const double borderRadiusLg = 12.0;
+  static const double cardRadius = 10.0;
 
-  // Divider
+  // Divider & Hairline
   static const double dividerHeight = 1.0;
+  static const double hairlineBorder = 1.0;
 
   // Input Fields
-  static const double inputFieldRadius = 8.0;
+  static const double inputFieldRadius = 10.0;
 
   // Loading
   static const double loadingIndicatorSize = 36.0;

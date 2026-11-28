@@ -1,16 +1,17 @@
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/container.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// A customizable button widget with optional icon, border, and color
+/// A tactile button widget adhering to the Hybrid Modern Editorial design system.
 class DButton extends StatelessWidget {
   const DButton({
     super.key,
     required this.onTap,
     required this.btnTitle,
     required this.width,
-    this.height = 50,
+    this.height = 48,
     this.btnColor = DColors.primary,
     this.textColor,
     this.showBorder = false,
@@ -29,48 +30,70 @@ class DButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: DContainer(
-        width: width,
-        height: height,
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final effectiveBg = btnColor ?? DColors.primary;
+    final isPrimaryCyan = effectiveBg == DColors.primary;
+    final effectiveTextColor = textColor ??
+        (isPrimaryCyan
+            ? Colors.black
+            : (isDark ? DColors.white : Colors.white));
+
+    return SizedBox(
+      width: width,
+      height: height,
+      child: Material(
+        color: effectiveBg,
         borderRadius: BorderRadius.circular(
           borderRadius ?? DSizes.buttonRadius,
         ),
-        backgroundColor: btnColor,
-        border:
-            showBorder
-                ? Border.all(color: DColors.primary, width: 2)
-                : null, // Optional border
-        child: AnimatedContainer(
-          duration: const Duration(
-            milliseconds: 200,
-          ), // Smooth animation for changes
-          padding: const EdgeInsets.symmetric(
-            horizontal: DSizes.md,
-          ), // Horizontal padding
-          child: Row(
-            mainAxisAlignment:
-                MainAxisAlignment.center, // Center content horizontally
-            children: [
-              if (icon != null)
-                Icon(
-                  icon,
-                  color: iconColor ?? DColors.black,
-                  size: 26,
-                ), // Show icon if provided
-
-              if (icon != null)
-                const SizedBox(width: DSizes.md), // Space between icon and text
-
-              Text(
-                btnTitle,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: textColor ?? Colors.black, // Text color fallback
-                ),
+        elevation: 0,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap?.call();
+          },
+          borderRadius: BorderRadius.circular(
+            borderRadius ?? DSizes.buttonRadius,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(
+                borderRadius ?? DSizes.buttonRadius,
               ),
-            ],
+              border: showBorder
+                  ? Border.all(
+                      color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                      width: 1.0,
+                    )
+                  : null,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    color: iconColor ?? effectiveTextColor,
+                    size: DSizes.iconSm,
+                  ),
+                  const SizedBox(width: DSizes.sm),
+                ],
+                Flexible(
+                  child: Text(
+                    btnTitle,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: effectiveTextColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -78,7 +78,23 @@ class DBHelper {
 
   Future _upgradeDatabase(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
-      await db.execute('ALTER TABLE categories ADD COLUMN iconIndex INTEGER NOT NULL DEFAULT 0');
+      try {
+        final columns = await db.rawQuery('PRAGMA table_info(categories)');
+        final columnNames = columns
+            .map((col) => col['name']?.toString())
+            .whereType<String>()
+            .toSet();
+        if (!columnNames.contains('iconIndex')) {
+          await db.execute(
+            'ALTER TABLE categories ADD COLUMN iconIndex INTEGER NOT NULL DEFAULT 0',
+          );
+        }
+      } catch (e) {
+        // Safely ignore if column already exists
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
     }
   }
 

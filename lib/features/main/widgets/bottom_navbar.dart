@@ -2,6 +2,7 @@ import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class DBottomNavbar extends StatelessWidget {
   const DBottomNavbar({
@@ -22,27 +23,21 @@ class DBottomNavbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
 
-    // Border color
-    final borderColor =
-        isDark
-            ? Colors.white.withValues(alpha: 0.05)
-            : Colors.black.withValues(alpha: 0.05);
-
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       child: Container(
         height: 72,
         decoration: BoxDecoration(
-          color: isDark ? DColors.darkContainer : Colors.white,
+          color: isDark ? DColors.cardDark : DColors.cardLight,
           border: Border(
             top: BorderSide(
-              color: borderColor,
-              width: 1.2,
+              color: isDark ? DColors.darkBorder : DColors.lightBorder,
+              width: 1.0,
             ),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
               blurRadius: 12,
               offset: const Offset(0, -2),
             ),
@@ -106,13 +101,16 @@ class _NavItem extends StatelessWidget {
     final selected = currentIndex == index;
     final isDark = DHelperFunctions.isDarkMode(context);
     final inactiveColor =
-        isDark ? const Color(0xFF9E9E9E) : DColors.textSecondary;
+        isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary;
 
     return Expanded(
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => onTap(index),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap(index);
+          },
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -122,7 +120,7 @@ class _NavItem extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: selected
                     ? BoxDecoration(
-                        color: DColors.primary.withValues(alpha: 0.15),
+                        color: DColors.primary.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(8),
                       )
                     : null,
@@ -139,7 +137,7 @@ class _NavItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  fontWeight: selected ? FontWeight.bold : FontWeight.w500,
                   color: selected ? DColors.primary : inactiveColor,
                 ),
               ),

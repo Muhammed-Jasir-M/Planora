@@ -1,3 +1,4 @@
+import 'package:dedo/core/constants/app_branding.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:flutter/material.dart';
@@ -14,20 +15,19 @@ class AboutSection extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? DColors.darkContainer : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? DColors.cardDark : DColors.cardLight,
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.05),
+          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          width: 1.0,
         ),
         boxShadow: isDark
             ? null
             : [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
               ],
       ),
@@ -52,7 +52,7 @@ class AboutSection extends StatelessWidget {
             context,
             icon: Icons.apps_rounded,
             title: "App Name",
-            value: "Dedo",
+            value: AppBranding.displayName,
           ),
           _divider(isDark),
 

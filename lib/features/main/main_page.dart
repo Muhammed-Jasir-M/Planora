@@ -6,7 +6,9 @@ import 'package:dedo/features/task/tasks_screen.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/features/main/widgets/bottom_navbar.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Main page that serves as the entry point of the app
 /// Contains a bottom navigation bar to switch between Home, Tasks, Insights, and Profile screens
@@ -40,14 +42,17 @@ class _MainPageState extends State<MainPage> {
           ? null
           : FloatingActionButton(
               backgroundColor: DColors.primary,
+              elevation: 2,
               shape: const CircleBorder(),
-              onPressed:
-                  () => DHelperFunctions.navigateToScreen(
-                    context,
-                    const AddTaskScreen(),
-                  ), // Navigate to AddTaskScreen on press
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                DHelperFunctions.navigateToScreen(
+                  context,
+                  const AddTaskScreen(),
+                );
+              },
               tooltip: "Add Task",
-              child: const Icon(Icons.add, color: Colors.white, size: 28),
+              child: const Icon(CupertinoIcons.add, color: Colors.black, size: 26),
             ),
 
       // Custom Bottom Navigation Bar widget

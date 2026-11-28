@@ -197,24 +197,21 @@ class DSettingsSection extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(DSizes.md),
       decoration: BoxDecoration(
-        color: isDark ? DColors.darkContainer : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? DColors.cardDark : DColors.cardLight,
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
         border: Border.all(
-          color:
-              isDark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.black.withValues(alpha: 0.05),
+          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          width: 1.0,
         ),
-        boxShadow:
-            isDark
-                ? null
-                : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+        boxShadow: isDark
+            ? null
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

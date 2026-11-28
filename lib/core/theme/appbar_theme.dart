@@ -10,9 +10,9 @@ class DAppbarTheme {
     elevation: 0,
     centerTitle: true,
     scrolledUnderElevation: 0,
-    backgroundColor: DColors.light,
+    backgroundColor: DColors.bgLight,
     surfaceTintColor: Colors.transparent,
-    iconTheme: IconThemeData(color: DColors.textPrimary, size: DSizes.iconMd),
+    iconTheme: IconThemeData(color: DColors.lightInkPrimary, size: DSizes.iconMd),
   );
 
   // Dark Theme For Appbar
@@ -20,8 +20,8 @@ class DAppbarTheme {
     elevation: 0,
     centerTitle: true,
     scrolledUnderElevation: 0,
-    backgroundColor: DColors.dark,
+    backgroundColor: DColors.bgDark,
     surfaceTintColor: Colors.transparent,
-    iconTheme: IconThemeData(color: DColors.textWhite, size: DSizes.iconMd),
+    iconTheme: IconThemeData(color: DColors.darkInkPrimary, size: DSizes.iconMd),
   );
 }

@@ -22,19 +22,20 @@ class DTaskTile extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: DSizes.sm), // Spacing below tile
       decoration: BoxDecoration(
-        color: isDark ? DColors.darkContainer : Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: isDark ? DColors.cardDark : DColors.cardLight,
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
         boxShadow: isDark
             ? null
             : [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
               ],
         border: Border.all(
-          color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.05),
+          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          width: 1.0,
         ),
       ),
       child: IntrinsicHeight(

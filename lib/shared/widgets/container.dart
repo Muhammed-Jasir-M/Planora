@@ -3,8 +3,8 @@ import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
-/// A customizable container widget with options for background, padding,
-/// margin, border, shape, shadow, size, and child widget.
+/// A customizable tactile container widget adhering to Finora's Modern Editorial design system.
+/// Surfaces default to archival cards with crisp 1.0dp hairline borders.
 class DContainer extends StatelessWidget {
   final Widget child; // The widget inside the container
   final Color? backgroundColor; // Background color override
@@ -34,29 +34,27 @@ class DContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-
     final effectiveShape = shape ?? BoxShape.rectangle;
 
-    final effectiveBorderRadius =
-        effectiveShape == BoxShape.circle
-            ? null
-            : (borderRadius ?? BorderRadius.circular(DSizes.sm));
+    final effectiveBorderRadius = effectiveShape == BoxShape.circle
+        ? null
+        : (borderRadius ?? BorderRadius.circular(DSizes.cardRadius));
 
     return Container(
       height: height,
       width: width,
-      padding: padding ?? const EdgeInsets.all(DSizes.xs), // Default padding if none
+      padding: padding ?? const EdgeInsets.all(DSizes.md),
       margin: margin,
       decoration: BoxDecoration(
-        color: backgroundColor ?? (isDark ? DColors.darkContainer : DColors.white), // Default bg color based on theme
+        color: backgroundColor ??
+            (isDark ? DColors.cardDark : DColors.cardLight),
         borderRadius: effectiveBorderRadius,
-        border:
-            border ?? // Use provided border or default border with color based on theme
+        border: border ??
             Border.all(
-              color: isDark ? Colors.white.withValues(alpha: 0.05) : DColors.lightGrey,
-              width: effectiveShape == BoxShape.circle ? 1.5 : 1.0,
+              color: isDark ? DColors.darkBorder : DColors.lightBorder,
+              width: 1.0,
             ),
-        boxShadow: boxShadow, // Optional shadow list
+        boxShadow: boxShadow,
         shape: effectiveShape,
       ),
       child: child,
