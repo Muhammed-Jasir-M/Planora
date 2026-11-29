@@ -1,3 +1,4 @@
+import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -141,6 +142,11 @@ class TaskDetailSheet extends StatelessWidget {
                         _CategoryPill(
                           name: category.name,
                           color: categoryColor,
+                          icon:
+                              categoryIcons[category.iconIndex.clamp(
+                                0,
+                                categoryIcons.length - 1,
+                              )],
                         ),
                     ],
                   ),
@@ -322,10 +328,11 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({required this.name, required this.color});
+  const _CategoryPill({required this.name, required this.color, this.icon});
 
   final String name;
   final Color color;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -338,7 +345,7 @@ class _CategoryPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.circle, size: 8, color: color),
+          Icon(icon ?? Icons.circle, size: icon != null ? 12 : 8, color: color),
           const SizedBox(width: 6),
           Text(
             name,

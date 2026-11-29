@@ -1,3 +1,4 @@
+import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -143,8 +144,13 @@ class DTaskTile extends StatelessWidget {
                                       ),
                                     if (category != null)
                                       _MetaPill(
-                                        icon: Icons.circle,
-                                        iconSize: 7,
+                                        icon:
+                                            categoryIcons[category!.iconIndex
+                                                .clamp(
+                                                  0,
+                                                  categoryIcons.length - 1,
+                                                )],
+                                        iconSize: 9,
                                         label: category!.name,
                                         color: categoryColor,
                                         background: categoryColor.withValues(

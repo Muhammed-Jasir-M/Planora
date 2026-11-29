@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/services/lock_gate.dart';
 import 'package:planora/features/main/main_page.dart';
@@ -17,8 +18,8 @@ class MyApp extends StatelessWidget {
     return BlocBuilder<ThemeBloc, ThemeMode>(
       builder: (context, state) {
         return MaterialApp(
-          // Disable debug banner in app UI
-          debugShowCheckedModeBanner: false,
+          // Visual debug banner in debug mode to differentiate from release
+          debugShowCheckedModeBanner: kDebugMode,
 
           // Use the current ThemeMode from the ThemeBloc's state (light, dark, or system)
           themeMode: state,

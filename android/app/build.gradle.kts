@@ -30,16 +30,19 @@ android {
         targetSdk = 33 
         versionCode = 1 
         versionName = "1.0"
+        manifestPlaceholders["appName"] = "Planora"
     }
 
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            manifestPlaceholders["appName"] = "Planora (Debug)"
         }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            manifestPlaceholders["appName"] = "Planora"
         }
     }
 }

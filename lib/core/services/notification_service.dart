@@ -42,6 +42,23 @@ class NotificationService {
     // Initialize plugin with settings
     await _notifications.initialize(settings);
 
+    // Explicitly create notification channel for Android
+    final androidPlugin =
+        _notifications
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
+    await androidPlugin?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'task_channel',
+        'Task Reminders',
+        description: 'Notifications for task reminders',
+        importance: Importance.high,
+        playSound: true,
+        enableVibration: true,
+      ),
+    );
+
     _isInitialized = true;
   }
 
@@ -64,8 +81,15 @@ class NotificationService {
         channelDescription: 'Notifications for task reminders',
         importance: Importance.high,
         priority: Priority.high,
+        icon: '@mipmap/ic_launcher',
+        playSound: true,
+        enableVibration: true,
       ),
-      iOS: DarwinNotificationDetails(presentAlert: true, presentBadge: true),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
     );
   }
 
@@ -82,15 +106,28 @@ class NotificationService {
     // Avoid scheduling past notifications
     if (tzTime.isBefore(tz.TZDateTime.now(tz.local))) return;
 
-    await _notifications.zonedSchedule(
-      id,
-      title,
-      body,
-      tzTime,
-      _notificationDetails(),
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      payload: payload,
-    );
+    try {
+      await _notifications.zonedSchedule(
+        id,
+        title,
+        body,
+        tzTime,
+        _notificationDetails(),
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        payload: payload,
+      );
+    } catch (e) {
+      debugPrint('Exact alarm scheduling failed, falling back to inexact: $e');
+      await _notifications.zonedSchedule(
+        id,
+        title,
+        body,
+        tzTime,
+        _notificationDetails(),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: payload,
+      );
+    }
   }
 
   // Cancel a single notification using its ID

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:planora/core/constants/app_branding.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -121,6 +122,29 @@ class AboutSection extends StatelessWidget {
                             ),
                           ),
                         ),
+                        if (kDebugMode) ...[
+                          const SizedBox(width: DSizes.xs),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: DColors.terracotta.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(
+                                DSizes.borderRadiusSm,
+                              ),
+                            ),
+                            child: const Text(
+                              'DEBUG',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                                color: DColors.terracotta,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 3),

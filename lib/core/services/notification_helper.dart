@@ -11,6 +11,8 @@ class TaskNotificationHelper {
 
   // Schedule all relevant notifications for a given task
   Future<void> scheduleTaskNotifications(TaskModel task) async {
+    if (task.id == null || task.date.isEmpty || task.startTime.isEmpty) return;
+
     try {
       // Parse the task date (e.g., "25/12/2024") into a DateTime object
       final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
@@ -61,17 +63,6 @@ class TaskNotificationHelper {
       // Catch and debugPrint any errors during scheduling
       debugPrint('Error scheduling notifications: $e');
     }
-
-    // Additional debug debugPrints showing parsed times and task info
-    debugPrint('Scheduling notifications for task: ${task.title}');
-    debugPrint(
-      'Task date: ${task.date}, startTime: ${task.startTime}, endTime: ${task.endTime}',
-    );
-    final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
-    final startTime = _parseTime(task.startTime, taskDate);
-    debugPrint('Parsed startTime: $startTime');
-    final endTime = _parseTime(task.endTime, taskDate);
-    debugPrint('Parsed endTime: $endTime');
   }
 
   // Cancel all notifications related to a task (reminder, start, end)
