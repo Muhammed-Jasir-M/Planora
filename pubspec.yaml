@@ -42,7 +42,7 @@ dependencies:
   hive_flutter: ^1.1.0
   file_picker: ^8.1.7
   crypto: ^3.0.6
-  url_launcher: ">=6.3.1 <6.3.3"
+  url_launcher: ^6.3.3
 
 # Dependencies used only during development/testing
 dev_dependencies:
