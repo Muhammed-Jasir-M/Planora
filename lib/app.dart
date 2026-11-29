@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.home});
+
+  final Widget? home;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +32,8 @@ class MyApp extends StatelessWidget {
           // Application title shown in OS task switcher and elsewhere
           title: DTexts.appName,
 
-          // Set the home screen of the app to MainPage wrapped in LockGate for security
-          home: const LockGate(child: MainPage()),
+          // Initial screen: defaults to MainPage wrapped in LockGate
+          home: home ?? const LockGate(child: MainPage()),
         );
       },
     );

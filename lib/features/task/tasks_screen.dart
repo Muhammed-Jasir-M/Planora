@@ -34,6 +34,7 @@ class _TasksScreenState extends State<TasksScreen> {
   final _searchFocusNode = FocusNode();
 
   String _searchQuery = '';
+  bool _isSearchVisible = true;
   // Default filter set to All tasks
   TaskFilters _filters = const TaskFilters(status: TaskStatusFilter.all);
 
@@ -212,6 +213,19 @@ class _TasksScreenState extends State<TasksScreen> {
     });
   }
 
+  void _toggleSearch() {
+    HapticFeedback.lightImpact();
+    setState(() {
+      _isSearchVisible = !_isSearchVisible;
+      if (!_isSearchVisible) {
+        _searchController.clear();
+        _searchQuery = '';
+      } else {
+        _searchFocusNode.requestFocus();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -219,6 +233,14 @@ class _TasksScreenState extends State<TasksScreen> {
         context,
         title: 'Tasks',
         actions: [
+          IconButton(
+            onPressed: _toggleSearch,
+            tooltip: _isSearchVisible ? 'Hide search' : 'Search tasks',
+            icon: Icon(
+              _isSearchVisible ? Icons.search_rounded : Icons.search_outlined,
+              color: _isSearchVisible ? DColors.primary : null,
+            ),
+          ),
           IconButton(
             onPressed: _openFiltersSortSheet,
             tooltip: 'Filter & sort',
@@ -281,34 +303,42 @@ class _TasksScreenState extends State<TasksScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search Field
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DSizes.defaultSpace,
-                  DSizes.xs,
-                  DSizes.defaultSpace,
-                  DSizes.xs,
+              // Collapsible Search Field
+              AnimatedCrossFade(
+                firstChild: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    DSizes.defaultSpace,
+                    DSizes.xs,
+                    DSizes.defaultSpace,
+                    DSizes.xs,
+                  ),
+                  child: DTextFormField(
+                    controller: _searchController,
+                    focusNode: _searchFocusNode,
+                    title: 'Search',
+                    hintText: 'Search title or note...',
+                    prefixIcon: Icons.search_rounded,
+                    suffixWidget:
+                        _searchQuery.isEmpty
+                            ? null
+                            : IconButton(
+                              tooltip: 'Clear',
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                            ),
+                    onChanged:
+                        (value) => setState(() => _searchQuery = value.trim()),
+                  ),
                 ),
-                child: DTextFormField(
-                  controller: _searchController,
-                  focusNode: _searchFocusNode,
-                  title: 'Search',
-                  hintText: 'Search title or note...',
-                  prefixIcon: Icons.search_rounded,
-                  suffixWidget:
-                      _searchQuery.isEmpty
-                          ? null
-                          : IconButton(
-                            tooltip: 'Clear',
-                            icon: const Icon(Icons.close_rounded, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          ),
-                  onChanged:
-                      (value) => setState(() => _searchQuery = value.trim()),
-                ),
+                secondChild: const SizedBox.shrink(),
+                crossFadeState:
+                    _isSearchVisible
+                        ? CrossFadeState.showFirst
+                        : CrossFadeState.showSecond,
+                duration: const Duration(milliseconds: 200),
               ),
 
               // Status Filter Chips (Order: All, Pending, Completed, Overdue)

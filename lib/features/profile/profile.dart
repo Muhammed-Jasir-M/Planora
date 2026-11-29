@@ -8,12 +8,12 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/seed/sample_data_seeder.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
+import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/profile/widgets/about_section.dart';
 import 'package:planora/features/profile/widgets/lock_screen.dart';
 import 'package:planora/features/profile/widgets/profile_header.dart';
 import 'package:planora/features/profile/widgets/settings_section.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
-import 'package:planora/features/username/username.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
@@ -222,7 +222,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (context) => const UsernameScreen()),
+        MaterialPageRoute(builder: (context) => const OnboardingScreen()),
         (route) => false,
       );
     } catch (e) {

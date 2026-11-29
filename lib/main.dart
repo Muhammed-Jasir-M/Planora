@@ -9,6 +9,7 @@ import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/repositories/category_repository.dart';
 import 'package:planora/data/repositories/task_repository.dart';
+import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/username/username.dart';
 import 'package:planora/core/services/notification_helper.dart';
 import 'package:planora/core/services/notification_service.dart';
@@ -22,8 +23,16 @@ void main() async {
   await GetStorage.init();
   final box = GetStorage();
 
-  // Check if a username is already stored to decide the initial screen
+  // Check onboarding state and username to decide the initial screen
   final hasUsername = box.hasData('username');
+  final onboardingCompleted = box.read<bool>('onboarding_completed') ?? false;
+
+  final Widget? initialScreen =
+      hasUsername
+          ? null
+          : (!onboardingCompleted
+              ? const OnboardingScreen()
+              : const UsernameScreen());
 
   // Initialize database helper singleton instance
   final dbHelper = DBHelper.instance;
@@ -58,11 +67,8 @@ void main() async {
         BlocProvider(create: (context) => CategoryBloc(categoryRepo)),
       ],
 
-      // Use MaterialApp with initial screen depending on whether username exists
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: hasUsername ? const MyApp() : const UsernameScreen(),
-      ),
+      // Root app with dynamic theme and initial screen
+      child: MyApp(home: initialScreen),
     ),
   );
 }
