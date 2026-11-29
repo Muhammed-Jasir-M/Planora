@@ -7,10 +7,7 @@ import 'package:flutter/material.dart';
 
 /// A custom task tile widget showing task summary info.
 class DTaskTile extends StatelessWidget {
-  const DTaskTile({
-    super.key,
-    required this.task,
-  });
+  const DTaskTile({super.key, required this.task});
 
   final TaskModel task;
 
@@ -24,15 +21,16 @@ class DTaskTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? DColors.cardDark : DColors.cardLight,
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.03),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        boxShadow:
+            isDark
+                ? null
+                : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         border: Border.all(
           color: isDark ? DColors.darkBorder : DColors.lightBorder,
           width: 1.0,
@@ -65,7 +63,9 @@ class DTaskTile extends StatelessWidget {
                         Expanded(
                           child: Text(
                             task.title,
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: isDark ? Colors.white : DColors.dark,
                             ),
@@ -104,7 +104,9 @@ class DTaskTile extends StatelessWidget {
                         const SizedBox(width: DSizes.xs),
                         Text(
                           "${task.startTime} - ${task.endTime}",
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyMedium?.copyWith(
                             color: isDark ? Colors.white70 : Colors.black87,
                             fontWeight: FontWeight.w500,
                           ),
@@ -119,14 +121,20 @@ class DTaskTile extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: task.isCompleted
-                                ? const Color(0x1F4CAF50) // Tinted green background
-                                : const Color(0x1FFF9800), // Tinted orange background
+                            color:
+                                task.isCompleted
+                                    ? const Color(
+                                      0x1F4CAF50,
+                                    ) // Tinted green background
+                                    : const Color(
+                                      0x1FFF9800,
+                                    ), // Tinted orange background
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: task.isCompleted
-                                  ? const Color(0x7F4CAF50)
-                                  : const Color(0x7FFF9800),
+                              color:
+                                  task.isCompleted
+                                      ? const Color(0x7F4CAF50)
+                                      : const Color(0x7FFF9800),
                               width: 1,
                             ),
                           ),
@@ -134,19 +142,25 @@ class DTaskTile extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                task.isCompleted ? Icons.check_circle_outline : Icons.pending_actions_outlined,
+                                task.isCompleted
+                                    ? Icons.check_circle_outline
+                                    : Icons.pending_actions_outlined,
                                 size: 14,
-                                color: task.isCompleted
-                                    ? const Color(0xFF4CAF50)
-                                    : const Color(0xFFFF9800),
+                                color:
+                                    task.isCompleted
+                                        ? const Color(0xFF4CAF50)
+                                        : const Color(0xFFFF9800),
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 task.isCompleted ? "Completed" : "Pending",
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: task.isCompleted
-                                      ? const Color(0xFF4CAF50)
-                                      : const Color(0xFFFF9800),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.copyWith(
+                                  color:
+                                      task.isCompleted
+                                          ? const Color(0xFF4CAF50)
+                                          : const Color(0xFFFF9800),
                                   fontWeight: FontWeight.bold,
                                   fontSize: 11,
                                 ),
@@ -165,7 +179,8 @@ class DTaskTile extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: isDark ? Colors.white54 : DColors.textSecondary,
+                          color:
+                              isDark ? Colors.white54 : DColors.textSecondary,
                           fontStyle: FontStyle.italic,
                         ),
                       ),

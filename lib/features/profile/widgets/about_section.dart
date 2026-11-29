@@ -21,15 +21,16 @@ class AboutSection extends StatelessWidget {
           color: isDark ? DColors.darkBorder : DColors.lightBorder,
           width: 1.0,
         ),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        boxShadow:
+            isDark
+                ? null
+                : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
       ),
       padding: const EdgeInsets.all(DSizes.md),
       child: Column(
@@ -38,12 +39,10 @@ class AboutSection extends StatelessWidget {
           // Section title
           Text(
             "About",
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: DColors.primary,
-                ),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+              color: DColors.primary,
+            ),
           ),
           const SizedBox(height: DSizes.md),
 
@@ -129,42 +128,44 @@ class AboutSection extends StatelessWidget {
               const SizedBox(height: 4),
               isLink
                   ? GestureDetector(
-                      onTap: () async {
-                        final Uri emailLaunchUri = Uri(
-                          scheme: 'mailto',
-                          path: 'sdedodedo80@gmail.com',
-                          queryParameters: {
-                            'subject': 'Dedo Support & Feedback'
-                          },
+                    onTap: () async {
+                      final Uri emailLaunchUri = Uri(
+                        scheme: 'mailto',
+                        path: 'sdedodedo80@gmail.com',
+                        queryParameters: {'subject': 'Dedo Support & Feedback'},
+                      );
+                      if (await canLaunchUrl(emailLaunchUri)) {
+                        await launchUrl(emailLaunchUri);
+                      } else {
+                        await Clipboard.setData(
+                          const ClipboardData(text: 'sdedodedo80@gmail.com'),
                         );
-                        if (await canLaunchUrl(emailLaunchUri)) {
-                          await launchUrl(emailLaunchUri);
-                        } else {
-                          await Clipboard.setData(const ClipboardData(text: 'sdedodedo80@gmail.com'));
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Support email copied to clipboard'),
-                                duration: Duration(seconds: 2),
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Support email copied to clipboard',
                               ),
-                            );
-                          }
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
                         }
-                      },
-                      child: Text(
-                        value,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.blueAccent,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                    )
-                  : Text(
+                      }
+                    },
+                    child: Text(
                       value,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: isDark ? Colors.white54 : DColors.textSecondary,
+                        color: Colors.blueAccent,
+                        decoration: TextDecoration.underline,
                       ),
                     ),
+                  )
+                  : Text(
+                    value,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: isDark ? Colors.white54 : DColors.textSecondary,
+                    ),
+                  ),
             ],
           ),
         ),

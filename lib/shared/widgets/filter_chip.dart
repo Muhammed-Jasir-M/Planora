@@ -30,9 +30,12 @@ class DFilterChip extends StatelessWidget {
     return FilterChip(
       label: Text(label),
       labelStyle: TextStyle(
-        color: isSelected
-            ? selectedTextColor // Use selected text color if selected
-            : (isDark ? DColors.light : DColors.dark), // Otherwise adjust for dark/light mode
+        color:
+            isSelected
+                ? selectedTextColor // Use selected text color if selected
+                : (isDark
+                    ? DColors.light
+                    : DColors.dark), // Otherwise adjust for dark/light mode
       ),
       selected: isSelected, // Whether chip is selected
       onSelected: onSelected, // Selection toggle callback

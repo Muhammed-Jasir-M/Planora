@@ -4,7 +4,8 @@ import 'package:dedo/data/models/category_model.dart';
 /// A repository class to handle all database operations related to categories.
 /// Acts as an abstraction layer between the UI and the database.
 class CategoryRepository {
-  final DBHelper dbHelper; // Reference to the database helper for accessing SQLite.
+  final DBHelper
+  dbHelper; // Reference to the database helper for accessing SQLite.
 
   /// Initializes the repository with a given [DBHelper] instance.
   CategoryRepository(this.dbHelper);
@@ -40,11 +41,7 @@ class CategoryRepository {
   /// Returns the number of rows removed (should be 1 if deletion was successful).
   Future<int> deleteCategory(String id) async {
     final db = await dbHelper.database;
-    return await db.delete(
-      'categories',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('categories', where: 'id = ?', whereArgs: [id]);
   }
 
   /// Retrieves a single category by its ID.

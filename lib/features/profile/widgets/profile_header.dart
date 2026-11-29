@@ -23,19 +23,21 @@ class _DProfileHeaderState extends State<DProfileHeader> {
         color: isDark ? DColors.darkContainer : Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.05)
-              : Colors.black.withValues(alpha: 0.05),
+          color:
+              isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.05),
         ),
-        boxShadow: isDark
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.02),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+        boxShadow:
+            isDark
+                ? null
+                : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
       ),
       child: Row(
         children: [
@@ -46,17 +48,17 @@ class _DProfileHeaderState extends State<DProfileHeader> {
                 Text(
                   "Name",
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: isDark ? Colors.white54 : Colors.grey[600],
-                        fontWeight: FontWeight.w500,
-                      ),
+                    color: isDark ? Colors.white54 : Colors.grey[600],
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   UserService.username,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : DColors.dark,
-                      ),
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : DColors.dark,
+                  ),
                 ),
               ],
             ),

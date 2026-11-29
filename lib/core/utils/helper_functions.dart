@@ -72,14 +72,12 @@ class DHelperFunctions {
         content: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: Theme.of(context).brightness == Brightness.dark
-                ? DColors.darkContainer
-                : Colors.white,
+            color:
+                Theme.of(context).brightness == Brightness.dark
+                    ? DColors.darkContainer
+                    : Colors.white,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: bgColor.withValues(alpha: 0.2),
-              width: 1,
-            ),
+            border: Border.all(color: bgColor.withValues(alpha: 0.2), width: 1),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.08),
@@ -108,8 +106,8 @@ class DHelperFunctions {
                     Text(
                       title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -117,12 +115,10 @@ class DHelperFunctions {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.color
-                                ?.withValues(alpha: 0.7),
-                          ),
+                        color: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                      ),
                     ),
                   ],
                 ),
@@ -159,23 +155,27 @@ class DHelperFunctions {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.05)
-                  : Colors.black.withValues(alpha: 0.05),
+              color:
+                  isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.black.withValues(alpha: 0.05),
             ),
           ),
           title: Text(
             title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDestructive ? Colors.red : (isDark ? Colors.white : DColors.dark),
-                ),
+              fontWeight: FontWeight.bold,
+              color:
+                  isDestructive
+                      ? Colors.red
+                      : (isDark ? Colors.white : DColors.dark),
+            ),
           ),
           content: Text(
             message,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: isDark ? Colors.white70 : DColors.textSecondary,
-                ),
+              color: isDark ? Colors.white70 : DColors.textSecondary,
+            ),
           ),
           actions: [
             TextButton(
@@ -197,7 +197,10 @@ class DHelperFunctions {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
               ),
               child: Text(
                 confirmText,

@@ -150,9 +150,10 @@ class _LockScreenState extends State<LockScreen> {
                   height: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: active
-                        ? DColors.primary
-                        : (isDark ? Colors.white24 : Colors.black12),
+                    color:
+                        active
+                            ? DColors.primary
+                            : (isDark ? Colors.white24 : Colors.black12),
                   ),
                 );
               }),
@@ -198,20 +199,21 @@ class _LockScreenState extends State<LockScreen> {
                       SizedBox(
                         width: 70,
                         height: 70,
-                        child: (_canUseBiometrics &&
-                                UserService.biometricEnabled &&
-                                !widget.isSettingPin)
-                            ? IconButton(
-                                icon: const Icon(Icons.fingerprint, size: 36),
-                                color: DColors.primary,
-                                onPressed: _authenticateWithBiometrics,
-                              )
-                            : (widget.isSettingPin
+                        child:
+                            (_canUseBiometrics &&
+                                    UserService.biometricEnabled &&
+                                    !widget.isSettingPin)
                                 ? IconButton(
-                                    icon: const Icon(Icons.close),
-                                    onPressed: () => Navigator.pop(context),
-                                  )
-                                : null),
+                                  icon: const Icon(Icons.fingerprint, size: 36),
+                                  color: DColors.primary,
+                                  onPressed: _authenticateWithBiometrics,
+                                )
+                                : (widget.isSettingPin
+                                    ? IconButton(
+                                      icon: const Icon(Icons.close),
+                                      onPressed: () => Navigator.pop(context),
+                                    )
+                                    : null),
                       ),
                       _buildKeypadButton('0'),
                       // Bottom Right action button (Backspace)
@@ -219,7 +221,10 @@ class _LockScreenState extends State<LockScreen> {
                         width: 70,
                         height: 70,
                         child: IconButton(
-                          icon: const Icon(CupertinoIcons.delete_left, size: 28),
+                          icon: const Icon(
+                            CupertinoIcons.delete_left,
+                            size: 28,
+                          ),
                           onPressed: _onBackPressed,
                         ),
                       ),
@@ -250,9 +255,9 @@ class _LockScreenState extends State<LockScreen> {
         onPressed: () => _onDigitPressed(value),
         child: Text(
           value,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
     );

@@ -4,11 +4,7 @@ import 'package:dedo/features/profile/widgets/lock_screen.dart';
 import 'package:flutter/material.dart';
 
 class LockGate extends StatefulWidget {
-  const LockGate({
-    super.key,
-    required this.child,
-    this.lockService,
-  });
+  const LockGate({super.key, required this.child, this.lockService});
 
   final Widget child;
   final LockService? lockService;
@@ -91,7 +87,8 @@ class LockGateState extends State<LockGate> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Only lock when app is paused/hidden (actually in background)
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
       _wentToBackground = true;
       return;
     }
@@ -121,10 +118,7 @@ class LockGateState extends State<LockGate> with WidgetsBindingObserver {
     return Stack(
       children: [
         // Hide child layout if locked
-        Offstage(
-          offstage: showLock,
-          child: widget.child,
-        ),
+        Offstage(offstage: showLock, child: widget.child),
         if (showLock)
           Positioned.fill(
             child: LockScreen(

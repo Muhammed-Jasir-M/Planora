@@ -52,9 +52,9 @@ class DEmptyState extends StatelessWidget {
                       ? Theme.of(context).textTheme.titleSmall
                       : Theme.of(context).textTheme.titleMedium)
                   ?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
             ),
             if (subtitle != null) ...[
               SizedBox(height: useCompact ? DSizes.xs : DSizes.sm),
@@ -64,7 +64,9 @@ class DEmptyState extends StatelessWidget {
                 maxLines: useCompact ? 2 : 3,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.65),
                 ),
               ),
             ],

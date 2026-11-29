@@ -16,13 +16,12 @@ class LockService {
   LockService({
     FlutterSecureStorage? secureStorage,
     LocalAuthentication? localAuth,
-  })  : _secureStorage = secureStorage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(
-                encryptedSharedPreferences: true,
-              ),
-            ),
-        _localAuth = localAuth ?? LocalAuthentication();
+  }) : _secureStorage =
+           secureStorage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(encryptedSharedPreferences: true),
+           ),
+       _localAuth = localAuth ?? LocalAuthentication();
 
   static const pinLength = 4;
   static const _pinHashKey = 'dedo_app_pin_hash';
@@ -105,7 +104,9 @@ class LockService {
   }
 
   Future<void> _writePinHash(String hash) {
-    return _guardStorage(() => _secureStorage.write(key: _pinHashKey, value: hash));
+    return _guardStorage(
+      () => _secureStorage.write(key: _pinHashKey, value: hash),
+    );
   }
 
   Future<void> _deletePinHash() {

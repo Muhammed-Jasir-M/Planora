@@ -10,7 +10,8 @@ class DContainer extends StatelessWidget {
   final Color? backgroundColor; // Background color override
   final EdgeInsetsGeometry? padding; // Inner padding
   final EdgeInsetsGeometry? margin; // Outer margin
-  final BorderRadiusGeometry? borderRadius; // Rounded corners for rectangle shape
+  final BorderRadiusGeometry?
+  borderRadius; // Rounded corners for rectangle shape
   final BoxBorder? border; // Border around container
   final double? height; // Fixed height
   final double? width; // Fixed width
@@ -36,9 +37,10 @@ class DContainer extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context);
     final effectiveShape = shape ?? BoxShape.rectangle;
 
-    final effectiveBorderRadius = effectiveShape == BoxShape.circle
-        ? null
-        : (borderRadius ?? BorderRadius.circular(DSizes.cardRadius));
+    final effectiveBorderRadius =
+        effectiveShape == BoxShape.circle
+            ? null
+            : (borderRadius ?? BorderRadius.circular(DSizes.cardRadius));
 
     return Container(
       height: height,
@@ -46,10 +48,11 @@ class DContainer extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(DSizes.md),
       margin: margin,
       decoration: BoxDecoration(
-        color: backgroundColor ??
-            (isDark ? DColors.cardDark : DColors.cardLight),
+        color:
+            backgroundColor ?? (isDark ? DColors.cardDark : DColors.cardLight),
         borderRadius: effectiveBorderRadius,
-        border: border ??
+        border:
+            border ??
             Border.all(
               color: isDark ? DColors.darkBorder : DColors.lightBorder,
               width: 1.0,

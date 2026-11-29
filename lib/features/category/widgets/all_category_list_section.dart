@@ -1,17 +1,19 @@
-import 'package:dedo/features/category/bloc/category_bloc.dart';
-import 'package:dedo/features/task/bloc/task_bloc.dart';
-import 'package:dedo/data/models/category_model.dart';
-import 'package:dedo/features/category/category_detail.dart';
-import 'package:dedo/features/category/widgets/category_item.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
+import 'package:dedo/data/models/category_model.dart';
+import 'package:dedo/data/models/task_model.dart';
+import 'package:dedo/features/category/bloc/category_bloc.dart';
+import 'package:dedo/features/category/category_detail.dart';
+import 'package:dedo/features/category/widgets/category_item.dart';
+import 'package:dedo/features/task/bloc/task_bloc.dart';
+import 'package:dedo/shared/widgets/confirm_dialog.dart';
+import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Section to display all categories in a list
-/// This section handles loading, error states,
-/// and deletion of categories with associated tasks check.
+/// Handles loading, error states, and deletion guarded by DConfirmDialog.
 class DAllCategoryListSection extends StatelessWidget {
   final ValueChanged<CategoryModel> onEditCategory;
 
@@ -19,41 +21,21 @@ class DAllCategoryListSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-
     return BlocBuilder<CategoryBloc, CategoryState>(
       builder: (context, state) {
-        // Show loading indicator while categories load
         if (state is CategoryLoading) {
-          return const SizedBox(
-            height: 100,
-            child: Center(child: CircularProgressIndicator()),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
-        // Show error UI on error state
         if (state is CategoryError) {
-          return SizedBox(
-            height: 100,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.error, color: Colors.red),
-                  SizedBox(height: 8),
-                  Text(
-                    state.message,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.red),
-                  ),
-                ],
-              ),
+          return Center(
+            child: Text(
+              state.message,
+              style: const TextStyle(color: DColors.terracotta),
             ),
           );
         }
 
-        // Extract categories list from loaded or success states
         List<CategoryModel> categories = [];
         if (state is CategoryLoaded) {
           categories = state.categories;
@@ -61,76 +43,65 @@ class DAllCategoryListSection extends StatelessWidget {
           categories = state.categories;
         }
 
-        // Show placeholder if no categories exist
         if (categories.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.category_outlined,
-                  size: 40,
-                  color:
-                      isDark
-                          ? DColors.grey
-                          : DColors.darkGrey.withValues(alpha: 0.5),
-                ),
-                SizedBox(height: DSizes.sm),
-                Text(
-                  'No categories found',
-                  style: Theme.of(context).textTheme.titleMedium!.copyWith(
-                    color:
-                        isDark
-                            ? DColors.grey
-                            : DColors.darkGrey.withValues(alpha: 0.5),
-                  ),
-                ),
-              ],
-            ),
+          return const DEmptyState(
+            icon: Icons.category_outlined,
+            title: 'No categories yet',
+            subtitle: 'Create your first category using the button below.',
           );
         }
 
-        // ListView to display all categories
-        return ListView.builder(
-          itemCount: categories.length,
-          itemBuilder: (context, index) {
-            final category = categories[index];
-            return GestureDetector(
-              onTap: () {
-                DHelperFunctions.navigateToScreen(
-                  context,
-                  CategoryDetailScreen(category: category),
+        return BlocBuilder<TaskBloc, TaskState>(
+          builder: (context, taskState) {
+            List<TaskModel> tasks = [];
+            if (taskState is TaskDataLoaded) {
+              tasks = taskState.tasks;
+            } else if (taskState is TaskSuccess) {
+              tasks = taskState.tasks;
+            }
+
+            return ListView.builder(
+              padding: const EdgeInsets.only(bottom: DSizes.xl),
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final category = categories[index];
+                final categoryTasks =
+                    tasks.where((t) => t.categoryId == category.id).toList();
+
+                return GestureDetector(
+                  onTap:
+                      () => DHelperFunctions.navigateToScreen(
+                        context,
+                        CategoryDetailScreen(category: category),
+                      ),
+                  child: CategoryItem(
+                    category: category,
+                    taskCount: categoryTasks.length,
+                    onEdit: () => onEditCategory(category),
+                    onDelete: () async {
+                      final hasTasks = categoryTasks.isNotEmpty;
+                      final confirmed = await DConfirmDialog.show(
+                        context: context,
+                        title: 'Delete "${category.name}"?',
+                        message:
+                            hasTasks
+                                ? 'This category has ${categoryTasks.length} assigned task(s). Deleting it will unassign them.'
+                                : 'Are you sure you want to delete this category?',
+                        confirmLabel: 'Delete Category',
+                        isDestructive: true,
+                        icon: Icons.delete_forever_rounded,
+                      );
+
+                      if (confirmed == true && context.mounted) {
+                        context.read<CategoryBloc>().add(
+                          DeleteCategory(category.id),
+                        );
+                        context.read<TaskBloc>().add(LoadTasks());
+                      }
+                    },
+                  ),
                 );
               },
-              child: CategoryItem(
-                category: category,
-                onEdit: () => onEditCategory(category),
-                onDelete: () {
-                  // Check if any task exists for this category before deleting
-                  final taskState = context.read<TaskBloc>().state;
-
-                  if (taskState is TaskDataLoaded) {
-                    final hasTasks = taskState.tasks.any(
-                      (task) => task.categoryId == category.id,
-                    );
-
-                    // If tasks exist, prevent deletion and show error
-                    if (hasTasks) {
-                      DHelperFunctions.showSnackBar(
-                        title: "Cannot Delete",
-                        message: "Category has associated tasks",
-                        icon: Icons.error,
-                        context: context,
-                        bgColor: Colors.red,
-                      );
-                      return;
-                    }
-                  }
-
-                  // If no tasks linked, delete category
-                  context.read<CategoryBloc>().add(DeleteCategory(category.id));
-                },
-              ),
             );
           },
         );

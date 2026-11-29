@@ -1,22 +1,24 @@
-import 'package:dedo/core/theme/bloc/theme_bloc.dart';
+import 'package:dedo/core/constants/colors.dart';
+import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/services/backup_service.dart';
 import 'package:dedo/core/services/lock_service.dart';
 import 'package:dedo/core/services/user_services.dart';
-import 'package:dedo/features/profile/widgets/lock_screen.dart';
+import 'package:dedo/core/theme/bloc/theme_bloc.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
+import 'package:dedo/data/datasources/local/db_helper.dart';
+import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/profile/widgets/about_section.dart';
+import 'package:dedo/features/profile/widgets/lock_screen.dart';
 import 'package:dedo/features/profile/widgets/profile_header.dart';
 import 'package:dedo/features/profile/widgets/settings_section.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/shared/widgets/appbar.dart';
-import 'package:dedo/data/datasources/local/db_helper.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
-import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/username/username.dart';
-import 'package:get_storage/get_storage.dart';
+import 'package:dedo/shared/widgets/appbar.dart';
+import 'package:dedo/shared/widgets/confirm_dialog.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -50,38 +52,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // Setup/Define PIN code workflow
   void _setupPinCode() {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => LockScreen(
-          lockService: _lockService,
-          isSettingPin: true,
-          onBiometricAuthStateChanged: (_) {},
-          onUnlocked: () {
-            Navigator.pop(context); // Close LockScreen
-            setState(() {
-              _lockEnabled = true;
-              UserService.lockEnabled = true;
-            });
-            DHelperFunctions.showSnackBar(
-              title: "Security Lock Enabled",
-              message: "PIN passcode set up successfully.",
-              icon: Icons.check_circle,
-              context: context,
-              bgColor: Colors.green,
-            );
-          },
-        ),
+        builder:
+            (context) => LockScreen(
+              lockService: _lockService,
+              isSettingPin: true,
+              onBiometricAuthStateChanged: (_) {},
+              onUnlocked: () {
+                Navigator.pop(context);
+                setState(() {
+                  _lockEnabled = true;
+                  UserService.lockEnabled = true;
+                });
+                DHelperFunctions.showSnackBar(
+                  title: 'Security Lock Enabled',
+                  message: 'PIN passcode set up successfully.',
+                  icon: Icons.check_circle,
+                  context: context,
+                  bgColor: DColors.forestSage,
+                );
+              },
+            ),
       ),
     ).then((_) {
-      // Re-evaluate if closed without setting
       _checkPinStatus();
     });
   }
 
-  // Double check if PIN is actually stored to match state flags
   Future<void> _checkPinStatus() async {
     final hasPin = await _lockService.hasPin();
     if (mounted) {
@@ -96,7 +96,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // Turn off App Lock PIN passcode
   Future<void> _disablePinCode() async {
     await _lockService.clearPin();
     if (!mounted) return;
@@ -107,32 +106,46 @@ class _ProfileScreenState extends State<ProfileScreen> {
       UserService.biometricEnabled = false;
     });
     DHelperFunctions.showSnackBar(
-      title: "Security Lock Disabled",
-      message: "Passcode lock has been removed.",
+      title: 'Security Lock Disabled',
+      message: 'Passcode lock has been removed.',
       icon: Icons.info_outline,
       context: context,
-      bgColor: Colors.orange,
+      bgColor: DColors.warmAmber,
     );
   }
 
-  // ZIP database backup handler
   Future<void> _exportBackup() async {
     try {
       await _backupService.exportAndShareBackup();
     } catch (e) {
       if (mounted) {
         DHelperFunctions.showSnackBar(
-          title: "Backup Failed",
+          title: 'Backup Failed',
           message: e.toString(),
           icon: Icons.error_outline,
           context: context,
-          bgColor: Colors.red,
+          bgColor: DColors.terracotta,
         );
       }
     }
   }
 
-  // ZIP database restore handler
+  Future<void> _exportCsv() async {
+    try {
+      await _backupService.exportTasksToCsv();
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Export Failed',
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+      }
+    }
+  }
+
   Future<void> _importBackup() async {
     try {
       final result = await FilePicker.platform.pickFiles(
@@ -140,28 +153,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         allowedExtensions: ['zip'],
       );
       if (result == null || result.files.single.path == null) return;
-      
+
       final filePath = result.files.single.path!;
 
       if (!mounted) return;
-      final confirm = await showDialog<bool>(
+      final confirm = await DConfirmDialog.show(
         context: context,
-        builder: (context) => AlertDialog(
-          title: const Text("Confirm Restore"),
-          content: const Text(
-            "This will overwrite all your current tasks and categories. This action cannot be undone. Do you want to proceed?",
-          ),
-          actions: [
-            TextButton(
-              child: const Text("Cancel"),
-              onPressed: () => Navigator.pop(context, false),
-            ),
-            TextButton(
-              child: const Text("Restore", style: TextStyle(color: Colors.red)),
-              onPressed: () => Navigator.pop(context, true),
-            ),
-          ],
-        ),
+        title: 'Restore Database Backup?',
+        message:
+            'This will replace all current tasks and categories with the backup data.',
+        confirmLabel: 'Restore Database',
+        isDestructive: true,
+        icon: Icons.restore_page_rounded,
       );
 
       if (confirm != true) return;
@@ -169,46 +172,76 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await _backupService.restoreFromBackupFile(filePath);
 
       if (mounted) {
+        context.read<TaskBloc>().add(LoadTasks());
+        context.read<CategoryBloc>().add(LoadCategories());
         DHelperFunctions.showSnackBar(
-          title: "Restore Successful",
-          message: "Your database has been restored from backup file.",
+          title: 'Restore Complete',
+          message: 'Database has been restored successfully.',
           icon: Icons.check_circle,
           context: context,
-          bgColor: Colors.green,
+          bgColor: DColors.forestSage,
         );
       }
     } catch (e) {
       if (mounted) {
         DHelperFunctions.showSnackBar(
-          title: "Restore Failed",
+          title: 'Restore Failed',
           message: e.toString(),
           icon: Icons.error_outline,
           context: context,
-          bgColor: Colors.red,
+          bgColor: DColors.terracotta,
+        );
+      }
+    }
+  }
+
+  Future<void> _clearCompletedTasks() async {
+    final confirm = await DConfirmDialog.show(
+      context: context,
+      title: 'Clear Completed Tasks?',
+      message:
+          'All completed tasks will be permanently deleted from the database.',
+      confirmLabel: 'Clear Completed',
+      isDestructive: true,
+      icon: Icons.done_all_rounded,
+    );
+
+    if (confirm != true) return;
+
+    try {
+      final db = await DBHelper.instance.database;
+      await db.delete('tasks', where: 'isCompleted = ?', whereArgs: [1]);
+      if (!mounted) return;
+      context.read<TaskBloc>().add(LoadTasks());
+      DHelperFunctions.showSnackBar(
+        title: 'Tasks Cleared',
+        message: 'All completed tasks have been removed.',
+        icon: Icons.check_circle,
+        context: context,
+        bgColor: DColors.forestSage,
+      );
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Clear Failed',
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
         );
       }
     }
   }
 
   Future<void> _clearTasks() async {
-    final confirm = await showDialog<bool>(
+    final confirm = await DConfirmDialog.show(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Clear all tasks?"),
-        content: const Text(
-          "This will permanently delete all your tasks. This action cannot be undone.",
-        ),
-        actions: [
-          TextButton(
-            child: const Text("Cancel"),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          TextButton(
-            child: const Text("Clear", style: TextStyle(color: Colors.red)),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
+      title: 'Clear All Tasks?',
+      message:
+          'This will permanently delete every task. This action cannot be undone.',
+      confirmLabel: 'Clear All Tasks',
+      isDestructive: true,
+      icon: Icons.delete_sweep_rounded,
     );
 
     if (confirm != true) return;
@@ -219,44 +252,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       context.read<TaskBloc>().add(LoadTasks());
       DHelperFunctions.showSnackBar(
-        title: "Tasks Cleared",
-        message: "All tasks have been successfully removed.",
+        title: 'Tasks Cleared',
+        message: 'All tasks have been successfully removed.',
         icon: Icons.check_circle,
         context: context,
-        bgColor: Colors.green,
+        bgColor: DColors.forestSage,
       );
     } catch (e) {
       if (mounted) {
         DHelperFunctions.showSnackBar(
-          title: "Clear Failed",
+          title: 'Clear Failed',
           message: e.toString(),
           icon: Icons.error_outline,
           context: context,
-          bgColor: Colors.red,
+          bgColor: DColors.terracotta,
         );
       }
     }
   }
 
   Future<void> _clearCategories() async {
-    final confirm = await showDialog<bool>(
+    final confirm = await DConfirmDialog.show(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Clear all categories?"),
-        content: const Text(
-          "This will permanently delete all categories. This action cannot be undone.",
-        ),
-        actions: [
-          TextButton(
-            child: const Text("Cancel"),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          TextButton(
-            child: const Text("Clear", style: TextStyle(color: Colors.red)),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
+      title: 'Clear All Categories?',
+      message:
+          'This will permanently delete all categories and unassign associated tasks.',
+      confirmLabel: 'Clear All Categories',
+      isDestructive: true,
+      icon: Icons.folder_off_rounded,
     );
 
     if (confirm != true) return;
@@ -264,90 +287,64 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final db = await DBHelper.instance.database;
       await db.delete('categories');
-      // Set categoryId of all tasks to null
-      await db.update('tasks', {'categoryId': null});
       if (!mounted) return;
       context.read<CategoryBloc>().add(LoadCategories());
       context.read<TaskBloc>().add(LoadTasks());
       DHelperFunctions.showSnackBar(
-        title: "Categories Cleared",
-        message: "All categories have been successfully removed.",
+        title: 'Categories Cleared',
+        message: 'All custom categories have been removed.',
         icon: Icons.check_circle,
         context: context,
-        bgColor: Colors.green,
+        bgColor: DColors.forestSage,
       );
     } catch (e) {
       if (mounted) {
         DHelperFunctions.showSnackBar(
-          title: "Clear Failed",
+          title: 'Clear Failed',
           message: e.toString(),
           icon: Icons.error_outline,
           context: context,
-          bgColor: Colors.red,
+          bgColor: DColors.terracotta,
         );
       }
     }
   }
 
   Future<void> _resetAllData() async {
-    final confirm = await showDialog<bool>(
+    final confirm = await DConfirmDialog.show(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Reset All Data?"),
-        content: const Text(
-          "This will permanently delete all tasks, categories, settings, and lock options, and return to onboarding. This cannot be undone.",
-        ),
-        actions: [
-          TextButton(
-            child: const Text("Cancel"),
-            onPressed: () => Navigator.pop(context, false),
-          ),
-          TextButton(
-            child: const Text("Reset Everything", style: TextStyle(color: Colors.red)),
-            onPressed: () => Navigator.pop(context, true),
-          ),
-        ],
-      ),
+      title: 'Factory Reset All Data?',
+      message:
+          'This will erase all tasks, categories, app lock PIN, and onboarding settings. The app will return to initial state.',
+      confirmLabel: 'Factory Reset',
+      isDestructive: true,
+      icon: Icons.warning_amber_rounded,
     );
 
     if (confirm != true) return;
 
     try {
-      // 1. Wipe DB tables
       final db = await DBHelper.instance.database;
       await db.delete('tasks');
       await db.delete('categories');
-
-      // 2. Clear PIN configuration
       await _lockService.clearPin();
-
-      // 3. Clear Local preferences using GetStorage
       final box = GetStorage();
-      await box.erase(); // Erase all stored values
+      await box.erase();
 
-      // Reset static variables
-      UserService.username = '';
-      UserService.lockEnabled = false;
-      UserService.biometricEnabled = false;
-
-      // 4. Force reload ThemeBloc back to system mode
       if (!mounted) return;
-      context.read<ThemeBloc>().add(ThemeChangedEvent(ThemeMode.system));
-
-      // 5. Navigate back to onboarding screen
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const UsernameScreen()),
+        MaterialPageRoute(builder: (context) => const UsernameScreen()),
         (route) => false,
       );
     } catch (e) {
       if (mounted) {
         DHelperFunctions.showSnackBar(
-          title: "Reset Failed",
+          title: 'Reset Failed',
           message: e.toString(),
           icon: Icons.error_outline,
           context: context,
-          bgColor: Colors.red,
+          bgColor: DColors.terracotta,
         );
       }
     }
@@ -357,55 +354,58 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: DAppBar(
+        showBackArrow: false,
         title: Text(
-          "Profile",
-          style: Theme.of(context).textTheme.headlineMedium,
+          'Settings',
+          style: Theme.of(
+            context,
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(DSizes.md),
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          // Profile header widget (user info, avatar etc.)
-          DProfileHeader(),
+        child: Column(
+          children: [
+            // Profile Header with editable name
+            const DProfileHeader(),
+            const SizedBox(height: DSizes.md),
 
-          const SizedBox(height: DSizes.md),
+            // Settings Sections
+            DSettingsSection(
+              themeMode: _selectedThemeMode,
+              onThemeModeChanged: (mode) {
+                setState(() => _selectedThemeMode = mode);
+                context.read<ThemeBloc>().add(ThemeChangedEvent(mode));
+              },
+              lockEnabled: _lockEnabled,
+              onLockChanged: (enabled) {
+                if (enabled) {
+                  _setupPinCode();
+                } else {
+                  _disablePinCode();
+                }
+              },
+              biometricEnabled: _biometricEnabled,
+              onBiometricChanged: (enabled) {
+                setState(() => _biometricEnabled = enabled);
+                UserService.biometricEnabled = enabled;
+              },
+              canUseBiometrics: _canUseBiometrics,
+              onExportCsv: _exportCsv,
+              onExportBackup: _exportBackup,
+              onImportBackup: _importBackup,
+              onClearCompleted: _clearCompletedTasks,
+              onClearTasks: _clearTasks,
+              onClearCategories: _clearCategories,
+              onResetAllData: _resetAllData,
+            ),
+            const SizedBox(height: DSizes.md),
 
-          // Settings toggles for notifications and dark mode
-          DSettingsSection(
-            themeMode: _selectedThemeMode,
-            onThemeModeChanged: (value) {
-              setState(() => _selectedThemeMode = value);
-              context.read<ThemeBloc>().add(ThemeChangedEvent(value));
-            },
-            lockEnabled: _lockEnabled,
-            onLockChanged: (value) {
-              if (value) {
-                _setupPinCode();
-              } else {
-                _disablePinCode();
-              }
-            },
-            biometricEnabled: _biometricEnabled,
-            onBiometricChanged: (value) {
-              setState(() {
-                _biometricEnabled = value;
-                UserService.biometricEnabled = value;
-              });
-            },
-            canUseBiometrics: _canUseBiometrics,
-            onExportBackup: _exportBackup,
-            onImportBackup: _importBackup,
-            onClearTasks: _clearTasks,
-            onClearCategories: _clearCategories,
-            onResetAllData: _resetAllData,
-          ),
-
-          const SizedBox(height: DSizes.md),
-
-          // About section with app info, version etc.
-          const AboutSection(),
-        ],
+            // About Planora Section
+            const AboutSection(),
+            const SizedBox(height: DSizes.xl),
+          ],
+        ),
       ),
     );
   }

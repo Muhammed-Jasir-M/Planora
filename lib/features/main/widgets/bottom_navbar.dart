@@ -118,12 +118,13 @@ class _NavItem extends StatelessWidget {
                 width: 36,
                 height: 28,
                 alignment: Alignment.center,
-                decoration: selected
-                    ? BoxDecoration(
-                        color: DColors.primary.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(8),
-                      )
-                    : null,
+                decoration:
+                    selected
+                        ? BoxDecoration(
+                          color: DColors.primary.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(8),
+                        )
+                        : null,
                 child: Icon(
                   icon,
                   size: 22,

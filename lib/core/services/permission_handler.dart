@@ -15,12 +15,13 @@ class AppPermissions {
   }
 
   // Request all relevant permissions (platform-specific)
-  static Future<Map<Permission, PermissionStatus>> requestAllPermissions() async {
+  static Future<Map<Permission, PermissionStatus>>
+  requestAllPermissions() async {
     return await [
       Permission.notification,
       if (defaultTargetPlatform == TargetPlatform.iOS) ...[
         Permission.calendarFullAccess, // For iOS calendar
-        Permission.reminders,          // For iOS reminders
+        Permission.reminders, // For iOS reminders
       ],
     ].request(); // Requests permissions and returns their statuses
   }

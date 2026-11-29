@@ -30,7 +30,9 @@ class DAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final darkMode = DHelperFunctions.isDarkMode(context); // Check for theme mode
+    final darkMode = DHelperFunctions.isDarkMode(
+      context,
+    ); // Check for theme mode
 
     return AppBar(
       automaticallyImplyLeading: false, // Prevent default back button
@@ -38,19 +40,20 @@ class DAppBar extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: 48,
 
       // Determine what to show as the leading widget
-      leading: showBackArrow
-          ? IconButton(
-              onPressed: () => Navigator.pop(context), // Go back on press
-              icon: Icon(
-                Icons.arrow_back_ios_new,
-                color: darkMode ? Colors.white : DColors.dark,
-              ),
-            )
-          : leadingIcon != null
+      leading:
+          showBackArrow
               ? IconButton(
-                  onPressed: leadingOnPressed, // Trigger custom action
-                  icon: Icon(leadingIcon),
-                )
+                onPressed: () => Navigator.pop(context), // Go back on press
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  color: darkMode ? Colors.white : DColors.dark,
+                ),
+              )
+              : leadingIcon != null
+              ? IconButton(
+                onPressed: leadingOnPressed, // Trigger custom action
+                icon: Icon(leadingIcon),
+              )
               : null,
 
       title: title,

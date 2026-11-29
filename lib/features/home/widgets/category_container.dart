@@ -47,15 +47,16 @@ class DCategoryContainer extends StatelessWidget {
         decoration: BoxDecoration(
           color: isDark ? DColors.cardDark : DColors.cardLight,
           borderRadius: BorderRadius.circular(DSizes.cardRadius),
-          boxShadow: isDark
-              ? null
-              : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+          boxShadow:
+              isDark
+                  ? null
+                  : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
           border: Border.all(
             color: isDark ? DColors.darkBorder : DColors.lightBorder,
             width: 1.0,
@@ -72,9 +73,7 @@ class DCategoryContainer extends StatelessWidget {
                   width: 34,
                   height: 34,
                   decoration: BoxDecoration(
-                    color: accentColor.withValues(
-                      alpha: isDark ? 0.22 : 0.14,
-                    ),
+                    color: accentColor.withValues(alpha: isDark ? 0.22 : 0.14),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -87,8 +86,9 @@ class DCategoryContainer extends StatelessWidget {
                 Expanded(
                   child: Text(
                     category.name,
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

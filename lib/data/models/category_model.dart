@@ -1,9 +1,10 @@
 /// A data model representing a category, typically used for organizing tasks or items.
 /// Stores an [id], a [name], and a [color] (stored as an int).
 class CategoryModel {
-  final String id;     // Unique identifier for the category.
-  final String name;   // Display name of the category.
-  final int color;     // Color code associated with the category (stored as ARGB int).
+  final String id; // Unique identifier for the category.
+  final String name; // Display name of the category.
+  final int
+  color; // Color code associated with the category (stored as ARGB int).
   final int iconIndex; // Index of the selected icon in a predefined list.
 
   /// Creates a [CategoryModel] with required [id], [name], [color] and optional [iconIndex].
@@ -16,12 +17,7 @@ class CategoryModel {
 
   /// Converts the [CategoryModel] into a map, typically used for storing in databases or serialization.
   Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'name': name,
-      'color': color,
-      'iconIndex': iconIndex,
-    };
+    return {'id': id, 'name': name, 'color': color, 'iconIndex': iconIndex};
   }
 
   /// Creates a [CategoryModel] instance from a map, useful when reading from databases or APIs.

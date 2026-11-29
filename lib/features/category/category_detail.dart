@@ -148,9 +148,7 @@ class CategoryDetailScreen extends StatelessWidget {
                           // Show bottom sheet with task options when tapped
                           taskOptionsBottomSheet(context, task);
                         },
-                        child: DTaskTile(
-                          task: task,
-                        ),
+                        child: DTaskTile(task: task),
                       ),
                     ),
                   ),

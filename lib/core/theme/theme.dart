@@ -163,10 +163,7 @@ class DAppTheme {
       bodyColor: DColors.darkInkPrimary,
       displayColor: DColors.darkInkPrimary,
     ),
-    iconTheme: const IconThemeData(
-      color: DColors.white,
-      size: DSizes.iconMd,
-    ),
+    iconTheme: const IconThemeData(color: DColors.white, size: DSizes.iconMd),
     colorScheme: const ColorScheme.dark(
       surface: DColors.bgDark,
       onSurface: DColors.darkInkPrimary,

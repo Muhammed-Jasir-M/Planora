@@ -8,7 +8,9 @@ class DColors {
 
   // Brand Accents — Exact Finora Twin Palette
   static const Color primary = Color(0xFF00B2E7); // Finora Cyan
-  static const Color secondary = Color(0xFFD97706); // Warm Amber - harmonious opposing complement
+  static const Color secondary = Color(
+    0xFFD97706,
+  ); // Warm Amber - harmonious opposing complement
   static const Color tertiary = Color(0xFFFF8D6C);
   static const Color accent = primary;
   static const Color primaryColor = primary;
@@ -37,17 +39,23 @@ class DColors {
   static const Color darkInkTertiary = Color(0xFF6B6B65);
 
   // Purposeful Editorial Semantics
-  static const Color forestSage = Color(0xFF264E36); // Completed tasks, streaks, success
+  static const Color forestSage = Color(
+    0xFF264E36,
+  ); // Completed tasks, streaks, success
   static const Color sageLight = Color(0xFFEBF2ED);
   static const Color sageDark = Color(0xFF1A3324);
   static const Color success = forestSage;
 
-  static const Color terracotta = Color(0xFFB3542B); // High priority, overdue, destructive
+  static const Color terracotta = Color(
+    0xFFB3542B,
+  ); // High priority, overdue, destructive
   static const Color terracottaLight = Color(0xFFFAECE6);
   static const Color terracottaDark = Color(0xFF3D1E10);
   static const Color error = terracotta;
 
-  static const Color warmAmber = Color(0xFFD97706); // Medium priority, pending, warning
+  static const Color warmAmber = Color(
+    0xFFD97706,
+  ); // Medium priority, pending, warning
   static const Color amberMuted = Color(0xFF9E7118);
   static const Color warning = warmAmber;
   static const Color info = Color(0xFF1976D2);
@@ -85,34 +93,21 @@ class DColors {
 
   // Refined Brand Gradients
   static const Gradient floatingButtonGradient = LinearGradient(
-    colors: [
-      Color(0xFF0096C7),
-      primary,
-    ],
+    colors: [Color(0xFF0096C7), primary],
   );
 
   static const Gradient linearGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF0096C7),
-      primary,
-      Color(0xFF48CAE4),
-    ],
+    colors: [Color(0xFF0096C7), primary, Color(0xFF48CAE4)],
   );
 
   static const Gradient boxGradient = LinearGradient(
-    colors: [
-      Color(0xFF0096C7),
-      primary,
-    ],
+    colors: [Color(0xFF0096C7), primary],
   );
 
   static const Gradient barChartGradient = LinearGradient(
-    colors: [
-      primary,
-      Color(0xFF48CAE4),
-    ],
+    colors: [primary, Color(0xFF48CAE4)],
   );
 
   // Category colors

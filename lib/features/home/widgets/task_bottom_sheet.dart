@@ -58,10 +58,14 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
               onTap: () async {
                 final confirm = await DHelperFunctions.showConfirmDialog(
                   context: context,
-                  title: task.isCompleted ? "Mark as Pending?" : "Mark as Completed?",
-                  message: task.isCompleted
-                      ? "Are you sure you want to mark this task as pending?"
-                      : "Are you sure you want to mark this task as completed?",
+                  title:
+                      task.isCompleted
+                          ? "Mark as Pending?"
+                          : "Mark as Completed?",
+                  message:
+                      task.isCompleted
+                          ? "Are you sure you want to mark this task as pending?"
+                          : "Are you sure you want to mark this task as completed?",
                 );
                 if (confirm) {
                   if (context.mounted) {
@@ -108,9 +112,7 @@ Future<void> taskOptionsBottomSheet(BuildContext context, TaskModel task) {
                 );
                 if (confirm) {
                   if (context.mounted) {
-                    context.read<TaskBloc>().add(
-                      DeleteTask(taskId: task.id!),
-                    );
+                    context.read<TaskBloc>().add(DeleteTask(taskId: task.id!));
                   }
                 }
                 if (context.mounted) {
@@ -159,9 +161,12 @@ Widget _taskOptionTile({
               child: Text(
                 text,
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: destructive ? Colors.red : (isDark ? Colors.white : DColors.dark),
-                    ),
+                  fontWeight: FontWeight.w600,
+                  color:
+                      destructive
+                          ? Colors.red
+                          : (isDark ? Colors.white : DColors.dark),
+                ),
               ),
             ),
             Icon(

@@ -31,70 +31,76 @@ class DHomeAppbar extends StatelessWidget implements PreferredSizeWidget {
       leadingIcon: isSearching ? Icons.arrow_back : null,
       leadingOnPressed: isSearching ? onSearchToggled : null,
       // AppBar title displaying text field when searching, or app name when not
-      title: isSearching
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: TextField(
-                controller: searchController,
-                autofocus: true,
-                onChanged: onSearchChanged,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.normal,
+      title:
+          isSearching
+              ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                child: TextField(
+                  controller: searchController,
+                  autofocus: true,
+                  onChanged: onSearchChanged,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.normal,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: "Search tasks...",
+                    border: InputBorder.none,
+                    hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      color:
+                          isDark
+                              ? DColors.grey
+                              : DColors.darkGrey.withValues(alpha: 0.6),
                     ),
-                decoration: InputDecoration(
-                  hintText: "Search tasks...",
-                  border: InputBorder.none,
-                  hintStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: isDark ? DColors.grey : DColors.darkGrey.withValues(alpha: 0.6),
-                      ),
+                  ),
                 ),
+              )
+              : Text(
+                DTexts.appName,
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
-            )
-          : Text(
-              DTexts.appName,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
 
       // Action buttons on the right side of the AppBar
-      actions: isSearching
-          ? [
-              if (searchController.text.isNotEmpty)
+      actions:
+          isSearching
+              ? [
+                if (searchController.text.isNotEmpty)
+                  IconButton(
+                    icon: Icon(
+                      Icons.clear,
+                      color: isDark ? DColors.light : DColors.dark,
+                    ),
+                    onPressed: () {
+                      searchController.clear();
+                      onSearchChanged('');
+                    },
+                  ),
+              ]
+              : [
+                /// Search Trigger Button
                 IconButton(
                   icon: Icon(
-                    Icons.clear,
+                    Icons.search,
+                    color: isDark ? DColors.light : DColors.dark,
+                  ),
+                  onPressed: onSearchToggled,
+                ),
+
+                /// Category Screen Icon Button (navigates to Category screen)
+                IconButton(
+                  icon: Icon(
+                    Icons.category_sharp,
+                    // Icon color changes based on current theme for contrast
                     color: isDark ? DColors.light : DColors.dark,
                   ),
                   onPressed: () {
-                    searchController.clear();
-                    onSearchChanged('');
+                    // Navigate to CategoryScreen using helper navigation function
+                    DHelperFunctions.navigateToScreen(
+                      context,
+                      const CategoryScreen(),
+                    );
                   },
                 ),
-            ]
-          : [
-              /// Search Trigger Button
-              IconButton(
-                icon: Icon(
-                  Icons.search,
-                  color: isDark ? DColors.light : DColors.dark,
-                ),
-                onPressed: onSearchToggled,
-              ),
-
-
-
-              /// Category Screen Icon Button (navigates to Category screen)
-              IconButton(
-                icon: Icon(
-                  Icons.category_sharp,
-                  // Icon color changes based on current theme for contrast
-                  color: isDark ? DColors.light : DColors.dark,
-                ),
-                onPressed: () {
-                  // Navigate to CategoryScreen using helper navigation function
-                  DHelperFunctions.navigateToScreen(context, const CategoryScreen());
-                },
-              ),
-            ],
+              ],
     );
   }
 

@@ -98,7 +98,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   total: totalTasks,
                   weeklyStats: weeklyStats,
                 ),
-                
+
                 const SizedBox(height: DSizes.md),
               ],
             ),
@@ -122,7 +122,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
           Expanded(
             child: Text(
               errorMessage,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.red),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.red),
             ),
           ),
         ],

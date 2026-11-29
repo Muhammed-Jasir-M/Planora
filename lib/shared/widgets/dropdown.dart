@@ -40,8 +40,11 @@ class DDropdown<T> extends StatelessWidget {
           isExpanded: isExpanded, // Expand to fill width if true
           style: Theme.of(context).textTheme.bodyMedium, // Text style of items
           elevation: 0, // Dropdown menu elevation (shadow)
-          borderRadius: BorderRadius.circular(8), // Rounded corners for dropdown menu
-          dropdownColor: Theme.of(context).cardColor, // Background color of dropdown menu
+          borderRadius: BorderRadius.circular(
+            8,
+          ), // Rounded corners for dropdown menu
+          dropdownColor:
+              Theme.of(context).cardColor, // Background color of dropdown menu
         ),
       ),
     );

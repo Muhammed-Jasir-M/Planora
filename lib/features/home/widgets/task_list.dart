@@ -3,7 +3,7 @@ import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/home/widgets/task_bottom_sheet.dart';
 import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
-]import 'package:dedo/features/task/widgets/task_tile.dart';
+import 'package:dedo/features/task/widgets/task_tile.dart';
 import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -93,9 +93,7 @@ class DTaskList extends StatelessWidget {
                       // Show bottom sheet with task options when tapped
                       taskOptionsBottomSheet(context, task);
                     },
-                    child: DTaskTile(
-                      task: task,
-                    ),
+                    child: DTaskTile(task: task),
                   ),
                 ),
               ),

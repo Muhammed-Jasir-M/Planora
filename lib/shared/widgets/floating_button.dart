@@ -16,17 +16,10 @@ class DFloatingActionButton extends StatelessWidget {
       elevation: 2,
       onPressed: () {
         HapticFeedback.lightImpact();
-        DHelperFunctions.navigateToScreen(
-          context,
-          const AddTaskScreen(),
-        );
+        DHelperFunctions.navigateToScreen(context, const AddTaskScreen());
       },
       shape: const CircleBorder(),
-      child: const Icon(
-        CupertinoIcons.add,
-        color: Colors.black,
-        size: 26,
-      ),
+      child: const Icon(CupertinoIcons.add, color: Colors.black, size: 26),
     );
   }
 }

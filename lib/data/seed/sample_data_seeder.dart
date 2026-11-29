@@ -18,14 +18,24 @@ class SampleDataSeeder {
         return;
       }
 
-      debugPrint('Seeding database with default categories and sample tasks...');
+      debugPrint(
+        'Seeding database with default categories and sample tasks...',
+      );
 
       // 2. Define default categories
       final categories = [
         const CategoryModel(id: 'work', name: 'Work', color: 0xFF4B68FF),
-        const CategoryModel(id: 'personal', name: 'Personal', color: 0xFFFF9800),
+        const CategoryModel(
+          id: 'personal',
+          name: 'Personal',
+          color: 0xFFFF9800,
+        ),
         const CategoryModel(id: 'health', name: 'Health', color: 0xFF4CAF50),
-        const CategoryModel(id: 'shopping', name: 'Shopping', color: 0xFFE064F7),
+        const CategoryModel(
+          id: 'shopping',
+          name: 'Shopping',
+          color: 0xFFE064F7,
+        ),
       ];
 
       for (final category in categories) {
@@ -35,8 +45,12 @@ class SampleDataSeeder {
       // 3. Define sample tasks with different dates/statuses to populate UI & charts
       final now = DateTime.now();
       final todayStr = DateFormat('dd/MM/yyyy').format(now);
-      final yesterdayStr = DateFormat('dd/MM/yyyy').format(now.subtract(const Duration(days: 1)));
-      final twoDaysAgoStr = DateFormat('dd/MM/yyyy').format(now.subtract(const Duration(days: 2)));
+      final yesterdayStr = DateFormat(
+        'dd/MM/yyyy',
+      ).format(now.subtract(const Duration(days: 1)));
+      final twoDaysAgoStr = DateFormat(
+        'dd/MM/yyyy',
+      ).format(now.subtract(const Duration(days: 2)));
 
       final sampleTasks = [
         // Tasks for Today

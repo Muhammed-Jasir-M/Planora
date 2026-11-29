@@ -38,22 +38,27 @@ class _MainPageState extends State<MainPage> {
     return Scaffold(
       // Floating Action Button to add a new task (center docked and hidden on keyboard open)
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: keyboardVisible
-          ? null
-          : FloatingActionButton(
-              backgroundColor: DColors.primary,
-              elevation: 2,
-              shape: const CircleBorder(),
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                DHelperFunctions.navigateToScreen(
-                  context,
-                  const AddTaskScreen(),
-                );
-              },
-              tooltip: "Add Task",
-              child: const Icon(CupertinoIcons.add, color: Colors.black, size: 26),
-            ),
+      floatingActionButton:
+          keyboardVisible
+              ? null
+              : FloatingActionButton(
+                backgroundColor: DColors.primary,
+                elevation: 2,
+                shape: const CircleBorder(),
+                onPressed: () {
+                  HapticFeedback.lightImpact();
+                  DHelperFunctions.navigateToScreen(
+                    context,
+                    const AddTaskScreen(),
+                  );
+                },
+                tooltip: "Add Task",
+                child: const Icon(
+                  CupertinoIcons.add,
+                  color: Colors.black,
+                  size: 26,
+                ),
+              ),
 
       // Custom Bottom Navigation Bar widget
       bottomNavigationBar: DBottomNavbar(

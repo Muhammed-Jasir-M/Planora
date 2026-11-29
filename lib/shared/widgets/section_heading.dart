@@ -26,9 +26,9 @@ class DSectionHeading extends StatelessWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: textColor,
-              ),
+            fontWeight: FontWeight.bold,
+            color: textColor,
+          ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -39,9 +39,9 @@ class DSectionHeading extends StatelessWidget {
             onPressed: onPressed,
             style: TextButton.styleFrom(
               foregroundColor: DColors.primary,
-              textStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              textStyle: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             child: Text(buttontitle),
           ),

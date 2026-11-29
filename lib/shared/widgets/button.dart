@@ -33,7 +33,8 @@ class DButton extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context);
     final effectiveBg = btnColor ?? DColors.primary;
     final isPrimaryCyan = effectiveBg == DColors.primary;
-    final effectiveTextColor = textColor ??
+    final effectiveTextColor =
+        textColor ??
         (isPrimaryCyan
             ? Colors.black
             : (isDark ? DColors.white : Colors.white));
@@ -60,12 +61,14 @@ class DButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(
                 borderRadius ?? DSizes.buttonRadius,
               ),
-              border: showBorder
-                  ? Border.all(
-                      color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                      width: 1.0,
-                    )
-                  : null,
+              border:
+                  showBorder
+                      ? Border.all(
+                        color:
+                            isDark ? DColors.darkBorder : DColors.lightBorder,
+                        width: 1.0,
+                      )
+                      : null,
             ),
             padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
             child: Row(
@@ -87,9 +90,9 @@ class DButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: effectiveTextColor,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      color: effectiveTextColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],

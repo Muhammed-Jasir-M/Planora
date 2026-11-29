@@ -38,15 +38,16 @@ class DConfirmDialog extends StatelessWidget {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => DConfirmDialog(
-        title: title,
-        message: message,
-        cancelLabel: cancelLabel,
-        confirmLabel: confirmLabel,
-        isDestructive: isDestructive,
-        icon: icon,
-        showCancel: showCancel,
-      ),
+      builder:
+          (context) => DConfirmDialog(
+            title: title,
+            message: message,
+            cancelLabel: cancelLabel,
+            confirmLabel: confirmLabel,
+            isDestructive: isDestructive,
+            icon: icon,
+            showCancel: showCancel,
+          ),
     );
     return result == true;
   }
@@ -55,7 +56,8 @@ class DConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
     final accent = isDestructive ? DColors.terracotta : DColors.primary;
-    final dialogIcon = icon ??
+    final dialogIcon =
+        icon ??
         (isDestructive
             ? Icons.delete_outline_rounded
             : Icons.info_outline_rounded);
@@ -88,20 +90,19 @@ class DConfirmDialog extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: DSizes.sm),
             Text(
               message,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.7),
-                  ),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
             ),
             const SizedBox(height: DSizes.lg),
             Row(
@@ -113,13 +114,13 @@ class DConfirmDialog extends StatelessWidget {
                         foregroundColor:
                             isDark ? DColors.white : DColors.lightInkPrimary,
                         side: BorderSide(
-                          color: isDark
-                              ? DColors.darkBorder
-                              : DColors.lightBorder,
+                          color:
+                              isDark ? DColors.darkBorder : DColors.lightBorder,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(DSizes.buttonRadius),
+                          borderRadius: BorderRadius.circular(
+                            DSizes.buttonRadius,
+                          ),
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),

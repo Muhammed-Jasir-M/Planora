@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 
 /// A card widget showing a statistic with an icon, title, value, and optional subtitle.
 class StatCard extends StatelessWidget {
-  final String title;     // Title text describing the stat
-  final int value;        // Numeric value of the stat
-  final IconData icon;    // Icon representing the stat visually
-  final Color color;      // Primary color for icon and value text
+  final String title; // Title text describing the stat
+  final int value; // Numeric value of the stat
+  final IconData icon; // Icon representing the stat visually
+  final Color color; // Primary color for icon and value text
   final String? subtitle; // Optional subtitle text
 
   const StatCard({
@@ -29,7 +29,9 @@ class StatCard extends StatelessWidget {
           // Circular icon container with light background tint of the color
           DContainer(
             padding: const EdgeInsets.all(DSizes.sm),
-            backgroundColor: color.withAlpha(25), // Slightly transparent background
+            backgroundColor: color.withAlpha(
+              25,
+            ), // Slightly transparent background
             shape: BoxShape.circle,
             child: Icon(icon, color: color, size: 24),
           ),
@@ -40,9 +42,9 @@ class StatCard extends StatelessWidget {
           Text(
             value.toString(),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: color,
-                ),
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           ),
 
           const SizedBox(height: DSizes.xs),
@@ -50,10 +52,9 @@ class StatCard extends StatelessWidget {
           // Title text with medium font weight, centered
           Text(
             title,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(fontWeight: FontWeight.w500),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
             textAlign: TextAlign.center,
           ),
 
@@ -63,9 +64,9 @@ class StatCard extends StatelessWidget {
             Text(
               subtitle!,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[600],
-                    fontSize: 11,
-                  ),
+                color: Colors.grey[600],
+                fontSize: 11,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
