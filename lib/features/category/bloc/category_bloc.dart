@@ -1,6 +1,6 @@
 // Importing necessary modules
-import 'package:dedo/data/models/category_model.dart'; // Data model for Category
-import 'package:dedo/data/repositories/category_repository.dart'; // Handles DB operations for categories
+import 'package:planora/data/models/category_model.dart'; // Data model for Category
+import 'package:planora/data/repositories/category_repository.dart'; // Handles DB operations for categories
 import 'package:equatable/equatable.dart'; // Provides value equality for objects
 import 'package:flutter_bloc/flutter_bloc.dart'; // BLoC (Business Logic Component) package for state management
 

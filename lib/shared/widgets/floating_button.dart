@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/features/task/add_task.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/features/task/add_task.dart';
 
 /// Tactile floating action button with Cyan primary accent, dark icon, and haptics.
 class DFloatingActionButton extends StatelessWidget {

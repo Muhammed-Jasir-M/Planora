@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:dedo/core/constants/colors.dart';
+import 'package:planora/core/constants/colors.dart';
 
 /// Standardized editorial section header with title and optional trailing action.
 class DSectionHeading extends StatelessWidget {

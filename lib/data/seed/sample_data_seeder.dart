@@ -1,7 +1,7 @@
-import 'package:dedo/data/models/category_model.dart';
-import 'package:dedo/data/models/task_model.dart';
-import 'package:dedo/data/repositories/category_repository.dart';
-import 'package:dedo/data/repositories/task_repository.dart';
+import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/task_model.dart';
+import 'package:planora/data/repositories/category_repository.dart';
+import 'package:planora/data/repositories/task_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 

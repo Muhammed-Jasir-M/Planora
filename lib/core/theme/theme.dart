@@ -1,8 +1,8 @@
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/core/theme/text_theme.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/theme/text_theme.dart';
 import 'package:flutter/material.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/theme/appbar_theme.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/theme/appbar_theme.dart';
 
 class DAppTheme {
   DAppTheme._();

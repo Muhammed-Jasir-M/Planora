@@ -1,6 +1,6 @@
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/features/profile/widgets/stat_card.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/features/profile/widgets/stat_card.dart';
 import 'package:flutter/material.dart';
 
 class DStatisticsSection extends StatelessWidget {

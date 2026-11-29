@@ -1,5 +1,5 @@
-import 'package:dedo/features/task/widgets/task_form.dart';
-import 'package:dedo/shared/widgets/appbar.dart';
+import 'package:planora/features/task/widgets/task_form.dart';
+import 'package:planora/shared/widgets/appbar.dart';
 import 'package:flutter/material.dart';
 
 class AddTaskScreen extends StatelessWidget {

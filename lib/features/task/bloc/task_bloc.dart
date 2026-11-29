@@ -1,6 +1,6 @@
-import 'package:dedo/data/models/task_model.dart';
-import 'package:dedo/data/repositories/task_repository.dart';
-import 'package:dedo/core/services/notification_helper.dart';
+import 'package:planora/data/models/task_model.dart';
+import 'package:planora/data/repositories/task_repository.dart';
+import 'package:planora/core/services/notification_helper.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

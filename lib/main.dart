@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
-import 'package:dedo/app.dart';
-import 'package:dedo/features/category/bloc/category_bloc.dart';
-import 'package:dedo/features/task/bloc/task_bloc.dart';
-import 'package:dedo/core/theme/bloc/theme_bloc.dart';
-import 'package:dedo/data/datasources/local/db_helper.dart';
-import 'package:dedo/data/repositories/category_repository.dart';
-import 'package:dedo/data/repositories/task_repository.dart';
-import 'package:dedo/features/username/username.dart';
-import 'package:dedo/core/services/notification_helper.dart';
-import 'package:dedo/core/services/notification_service.dart';
-import 'package:dedo/core/services/permission_handler.dart';
+import 'package:planora/app.dart';
+import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/task/bloc/task_bloc.dart';
+import 'package:planora/core/theme/bloc/theme_bloc.dart';
+import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/repositories/category_repository.dart';
+import 'package:planora/data/repositories/task_repository.dart';
+import 'package:planora/features/username/username.dart';
+import 'package:planora/core/services/notification_helper.dart';
+import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/core/services/permission_handler.dart';
 
 void main() async {
   // Ensure Flutter bindings are initialized before using any plugins or async operations

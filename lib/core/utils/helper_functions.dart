@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:dedo/core/constants/colors.dart';
+import 'package:planora/core/constants/colors.dart';
 
 /// A collection of static utility/helper functions used across the app.
 class DHelperFunctions {

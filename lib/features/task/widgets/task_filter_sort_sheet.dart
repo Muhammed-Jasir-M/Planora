@@ -1,11 +1,11 @@
-import 'package:dedo/core/constants/category_icons.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/enum.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/data/models/category_model.dart';
-import 'package:dedo/shared/widgets/option_chip.dart';
-import 'package:dedo/shared/widgets/text_form_field.dart';
-import 'package:dedo/shared/widgets/category_picker_sheet.dart';
+import 'package:planora/core/constants/category_icons.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/enum.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/data/models/category_model.dart';
+import 'package:planora/shared/widgets/option_chip.dart';
+import 'package:planora/shared/widgets/text_form_field.dart';
+import 'package:planora/shared/widgets/category_picker_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

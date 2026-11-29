@@ -1,5 +1,5 @@
-import 'package:dedo/data/models/task_model.dart';
-import 'package:dedo/core/services/notification_service.dart';
+import 'package:planora/data/models/task_model.dart';
+import 'package:planora/core/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

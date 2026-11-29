@@ -1,5 +1,5 @@
-import 'package:dedo/data/datasources/local/db_helper.dart';
-import 'package:dedo/data/models/task_model.dart';
+import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/models/task_model.dart';
 import 'package:flutter/material.dart';
 
 /// Repository for managing tasks in the database.

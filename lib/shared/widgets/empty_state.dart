@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/button.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/shared/widgets/button.dart';
 
 /// A standard editorial empty state display with icon, title, subtitle, and optional CTA button.
 class DEmptyState extends StatelessWidget {

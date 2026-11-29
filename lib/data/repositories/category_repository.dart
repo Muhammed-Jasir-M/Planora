@@ -1,5 +1,5 @@
-import 'package:dedo/data/datasources/local/db_helper.dart';
-import 'package:dedo/data/models/category_model.dart';
+import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/models/category_model.dart';
 
 /// A repository class to handle all database operations related to categories.
 /// Acts as an abstraction layer between the UI and the database.

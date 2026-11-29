@@ -1,7 +1,7 @@
-import 'package:dedo/core/services/lock_service.dart';
-import 'package:dedo/core/services/user_services.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
+import 'package:planora/core/services/lock_service.dart';
+import 'package:planora/core/services/user_services.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -53,7 +53,7 @@ class _LockScreenState extends State<LockScreen> {
     widget.onBiometricAuthStateChanged(true);
     try {
       final success = await widget.lockService.authenticateWithBiometrics(
-        reason: 'Authenticate to unlock Dedo',
+        reason: 'Authenticate to unlock Planora',
       );
       if (success) {
         widget.onUnlocked();

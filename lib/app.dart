@@ -1,8 +1,8 @@
-import 'package:dedo/core/theme/bloc/theme_bloc.dart';
-import 'package:dedo/core/services/lock_gate.dart';
-import 'package:dedo/features/main/main_page.dart';
-import 'package:dedo/core/constants/text.dart';
-import 'package:dedo/core/theme/theme.dart';
+import 'package:planora/core/theme/bloc/theme_bloc.dart';
+import 'package:planora/core/services/lock_gate.dart';
+import 'package:planora/features/main/main_page.dart';
+import 'package:planora/core/constants/text.dart';
+import 'package:planora/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

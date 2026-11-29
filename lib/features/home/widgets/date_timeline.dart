@@ -1,6 +1,6 @@
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/shared/widgets/container.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/shared/widgets/container.dart';
 import 'package:easy_date_timeline/easy_date_timeline.dart';
 import 'package:flutter/material.dart';
 

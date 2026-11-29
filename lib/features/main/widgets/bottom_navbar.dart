@@ -1,5 +1,5 @@
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/utils/helper_functions.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

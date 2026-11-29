@@ -1,9 +1,9 @@
-import 'package:dedo/core/constants/category_icons.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/data/models/category_model.dart';
-import 'package:dedo/data/models/task_model.dart';
+import 'package:planora/core/constants/category_icons.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/task_model.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 

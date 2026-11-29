@@ -1,8 +1,8 @@
-import 'package:dedo/core/constants/app_branding.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/shared/widgets/settings_section_card.dart';
+import 'package:planora/core/constants/app_branding.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/shared/widgets/settings_section_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';

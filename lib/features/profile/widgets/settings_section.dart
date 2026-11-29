@@ -1,6 +1,6 @@
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/settings_section_card.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/shared/widgets/settings_section_card.dart';
 import 'package:flutter/material.dart';
 
 /// Settings sections following grouped editorial cards.

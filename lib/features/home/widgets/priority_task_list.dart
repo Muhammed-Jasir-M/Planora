@@ -1,14 +1,14 @@
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/data/models/category_model.dart';
-import 'package:dedo/data/models/task_model.dart';
-import 'package:dedo/features/category/bloc/category_bloc.dart';
-import 'package:dedo/features/main/main_page.dart';
-import 'package:dedo/features/task/bloc/task_bloc.dart';
-import 'package:dedo/shared/widgets/empty_state.dart';
-import 'package:dedo/shared/widgets/section_heading.dart';
-import 'package:dedo/shared/widgets/task_tile.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/task_model.dart';
+import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/main/main_page.dart';
+import 'package:planora/features/task/bloc/task_bloc.dart';
+import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/section_heading.dart';
+import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

@@ -24,7 +24,7 @@ class LockService {
        _localAuth = localAuth ?? LocalAuthentication();
 
   static const pinLength = 4;
-  static const _pinHashKey = 'dedo_app_pin_hash';
+  static const _pinHashKey = 'planora_app_pin_hash';
 
   final FlutterSecureStorage _secureStorage;
   final LocalAuthentication _localAuth;
@@ -77,7 +77,7 @@ class LockService {
   Future<bool> authenticateWithBiometrics({String? reason}) async {
     try {
       return await _localAuth.authenticate(
-        localizedReason: reason ?? 'Unlock Dedo',
+        localizedReason: reason ?? 'Unlock Planora',
         options: const AuthenticationOptions(
           stickyAuth: true,
           biometricOnly: true,

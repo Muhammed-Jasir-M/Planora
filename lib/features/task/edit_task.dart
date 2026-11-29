@@ -1,6 +1,6 @@
-import 'package:dedo/data/models/task_model.dart';
-import 'package:dedo/features/task/widgets/task_form.dart';
-import 'package:dedo/shared/widgets/appbar.dart';
+import 'package:planora/data/models/task_model.dart';
+import 'package:planora/features/task/widgets/task_form.dart';
+import 'package:planora/shared/widgets/appbar.dart';
 import 'package:flutter/material.dart';
 
 class EditTaskScreen extends StatelessWidget {

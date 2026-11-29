@@ -1,6 +1,6 @@
-import 'package:dedo/core/services/lock_service.dart';
-import 'package:dedo/core/services/user_services.dart';
-import 'package:dedo/features/profile/widgets/lock_screen.dart';
+import 'package:planora/core/services/lock_service.dart';
+import 'package:planora/core/services/user_services.dart';
+import 'package:planora/features/profile/widgets/lock_screen.dart';
 import 'package:flutter/material.dart';
 
 class LockGate extends StatefulWidget {

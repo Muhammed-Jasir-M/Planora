@@ -1,8 +1,8 @@
-import 'package:dedo/core/constants/category_colors.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/shared/widgets/button.dart';
+import 'package:planora/core/constants/category_colors.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/shared/widgets/button.dart';
 import 'package:flutter/material.dart';
 
 /// Bespoke Editorial Color Picker Modal with 24 curated swatches,

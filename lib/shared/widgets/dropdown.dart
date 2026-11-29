@@ -1,4 +1,4 @@
-import 'package:dedo/core/constants/colors.dart';
+import 'package:planora/core/constants/colors.dart';
 import 'package:flutter/material.dart';
 
 /// A generic dropdown widget with customizable styling and behavior.

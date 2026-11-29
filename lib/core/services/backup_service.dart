@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:csv/csv.dart';
-import 'package:dedo/data/datasources/local/db_helper.dart';
+import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';

@@ -1,10 +1,10 @@
-import 'package:dedo/core/services/user_services.dart';
-import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/button.dart';
-import 'package:dedo/shared/widgets/text_form_field.dart';
+import 'package:planora/core/services/user_services.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
-import 'package:dedo/app.dart';
+import 'package:planora/app.dart';
 
 /// Screen to collect and set the username before entering the main app.
 /// Uses a form to validate user input and updates shared user state.
@@ -87,7 +87,7 @@ class _UsernameScreenState extends State<UsernameScreen> {
 
                   // Welcoming headline
                   Text(
-                    "Welcome to Dedo",
+                    "Welcome to Planora",
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 32,
