@@ -5,17 +5,15 @@ import 'package:dedo/data/models/task_model.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-/// Neutral editorial productivity summary card for the Home screen.
-/// Replaces the previous full-cyan hero with a tactile surface card.
+/// Clean tactile 'Today\'s Focus' summary card for the Home screen.
+/// Displays today's task counts, pending, completed, overdue, and streak badge without progress bar.
 class DProductivityCard extends StatelessWidget {
   const DProductivityCard({
     super.key,
-    required this.username,
     required this.tasks,
     required this.streakDays,
   });
 
-  final String username;
   final List<TaskModel> tasks;
   final int streakDays;
 
@@ -41,7 +39,6 @@ class DProductivityCard extends StatelessWidget {
     final completed = todayTasks.where((task) => task.isCompleted).length;
     final total = todayTasks.length;
     final pending = total - completed;
-    final progress = total == 0 ? 0.0 : completed / total;
 
     final todayDate = DateTime.now();
     final startOfToday = DateTime(
@@ -49,7 +46,7 @@ class DProductivityCard extends StatelessWidget {
       todayDate.month,
       todayDate.day,
     );
-    final overdue =
+    final overdueCount =
         tasks.where((task) {
           if (task.isCompleted) return false;
           final date = _parseDate(task.date);
@@ -58,7 +55,7 @@ class DProductivityCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark ? DColors.cardDark : DColors.cardLight,
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
@@ -70,229 +67,145 @@ class DProductivityCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header: Card Title & Streak Badge
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: DColors.primary.withValues(alpha: 0.15),
-                ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  color: DColors.primary,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome back',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color:
-                            isDark
-                                ? DColors.darkInkSecondary
-                                : DColors.lightInkSecondary,
-                      ),
+              Row(
+                children: [
+                  Icon(Icons.bolt_rounded, size: 20, color: DColors.primary),
+                  const SizedBox(width: 6),
+                  Text(
+                    "Today's Focus",
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: -0.2,
                     ),
-                    const SizedBox(height: 2),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: DColors.warmAmber.withValues(
+                    alpha: isDark ? 0.2 : 0.12,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: DColors.warmAmber.withValues(alpha: 0.3),
+                    width: 0.8,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('🔥', style: TextStyle(fontSize: 12)),
+                    const SizedBox(width: 4),
                     Text(
-                      username,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      '$streakDays day streak',
+                      style: const TextStyle(
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
+                        color: DColors.warmAmber,
                       ),
                     ),
                   ],
                 ),
               ),
-              if (streakDays > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: DColors.warmAmber.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.local_fire_department_rounded,
-                        size: 15,
-                        color: DColors.warmAmber,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '$streakDays day${streakDays == 1 ? '' : 's'}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: DColors.warmAmber,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
             ],
-          ),
-          const SizedBox(height: DSizes.md),
-          Text(
-            DateFormat('EEEE, d MMMM').format(DateTime.now()),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '$completed',
-                style: TextStyle(
-                  fontSize: 32,
-                  height: 1.0,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.5,
-                  color:
-                      isDark ? DColors.darkInkPrimary : DColors.lightInkPrimary,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 3, left: 4),
-                child: Text(
-                  total == 0 ? 'no tasks today' : 'of $total tasks done',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color:
-                        isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${(progress * 100).round()}%',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                  color: DColors.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: DColors.primary.withValues(alpha: 0.12),
-              valueColor: const AlwaysStoppedAnimation<Color>(DColors.primary),
-            ),
           ),
           const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color:
-                  isDark
-                      ? DColors.darkSurfaceSubtle
-                      : DColors.lightSurfaceSubtle,
-              borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
-              border: Border.all(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                width: 1.0,
+
+          // Metrics Row: Today's Tasks, Pending, Completed, (Overdue if > 0)
+          Row(
+            children: [
+              _buildStatItem(
+                context,
+                label: "Today's Tasks",
+                value: '$total',
+                color: isDark ? DColors.white : DColors.black,
               ),
-            ),
-            child: Row(
-              children: [
-                _Metric(
-                  label: 'Done',
-                  value: completed,
-                  color: DColors.forestSage,
-                ),
-                _MetricDivider(isDark: isDark),
-                _Metric(
-                  label: 'Pending',
-                  value: pending,
-                  color: DColors.warmAmber,
-                ),
-                _MetricDivider(isDark: isDark),
-                _Metric(
+              _buildVerticalDivider(isDark),
+              _buildStatItem(
+                context,
+                label: 'Pending',
+                value: '$pending',
+                color: DColors.warmAmber,
+              ),
+              _buildVerticalDivider(isDark),
+              _buildStatItem(
+                context,
+                label: 'Completed',
+                value: '$completed',
+                color: DColors.forestSage,
+              ),
+              if (overdueCount > 0) ...[
+                _buildVerticalDivider(isDark),
+                _buildStatItem(
+                  context,
                   label: 'Overdue',
-                  value: overdue,
+                  value: '$overdueCount',
                   color: DColors.terracotta,
                 ),
               ],
-            ),
+            ],
           ),
         ],
       ),
     );
   }
-}
 
-class _Metric extends StatelessWidget {
-  const _Metric({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+  Widget _buildVerticalDivider(bool isDark) {
+    return Container(
+      height: 32,
+      width: 1,
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      color:
+          isDark
+              ? DColors.darkBorder.withValues(alpha: 0.7)
+              : DColors.lightBorder.withValues(alpha: 0.8),
+    );
+  }
 
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
+  Widget _buildStatItem(
+    BuildContext context, {
+    required String label,
+    required String value,
+    required Color color,
+  }) {
     return Expanded(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            '$value',
+            value,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
               color: color,
+              letterSpacing: -0.5,
             ),
           ),
-          const SizedBox(height: 1),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(
-              fontSize: 11,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+                  DHelperFunctions.isDarkMode(context)
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
+              fontSize: 10,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MetricDivider extends StatelessWidget {
-  const _MetricDivider({required this.isDark});
-
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 28,
-      color: isDark ? DColors.darkDivider : DColors.lightDivider,
     );
   }
 }

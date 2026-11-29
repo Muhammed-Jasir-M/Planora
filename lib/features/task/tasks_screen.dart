@@ -8,17 +8,20 @@ import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/task/add_task.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/features/task/widgets/task_filter_sort_sheet.dart';
-import 'package:dedo/shared/widgets/task_tile.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:dedo/shared/widgets/option_chip.dart';
+import 'package:dedo/shared/widgets/task_tile.dart';
 import 'package:dedo/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Tasks screen with a Finora-style collapsible search, quick status chips,
-/// and a dedicated filter & sort sheet.
+/// Redesigned Tasks screen following the Hybrid Modern Editorial design.
+/// - Default filter is Pending tasks.
+/// - Collapsible search bar toggled from AppBar.
+/// - Quick status filter chips with count numbers and no icons.
+/// - Removed redundant bottom counter chips and reduced spacing.
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
 
@@ -31,8 +34,9 @@ class _TasksScreenState extends State<TasksScreen> {
   final _searchFocusNode = FocusNode();
 
   String _searchQuery = '';
-  TaskFilters _filters = const TaskFilters();
-  bool _showSearchAndFilters = true;
+  // Default filter set to Pending tasks
+  TaskFilters _filters = const TaskFilters(status: TaskStatusFilter.pending);
+  bool _showSearch = false;
 
   @override
   void initState() {
@@ -192,19 +196,25 @@ class _TasksScreenState extends State<TasksScreen> {
               _searchController.clear();
               setState(() {
                 _searchQuery = '';
-                _filters = const TaskFilters();
+                _filters = const TaskFilters(status: TaskStatusFilter.pending);
               });
             },
           ),
     );
   }
 
-  void _toggleSearchAndFilters() {
+  void _toggleSearch() {
     HapticFeedback.selectionClick();
     setState(() {
-      _showSearchAndFilters = !_showSearchAndFilters;
-      if (!_showSearchAndFilters) {
+      _showSearch = !_showSearch;
+      if (!_showSearch) {
         _searchFocusNode.unfocus();
+        _searchController.clear();
+        _searchQuery = '';
+      } else {
+        Future.delayed(const Duration(milliseconds: 150), () {
+          if (mounted) _searchFocusNode.requestFocus();
+        });
       }
     });
   }
@@ -221,27 +231,16 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-
     return Scaffold(
       appBar: tabScreenAppBar(
         context,
         title: 'Tasks',
         actions: [
           IconButton(
-            onPressed: _toggleSearchAndFilters,
-            tooltip:
-                _showSearchAndFilters
-                    ? 'Hide search & filters'
-                    : 'Show search & filters',
-            icon: Badge(
-              isLabelVisible: !_showSearchAndFilters && _hasActiveFiltersOrSort,
-              smallSize: 8,
-              child: Icon(
-                _showSearchAndFilters
-                    ? Icons.search_off_rounded
-                    : Icons.search_rounded,
-              ),
+            onPressed: _toggleSearch,
+            tooltip: _showSearch ? 'Close search' : 'Search tasks',
+            icon: Icon(
+              _showSearch ? Icons.close_rounded : Icons.search_rounded,
             ),
           ),
           IconButton(
@@ -306,87 +305,56 @@ class _TasksScreenState extends State<TasksScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Collapsible Search Field (Hidden by default)
               AnimatedCrossFade(
-                duration: const Duration(milliseconds: 220),
+                duration: const Duration(milliseconds: 200),
                 sizeCurve: Curves.easeOutCubic,
                 crossFadeState:
-                    _showSearchAndFilters
+                    _showSearch
                         ? CrossFadeState.showFirst
                         : CrossFadeState.showSecond,
-                firstChild: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        DSizes.defaultSpace,
-                        DSizes.xs,
-                        DSizes.defaultSpace,
-                        0,
-                      ),
-                      child: DTextFormField(
-                        controller: _searchController,
-                        title: 'Search',
-                        hintText: 'Title or note',
-                        prefixIcon: Icons.search_rounded,
-                        suffixWidget:
-                            _searchQuery.isEmpty
-                                ? null
-                                : IconButton(
-                                  tooltip: 'Clear search',
-                                  icon: const Icon(
-                                    Icons.close_rounded,
-                                    size: 18,
-                                  ),
-                                  onPressed: () {
-                                    _searchController.clear();
-                                    setState(() => _searchQuery = '');
-                                  },
-                                ),
-                        onChanged:
-                            (value) =>
-                                setState(() => _searchQuery = value.trim()),
-                      ),
-                    ),
-                    _buildQuickFilterChips(),
-                  ],
+                firstChild: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    DSizes.defaultSpace,
+                    DSizes.xs,
+                    DSizes.defaultSpace,
+                    DSizes.xs,
+                  ),
+                  child: DTextFormField(
+                    controller: _searchController,
+                    focusNode: _searchFocusNode,
+                    title: 'Search',
+                    hintText: 'Search title or note...',
+                    prefixIcon: Icons.search_rounded,
+                    suffixWidget:
+                        _searchQuery.isEmpty
+                            ? null
+                            : IconButton(
+                              tooltip: 'Clear',
+                              icon: const Icon(Icons.close_rounded, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => _searchQuery = '');
+                              },
+                            ),
+                    onChanged:
+                        (value) => setState(() => _searchQuery = value.trim()),
+                  ),
                 ),
                 secondChild: const SizedBox(width: double.infinity),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DSizes.defaultSpace,
-                  vertical: DSizes.xs,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${filteredTasks.length} ${filteredTasks.length == 1 ? 'task' : 'tasks'}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color:
-                              isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
-                        ),
-                      ),
-                    ),
-                    Wrap(
-                      spacing: 6,
-                      children: [
-                        _statusPill('$pendingCount pending', DColors.warmAmber),
-                        _statusPill('$doneCount done', DColors.forestSage),
-                        if (overdueCount > 0)
-                          _statusPill(
-                            '$overdueCount overdue',
-                            DColors.terracotta,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
+
+              // Status Filter Chips (Without Icons, With Count Numbers)
+              _buildQuickFilterChips(
+                totalCount: allTasks.length,
+                pendingCount: pendingCount,
+                doneCount: doneCount,
+                overdueCount: overdueCount,
               ),
-              const Divider(height: 1),
+
+              const SizedBox(height: DSizes.xs),
+
+              // Task List
               Expanded(
                 child:
                     filteredTasks.isEmpty
@@ -415,7 +383,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(
                             DSizes.defaultSpace,
-                            DSizes.sm,
+                            DSizes.xs,
                             DSizes.defaultSpace,
                             80,
                           ),
@@ -437,33 +405,23 @@ class _TasksScreenState extends State<TasksScreen> {
     );
   }
 
-  Widget _buildQuickFilterChips() {
-    final isAllSelected =
-        _filters.period == TaskPeriodFilter.all &&
-        _filters.status == TaskStatusFilter.all;
-
+  Widget _buildQuickFilterChips({
+    required int totalCount,
+    required int pendingCount,
+    required int doneCount,
+    required int overdueCount,
+  }) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        DSizes.defaultSpace,
-        DSizes.sm,
-        DSizes.defaultSpace,
-        DSizes.sm,
+      padding: const EdgeInsets.symmetric(
+        horizontal: DSizes.defaultSpace,
+        vertical: DSizes.xs,
       ),
       child: Row(
         children: [
           DOptionChip(
-            label: 'All',
-            icon: Icons.tune_rounded,
-            compact: true,
-            selected: isAllSelected,
-            onTap: () => _selectQuickStatus(TaskStatusFilter.all),
-          ),
-          const SizedBox(width: DSizes.xs + 2),
-          DOptionChip(
-            label: 'Pending',
-            icon: Icons.pending_actions_rounded,
+            label: 'Pending ($pendingCount)',
             compact: true,
             selected: _filters.status == TaskStatusFilter.pending,
             accentColor: DColors.warmAmber,
@@ -471,41 +429,32 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
           const SizedBox(width: DSizes.xs + 2),
           DOptionChip(
-            label: 'Completed',
-            icon: Icons.check_circle_outline_rounded,
+            label: 'Completed ($doneCount)',
             compact: true,
             selected: _filters.status == TaskStatusFilter.completed,
             accentColor: DColors.forestSage,
             onTap: () => _selectQuickStatus(TaskStatusFilter.completed),
           ),
+          if (overdueCount > 0) ...[
+            const SizedBox(width: DSizes.xs + 2),
+            DOptionChip(
+              label: 'Overdue ($overdueCount)',
+              compact: true,
+              selected: _filters.status == TaskStatusFilter.overdue,
+              accentColor: DColors.terracotta,
+              onTap: () => _selectQuickStatus(TaskStatusFilter.overdue),
+            ),
+          ],
           const SizedBox(width: DSizes.xs + 2),
           DOptionChip(
-            label: 'Overdue',
-            icon: Icons.warning_amber_rounded,
+            label: 'All ($totalCount)',
             compact: true,
-            selected: _filters.status == TaskStatusFilter.overdue,
-            accentColor: DColors.terracotta,
-            onTap: () => _selectQuickStatus(TaskStatusFilter.overdue),
+            selected:
+                _filters.status == TaskStatusFilter.all &&
+                _filters.period == TaskPeriodFilter.all,
+            onTap: () => _selectQuickStatus(TaskStatusFilter.all),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _statusPill(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.bold,
-          color: color,
-        ),
       ),
     );
   }

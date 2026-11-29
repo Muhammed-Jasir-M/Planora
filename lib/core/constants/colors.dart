@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 /// Planora Design System Tokens — Hybrid Modern Editorial.
-/// Combines Finora's signature brand primary (#00B2E7 Cyan) with tactile archival
+/// Combines signature brand primary (#00B2E7 Cyan) with tactile archival
 /// paper surfaces, deep slate charcoal, hairline borders, and purposeful semantic tones.
 class DColors {
   DColors._();
 
-  // Brand Accents — Exact Finora Twin Palette
-  static const Color primary = Color(0xFF00B2E7); // Finora Cyan
+  // Brand Accents — Primary Palette
+  static const Color primary = Color(0xFF00B2E7); // Primary Cyan
   static const Color secondary = Color(
     0xFFD97706,
   ); // Warm Amber - harmonious opposing complement

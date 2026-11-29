@@ -69,118 +69,139 @@ class DTaskTile extends StatelessWidget {
           width: 1.0,
         ),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap ?? () => showTaskDetailSheet(context, task),
           borderRadius: BorderRadius.circular(DSizes.cardRadius),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+          child: IntrinsicHeight(
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: _CompletionToggle(task: task, accent: categoryColor),
+                // 3.5dp left color accent strap
+                Container(
+                  width: 3.5,
+                  color: isOverdue ? DColors.terracotta : categoryColor,
                 ),
-                const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        task.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          decoration:
-                              task.isCompleted
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
-                          color:
-                              task.isCompleted
-                                  ? (isDark
-                                      ? DColors.darkInkSecondary
-                                      : DColors.lightInkSecondary)
-                                  : (isDark
-                                      ? DColors.darkInkPrimary
-                                      : DColors.lightInkPrimary),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: _CompletionToggle(
+                            task: task,
+                            accent: categoryColor,
+                          ),
                         ),
-                      ),
-                      if (hasTime ||
-                          category != null ||
-                          showDate ||
-                          isOverdue) ...[
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: [
-                            if (hasTime)
-                              _MetaPill(
-                                icon: Icons.schedule_rounded,
-                                label:
-                                    task.endTime.isEmpty
-                                        ? task.startTime
-                                        : '${task.startTime} – ${task.endTime}',
-                              ),
-                            if (category != null)
-                              _MetaPill(
-                                icon: Icons.circle,
-                                iconSize: 7,
-                                label: category!.name,
-                                color: categoryColor,
-                                background: categoryColor.withValues(
-                                  alpha: 0.12,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                task.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  decoration:
+                                      task.isCompleted
+                                          ? TextDecoration.lineThrough
+                                          : TextDecoration.none,
+                                  color:
+                                      task.isCompleted
+                                          ? (isDark
+                                              ? DColors.darkInkSecondary
+                                              : DColors.lightInkSecondary)
+                                          : (isDark
+                                              ? DColors.darkInkPrimary
+                                              : DColors.lightInkPrimary),
                                 ),
                               ),
-                            if (isOverdue)
-                              _MetaPill(
-                                icon: Icons.warning_amber_rounded,
-                                label: 'Overdue',
-                                color: DColors.terracotta,
-                                background: DColors.terracotta.withValues(
-                                  alpha: 0.12,
+                              if (hasTime ||
+                                  category != null ||
+                                  showDate ||
+                                  isOverdue) ...[
+                                const SizedBox(height: 6),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 4,
+                                  children: [
+                                    if (hasTime)
+                                      _MetaPill(
+                                        icon: Icons.schedule_rounded,
+                                        label:
+                                            task.endTime.isEmpty
+                                                ? task.startTime
+                                                : '${task.startTime} – ${task.endTime}',
+                                      ),
+                                    if (category != null)
+                                      _MetaPill(
+                                        icon: Icons.circle,
+                                        iconSize: 7,
+                                        label: category!.name,
+                                        color: categoryColor,
+                                        background: categoryColor.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                      ),
+                                    if (isOverdue)
+                                      _MetaPill(
+                                        icon: Icons.warning_amber_rounded,
+                                        label: 'Overdue',
+                                        color: DColors.terracotta,
+                                        background: DColors.terracotta
+                                            .withValues(alpha: 0.12),
+                                      )
+                                    else if (showDate && taskDate != null)
+                                      _MetaPill(
+                                        icon: Icons.calendar_today_rounded,
+                                        label: DateFormat(
+                                          'd MMM',
+                                        ).format(taskDate),
+                                      ),
+                                  ],
                                 ),
-                              )
-                            else if (showDate && taskDate != null)
-                              _MetaPill(
-                                icon: Icons.calendar_today_rounded,
-                                label: DateFormat('d MMM').format(taskDate),
-                              ),
-                          ],
+                              ],
+                              if (task.note.isNotEmpty) ...[
+                                const SizedBox(height: 5),
+                                Text(
+                                  task.note,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.bodySmall?.copyWith(
+                                    color:
+                                        isDark
+                                            ? DColors.darkInkSecondary
+                                            : DColors.lightInkSecondary,
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
                         ),
-                      ],
-                      if (task.note.isNotEmpty) ...[
-                        const SizedBox(height: 5),
-                        Text(
-                          task.note,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodySmall?.copyWith(
+                        const SizedBox(width: 4),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(
+                            Icons.chevron_right_rounded,
+                            size: 20,
                             color:
                                 isDark
-                                    ? DColors.darkInkSecondary
-                                    : DColors.lightInkSecondary,
+                                    ? DColors.darkInkTertiary
+                                    : DColors.lightInkTertiary,
                           ),
                         ),
                       ],
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 4),
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(
-                    Icons.chevron_right_rounded,
-                    size: 20,
-                    color:
-                        isDark
-                            ? DColors.darkInkTertiary
-                            : DColors.lightInkTertiary,
+                    ),
                   ),
                 ),
               ],

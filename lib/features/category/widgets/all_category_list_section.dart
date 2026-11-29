@@ -13,15 +13,15 @@ import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-enum _CategoryAction { edit, delete }
-
 /// Section to display all categories as unified editorial tiles.
-/// Handles loading, error states, and deletion guarded by DConfirmDialog.
+/// Features direct Edit and Delete icon buttons and navigates to the full-page CategoryDetailScreen.
 class DAllCategoryListSection extends StatelessWidget {
   const DAllCategoryListSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+
     return BlocBuilder<CategoryBloc, CategoryState>(
       builder: (context, state) {
         if (state is CategoryLoading) {
@@ -62,65 +62,77 @@ class DAllCategoryListSection extends StatelessWidget {
               tasks = taskState.tasks;
             }
 
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: DSizes.sm),
-                  child: Text(
-                    '${categories.length} '
-                    '${categories.length == 1 ? 'category' : 'categories'}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color:
-                          DHelperFunctions.isDarkMode(context)
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.only(bottom: DSizes.sm),
-                    itemCount: categories.length,
-                    itemBuilder: (context, index) {
-                      final category = categories[index];
-                      final categoryTasks =
-                          tasks
-                              .where((task) => task.categoryId == category.id)
-                              .toList();
-                      final completed =
-                          categoryTasks
-                              .where((task) => task.isCompleted)
-                              .length;
+            return ListView.builder(
+              padding: const EdgeInsets.only(bottom: DSizes.sm),
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final category = categories[index];
+                final categoryTasks =
+                    tasks
+                        .where((task) => task.categoryId == category.id)
+                        .toList();
+                final completed =
+                    categoryTasks.where((task) => task.isCompleted).length;
 
-                      return DCategoryTile(
-                        category: category,
-                        taskCount: categoryTasks.length,
-                        completedCount: completed,
-                        onTap:
-                            () => DHelperFunctions.navigateToScreen(
-                              context,
-                              CategoryDetailScreen(category: category),
-                            ),
-                        trailing: _CategoryMenuButton(
-                          onEdit:
-                              () => showCategoryFormSheet(
-                                context,
-                                category: category,
-                              ),
-                          onDelete:
-                              () => _confirmDelete(
-                                context,
-                                category,
-                                categoryTasks,
-                              ),
+                return DCategoryTile(
+                  category: category,
+                  taskCount: categoryTasks.length,
+                  completedCount: completed,
+                  onTap:
+                      () => DHelperFunctions.navigateToScreen(
+                        context,
+                        CategoryDetailScreen(category: category),
+                      ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Edit category',
+                        iconSize: 19,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
                         ),
-                      );
-                    },
+                        icon: Icon(
+                          Icons.edit_outlined,
+                          color:
+                              isDark
+                                  ? DColors.darkInkSecondary
+                                  : DColors.lightInkSecondary,
+                        ),
+                        onPressed:
+                            () => showCategoryFormSheet(
+                              context,
+                              category: category,
+                            ),
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        tooltip: 'Delete category',
+                        iconSize: 19,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(
+                          minWidth: 32,
+                          minHeight: 32,
+                        ),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: DColors.terracotta,
+                        ),
+                        onPressed:
+                            () => _confirmDelete(
+                              context,
+                              category,
+                              categoryTasks,
+                            ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                );
+              },
             );
           },
         );
@@ -148,67 +160,6 @@ class DAllCategoryListSection extends StatelessWidget {
 
     if (confirmed == true && context.mounted) {
       context.read<CategoryBloc>().add(DeleteCategory(category.id));
-      context.read<TaskBloc>().add(LoadTasks());
     }
-  }
-}
-
-class _CategoryMenuButton extends StatelessWidget {
-  const _CategoryMenuButton({required this.onEdit, required this.onDelete});
-
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-
-    return PopupMenuButton<_CategoryAction>(
-      tooltip: 'Category options',
-      padding: EdgeInsets.zero,
-      splashRadius: 18,
-      icon: Icon(
-        Icons.more_horiz_rounded,
-        size: 20,
-        color: isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
-      ),
-      onSelected: (action) {
-        switch (action) {
-          case _CategoryAction.edit:
-            onEdit();
-            break;
-          case _CategoryAction.delete:
-            onDelete();
-            break;
-        }
-      },
-      itemBuilder:
-          (context) => const [
-            PopupMenuItem(
-              value: _CategoryAction.edit,
-              child: Row(
-                children: [
-                  Icon(Icons.edit_outlined, size: 18, color: DColors.primary),
-                  SizedBox(width: DSizes.sm),
-                  Text('Edit'),
-                ],
-              ),
-            ),
-            PopupMenuItem(
-              value: _CategoryAction.delete,
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.delete_outline_rounded,
-                    size: 18,
-                    color: DColors.terracotta,
-                  ),
-                  SizedBox(width: DSizes.sm),
-                  Text('Delete', style: TextStyle(color: DColors.terracotta)),
-                ],
-              ),
-            ),
-          ],
-    );
   }
 }

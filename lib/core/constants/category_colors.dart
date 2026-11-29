@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// Curated editorial color swatches for Planora categories and tasks.
 const List<Color> categoryColorSwatches = [
-  // Finora Core & Accents
-  Color(0xFF00B2E7), // Finora Cyan
+  // Core Accents
+  Color(0xFF00B2E7), // Primary Cyan
   Color(0xFF0096C7), // Deep Cyan
   Color(0xFFD97706), // Warm Amber
   Color(0xFF264E36), // Forest Sage

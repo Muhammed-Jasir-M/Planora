@@ -18,7 +18,7 @@ class BackupException implements Exception {
 class BackupService {
   static const int backupVersion = 1;
 
-  /// Exports SQLite database categories and tasks tables as a data.json file inside a ZIP archive.
+  /// Exports SQLite database categories and tasks tables as a formatted JSON file and shares it.
   Future<void> exportAndShareBackup() async {
     final db = await DBHelper.instance.database;
 
@@ -26,36 +26,26 @@ class BackupService {
     final tasks = await db.query('tasks');
 
     final payload = {
+      'appName': 'Planora',
       'version': backupVersion,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'categories': categories,
       'tasks': tasks,
     };
 
-    final jsonBytes = utf8.encode(
-      const JsonEncoder.withIndent('  ').convert(payload),
-    );
-
-    final archive = Archive();
-    archive.addFile(ArchiveFile('data.json', jsonBytes.length, jsonBytes));
-
-    final zipBytes = ZipEncoder().encode(archive);
-    if (zipBytes.isEmpty) {
-      throw BackupException('Could not create backup ZIP archive.');
-    }
-
+    final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateTime.now()
         .toIso8601String()
         .replaceAll(':', '-')
         .replaceAll('.', '-');
-    final file = File(p.join(tempDir.path, 'planora_backup_$timestamp.zip'));
-    await file.writeAsBytes(zipBytes, flush: true);
+    final file = File(p.join(tempDir.path, 'planora_backup_$timestamp.json'));
+    await file.writeAsString(jsonString, flush: true);
 
     await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'application/zip')],
-      subject: 'Planora Offline Backup',
-      text: 'Planora offline backup ZIP archive file',
+      [XFile(file.path, mimeType: 'application/json')],
+      subject: 'Planora Offline Backup (JSON)',
+      text: 'Planora offline backup JSON file',
     );
   }
 
@@ -113,31 +103,39 @@ class BackupService {
     );
   }
 
-  /// Restores SQLite tables from a provided backup ZIP archive.
+  /// Restores SQLite tables from a provided backup JSON file or legacy ZIP archive.
   Future<void> restoreFromBackupFile(String filePath) async {
     final file = File(filePath);
     if (!await file.exists()) {
       throw BackupException('Selected backup file not found.');
     }
 
-    final bytes = await file.readAsBytes();
-    final archive = ZipDecoder().decodeBytes(bytes);
+    Map<String, dynamic> data;
 
-    ArchiveFile? dataFile;
-    for (final f in archive) {
-      if (f.name == 'data.json') {
-        dataFile = f;
-        break;
+    if (filePath.toLowerCase().endsWith('.json')) {
+      final rawJson = await file.readAsString();
+      data = jsonDecode(rawJson) as Map<String, dynamic>;
+    } else {
+      final bytes = await file.readAsBytes();
+      final archive = ZipDecoder().decodeBytes(bytes);
+
+      ArchiveFile? dataFile;
+      for (final f in archive) {
+        if (f.name == 'data.json') {
+          dataFile = f;
+          break;
+        }
       }
-    }
 
-    if (dataFile == null) {
-      throw BackupException('Invalid backup archive. Missing data.json file.');
-    }
+      if (dataFile == null) {
+        throw BackupException(
+          'Invalid backup archive. Missing data.json file.',
+        );
+      }
 
-    final rawJson = utf8.decode(dataFile.content as List<int>);
-    final Map<String, dynamic> data =
-        jsonDecode(rawJson) as Map<String, dynamic>;
+      final rawJson = utf8.decode(dataFile.content as List<int>);
+      data = jsonDecode(rawJson) as Map<String, dynamic>;
+    }
 
     final categories =
         (data['categories'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ??

@@ -3,7 +3,8 @@ import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/shared/widgets/settings_section_card.dart';
 import 'package:flutter/material.dart';
 
-/// Settings sections following Finora's grouped editorial cards.
+/// Settings sections following grouped editorial cards.
+/// Includes Appearance, Security, Backup & Restore, and a unified Data Management tile.
 class DSettingsSection extends StatelessWidget {
   const DSettingsSection({
     super.key,
@@ -16,14 +17,10 @@ class DSettingsSection extends StatelessWidget {
     required this.canUseBiometrics,
     required this.onChangePin,
     required this.onOpenCategories,
-    required this.onOpenInsights,
     required this.onExportBackup,
     required this.onExportCsv,
     required this.onImportBackup,
-    required this.onClearCompleted,
-    required this.onClearTasks,
-    required this.onClearCategories,
-    required this.onResetAllData,
+    required this.onOpenDataManagement,
   });
 
   final ThemeMode themeMode;
@@ -35,14 +32,10 @@ class DSettingsSection extends StatelessWidget {
   final bool canUseBiometrics;
   final VoidCallback onChangePin;
   final VoidCallback onOpenCategories;
-  final VoidCallback onOpenInsights;
   final VoidCallback onExportBackup;
   final VoidCallback onExportCsv;
   final VoidCallback onImportBackup;
-  final VoidCallback onClearCompleted;
-  final VoidCallback onClearTasks;
-  final VoidCallback onClearCategories;
-  final VoidCallback onResetAllData;
+  final VoidCallback onOpenDataManagement;
 
   @override
   Widget build(BuildContext context) {
@@ -112,21 +105,7 @@ class DSettingsSection extends StatelessWidget {
         ),
         const SizedBox(height: DSizes.md),
 
-        // 3. TOOLS
-        DSettingsSectionCard(
-          title: 'Tools',
-          children: [
-            DSettingsTile(
-              icon: Icons.insights_outlined,
-              title: 'Productivity insights',
-              subtitle: 'Completion rates, weekly trends and streaks',
-              onTap: onOpenInsights,
-            ),
-          ],
-        ),
-        const SizedBox(height: DSizes.md),
-
-        // 4. SECURITY
+        // 3. SECURITY
         DSettingsSectionCard(
           title: 'Security',
           children: [
@@ -165,15 +144,15 @@ class DSettingsSection extends StatelessWidget {
         ),
         const SizedBox(height: DSizes.md),
 
-        // 5. BACKUP & RESTORE
+        // 4. BACKUP & RESTORE
         DSettingsSectionCard(
           title: 'Backup & restore',
           children: [
             DSettingsTile(
               icon: Icons.backup_outlined,
-              title: 'Export backup',
+              title: 'Export backup (JSON)',
               iconColor: DColors.forestSage,
-              subtitle: 'Create a complete database archive',
+              subtitle: 'Create a complete JSON backup file',
               onTap: onExportBackup,
             ),
             const DSettingsDivider(),
@@ -196,40 +175,17 @@ class DSettingsSection extends StatelessWidget {
         ),
         const SizedBox(height: DSizes.md),
 
-        // 6. CLEAR & RESET
+        // 5. DATA MANAGEMENT
         DSettingsSectionCard(
-          title: 'Clear & reset',
+          title: 'Data Management',
           children: [
             DSettingsTile(
-              icon: Icons.done_all_rounded,
-              title: 'Clear completed tasks',
-              subtitle: 'Remove all finished task entries',
-              onTap: onClearCompleted,
-              destructive: true,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
               icon: Icons.delete_sweep_outlined,
-              title: 'Clear all tasks',
-              subtitle: 'Permanently remove every task',
-              onTap: onClearTasks,
+              title: 'Clear data',
+              subtitle: 'Clear completed tasks, all tasks, or reset everything',
+              iconColor: DColors.terracotta,
               destructive: true,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.folder_off_outlined,
-              title: 'Clear all categories',
-              subtitle: 'Permanently delete all custom categories',
-              onTap: onClearCategories,
-              destructive: true,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.delete_forever_outlined,
-              title: 'Reset all data',
-              subtitle: 'Delete everything and restore app defaults',
-              onTap: onResetAllData,
-              destructive: true,
+              onTap: onOpenDataManagement,
             ),
           ],
         ),

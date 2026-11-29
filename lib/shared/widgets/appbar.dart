@@ -4,7 +4,7 @@ import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// A customizable AppBar widget for the app, styled after Finora's
+/// A customizable AppBar widget for the app, styled with
 /// transparent, flat editorial top bar.
 class DAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DAppBar({
@@ -50,7 +50,7 @@ class DAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       automaticallyImplyLeading: false,
       elevation: 0,
-      centerTitle: centerTitle,
+      centerTitle: centerTitle || showBackArrow,
       titleSpacing: titleSpacing,
       leadingWidth: 48,
       systemOverlayStyle:

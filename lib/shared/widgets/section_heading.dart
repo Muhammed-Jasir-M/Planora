@@ -25,7 +25,7 @@ class DSectionHeading extends StatelessWidget {
         // Heading Text
         Text(
           title,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
             color: textColor,
           ),

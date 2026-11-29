@@ -33,7 +33,7 @@ Future<void> showCategoryFormSheet(
   );
 }
 
-/// Finora-style category form with live preview, palette and icon picker.
+/// Editorial category form with live preview, palette and icon picker.
 class CategoryFormSheet extends StatefulWidget {
   const CategoryFormSheet({super.key, this.category});
 
@@ -144,21 +144,32 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  _isEditing ? 'Edit Category' : 'New Category',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                Center(
+                  child: Text(
+                    _isEditing ? 'Edit Category' : 'New Category',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: DSizes.md),
+                Text(
+                  'Preview',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: DSizes.formLabelSize,
+                  ),
+                ),
+                const SizedBox(height: DSizes.xs),
                 DCategoryTile(
                   category: preview,
                   showChevron: false,
+                  showSubtitle: false,
                   margin: EdgeInsets.zero,
                 ),
-                const SizedBox(height: DSizes.sm),
+                const SizedBox(height: DSizes.md),
                 DTextFormField(
-                  title: 'Category name',
+                  title: 'Category',
                   hintText: 'e.g. Work, Health, Reading',
                   prefixIcon: Icons.label_outline_rounded,
                   controller: _nameController,
@@ -167,7 +178,7 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
                   onChanged: (_) => setState(() {}),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Category name is required';
+                      return 'Category is required';
                     }
                     return null;
                   },

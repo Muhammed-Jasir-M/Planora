@@ -7,11 +7,11 @@ import 'package:dedo/core/theme/bloc/theme_bloc.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/category/category.dart';
-import 'package:dedo/features/insights/insights.dart';
 import 'package:dedo/features/profile/widgets/about_section.dart';
 import 'package:dedo/features/profile/widgets/lock_screen.dart';
 import 'package:dedo/features/profile/widgets/profile_header.dart';
 import 'package:dedo/features/profile/widgets/settings_section.dart';
+import 'package:dedo/shared/widgets/settings_section_card.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/features/username/username.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
@@ -353,6 +353,92 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _openDataManagement() async {
+    final isDark = DHelperFunctions.isDarkMode(context);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DSizes.defaultSpace,
+              0,
+              DSizes.defaultSpace,
+              DSizes.lg,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Text(
+                    'Data Management',
+                    style: Theme.of(sheetContext).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(height: DSizes.md),
+                DSettingsTile(
+                  icon: Icons.done_all_rounded,
+                  title: 'Clear completed tasks',
+                  subtitle: 'Remove all finished task entries',
+                  iconColor: DColors.warmAmber,
+                  destructive: true,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _clearCompletedTasks();
+                  },
+                ),
+                const DSettingsDivider(),
+                DSettingsTile(
+                  icon: Icons.delete_sweep_outlined,
+                  title: 'Clear all tasks',
+                  subtitle: 'Permanently remove every task',
+                  iconColor: DColors.terracotta,
+                  destructive: true,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _clearTasks();
+                  },
+                ),
+                const DSettingsDivider(),
+                DSettingsTile(
+                  icon: Icons.folder_off_outlined,
+                  title: 'Clear all categories',
+                  subtitle: 'Permanently delete all custom categories',
+                  iconColor: DColors.terracotta,
+                  destructive: true,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _clearCategories();
+                  },
+                ),
+                const DSettingsDivider(),
+                DSettingsTile(
+                  icon: Icons.delete_forever_outlined,
+                  title: 'Reset all data',
+                  subtitle: 'Delete everything and restore app defaults',
+                  iconColor: DColors.terracotta,
+                  destructive: true,
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    _resetAllData();
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -397,18 +483,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     context,
                     const CategoryScreen(),
                   ),
-              onOpenInsights:
-                  () => DHelperFunctions.navigateToScreen(
-                    context,
-                    const InsightsScreen(showBackArrow: true),
-                  ),
               onExportBackup: _exportBackup,
               onExportCsv: _exportCsv,
               onImportBackup: _importBackup,
-              onClearCompleted: _clearCompletedTasks,
-              onClearTasks: _clearTasks,
-              onClearCategories: _clearCategories,
-              onResetAllData: _resetAllData,
+              onOpenDataManagement: _openDataManagement,
             ),
             const SizedBox(height: DSizes.md),
 

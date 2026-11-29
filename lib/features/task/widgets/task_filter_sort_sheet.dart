@@ -67,7 +67,7 @@ class TaskFilters {
   }
 }
 
-/// Finora-style filter and sort bottom sheet for tasks.
+/// Editorial filter and sort bottom sheet for tasks.
 class TaskFilterSortSheet extends StatefulWidget {
   const TaskFilterSortSheet({
     super.key,

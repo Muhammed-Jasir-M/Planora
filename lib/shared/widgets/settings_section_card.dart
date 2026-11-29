@@ -4,7 +4,7 @@ import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Grouped settings card matching Finora's editorial settings sections.
+/// Grouped settings card matching the app's editorial settings sections.
 class DSettingsSectionCard extends StatelessWidget {
   const DSettingsSectionCard({
     super.key,

@@ -4,11 +4,12 @@ import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 /// Standard editorial input field with a label above, hairline border,
-/// and a primary focus ring — matching Finora's form language.
+/// and a primary focus ring — matching the app's form language.
 class DTextFormField extends StatelessWidget {
   const DTextFormField({
     super.key,
     this.controller,
+    this.focusNode,
     required this.hintText,
     required this.prefixIcon,
     required this.title,
@@ -36,6 +37,7 @@ class DTextFormField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String hintText;
   final String title;
   final IconData prefixIcon;
@@ -69,6 +71,7 @@ class DTextFormField extends StatelessWidget {
     final displayLabel = isRequired ? '$title *' : title;
 
     final field = TextFormField(
+      focusNode: focusNode,
       onTap: onTap,
       readOnly: readOnly,
       autofocus: autofocus,

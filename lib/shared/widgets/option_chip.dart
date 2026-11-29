@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 /// Tactile editorial option chip used for filters, reminders and pickers.
 ///
-/// Selected chips are tinted with [accentColor] (defaults to Finora Cyan),
+/// Selected chips are tinted with [accentColor] (defaults to Primary Cyan),
 /// unselected chips use the subtle surface token for the current theme.
 class DOptionChip extends StatelessWidget {
   const DOptionChip({

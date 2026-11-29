@@ -13,6 +13,8 @@ class DCategoryTile extends StatelessWidget {
     required this.category,
     this.taskCount = 0,
     this.completedCount = 0,
+    this.subtitle,
+    this.showSubtitle = true,
     this.onTap,
     this.trailing,
     this.showChevron = true,
@@ -22,6 +24,8 @@ class DCategoryTile extends StatelessWidget {
   final CategoryModel category;
   final int taskCount;
   final int completedCount;
+  final String? subtitle;
+  final bool showSubtitle;
   final VoidCallback? onTap;
   final Widget? trailing;
   final bool showChevron;
@@ -85,22 +89,25 @@ class DCategoryTile extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        taskCount == 0
-                            ? 'No tasks yet'
-                            : '$completedCount of $taskCount tasks done',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelMedium?.copyWith(
-                          color:
-                              isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
+                      if (showSubtitle) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle ??
+                              (taskCount == 0
+                                  ? 'No tasks yet'
+                                  : '$completedCount of $taskCount tasks done'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.labelMedium?.copyWith(
+                            color:
+                                isDark
+                                    ? DColors.darkInkSecondary
+                                    : DColors.lightInkSecondary,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

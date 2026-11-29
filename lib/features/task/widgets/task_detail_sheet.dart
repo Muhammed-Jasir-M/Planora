@@ -67,6 +67,16 @@ class TaskDetailSheet extends StatelessWidget {
     TaskModel current,
   ) async {
     if (current.id == null) return;
+    final confirm = await DHelperFunctions.showConfirmDialog(
+      context: context,
+      title: current.isCompleted ? 'Mark as Pending?' : 'Mark as Completed?',
+      message:
+          current.isCompleted
+              ? 'Do you want to change this task status back to pending?'
+              : 'Do you want to mark this task as completed?',
+      confirmText: current.isCompleted ? 'Mark Pending' : 'Mark Completed',
+    );
+    if (!confirm || !context.mounted) return;
     HapticFeedback.selectionClick();
     context.read<TaskBloc>().add(
       ToggleTaskCompletion(current.id!, current.isCompleted),

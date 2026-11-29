@@ -5,7 +5,7 @@ import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/data/models/category_model.dart';
 import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
-import 'package:dedo/features/category/category.dart';
+import 'package:dedo/features/category/widgets/category_form_sheet.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/shared/widgets/button.dart';
 import 'package:dedo/shared/widgets/category_picker_sheet.dart';
@@ -18,7 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
-/// Editorial task form matching Finora's bordered field language.
+/// Editorial task form matching bordered field styling.
 class DTaskForm extends StatefulWidget {
   const DTaskForm({super.key, this.task, required this.isEditing});
 
@@ -204,8 +204,10 @@ class _DTaskFormState extends State<DTaskForm> {
         _selectedColor = Color(result.color);
       });
     } else if (result == CategoryPickerAction.manage) {
-      DHelperFunctions.navigateToScreen(context, const CategoryScreen());
-      context.read<CategoryBloc>().add(LoadCategories());
+      await showCategoryFormSheet(context);
+      if (mounted) {
+        context.read<CategoryBloc>().add(LoadCategories());
+      }
     }
   }
 
@@ -257,7 +259,6 @@ class _DTaskFormState extends State<DTaskForm> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
     final categoryIconIndex =
         _selectedCategory?.iconIndex.clamp(0, categoryIcons.length - 1) ?? 0;
 
@@ -302,28 +303,6 @@ class _DTaskFormState extends State<DTaskForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
-              Text(
-                widget.isEditing ? 'Edit Task' : 'New Task',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -0.4,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                widget.isEditing
-                    ? 'Update scheduling, category, or reminder.'
-                    : 'Organize your day with precision.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color:
-                      isDark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
-                ),
-              ),
-              const SizedBox(height: DSizes.sm),
-
               // Title
               DTextFormField(
                 title: 'Title',

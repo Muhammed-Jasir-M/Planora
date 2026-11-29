@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 /// Non-category results returned by [showCategoryPickerSheet].
 enum CategoryPickerAction { all, manage }
 
-/// Finora-style category picker sheet shared by task forms and filters.
+/// Tactile category picker sheet shared by task forms and filters.
 ///
 /// Pops with a [CategoryModel], a [CategoryPickerAction] sentinel, or `null`
 /// when dismissed without a selection.
@@ -47,21 +47,11 @@ Future<Object?> showCategoryPickerSheet(
               DSizes.lg,
             ),
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: Theme.of(sheetContext).textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Close',
-                    onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                  ),
-                ],
+              Text(
+                title,
+                style: Theme.of(
+                  sheetContext,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: DSizes.sm),
               if (allowAllOption) ...[
@@ -99,8 +89,8 @@ Future<Object?> showCategoryPickerSheet(
               if (showManageAction) ...[
                 const SizedBox(height: DSizes.md),
                 DButton(
-                  btnTitle: 'Manage categories',
-                  icon: Icons.category_outlined,
+                  btnTitle: 'Add Category',
+                  icon: Icons.add_rounded,
                   width: double.infinity,
                   btnColor:
                       isDark
@@ -108,8 +98,7 @@ Future<Object?> showCategoryPickerSheet(
                           : DColors.lightSurfaceSubtle,
                   textColor:
                       isDark ? DColors.darkInkPrimary : DColors.lightInkPrimary,
-                  iconColor:
-                      isDark ? DColors.darkInkPrimary : DColors.lightInkPrimary,
+                  iconColor: DColors.primary,
                   showBorder: true,
                   onTap:
                       () => Navigator.pop(

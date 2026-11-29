@@ -3,7 +3,7 @@ import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
-/// A customizable tactile container widget adhering to Finora's Modern Editorial design system.
+/// A customizable tactile container widget adhering to the Modern Editorial design system.
 /// Surfaces default to archival cards with crisp 1.0dp hairline borders.
 class DContainer extends StatelessWidget {
   final Widget child; // The widget inside the container

@@ -1,5 +1,4 @@
 import 'package:dedo/core/constants/colors.dart';
-import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/constants/text.dart';
 import 'package:dedo/core/services/user_services.dart';
@@ -7,18 +6,20 @@ import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/category/category.dart';
-import 'package:dedo/features/home/widgets/category_list_section.dart';
+import 'package:dedo/features/home/widgets/category_card_container.dart';
+import 'package:dedo/features/home/widgets/priority_task_list.dart';
 import 'package:dedo/features/home/widgets/productivity_card.dart';
-import 'package:dedo/features/home/widgets/task_list.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:dedo/shared/widgets/section_heading.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
-/// Home dashboard with a neutral editorial productivity card, category
-/// preview and today's focused task list.
+/// Redesigned Home screen following the Hybrid Modern Editorial design.
+/// Features top greeting with formatted date, Today's Focus card without progress bar,
+/// expandable Category card, and a Priority Action List.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -45,21 +46,26 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final username = UserService.username;
+    final isDark = DHelperFunctions.isDarkMode(context);
 
     return Scaffold(
-      appBar: tabScreenAppBar(context, title: DTexts.appName),
+      appBar: tabScreenAppBar(
+        context,
+        title: DTexts.appName,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.category_outlined),
+            tooltip: 'Manage Categories',
+            onPressed:
+                () => DHelperFunctions.navigateToScreen(
+                  context,
+                  const CategoryScreen(),
+                ),
+          ),
+        ],
+      ),
       body: BlocListener<TaskBloc, TaskState>(
         listener: (context, state) {
-          if (state is TaskSuccess) {
-            DHelperFunctions.showSnackBar(
-              title: 'Success',
-              message: state.message,
-              icon: Icons.check_circle,
-              context: context,
-              bgColor: DColors.forestSage,
-            );
-            context.read<TaskBloc>().add(LoadTasks());
-          }
           if (state is TaskError) {
             DHelperFunctions.showSnackBar(
               title: 'Error',
@@ -77,13 +83,42 @@ class _HomeScreenState extends State<HomeScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
               DSizes.defaultSpace,
-              DSizes.sm,
+              DSizes.xs,
               DSizes.defaultSpace,
               DSizes.defaultSpace,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // 1. Separated Greeting & Today's Date
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Welcome back, $username',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      DateFormat('EEEE, d MMMM').format(DateTime.now()),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color:
+                            isDark
+                                ? DColors.darkInkSecondary
+                                : DColors.lightInkSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: DSizes.md),
+
+                // 2. Today's Focus Card (Without Progress Bar)
                 BlocBuilder<TaskBloc, TaskState>(
                   builder: (context, state) {
                     List<TaskModel> tasks = [];
@@ -97,13 +132,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     }
 
                     return DProductivityCard(
-                      username: username,
                       tasks: tasks,
                       streakDays: streakDays,
                     );
                   },
                 ),
                 const SizedBox(height: DSizes.lg),
+
+                // 3. Categories Card (expandable 3-item container)
                 DSectionHeading(
                   title: 'Categories',
                   buttontitle: 'Manage',
@@ -114,19 +150,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                 ),
                 const SizedBox(height: DSizes.xs),
-                const DCategoryListSection(),
+                const DCategoryCardContainer(),
                 const SizedBox(height: DSizes.lg),
-                const DSectionHeading(
-                  title: "Today's Tasks",
-                  showActionbutton: false,
-                ),
-                const SizedBox(height: DSizes.xs),
-                DTaskList(
-                  selectedDate: DateTime.now(),
-                  currentFilter: TaskFilter.all,
-                  searchQuery: '',
-                  currentSort: SortOption.newest,
-                ),
+
+                // 4. Priority Action List (Overdue -> Today -> Upcoming)
+                const DPriorityTaskList(),
                 const SizedBox(height: 80),
               ],
             ),

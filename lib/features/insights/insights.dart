@@ -1,14 +1,24 @@
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/features/profile/widgets/analytics.dart';
-import 'package:dedo/features/profile/widgets/statistics_section.dart';
-import 'package:dedo/features/profile/widgets/trend_chart_section.dart';
+import 'package:dedo/data/models/category_model.dart';
+import 'package:dedo/data/models/task_model.dart';
+import 'package:dedo/features/category/bloc/category_bloc.dart';
+import 'package:dedo/features/insights/widgets/category_breakdown_card.dart';
+import 'package:dedo/features/insights/widgets/insights_kpi_grid.dart';
+import 'package:dedo/features/insights/widgets/productivity_peak_badge.dart';
+import 'package:dedo/features/insights/widgets/productivity_trend_card.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+enum InsightsTimeFrame { week, month, all }
+
+/// Redesigned Insights screen following the Hybrid Modern Editorial design.
+/// Features a time-frame segmented filter, 4 KPI cards, activity trend chart,
+/// visual category breakdown progress bars, and peak productivity insights.
 class InsightsScreen extends StatefulWidget {
   const InsightsScreen({super.key, this.showBackArrow = false});
 
@@ -19,6 +29,8 @@ class InsightsScreen extends StatefulWidget {
 }
 
 class _InsightsScreenState extends State<InsightsScreen> {
+  InsightsTimeFrame _selectedTimeFrame = InsightsTimeFrame.week;
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +42,49 @@ class _InsightsScreenState extends State<InsightsScreen> {
     taskBloc.add(LoadTasks());
     taskBloc.add(LoadWeeklyStats());
     taskBloc.add(LoadStreak());
+    context.read<CategoryBloc>().add(LoadCategories());
+  }
+
+  DateTime? _parseDate(String value) {
+    try {
+      final parts = value.split('/');
+      if (parts.length == 3) {
+        return DateTime(
+          int.parse(parts[2]),
+          int.parse(parts[1]),
+          int.parse(parts[0]),
+        );
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  List<TaskModel> _filterTasksByTimeFrame(List<TaskModel> tasks) {
+    if (_selectedTimeFrame == InsightsTimeFrame.all) return tasks;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    if (_selectedTimeFrame == InsightsTimeFrame.week) {
+      final startOfWeek = today.subtract(Duration(days: today.weekday - 1));
+      final endOfWeek = startOfWeek.add(
+        const Duration(days: 6, hours: 23, minutes: 59),
+      );
+      return tasks.where((t) {
+        final d = _parseDate(t.date);
+        if (d == null) return false;
+        return !d.isBefore(startOfWeek) && !d.isAfter(endOfWeek);
+      }).toList();
+    } else {
+      // Month
+      final startOfMonth = DateTime(today.year, today.month, 1);
+      final endOfMonth = DateTime(today.year, today.month + 1, 0, 23, 59);
+      return tasks.where((t) {
+        final d = _parseDate(t.date);
+        if (d == null) return false;
+        return !d.isBefore(startOfMonth) && !d.isAfter(endOfMonth);
+      }).toList();
+    }
   }
 
   @override
@@ -42,73 +97,158 @@ class _InsightsScreenState extends State<InsightsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
-            onPressed: _loadInsightsData,
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              _loadInsightsData();
+            },
             tooltip: 'Refresh insights',
           ),
         ],
       ),
       body: BlocBuilder<TaskBloc, TaskState>(
-        builder: (context, state) {
-          if (state is TaskLoading) {
+        builder: (context, taskState) {
+          if (taskState is TaskLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state is TaskError) {
+          if (taskState is TaskError) {
             return DEmptyState(
               icon: Icons.error_outline_rounded,
               title: 'Could not load insights',
-              subtitle: state.message,
+              subtitle: taskState.message,
               actionLabel: 'Try again',
               onAction: _loadInsightsData,
             );
           }
 
-          int completedTasks = 0;
-          int pendingTasks = 0;
-          int totalTasks = 0;
-          int streakDays = 0;
+          List<TaskModel> allTasks = [];
           List<double> weeklyStats = List.filled(7, 0);
+          int streakDays = 0;
 
-          if (state is TaskDataLoaded) {
-            final tasks = state.tasks;
-            completedTasks = tasks.where((task) => task.isCompleted).length;
-            pendingTasks = tasks.where((task) => !task.isCompleted).length;
-            totalTasks = tasks.length;
-            weeklyStats = state.weeklyStats;
-            streakDays = state.streakDays;
+          if (taskState is TaskDataLoaded) {
+            allTasks = taskState.tasks;
+            weeklyStats = taskState.weeklyStats;
+            streakDays = taskState.streakDays;
+          } else if (taskState is TaskSuccess) {
+            allTasks = taskState.tasks;
           }
 
-          return RefreshIndicator(
-            color: DColors.primary,
-            onRefresh: () async {
-              _loadInsightsData();
-              await Future<void>.delayed(const Duration(milliseconds: 500));
+          final filteredTasks = _filterTasksByTimeFrame(allTasks);
+          final completedCount =
+              filteredTasks.where((t) => t.isCompleted).length;
+          final totalCount = filteredTasks.length;
+
+          // Compute on-time completions
+          int onTimeCount = 0;
+          for (final t in filteredTasks) {
+            if (!t.isCompleted) continue;
+            if (t.completedAt == null || t.completedAt!.isEmpty) {
+              onTimeCount++;
+              continue;
+            }
+            try {
+              final compDate = DateTime.parse(t.completedAt!);
+              final taskDate = _parseDate(t.date);
+              if (taskDate != null) {
+                final endOfTaskDay = DateTime(
+                  taskDate.year,
+                  taskDate.month,
+                  taskDate.day,
+                  23,
+                  59,
+                  59,
+                );
+                if (!compDate.isAfter(endOfTaskDay)) {
+                  onTimeCount++;
+                }
+              } else {
+                onTimeCount++;
+              }
+            } catch (_) {
+              onTimeCount++;
+            }
+          }
+
+          return BlocBuilder<CategoryBloc, CategoryState>(
+            builder: (context, catState) {
+              List<CategoryModel> categories = [];
+              if (catState is CategoryLoaded) {
+                categories = catState.categories;
+              } else if (catState is CategorySuccess) {
+                categories = catState.categories;
+              }
+
+              return RefreshIndicator(
+                color: DColors.primary,
+                onRefresh: () async {
+                  _loadInsightsData();
+                  await Future<void>.delayed(const Duration(milliseconds: 400));
+                },
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    DSizes.defaultSpace,
+                    DSizes.xs,
+                    DSizes.defaultSpace,
+                    DSizes.lg + 40,
+                  ),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  children: [
+                    // Time-Frame Segmented Filter
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<InsightsTimeFrame>(
+                        segments: const [
+                          ButtonSegment<InsightsTimeFrame>(
+                            value: InsightsTimeFrame.week,
+                            label: Text('This Week'),
+                          ),
+                          ButtonSegment<InsightsTimeFrame>(
+                            value: InsightsTimeFrame.month,
+                            label: Text('This Month'),
+                          ),
+                          ButtonSegment<InsightsTimeFrame>(
+                            value: InsightsTimeFrame.all,
+                            label: Text('All Time'),
+                          ),
+                        ],
+                        selected: {_selectedTimeFrame},
+                        onSelectionChanged: (selection) {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedTimeFrame = selection.first);
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: DSizes.md),
+
+                    // Top 4 KPI Cards
+                    DInsightsKpiGrid(
+                      completedCount: completedCount,
+                      totalCount: totalCount,
+                      streakDays: streakDays,
+                      onTimeCount: onTimeCount,
+                    ),
+                    const SizedBox(height: DSizes.md),
+
+                    // Weekly Activity Trend Chart
+                    DProductivityTrendCard(weeklyStats: weeklyStats),
+                    const SizedBox(height: DSizes.md),
+
+                    // Category Breakdown
+                    DCategoryBreakdownCard(
+                      categories: categories,
+                      tasks: filteredTasks,
+                    ),
+                    const SizedBox(height: DSizes.md),
+
+                    // Productivity Peak Badge
+                    DProductivityPeakBadge(
+                      weeklyStats: weeklyStats,
+                      completedCount: completedCount,
+                    ),
+                  ],
+                ),
+              );
             },
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                DSizes.defaultSpace,
-                DSizes.sm,
-                DSizes.defaultSpace,
-                DSizes.lg,
-              ),
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [
-                DStatisticsSection(
-                  completed: completedTasks,
-                  pending: pendingTasks,
-                  streak: streakDays,
-                  total: totalTasks,
-                ),
-                const SizedBox(height: DSizes.md),
-                DTrendChartSection(weeklyStats: weeklyStats),
-                const SizedBox(height: DSizes.md),
-                DAnalytics(
-                  completed: completedTasks,
-                  total: totalTasks,
-                  weeklyStats: weeklyStats,
-                ),
-              ],
-            ),
           );
         },
       ),

@@ -116,41 +116,52 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
-  /// Toggles the completion status of a task and updates notification accordingly.
+  /// Toggles the completion status of a task smoothly without emitting TaskLoading.
   Future<void> _onToggleTaskCompletion(
     ToggleTaskCompletion event,
     Emitter<TaskState> emit,
   ) async {
-    emit(TaskLoading());
     try {
-      final task = await taskRepo.getTaskById(event.taskId);
+      final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      TaskModel? task;
+      if (taskIndex != -1) {
+        task = _currentTasks[taskIndex];
+      } else {
+        task = await taskRepo.getTaskById(event.taskId);
+      }
+
       if (task == null) {
         emit(TaskError('Task not found'));
         return;
       }
 
       final newStatus = !task.isCompleted;
+      final updatedTask = task.copyWith(
+        isCompleted: newStatus,
+        completedAt: newStatus ? DateTime.now().toIso8601String() : null,
+      );
+
+      // Optimistic update so UI reflects immediately without flickering
+      if (taskIndex != -1) {
+        _currentTasks[taskIndex] = updatedTask;
+      }
+      emit(_buildCompositeState());
+
+      // Persist to database
       await taskRepo.toggleTaskCompletion(event.taskId, newStatus);
 
-      final updatedTask = await taskRepo.getTaskById(event.taskId);
-      if (updatedTask != null) {
-        if (newStatus) {
-          await notificationHelper.cancelTaskNotifications(updatedTask);
-        } else {
-          await notificationHelper.scheduleTaskNotifications(updatedTask);
-        }
+      if (newStatus) {
+        await notificationHelper.cancelTaskNotifications(updatedTask);
+      } else {
+        await notificationHelper.scheduleTaskNotifications(updatedTask);
       }
 
-      await _refreshAllData();
-      emit(
-        TaskSuccess(
-          tasks: _currentTasks,
-          weeklyStats: _currentWeeklyStats,
-          streakDays: _currentStreak,
-          message: 'Task marked as ${newStatus ? 'completed' : 'pending'}',
-          taskId: event.taskId,
-        ),
-      );
+      // Refresh streak & stats in background
+      final streak = await taskRepo.getCurrentStreak();
+      final stats = await taskRepo.getCurrentWeekCompletionStats();
+      _currentStreak = streak;
+      _currentWeeklyStats = stats;
+      emit(_buildCompositeState());
     } catch (e) {
       emit(TaskError('Failed to toggle completion: $e'));
     }
