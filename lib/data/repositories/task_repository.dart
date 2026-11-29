@@ -65,6 +65,18 @@ class TaskRepository {
     return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Deletes every completed task and returns the number of removed rows.
+  Future<int> clearCompletedTasks() async {
+    final db = await dbHelper.database;
+    return await db.delete('tasks', where: 'isCompleted = ?', whereArgs: [1]);
+  }
+
+  /// Deletes every task and returns the number of removed rows.
+  Future<int> clearAllTasks() async {
+    final db = await dbHelper.database;
+    return await db.delete('tasks');
+  }
+
   /// Retrieves a single task by ID.
   Future<TaskModel?> getTaskById(int id) async {
     final db = await dbHelper.database;

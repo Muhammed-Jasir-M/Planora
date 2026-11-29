@@ -1,4 +1,4 @@
-import 'package:dedo/core/constants/category_colors.dart';
+import 'package:dedo/core/constants/category_icons.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
@@ -8,15 +8,17 @@ import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/category/category.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/shared/widgets/button.dart';
+import 'package:dedo/shared/widgets/category_picker_sheet.dart';
 import 'package:dedo/shared/widgets/color_picker_modal.dart';
+import 'package:dedo/shared/widgets/color_swatch_picker.dart';
+import 'package:dedo/shared/widgets/option_chip.dart';
 import 'package:dedo/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 
-/// Redesigned editorial task form matching Finora's clean form layouts.
+/// Editorial task form matching Finora's bordered field language.
 class DTaskForm extends StatefulWidget {
   const DTaskForm({super.key, this.task, required this.isEditing});
 
@@ -31,6 +33,10 @@ class _DTaskFormState extends State<DTaskForm> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _noteController = TextEditingController();
+  final _categoryController = TextEditingController();
+  final _dateController = TextEditingController();
+  final _startController = TextEditingController();
+  final _endController = TextEditingController();
 
   CategoryModel? _selectedCategory;
   late DateTime _taskDate;
@@ -86,13 +92,8 @@ class _DTaskFormState extends State<DTaskForm> {
         );
       }
 
-      // Match category
-      final catState = context.read<CategoryBloc>().state;
-      if (catState is CategoryLoaded) {
-        _selectedCategory = catState.categories
-            .cast<CategoryModel?>()
-            .firstWhere((c) => c?.id == task.categoryId, orElse: () => null);
-      }
+      // Resolve category if it is already available in the bloc state.
+      _syncCategoryFromState(context.read<CategoryBloc>().state);
     } else {
       _taskDate = DateTime.now();
       _startTime = TimeOfDay.now();
@@ -102,78 +103,135 @@ class _DTaskFormState extends State<DTaskForm> {
       );
       _selectedColor = DColors.primary;
     }
+
+    _refreshScheduleFields();
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _noteController.dispose();
+    _categoryController.dispose();
+    _dateController.dispose();
+    _startController.dispose();
+    _endController.dispose();
     super.dispose();
   }
 
+  List<CategoryModel> _categoriesFromState(CategoryState state) {
+    if (state is CategoryLoaded) return state.categories;
+    if (state is CategorySuccess) return state.categories;
+    return const [];
+  }
+
+  /// Resolves the edited task's category once the category list is available.
+  void _syncCategoryFromState(CategoryState state) {
+    final categoryId = widget.task?.categoryId;
+    if (categoryId == null || _selectedCategory != null) return;
+
+    for (final category in _categoriesFromState(state)) {
+      if (category.id == categoryId) {
+        _selectedCategory = category;
+        _categoryController.text = category.name;
+        return;
+      }
+    }
+  }
+
   String _formatDate(DateTime date) => DateFormat('dd/MM/yyyy').format(date);
+
   String _formatTimeOfDay(TimeOfDay time) {
     final now = DateTime.now();
     final dt = DateTime(now.year, now.month, now.day, time.hour, time.minute);
     return DateFormat('hh:mm a').format(dt);
   }
 
-  Future<void> _pickDate(BuildContext context) async {
+  void _refreshScheduleFields() {
+    _dateController.text = _formatDate(_taskDate);
+    _startController.text = _formatTimeOfDay(_startTime);
+    _endController.text = _formatTimeOfDay(_endTime);
+  }
+
+  Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
       initialDate: _taskDate,
       firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
     );
-    if (picked != null) {
-      setState(() => _taskDate = picked);
+    if (picked != null && mounted) {
+      setState(() {
+        _taskDate = picked;
+        _refreshScheduleFields();
+      });
     }
   }
 
-  Future<void> _pickTime(BuildContext context, bool isStart) async {
-    final initial = isStart ? _startTime : _endTime;
-    final picked = await showTimePicker(context: context, initialTime: initial);
-    if (picked != null) {
+  Future<void> _pickTime(bool isStart) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: isStart ? _startTime : _endTime,
+    );
+    if (picked != null && mounted) {
       setState(() {
         if (isStart) {
           _startTime = picked;
         } else {
           _endTime = picked;
         }
+        _refreshScheduleFields();
       });
     }
   }
 
-  void _validateAndSubmit() {
-    final title = _titleController.text.trim();
-    final note = _noteController.text.trim();
+  Future<void> _openCategoryPicker() async {
+    final categories = _categoriesFromState(context.read<CategoryBloc>().state);
 
-    if (title.isEmpty) {
-      DHelperFunctions.showSnackBar(
-        title: 'Error',
-        message: 'Task title is required.',
-        icon: Icons.error,
-        bgColor: DColors.terracotta,
-        context: context,
-      );
-      return;
-    }
+    final result = await showCategoryPickerSheet(
+      context,
+      categories: categories,
+      selectedCategory: _selectedCategory,
+      showManageAction: true,
+    );
 
-    if (_selectedCategory == null) {
-      DHelperFunctions.showSnackBar(
-        title: 'Error',
-        message: 'Please choose a category.',
-        icon: Icons.error,
-        bgColor: DColors.terracotta,
-        context: context,
-      );
-      return;
+    if (!mounted || result == null) return;
+
+    if (result is CategoryModel) {
+      HapticFeedback.selectionClick();
+      setState(() {
+        _selectedCategory = result;
+        _categoryController.text = result.name;
+        _selectedColor = Color(result.color);
+      });
+    } else if (result == CategoryPickerAction.manage) {
+      DHelperFunctions.navigateToScreen(context, const CategoryScreen());
+      context.read<CategoryBloc>().add(LoadCategories());
     }
+  }
+
+  Future<void> _pickCustomColor() async {
+    final chosen = await DColorPickerModal.show(
+      context: context,
+      initialColor: _selectedColor,
+    );
+    if (chosen != null && mounted) {
+      setState(() => _selectedColor = chosen);
+    }
+  }
+
+  String _remindLabel(int minutes) {
+    if (minutes == 0) return 'None';
+    if (minutes == 60) return '1 hour';
+    return '$minutes min';
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final task = TaskModel(
       id: widget.isEditing ? widget.task?.id : null,
-      title: title,
-      note: note,
+      title: _titleController.text.trim(),
+      note: _noteController.text.trim(),
       date: _formatDate(_taskDate),
       startTime: _formatTimeOfDay(_startTime),
       endTime: _formatTimeOfDay(_endTime),
@@ -200,24 +258,45 @@ class _DTaskFormState extends State<DTaskForm> {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
+    final categoryIconIndex =
+        _selectedCategory?.iconIndex.clamp(0, categoryIcons.length - 1) ?? 0;
 
-    return BlocListener<TaskBloc, TaskState>(
-      listener: (context, state) {
-        if (state is TaskSuccess) {
-          Navigator.pop(context);
-        }
-        if (state is TaskError) {
-          DHelperFunctions.showSnackBar(
-            title: 'Error',
-            message: state.message,
-            icon: Icons.error,
-            context: context,
-            bgColor: DColors.terracotta,
-          );
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<CategoryBloc, CategoryState>(
+          listenWhen: (_, state) => _selectedCategory == null,
+          listener: (context, state) {
+            final previous = _selectedCategory;
+            _syncCategoryFromState(state);
+            if (previous == null && _selectedCategory != null) {
+              setState(() {});
+            }
+          },
+        ),
+        BlocListener<TaskBloc, TaskState>(
+          listener: (context, state) {
+            if (state is TaskSuccess) {
+              Navigator.pop(context);
+            }
+            if (state is TaskError) {
+              DHelperFunctions.showSnackBar(
+                title: 'Error',
+                message: state.message,
+                icon: Icons.error,
+                context: context,
+                bgColor: DColors.terracotta,
+              );
+            }
+          },
+        ),
+      ],
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(DSizes.md),
+        padding: const EdgeInsets.fromLTRB(
+          DSizes.defaultSpace,
+          DSizes.sm,
+          DSizes.defaultSpace,
+          DSizes.lg,
+        ),
         child: Form(
           key: _formKey,
           child: Column(
@@ -226,14 +305,15 @@ class _DTaskFormState extends State<DTaskForm> {
               // Header
               Text(
                 widget.isEditing ? 'Edit Task' : 'New Task',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
+                  letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 widget.isEditing
-                    ? 'Update scheduling, priority, or category.'
+                    ? 'Update scheduling, category, or reminder.'
                     : 'Organize your day with precision.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color:
@@ -242,462 +322,141 @@ class _DTaskFormState extends State<DTaskForm> {
                           : DColors.lightInkSecondary,
                 ),
               ),
-              const SizedBox(height: DSizes.lg),
+              const SizedBox(height: DSizes.sm),
 
-              // Title Input
+              // Title
               DTextFormField(
                 title: 'Title',
                 hintText: 'What needs to be accomplished?',
                 prefixIcon: Icons.title_rounded,
                 controller: _titleController,
+                isRequired: true,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.next,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Task title is required';
+                  }
+                  return null;
+                },
               ),
-              const SizedBox(height: DSizes.md),
 
-              // Note Input
+              // Note
               DTextFormField(
-                title: 'Note / Details',
-                hintText: 'Add context, subtasks, or description...',
+                title: 'Note',
+                hintText: 'Add context, subtasks, or a description…',
                 prefixIcon: Icons.notes_rounded,
                 controller: _noteController,
                 maxlines: 3,
+                textCapitalization: TextCapitalization.sentences,
               ),
-              const SizedBox(height: DSizes.md),
 
-              // Category Picker Section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Category',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed:
-                        () => DHelperFunctions.navigateToScreen(
-                          context,
-                          const CategoryScreen(),
-                        ),
-                    icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Manage'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: DColors.primary,
-                      padding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: DSizes.xs),
-              BlocBuilder<CategoryBloc, CategoryState>(
-                builder: (context, state) {
-                  List<CategoryModel> categories = [];
-                  if (state is CategoryLoaded) {
-                    categories = state.categories;
-                  } else if (state is CategorySuccess) {
-                    categories = state.categories;
+              // Category
+              DTextFormField(
+                title: 'Category',
+                hintText: 'Tap to select a category',
+                prefixIcon:
+                    _selectedCategory == null
+                        ? Icons.category_outlined
+                        : categoryIcons[categoryIconIndex],
+                controller: _categoryController,
+                isRequired: true,
+                readOnly: true,
+                onTap: _openCategoryPicker,
+                suffixWidget: const Padding(
+                  padding: EdgeInsets.only(right: 12),
+                  child: Icon(Icons.chevron_right_rounded, size: 20),
+                ),
+                validator: (_) {
+                  if (_selectedCategory == null) {
+                    return 'Please select a category';
                   }
-
-                  if (categories.isEmpty) {
-                    return Container(
-                      padding: const EdgeInsets.all(DSizes.md),
-                      decoration: BoxDecoration(
-                        color: isDark ? DColors.cardDark : DColors.cardLight,
-                        borderRadius: BorderRadius.circular(DSizes.cardRadius),
-                        border: Border.all(
-                          color:
-                              isDark ? DColors.darkBorder : DColors.lightBorder,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.info_outline, size: 18),
-                          const SizedBox(width: DSizes.sm),
-                          const Expanded(
-                            child: Text('No categories created yet.'),
-                          ),
-                          TextButton(
-                            onPressed:
-                                () => DHelperFunctions.navigateToScreen(
-                                  context,
-                                  const CategoryScreen(),
-                                ),
-                            child: const Text('Create Category'),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-
-                  // Default select first if none chosen
-                  _selectedCategory ??= categories.first;
-
-                  return SizedBox(
-                    height: 42,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: categories.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        final cat = categories[index];
-                        final isSelected = _selectedCategory?.id == cat.id;
-                        final catColor = Color(cat.color);
-                        final iconIndex = cat.iconIndex.clamp(
-                          0,
-                          CategoryScreen.categoryIcons.length - 1,
-                        );
-
-                        return GestureDetector(
-                          onTap: () {
-                            HapticFeedback.lightImpact();
-                            setState(() {
-                              _selectedCategory = cat;
-                              _selectedColor = catColor;
-                            });
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            decoration: BoxDecoration(
-                              color:
-                                  isSelected
-                                      ? catColor.withValues(
-                                        alpha: isDark ? 0.25 : 0.15,
-                                      )
-                                      : (isDark
-                                          ? DColors.cardDark
-                                          : DColors.cardLight),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color:
-                                    isSelected
-                                        ? catColor
-                                        : (isDark
-                                            ? DColors.darkBorder
-                                            : DColors.lightBorder),
-                                width: isSelected ? 1.5 : 1.0,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CategoryScreen.categoryIcons[iconIndex],
-                                  size: 15,
-                                  color: catColor,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  cat.name,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight:
-                                        isSelected
-                                            ? FontWeight.bold
-                                            : FontWeight.w500,
-                                    color:
-                                        isSelected
-                                            ? (isDark
-                                                ? Colors.white
-                                                : Colors.black)
-                                            : (isDark
-                                                ? DColors.darkInkSecondary
-                                                : DColors.lightInkSecondary),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
+                  return null;
                 },
               ),
-              const SizedBox(height: DSizes.lg),
 
-              // Date & Time Grouped Card
-              Container(
-                padding: const EdgeInsets.all(DSizes.md),
-                decoration: BoxDecoration(
-                  color: isDark ? DColors.cardDark : DColors.cardLight,
-                  borderRadius: BorderRadius.circular(DSizes.cardRadius),
-                  border: Border.all(
-                    color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                    width: 1.0,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Schedule & Timeline',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: DSizes.md),
-
-                    // Date Row
-                    Row(
-                      children: [
-                        const Icon(
-                          FontAwesomeIcons.calendarDay,
-                          size: 16,
-                          color: DColors.primary,
-                        ),
-                        const SizedBox(width: DSizes.sm),
-                        Text(
-                          'Date:',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const Spacer(),
-                        InkWell(
-                          onTap: () => _pickDate(context),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isDark
-                                      ? DColors.darkSurfaceSubtle
-                                      : DColors.lightSurfaceSubtle,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color:
-                                    isDark
-                                        ? DColors.darkBorder
-                                        : DColors.lightBorder,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Text(
-                                  _formatDate(_taskDate),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                const Icon(Icons.arrow_drop_down, size: 18),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Divider(height: DSizes.lg),
-
-                    // Time Row
-                    Row(
-                      children: [
-                        const Icon(
-                          FontAwesomeIcons.clock,
-                          size: 16,
-                          color: DColors.secondary,
-                        ),
-                        const SizedBox(width: DSizes.sm),
-                        Text(
-                          'Time Window:',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const Spacer(),
-                        InkWell(
-                          onTap: () => _pickTime(context, true),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isDark
-                                      ? DColors.darkSurfaceSubtle
-                                      : DColors.lightSurfaceSubtle,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color:
-                                    isDark
-                                        ? DColors.darkBorder
-                                        : DColors.lightBorder,
-                              ),
-                            ),
-                            child: Text(
-                              _formatTimeOfDay(_startTime),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
-                          child: Text('–'),
-                        ),
-                        InkWell(
-                          onTap: () => _pickTime(context, false),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color:
-                                  isDark
-                                      ? DColors.darkSurfaceSubtle
-                                      : DColors.lightSurfaceSubtle,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color:
-                                    isDark
-                                        ? DColors.darkBorder
-                                        : DColors.lightBorder,
-                              ),
-                            ),
-                            child: Text(
-                              _formatTimeOfDay(_endTime),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Divider(height: DSizes.lg),
-
-                    // Reminder Row
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.notifications_active_outlined,
-                          size: 18,
-                          color: DColors.warmAmber,
-                        ),
-                        const SizedBox(width: DSizes.sm),
-                        Text(
-                          'Notification Alert:',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const Spacer(),
-                        DropdownButton<int>(
-                          value: _selectedRemind,
-                          underline: const SizedBox.shrink(),
-                          borderRadius: BorderRadius.circular(10),
-                          items:
-                              _remindOptions.map((minutes) {
-                                return DropdownMenuItem<int>(
-                                  value: minutes,
-                                  child: Text(
-                                    minutes == 0
-                                        ? 'None'
-                                        : '$minutes min before',
-                                    style: const TextStyle(fontSize: 13),
-                                  ),
-                                );
-                              }).toList(),
-                          onChanged: (val) {
-                            if (val != null) {
-                              setState(() => _selectedRemind = val);
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
+              // Date
+              DTextFormField(
+                title: 'Date',
+                hintText: 'Pick a date',
+                prefixIcon: Icons.calendar_today_rounded,
+                controller: _dateController,
+                readOnly: true,
+                onTap: _pickDate,
+                suffixWidget: const Padding(
+                  padding: EdgeInsets.only(right: 12),
+                  child: Icon(Icons.expand_more_rounded, size: 20),
                 ),
               ),
-              const SizedBox(height: DSizes.lg),
 
-              // Color Palette Section
+              // Time window
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Color Accent',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: DTextFormField(
+                      title: 'Start time',
+                      hintText: 'Start',
+                      prefixIcon: Icons.schedule_rounded,
+                      controller: _startController,
+                      readOnly: true,
+                      onTap: () => _pickTime(true),
                     ),
                   ),
-                  TextButton.icon(
-                    onPressed: () async {
-                      final chosen = await DColorPickerModal.show(
-                        context: context,
-                        initialColor: _selectedColor,
-                      );
-                      if (chosen != null) {
-                        setState(() => _selectedColor = chosen);
-                      }
-                    },
-                    icon: const Icon(Icons.colorize_rounded, size: 16),
-                    label: const Text('Custom Color'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: DColors.primary,
-                      padding: EdgeInsets.zero,
-                      visualDensity: VisualDensity.compact,
+                  const SizedBox(width: DSizes.sm),
+                  Expanded(
+                    child: DTextFormField(
+                      title: 'End time',
+                      hintText: 'End',
+                      prefixIcon: Icons.schedule_outlined,
+                      controller: _endController,
+                      readOnly: true,
+                      onTap: () => _pickTime(false),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: DSizes.xs),
-              SizedBox(
-                height: 40,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: categoryColorSwatches.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final color = categoryColorSwatches[index];
-                    final isSelected =
-                        _selectedColor.toARGB32() == color.toARGB32();
+              const SizedBox(height: DSizes.sm),
 
-                    return GestureDetector(
-                      onTap: () => setState(() => _selectedColor = color),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: color,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color:
-                                isSelected
-                                    ? (isDark ? Colors.white : Colors.black)
-                                    : Colors.transparent,
-                            width: isSelected ? 2.5 : 0,
-                          ),
-                        ),
-                        child:
-                            isSelected
-                                ? Icon(
-                                  Icons.check,
-                                  size: 16,
-                                  color:
-                                      color.computeLuminance() > 0.5
-                                          ? Colors.black
-                                          : Colors.white,
-                                )
-                                : null,
-                      ),
-                    );
-                  },
+              // Reminder
+              Text(
+                'Reminder',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: DSizes.formLabelSize,
                 ),
               ),
-              const SizedBox(height: DSizes.xl),
+              const SizedBox(height: DSizes.xs + 2),
+              Wrap(
+                spacing: DSizes.sm,
+                runSpacing: DSizes.sm,
+                children:
+                    _remindOptions.map((minutes) {
+                      return DOptionChip(
+                        label: _remindLabel(minutes),
+                        selected: _selectedRemind == minutes,
+                        accentColor: DColors.warmAmber,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedRemind = minutes);
+                        },
+                      );
+                    }).toList(),
+              ),
+              const SizedBox(height: DSizes.lg),
 
-              // Submit Action
+              // Accent color
+              DColorSwatchPicker(
+                label: 'Color accent',
+                selectedColor: _selectedColor,
+                onColorSelected: (color) {
+                  setState(() => _selectedColor = color);
+                },
+                onCustomTap: _pickCustomColor,
+              ),
+              const SizedBox(height: DSizes.lg),
+
+              // Submit
               BlocBuilder<TaskBloc, TaskState>(
                 builder: (context, state) {
                   final isLoading = state is TaskLoading;
@@ -705,22 +464,31 @@ class _DTaskFormState extends State<DTaskForm> {
                   return DButton(
                     btnTitle:
                         isLoading
-                            ? 'Saving...'
+                            ? 'Saving…'
                             : (widget.isEditing
                                 ? 'Update Task'
                                 : 'Create Task'),
+                    icon:
+                        isLoading
+                            ? null
+                            : (widget.isEditing
+                                ? Icons.check_rounded
+                                : Icons.add_task_rounded),
                     width: double.infinity,
                     height: 50,
                     btnColor: _selectedColor,
                     textColor:
                         _selectedColor.computeLuminance() > 0.5
-                            ? Colors.black
-                            : Colors.white,
-                    onTap: isLoading ? null : _validateAndSubmit,
+                            ? DColors.black
+                            : DColors.white,
+                    iconColor:
+                        _selectedColor.computeLuminance() > 0.5
+                            ? DColors.black
+                            : DColors.white,
+                    onTap: isLoading ? null : _submit,
                   );
                 },
               ),
-              const SizedBox(height: DSizes.lg),
             ],
           ),
         ),

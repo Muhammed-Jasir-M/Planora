@@ -1,3 +1,4 @@
+import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/features/profile/widgets/stat_card.dart';
 import 'package:flutter/material.dart';
@@ -20,49 +21,39 @@ class DStatisticsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        // Stat card for Completed tasks
         Expanded(
           child: StatCard(
             title: 'Completed',
             value: completed,
-            icon: Icons.check_circle,
-            color: Colors.green,
+            icon: Icons.check_circle_rounded,
+            color: DColors.forestSage,
             subtitle:
                 total > 0
-                    ? '${((completed / total) * 100).toStringAsFixed(1)}%'
-                    : '0%', // Percentage of completed tasks
+                    ? '${((completed / total) * 100).toStringAsFixed(0)}%'
+                    : '0%',
           ),
         ),
         const SizedBox(width: DSizes.sm),
-
-        // Stat card for Pending tasks
         Expanded(
           child: StatCard(
             title: 'Pending',
             value: pending,
-            icon: Icons.access_time,
-            color: Colors.orange,
+            icon: Icons.schedule_rounded,
+            color: DColors.warmAmber,
             subtitle:
                 total > 0
-                    ? '${((pending / total) * 100).toStringAsFixed(1)}%'
-                    : '0%', // Percentage of pending tasks
+                    ? '${((pending / total) * 100).toStringAsFixed(0)}%'
+                    : '0%',
           ),
         ),
         const SizedBox(width: DSizes.sm),
-
-        // Stat card for current Streak
         Expanded(
           child: StatCard(
             title: 'Streak',
             value: streak,
-            icon: Icons.local_fire_department,
-            color:
-                streak > 0
-                    ? Colors.red
-                    : Colors.grey, // Red if streak positive, grey otherwise
-            subtitle: _getStreakMessage(
-              streak,
-            ), // Message based on streak value
+            icon: Icons.local_fire_department_rounded,
+            color: streak > 0 ? DColors.terracotta : DColors.warmAmber,
+            subtitle: _getStreakMessage(streak),
           ),
         ),
       ],
@@ -74,7 +65,7 @@ class DStatisticsSection extends StatelessWidget {
     if (streak == 0) return 'Start today!';
     if (streak == 1) return 'Great start!';
     if (streak < 7) return 'Keep going!';
-    if (streak < 30) return 'On fire! 🔥';
-    return 'Legendary! 🏆';
+    if (streak < 30) return 'On fire!';
+    return 'Legendary!';
   }
 }

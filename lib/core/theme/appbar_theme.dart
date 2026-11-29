@@ -8,9 +8,9 @@ class DAppbarTheme {
   // Light Theme for Appbar
   static const lightAppbarTheme = AppBarTheme(
     elevation: 0,
-    centerTitle: true,
+    centerTitle: false,
     scrolledUnderElevation: 0,
-    backgroundColor: DColors.bgLight,
+    backgroundColor: Colors.transparent,
     surfaceTintColor: Colors.transparent,
     iconTheme: IconThemeData(
       color: DColors.lightInkPrimary,
@@ -21,9 +21,9 @@ class DAppbarTheme {
   // Dark Theme For Appbar
   static const darkAppbarTheme = AppBarTheme(
     elevation: 0,
-    centerTitle: true,
+    centerTitle: false,
     scrolledUnderElevation: 0,
-    backgroundColor: DColors.bgDark,
+    backgroundColor: Colors.transparent,
     surfaceTintColor: Colors.transparent,
     iconTheme: IconThemeData(
       color: DColors.darkInkPrimary,

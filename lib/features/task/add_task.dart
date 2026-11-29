@@ -8,9 +8,9 @@ class AddTaskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Custom app bar with back arrow and title
-      appBar: DAppBar(showBackArrow: true),
-      // Body contains the task form widget with isEditing false (i.e. creating a new task)
+      // Editorial app bar with back arrow and screen title
+      appBar: tabScreenAppBar(context, title: 'New Task', showBackArrow: true),
+      // Body contains the task form widget with isEditing false (creating a task)
       body: const DTaskForm(isEditing: false),
     );
   }

@@ -44,6 +44,12 @@ class CategoryRepository {
     return await db.delete('categories', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// Deletes every category and returns the number of removed rows.
+  Future<int> clearAllCategories() async {
+    final db = await dbHelper.database;
+    return await db.delete('categories');
+  }
+
   /// Retrieves a single category by its ID.
   /// Returns a [CategoryModel] if found, otherwise returns null.
   Future<CategoryModel?> getCategoryById(String id) async {

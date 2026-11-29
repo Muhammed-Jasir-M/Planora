@@ -1,16 +1,22 @@
 import 'package:dedo/core/constants/colors.dart';
+import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-/// A customizable AppBar widget for the app
+/// A customizable AppBar widget for the app, styled after Finora's
+/// transparent, flat editorial top bar.
 class DAppBar extends StatelessWidget implements PreferredSizeWidget {
   const DAppBar({
     super.key,
     this.title,
     this.showBackArrow = false,
+    this.centerTitle = false,
+    this.titleSpacing = 0,
     this.leadingIcon,
     this.actions,
     this.leadingOnPressed,
+    this.leadingWidget,
   });
 
   /// The title widget of the app bar
@@ -18,6 +24,12 @@ class DAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Whether to show the default back arrow
   final bool showBackArrow;
+
+  /// Whether the title should be centered
+  final bool centerTitle;
+
+  /// Horizontal spacing before the title
+  final double titleSpacing;
 
   /// Optional custom leading icon if back arrow is not shown
   final IconData? leadingIcon;
@@ -28,39 +40,71 @@ class DAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Callback when the leading icon is pressed
   final VoidCallback? leadingOnPressed;
 
+  /// Optional fully custom leading widget
+  final Widget? leadingWidget;
+
   @override
   Widget build(BuildContext context) {
-    final darkMode = DHelperFunctions.isDarkMode(
-      context,
-    ); // Check for theme mode
+    final isDark = DHelperFunctions.isDarkMode(context);
 
     return AppBar(
-      automaticallyImplyLeading: false, // Prevent default back button
-      titleSpacing: 0,
+      automaticallyImplyLeading: false,
+      elevation: 0,
+      centerTitle: centerTitle,
+      titleSpacing: titleSpacing,
       leadingWidth: 48,
-
-      // Determine what to show as the leading widget
+      systemOverlayStyle:
+          isDark
+              ? const SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: Brightness.light,
+                statusBarBrightness: Brightness.dark,
+              )
+              : const SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: Brightness.dark,
+                statusBarBrightness: Brightness.light,
+              ),
       leading:
           showBackArrow
               ? IconButton(
-                onPressed: () => Navigator.pop(context), // Go back on press
+                onPressed: () => Navigator.pop(context),
                 icon: Icon(
-                  Icons.arrow_back_ios_new,
-                  color: darkMode ? Colors.white : DColors.dark,
+                  Icons.arrow_circle_left_outlined,
+                  color: isDark ? DColors.white : DColors.black,
+                  size: 30,
                 ),
               )
               : leadingIcon != null
-              ? IconButton(
-                onPressed: leadingOnPressed, // Trigger custom action
-                icon: Icon(leadingIcon),
-              )
-              : null,
-
+              ? IconButton(onPressed: leadingOnPressed, icon: Icon(leadingIcon))
+              : leadingWidget,
       title: title,
       actions: actions,
     );
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight); // Default toolbar height
+  Size get preferredSize => const Size.fromHeight(DSizes.appBarHeight);
+}
+
+/// Standard tab-screen app bar used by Home, Tasks, Insights and Settings.
+PreferredSizeWidget tabScreenAppBar(
+  BuildContext context, {
+  required String title,
+  List<Widget>? actions,
+  bool showBackArrow = false,
+}) {
+  return DAppBar(
+    centerTitle: false,
+    showBackArrow: showBackArrow,
+    titleSpacing: showBackArrow ? 0 : DSizes.defaultSpace,
+    title: Text(
+      title,
+      style: Theme.of(
+        context,
+      ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+    ),
+    actions:
+        actions == null ? null : [...actions, const SizedBox(width: DSizes.sm)],
+  );
 }

@@ -65,10 +65,10 @@ class DConfirmDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
         side: BorderSide(
           color: isDark ? DColors.darkBorder : DColors.lightBorder,
-          width: 1.0,
+          width: 0.8,
         ),
       ),
       insetPadding: const EdgeInsets.symmetric(horizontal: DSizes.lg),
@@ -78,13 +78,13 @@ class DConfirmDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 52,
-              height: 52,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 color: accent.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(dialogIcon, size: 28, color: accent),
+              child: Icon(dialogIcon, size: 24, color: accent),
             ),
             const SizedBox(height: DSizes.md),
             Text(

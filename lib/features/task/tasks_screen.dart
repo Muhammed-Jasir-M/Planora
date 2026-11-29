@@ -1,34 +1,24 @@
 import 'package:dedo/core/constants/colors.dart';
+import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/data/models/category_model.dart';
 import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
-import 'package:dedo/features/category/category.dart';
 import 'package:dedo/features/task/add_task.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
-import 'package:dedo/features/task/widgets/task_tile.dart';
+import 'package:dedo/features/task/widgets/task_filter_sort_sheet.dart';
+import 'package:dedo/shared/widgets/task_tile.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
 import 'package:dedo/shared/widgets/empty_state.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:dedo/shared/widgets/option_chip.dart';
+import 'package:dedo/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-enum TaskPeriodFilter {
-  today('Today'),
-  upcoming('Upcoming'),
-  thisWeek('This Week'),
-  overdue('Overdue'),
-  completed('Completed'),
-  all('All Tasks');
-
-  const TaskPeriodFilter(this.label);
-  final String label;
-}
-
-/// Redesigned Tasks screen featuring Finora-style Period Filters,
-/// real-time search, category chips, summary status banner, and tactile editorial cards.
+/// Tasks screen with a Finora-style collapsible search, quick status chips,
+/// and a dedicated filter & sort sheet.
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
 
@@ -38,9 +28,11 @@ class TasksScreen extends StatefulWidget {
 
 class _TasksScreenState extends State<TasksScreen> {
   final _searchController = TextEditingController();
+  final _searchFocusNode = FocusNode();
+
   String _searchQuery = '';
-  TaskPeriodFilter _selectedPeriod = TaskPeriodFilter.today;
-  String? _selectedCategoryId;
+  TaskFilters _filters = const TaskFilters();
+  bool _showSearchAndFilters = true;
 
   @override
   void initState() {
@@ -51,88 +43,180 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   void dispose() {
+    _searchFocusNode.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  DateTime? _parseTaskDate(String dateStr) {
+  bool get _hasActiveFiltersOrSort =>
+      _filters.hasActiveFilters || _searchQuery.isNotEmpty;
+
+  DateTime? _parseTaskDate(String value) {
     try {
-      final parts = dateStr.split('/');
+      final parts = value.split('/');
       if (parts.length == 3) {
-        final day = int.parse(parts[0]);
-        final month = int.parse(parts[1]);
-        final year = int.parse(parts[2]);
-        return DateTime(year, month, day);
+        return DateTime(
+          int.parse(parts[2]),
+          int.parse(parts[1]),
+          int.parse(parts[0]),
+        );
       }
     } catch (_) {}
     return null;
   }
 
-  bool _isSameDay(DateTime a, DateTime b) {
-    return a.year == b.year && a.month == b.month && a.day == b.day;
-  }
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
-  bool _matchesPeriod(TaskModel task, TaskPeriodFilter period) {
+  bool _matchesStatus(TaskModel task, TaskStatusFilter status) {
     final taskDate = _parseTaskDate(task.date);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
-    if (period == TaskPeriodFilter.completed) {
-      return task.isCompleted;
-    }
+    return switch (status) {
+      TaskStatusFilter.all => true,
+      TaskStatusFilter.pending => !task.isCompleted,
+      TaskStatusFilter.completed => task.isCompleted,
+      TaskStatusFilter.overdue =>
+        !task.isCompleted && taskDate != null && taskDate.isBefore(today),
+    };
+  }
 
-    if (period == TaskPeriodFilter.all) {
-      return true;
-    }
+  bool _matchesPeriod(TaskModel task, TaskPeriodFilter period) {
+    if (period == TaskPeriodFilter.all) return true;
 
-    if (taskDate == null) {
-      return true;
-    }
+    final taskDate = _parseTaskDate(task.date);
+    if (taskDate == null) return true;
 
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final taskDay = DateTime(taskDate.year, taskDate.month, taskDate.day);
 
-    switch (period) {
-      case TaskPeriodFilter.today:
-        return _isSameDay(taskDay, today);
-      case TaskPeriodFilter.upcoming:
-        return taskDay.isAfter(today) && !task.isCompleted;
-      case TaskPeriodFilter.thisWeek:
+    return switch (period) {
+      TaskPeriodFilter.today => _isSameDay(taskDay, today),
+      TaskPeriodFilter.upcoming => taskDay.isAfter(today) && !task.isCompleted,
+      TaskPeriodFilter.thisWeek => () {
         final startOfWeek = today.subtract(Duration(days: today.weekday - 1));
         final endOfWeek = startOfWeek.add(const Duration(days: 6));
         return !taskDay.isBefore(startOfWeek) && !taskDay.isAfter(endOfWeek);
-      case TaskPeriodFilter.overdue:
-        return taskDay.isBefore(today) && !task.isCompleted;
-      case TaskPeriodFilter.completed:
-      case TaskPeriodFilter.all:
-        return true;
-    }
+      }(),
+      TaskPeriodFilter.all => true,
+    };
   }
 
-  List<TaskModel> _filterTasks(List<TaskModel> allTasks) {
-    return allTasks.where((task) {
-      // Period filter
-      if (!_matchesPeriod(task, _selectedPeriod)) {
-        return false;
-      }
+  List<TaskModel> _filterAndSort(List<TaskModel> allTasks) {
+    final filtered =
+        allTasks.where((task) {
+          if (!_matchesPeriod(task, _filters.period)) return false;
+          if (!_matchesStatus(task, _filters.status)) return false;
+          if (_filters.categoryId != null &&
+              task.categoryId != _filters.categoryId) {
+            return false;
+          }
+          if (_searchQuery.isNotEmpty) {
+            final query = _searchQuery.toLowerCase();
+            final matchesTitle = task.title.toLowerCase().contains(query);
+            final matchesNote = task.note.toLowerCase().contains(query);
+            if (!matchesTitle && !matchesNote) return false;
+          }
+          return true;
+        }).toList();
 
-      // Category filter
-      if (_selectedCategoryId != null &&
-          task.categoryId != _selectedCategoryId) {
-        return false;
+    int compareByDate(TaskModel a, TaskModel b) {
+      final dateA = _parseTaskDate(a.date);
+      final dateB = _parseTaskDate(b.date);
+      if (dateA != null && dateB != null) {
+        final byDate = dateA.compareTo(dateB);
+        if (byDate != 0) return byDate;
       }
+      return a.startTime.compareTo(b.startTime);
+    }
 
-      // Search filter
-      if (_searchQuery.isNotEmpty) {
-        final q = _searchQuery.toLowerCase();
-        final matchesTitle = task.title.toLowerCase().contains(q);
-        final matchesNote = task.note.toLowerCase().contains(q);
-        if (!matchesTitle && !matchesNote) {
-          return false;
-        }
+    switch (_filters.sortOrder) {
+      case SortOption.newest:
+        filtered.sort((a, b) => compareByDate(b, a));
+        break;
+      case SortOption.oldest:
+        filtered.sort(compareByDate);
+        break;
+      case SortOption.titleAsc:
+        filtered.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
+        break;
+      case SortOption.titleDesc:
+        filtered.sort(
+          (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()),
+        );
+        break;
+    }
+
+    return filtered;
+  }
+
+  List<CategoryModel> _currentCategories() {
+    final state = context.read<CategoryBloc>().state;
+    if (state is CategoryLoaded) return state.categories;
+    if (state is CategorySuccess) return state.categories;
+    return const [];
+  }
+
+  CategoryModel? _categoryFor(TaskModel task) {
+    if (task.categoryId == null) return null;
+    for (final category in _currentCategories()) {
+      if (category.id == task.categoryId) return category;
+    }
+    return null;
+  }
+
+  void _openFiltersSortSheet() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (context.read<CategoryBloc>().state is CategoryLoading) {
+      context.read<CategoryBloc>().add(LoadCategories());
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder:
+          (ctx) => TaskFilterSortSheet(
+            filters: _filters,
+            categories: _currentCategories(),
+            hasActiveSearch: _searchQuery.isNotEmpty,
+            onChanged: (filters) => setState(() => _filters = filters),
+            onReset: () {
+              _searchController.clear();
+              setState(() {
+                _searchQuery = '';
+                _filters = const TaskFilters();
+              });
+            },
+          ),
+    );
+  }
+
+  void _toggleSearchAndFilters() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _showSearchAndFilters = !_showSearchAndFilters;
+      if (!_showSearchAndFilters) {
+        _searchFocusNode.unfocus();
       }
+    });
+  }
 
-      return true;
-    }).toList();
+  void _selectQuickStatus(TaskStatusFilter status) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _filters = _filters.copyWith(
+        period: TaskPeriodFilter.all,
+        status: status,
+      );
+    });
   }
 
   @override
@@ -140,37 +224,58 @@ class _TasksScreenState extends State<TasksScreen> {
     final isDark = DHelperFunctions.isDarkMode(context);
 
     return Scaffold(
-      appBar: DAppBar(
-        showBackArrow: false,
-        title: Text(
-          'Tasks',
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
+      appBar: tabScreenAppBar(
+        context,
+        title: 'Tasks',
         actions: [
           IconButton(
-            icon: const Icon(Icons.category_outlined),
-            tooltip: 'Categories',
-            onPressed:
-                () => DHelperFunctions.navigateToScreen(
-                  context,
-                  const CategoryScreen(),
-                ),
+            onPressed: _toggleSearchAndFilters,
+            tooltip:
+                _showSearchAndFilters
+                    ? 'Hide search & filters'
+                    : 'Show search & filters',
+            icon: Badge(
+              isLabelVisible: !_showSearchAndFilters && _hasActiveFiltersOrSort,
+              smallSize: 8,
+              child: Icon(
+                _showSearchAndFilters
+                    ? Icons.search_off_rounded
+                    : Icons.search_rounded,
+              ),
+            ),
           ),
           IconButton(
-            icon: const Icon(CupertinoIcons.add),
-            tooltip: 'Add Task',
-            onPressed:
-                () => DHelperFunctions.navigateToScreen(
-                  context,
-                  const AddTaskScreen(),
-                ),
+            onPressed: _openFiltersSortSheet,
+            tooltip: 'Filter & sort',
+            icon: Badge(
+              isLabelVisible: _hasActiveFiltersOrSort,
+              smallSize: 8,
+              child: const Icon(Icons.tune_rounded),
+            ),
           ),
         ],
       ),
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, taskState) {
+          if (taskState is TaskLoading) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (taskState is TaskError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(DSizes.defaultSpace),
+                child: DEmptyState(
+                  icon: Icons.error_outline_rounded,
+                  title: 'Could not load tasks',
+                  subtitle: taskState.message,
+                  actionLabel: 'Try again',
+                  onAction: () => context.read<TaskBloc>().add(LoadTasks()),
+                ),
+              ),
+            );
+          }
+
           List<TaskModel> allTasks = [];
           if (taskState is TaskDataLoaded) {
             allTasks = taskState.tasks;
@@ -178,52 +283,56 @@ class _TasksScreenState extends State<TasksScreen> {
             allTasks = taskState.tasks;
           }
 
-          final filteredTasks = _filterTasks(allTasks);
+          final filteredTasks = _filterAndSort(allTasks);
 
-          // Calculate summary counts
           final now = DateTime.now();
           final today = DateTime(now.year, now.month, now.day);
           int pendingCount = 0;
           int doneCount = 0;
           int overdueCount = 0;
 
-          for (final t in allTasks) {
-            if (t.isCompleted) {
+          for (final task in allTasks) {
+            if (task.isCompleted) {
               doneCount++;
             } else {
               pendingCount++;
-              final d = _parseTaskDate(t.date);
-              if (d != null && d.isBefore(today)) {
+              final date = _parseTaskDate(task.date);
+              if (date != null && date.isBefore(today)) {
                 overdueCount++;
               }
             }
           }
 
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search & Period Controls
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DSizes.md,
-                  DSizes.xs,
-                  DSizes.md,
-                  0,
-                ),
-                child: Column(
+              AnimatedCrossFade(
+                duration: const Duration(milliseconds: 220),
+                sizeCurve: Curves.easeOutCubic,
+                crossFadeState:
+                    _showSearchAndFilters
+                        ? CrossFadeState.showFirst
+                        : CrossFadeState.showSecond,
+                firstChild: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Search Bar
-                    TextField(
-                      controller: _searchController,
-                      onChanged:
-                          (val) => setState(() => _searchQuery = val.trim()),
-                      style: Theme.of(context).textTheme.bodyMedium,
-                      decoration: InputDecoration(
-                        hintText: 'Search tasks by title or note...',
-                        prefixIcon: const Icon(Icons.search_rounded, size: 20),
-                        suffixIcon:
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        DSizes.defaultSpace,
+                        DSizes.xs,
+                        DSizes.defaultSpace,
+                        0,
+                      ),
+                      child: DTextFormField(
+                        controller: _searchController,
+                        title: 'Search',
+                        hintText: 'Title or note',
+                        prefixIcon: Icons.search_rounded,
+                        suffixWidget:
                             _searchQuery.isEmpty
                                 ? null
                                 : IconButton(
+                                  tooltip: 'Clear search',
                                   icon: const Icon(
                                     Icons.close_rounded,
                                     size: 18,
@@ -233,232 +342,91 @@ class _TasksScreenState extends State<TasksScreen> {
                                     setState(() => _searchQuery = '');
                                   },
                                 ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: DSizes.md,
-                          vertical: 12,
-                        ),
-                        filled: true,
-                        fillColor:
-                            isDark ? DColors.cardDark : DColors.cardLight,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            DSizes.cardRadius,
-                          ),
-                          borderSide: BorderSide(
-                            color:
-                                isDark
-                                    ? DColors.darkBorder
-                                    : DColors.lightBorder,
-                            width: 1.0,
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            DSizes.cardRadius,
-                          ),
-                          borderSide: BorderSide(
-                            color:
-                                isDark
-                                    ? DColors.darkBorder
-                                    : DColors.lightBorder,
-                            width: 1.0,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            DSizes.cardRadius,
-                          ),
-                          borderSide: const BorderSide(
-                            color: DColors.primary,
-                            width: 1.5,
-                          ),
-                        ),
+                        onChanged:
+                            (value) =>
+                                setState(() => _searchQuery = value.trim()),
                       ),
                     ),
-                    const SizedBox(height: DSizes.sm),
-
-                    // Period Filter Pills Bar
-                    SizedBox(
-                      height: 38,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: TaskPeriodFilter.values.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final period = TaskPeriodFilter.values[index];
-                          final isSelected = _selectedPeriod == period;
-
-                          return GestureDetector(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              setState(() => _selectedPeriod = period);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                              ),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color:
-                                    isSelected
-                                        ? DColors.primary
-                                        : (isDark
-                                            ? DColors.cardDark
-                                            : DColors.cardLight),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color:
-                                      isSelected
-                                          ? DColors.primary
-                                          : (isDark
-                                              ? DColors.darkBorder
-                                              : DColors.lightBorder),
-                                  width: 1.0,
-                                ),
-                              ),
-                              child: Text(
-                                period.label,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight:
-                                      isSelected
-                                          ? FontWeight.bold
-                                          : FontWeight.w500,
-                                  color:
-                                      isSelected
-                                          ? Colors.black
-                                          : (isDark
-                                              ? DColors.darkInkPrimary
-                                              : DColors.lightInkPrimary),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: DSizes.sm),
-
-                    // Category Filter Pills
-                    BlocBuilder<CategoryBloc, CategoryState>(
-                      builder: (context, catState) {
-                        List<CategoryModel> categories = [];
-                        if (catState is CategoryLoaded) {
-                          categories = catState.categories;
-                        } else if (catState is CategorySuccess) {
-                          categories = catState.categories;
-                        }
-
-                        if (categories.isEmpty) return const SizedBox.shrink();
-
-                        return SizedBox(
-                          height: 32,
-                          child: ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: [
-                              _categoryFilterChip(
-                                label: 'All Categories',
-                                isSelected: _selectedCategoryId == null,
-                                color: DColors.primary,
-                                onTap:
-                                    () => setState(
-                                      () => _selectedCategoryId = null,
-                                    ),
-                              ),
-                              ...categories.map(
-                                (c) => _categoryFilterChip(
-                                  label: c.name,
-                                  isSelected: _selectedCategoryId == c.id,
-                                  color: Color(c.color),
-                                  onTap:
-                                      () => setState(
-                                        () => _selectedCategoryId = c.id,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                    _buildQuickFilterChips(),
                   ],
                 ),
+                secondChild: const SizedBox(width: double.infinity),
               ),
-
-              const SizedBox(height: DSizes.xs),
-
-              // Summary Status Bar
               Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: DSizes.md,
+                  horizontal: DSizes.defaultSpace,
                   vertical: DSizes.xs,
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      '${filteredTasks.length} ${filteredTasks.length == 1 ? 'task' : 'tasks'}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color:
-                            isDark
-                                ? DColors.darkInkSecondary
-                                : DColors.lightInkSecondary,
+                    Expanded(
+                      child: Text(
+                        '${filteredTasks.length} ${filteredTasks.length == 1 ? 'task' : 'tasks'}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color:
+                              isDark
+                                  ? DColors.darkInkSecondary
+                                  : DColors.lightInkSecondary,
+                        ),
                       ),
                     ),
-                    Row(
+                    Wrap(
+                      spacing: 6,
                       children: [
                         _statusPill('$pendingCount pending', DColors.warmAmber),
-                        const SizedBox(width: 6),
                         _statusPill('$doneCount done', DColors.forestSage),
-                        if (overdueCount > 0) ...[
-                          const SizedBox(width: 6),
+                        if (overdueCount > 0)
                           _statusPill(
                             '$overdueCount overdue',
                             DColors.terracotta,
                           ),
-                        ],
                       ],
                     ),
                   ],
                 ),
               ),
-
               const Divider(height: 1),
-
-              // Task List Area
               Expanded(
                 child:
                     filteredTasks.isEmpty
                         ? DEmptyState(
-                          icon: Icons.checklist_rounded,
+                          icon:
+                              allTasks.isEmpty
+                                  ? Icons.checklist_rounded
+                                  : Icons.search_off_rounded,
                           title:
-                              _searchQuery.isNotEmpty
-                                  ? 'No matching tasks'
-                                  : 'No ${_selectedPeriod.label.toLowerCase()}',
+                              allTasks.isEmpty
+                                  ? 'No tasks yet'
+                                  : 'No matching tasks',
                           subtitle:
-                              _searchQuery.isNotEmpty
-                                  ? 'Try searching with different keywords.'
-                                  : 'Stay productive by scheduling your next objective.',
-                          actionLabel: 'Create Task',
+                              allTasks.isEmpty
+                                  ? 'Create your first task to get started.'
+                                  : 'Try changing your search or filters.',
+                          actionLabel: allTasks.isEmpty ? 'Create Task' : null,
                           onAction:
-                              () => DHelperFunctions.navigateToScreen(
-                                context,
-                                const AddTaskScreen(),
-                              ),
+                              allTasks.isEmpty
+                                  ? () => DHelperFunctions.navigateToScreen(
+                                    context,
+                                    const AddTaskScreen(),
+                                  )
+                                  : null,
                         )
                         : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(
-                            DSizes.md,
+                            DSizes.defaultSpace,
                             DSizes.sm,
-                            DSizes.md,
+                            DSizes.defaultSpace,
                             80,
                           ),
                           itemCount: filteredTasks.length,
                           itemBuilder: (context, index) {
                             final task = filteredTasks[index];
-                            return DTaskTile(task: task);
+                            return DTaskTile(
+                              task: task,
+                              category: _categoryFor(task),
+                              showDate: true,
+                            );
                           },
                         ),
               ),
@@ -469,64 +437,57 @@ class _TasksScreenState extends State<TasksScreen> {
     );
   }
 
-  Widget _categoryFilterChip({
-    required String label,
-    required bool isSelected,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    final isDark = DHelperFunctions.isDarkMode(context);
+  Widget _buildQuickFilterChips() {
+    final isAllSelected =
+        _filters.period == TaskPeriodFilter.all &&
+        _filters.status == TaskStatusFilter.all;
 
-    return Padding(
-      padding: const EdgeInsets.only(right: 6),
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          onTap();
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color:
-                isSelected
-                    ? color.withValues(alpha: 0.16)
-                    : (isDark
-                        ? DColors.darkSurfaceSubtle
-                        : DColors.lightSurfaceSubtle),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color:
-                  isSelected
-                      ? color
-                      : (isDark ? DColors.darkBorder : DColors.lightBorder),
-              width: 1.0,
-            ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(
+        DSizes.defaultSpace,
+        DSizes.sm,
+        DSizes.defaultSpace,
+        DSizes.sm,
+      ),
+      child: Row(
+        children: [
+          DOptionChip(
+            label: 'All',
+            icon: Icons.tune_rounded,
+            compact: true,
+            selected: isAllSelected,
+            onTap: () => _selectQuickStatus(TaskStatusFilter.all),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color:
-                      isSelected
-                          ? (isDark ? Colors.white : Colors.black)
-                          : (isDark
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary),
-                ),
-              ),
-            ],
+          const SizedBox(width: DSizes.xs + 2),
+          DOptionChip(
+            label: 'Pending',
+            icon: Icons.pending_actions_rounded,
+            compact: true,
+            selected: _filters.status == TaskStatusFilter.pending,
+            accentColor: DColors.warmAmber,
+            onTap: () => _selectQuickStatus(TaskStatusFilter.pending),
           ),
-        ),
+          const SizedBox(width: DSizes.xs + 2),
+          DOptionChip(
+            label: 'Completed',
+            icon: Icons.check_circle_outline_rounded,
+            compact: true,
+            selected: _filters.status == TaskStatusFilter.completed,
+            accentColor: DColors.forestSage,
+            onTap: () => _selectQuickStatus(TaskStatusFilter.completed),
+          ),
+          const SizedBox(width: DSizes.xs + 2),
+          DOptionChip(
+            label: 'Overdue',
+            icon: Icons.warning_amber_rounded,
+            compact: true,
+            selected: _filters.status == TaskStatusFilter.overdue,
+            accentColor: DColors.terracotta,
+            onTap: () => _selectQuickStatus(TaskStatusFilter.overdue),
+          ),
+        ],
       ),
     );
   }

@@ -1,13 +1,14 @@
+import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/container.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
-/// A card widget showing a statistic with an icon, title, value, and optional subtitle.
+/// Compact editorial stat card with tinted icon, value and caption.
 class StatCard extends StatelessWidget {
   final String title; // Title text describing the stat
   final int value; // Numeric value of the stat
   final IconData icon; // Icon representing the stat visually
-  final Color color; // Primary color for icon and value text
+  final Color color; // Accent color for icon and caption
   final String? subtitle; // Optional subtitle text
 
   const StatCard({
@@ -21,53 +22,61 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DContainer(
-      padding: const EdgeInsets.all(DSizes.sm), // Outer padding of the card
+    final isDark = DHelperFunctions.isDarkMode(context);
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: isDark ? DColors.cardDark : DColors.cardLight,
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        border: Border.all(
+          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          width: 0.8,
+        ),
+      ),
       child: Column(
-        mainAxisSize: MainAxisSize.min, // Wrap content vertically
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Circular icon container with light background tint of the color
-          DContainer(
-            padding: const EdgeInsets.all(DSizes.sm),
-            backgroundColor: color.withAlpha(
-              25,
-            ), // Slightly transparent background
-            shape: BoxShape.circle,
-            child: Icon(icon, color: color, size: 24),
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+            ),
+            child: Icon(icon, color: color, size: 17),
           ),
-
-          const SizedBox(height: DSizes.sm),
-
-          // Value text with bold style and main color
+          const SizedBox(height: 10),
           Text(
             value.toString(),
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
-              color: color,
+              letterSpacing: -0.5,
+              color: isDark ? DColors.darkInkPrimary : DColors.lightInkPrimary,
             ),
           ),
-
-          const SizedBox(height: DSizes.xs),
-
-          // Title text with medium font weight, centered
+          const SizedBox(height: 1),
           Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
-            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w500,
+              color:
+                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+            ),
           ),
-
-          // If subtitle is provided, show it with smaller grey text
           if (subtitle != null) ...[
-            const SizedBox(height: DSizes.xs),
+            const SizedBox(height: 3),
             Text(
               subtitle!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Colors.grey[600],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
                 fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: color,
               ),
-              textAlign: TextAlign.center,
             ),
           ],
         ],

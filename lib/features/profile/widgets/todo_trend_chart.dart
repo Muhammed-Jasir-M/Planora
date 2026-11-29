@@ -1,4 +1,5 @@
 import 'package:dedo/core/constants/colors.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -62,7 +63,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   Widget build(BuildContext context) {
     // If no data or all zeros, show empty state widget
     if (widget.weeklyData.isEmpty || widget.weeklyData.every((e) => e == 0)) {
-      return _buildEmptyState();
+      return _buildEmptyState(context);
     }
 
     // Animated builder to rebuild chart as animation progresses
@@ -74,12 +75,12 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             SizedBox(
               height: 200,
               child: LineChart(
-                _buildChartData(), // Chart configuration
+                _buildChartData(context), // Chart configuration
                 duration: const Duration(milliseconds: 250), // Refresh duration
               ),
             ),
             const SizedBox(height: 16),
-            _buildWeekdayLegend(), // Weekday labels below the chart
+            _buildWeekdayLegend(context), // Weekday labels below the chart
           ],
         );
       },
@@ -87,7 +88,13 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   }
 
   // Widget shown when there is no data to display
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final iconColor =
+        isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary;
+    final textColor =
+        isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary;
+
     return SizedBox(
       height: 200,
       child: Center(
@@ -102,9 +109,9 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                 return Transform.scale(
                   scale: value,
                   child: Icon(
-                    Icons.insights,
-                    size: 48,
-                    color: Colors.grey[400],
+                    Icons.insights_rounded,
+                    size: 44,
+                    color: iconColor,
                   ),
                 );
               },
@@ -112,12 +119,16 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             const SizedBox(height: 12),
             Text(
               'No completion data this week',
-              style: TextStyle(color: Colors.grey[600], fontSize: 16),
+              style: TextStyle(
+                color: textColor,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               'Complete some tasks to see your progress!',
-              style: TextStyle(color: Colors.grey[500], fontSize: 12),
+              style: TextStyle(color: textColor, fontSize: 12),
             ),
           ],
         ),
@@ -126,7 +137,11 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   }
 
   // Builds the chart data and style configuration
-  LineChartData _buildChartData() {
+  LineChartData _buildChartData(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final dividerColor = isDark ? DColors.darkDivider : DColors.lightDivider;
+    final labelColor =
+        isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary;
     // Determine max y-value from weekly data
     final maxY = widget.weeklyData.reduce((a, b) => a > b ? a : b);
     // Add 20% padding above max for better visual spacing
@@ -139,11 +154,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
         horizontalInterval: maxY > 0 ? maxY / 4 : 1,
         getDrawingHorizontalLine: (value) {
           // Dashed horizontal grid lines
-          return FlLine(
-            color: Colors.grey.withValues(alpha: 0.2),
-            strokeWidth: 1,
-            dashArray: [4, 4],
-          );
+          return FlLine(color: dividerColor, strokeWidth: 1, dashArray: [4, 4]);
         },
       ),
       titlesData: FlTitlesData(
@@ -187,7 +198,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                         fontSize: 12,
                         fontWeight:
                             isToday ? FontWeight.bold : FontWeight.normal,
-                        color: isToday ? Colors.white : Colors.grey[600],
+                        color: isToday ? Colors.white : labelColor,
                       ),
                     ),
                   ),
@@ -210,7 +221,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                 padding: const EdgeInsets.only(right: 8.0),
                 child: Text(
                   value.toInt().toString(),
-                  style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                  style: TextStyle(fontSize: 11, color: labelColor),
                 ),
               );
             },
@@ -220,8 +231,8 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
       borderData: FlBorderData(
         show: true,
         border: Border(
-          left: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
-          bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+          left: BorderSide(color: dividerColor),
+          bottom: BorderSide(color: dividerColor),
         ),
       ),
       minX: 1,
@@ -351,7 +362,12 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   }
 
   // Builds the weekday legend below the chart with tap interaction
-  Widget _buildWeekdayLegend() {
+  Widget _buildWeekdayLegend(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final labelColor =
+        isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary;
+    final emptyColor =
+        isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary;
     final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     final today = DateTime.now().weekday - 1; // 0 = Monday
 
@@ -405,7 +421,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                         color:
                             isToday
                                 ? widget.lineColor ?? DColors.primary
-                                : Colors.grey[600],
+                                : labelColor,
                       ),
                     ),
                     Text(
@@ -416,7 +432,7 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                         color:
                             value > 0
                                 ? widget.lineColor ?? DColors.primary
-                                : Colors.grey[400],
+                                : emptyColor,
                       ),
                     ),
                   ],

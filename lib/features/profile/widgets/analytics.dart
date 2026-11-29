@@ -1,7 +1,9 @@
+import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/shared/widgets/container.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:flutter/material.dart';
 
+/// Compact analytics card showing completion rate and best day.
 class DAnalytics extends StatelessWidget {
   const DAnalytics({
     super.key,
@@ -10,27 +12,21 @@ class DAnalytics extends StatelessWidget {
     required this.weeklyStats,
   });
 
-  // Number of tasks completed
   final int completed;
-
-  // Total number of tasks
   final int total;
-
-  // List of weekly statistics (e.g., task completions per day)
   final List<double> weeklyStats;
 
   @override
   Widget build(BuildContext context) {
-    // Calculate completion rate percentage, avoid division by zero
+    final isDark = DHelperFunctions.isDarkMode(context);
     final completionRate = total > 0 ? (completed / total) * 100 : 0.0;
 
-    // Find index of the best day (day with highest value in weeklyStats)
+    final hasWeeklyData =
+        weeklyStats.isNotEmpty && weeklyStats.any((value) => value > 0);
     final bestDay =
-        weeklyStats.isNotEmpty
+        hasWeeklyData
             ? weeklyStats.indexOf(weeklyStats.reduce((a, b) => a > b ? a : b))
             : -1;
-
-    // Day names for display
     final dayNames = [
       'Monday',
       'Tuesday',
@@ -40,73 +36,111 @@ class DAnalytics extends StatelessWidget {
       'Saturday',
       'Sunday',
     ];
+    final rateColor =
+        completionRate > 70
+            ? DColors.forestSage
+            : completionRate > 40
+            ? DColors.warmAmber
+            : DColors.terracotta;
 
-    return Row(
-      children: [
-        Expanded(
-          child: _buildAnalyticItem(
-            'Completion Rate',
-            '${completionRate.toStringAsFixed(1)}%',
-            Icons.trending_up,
-            // Color based on completion rate thresholds
-            completionRate > 70
-                ? Colors.green
-                : completionRate > 40
-                ? Colors.orange
-                : Colors.red,
-          ),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: DSizes.md,
+        vertical: DSizes.md,
+      ),
+      decoration: BoxDecoration(
+        color: isDark ? DColors.cardDark : DColors.cardLight,
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        border: Border.all(
+          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          width: 0.8,
         ),
-        const SizedBox(width: DSizes.md),
-
-        Expanded(
-          child: _buildAnalyticItem(
-            'Best Day',
-            // Show abbreviated day name or 'N/A' if none
-            bestDay >= 0 ? dayNames[bestDay].substring(0, 3) : 'N/A',
-            Icons.star,
-            Colors.amber,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Helper method to build each analytic info container
-  Widget _buildAnalyticItem(
-    String title,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return DContainer(
-      padding: const EdgeInsets.all(DSizes.sm),
-      backgroundColor: color.withValues(alpha: 0.1),
-      borderRadius: BorderRadius.circular(DSizes.sm),
-      child: Column(
+      ),
+      child: Row(
         children: [
-          // Icon representing the analytic metric
-          Icon(icon, color: color, size: 20),
-          const SizedBox(height: DSizes.xs),
-
-          // Numeric or text value with strong color emphasis
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: color,
-              fontSize: 16,
+          Expanded(
+            child: _AnalyticMetric(
+              icon: Icons.trending_up_rounded,
+              label: 'Completion rate',
+              value: '${completionRate.toStringAsFixed(0)}%',
+              color: rateColor,
             ),
           ),
-          const SizedBox(height: DSizes.xs),
-
-          // Title describing the analytic metric
-          Text(
-            title,
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-            textAlign: TextAlign.center,
+          Container(
+            width: 1,
+            height: 42,
+            color: isDark ? DColors.darkDivider : DColors.lightDivider,
+          ),
+          Expanded(
+            child: _AnalyticMetric(
+              icon: Icons.star_rounded,
+              label: 'Best day',
+              value: bestDay >= 0 ? dayNames[bestDay].substring(0, 3) : 'N/A',
+              color: DColors.warmAmber,
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AnalyticMetric extends StatelessWidget {
+  const _AnalyticMetric({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+
+    return Row(
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+          ),
+          child: Icon(icon, color: color, size: 18),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color:
+                      isDark
+                          ? DColors.darkInkSecondary
+                          : DColors.lightInkSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

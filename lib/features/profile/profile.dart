@@ -5,8 +5,9 @@ import 'package:dedo/core/services/lock_service.dart';
 import 'package:dedo/core/services/user_services.dart';
 import 'package:dedo/core/theme/bloc/theme_bloc.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
-import 'package:dedo/data/datasources/local/db_helper.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
+import 'package:dedo/features/category/category.dart';
+import 'package:dedo/features/insights/insights.dart';
 import 'package:dedo/features/profile/widgets/about_section.dart';
 import 'package:dedo/features/profile/widgets/lock_screen.dart';
 import 'package:dedo/features/profile/widgets/profile_header.dart';
@@ -196,6 +197,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _clearCompletedTasks() async {
+    final taskBloc = context.read<TaskBloc>();
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Clear Completed Tasks?',
@@ -209,10 +211,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirm != true) return;
 
     try {
-      final db = await DBHelper.instance.database;
-      await db.delete('tasks', where: 'isCompleted = ?', whereArgs: [1]);
+      await taskBloc.taskRepo.clearCompletedTasks();
       if (!mounted) return;
-      context.read<TaskBloc>().add(LoadTasks());
+      taskBloc.add(LoadTasks());
       DHelperFunctions.showSnackBar(
         title: 'Tasks Cleared',
         message: 'All completed tasks have been removed.',
@@ -234,6 +235,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _clearTasks() async {
+    final taskBloc = context.read<TaskBloc>();
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Clear All Tasks?',
@@ -247,10 +249,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirm != true) return;
 
     try {
-      final db = await DBHelper.instance.database;
-      await db.delete('tasks');
+      await taskBloc.taskRepo.clearAllTasks();
       if (!mounted) return;
-      context.read<TaskBloc>().add(LoadTasks());
+      taskBloc.add(LoadTasks());
       DHelperFunctions.showSnackBar(
         title: 'Tasks Cleared',
         message: 'All tasks have been successfully removed.',
@@ -272,6 +273,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _clearCategories() async {
+    final categoryBloc = context.read<CategoryBloc>();
+    final taskBloc = context.read<TaskBloc>();
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Clear All Categories?',
@@ -285,11 +288,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirm != true) return;
 
     try {
-      final db = await DBHelper.instance.database;
-      await db.delete('categories');
+      await categoryBloc.categoryRepo.clearAllCategories();
       if (!mounted) return;
-      context.read<CategoryBloc>().add(LoadCategories());
-      context.read<TaskBloc>().add(LoadTasks());
+      categoryBloc.add(LoadCategories());
+      taskBloc.add(LoadTasks());
       DHelperFunctions.showSnackBar(
         title: 'Categories Cleared',
         message: 'All custom categories have been removed.',
@@ -311,6 +313,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _resetAllData() async {
+    final taskBloc = context.read<TaskBloc>();
+    final categoryBloc = context.read<CategoryBloc>();
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Factory Reset All Data?',
@@ -324,9 +328,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirm != true) return;
 
     try {
-      final db = await DBHelper.instance.database;
-      await db.delete('tasks');
-      await db.delete('categories');
+      await taskBloc.taskRepo.clearAllTasks();
+      await categoryBloc.categoryRepo.clearAllCategories();
       await _lockService.clearPin();
       final box = GetStorage();
       await box.erase();
@@ -353,24 +356,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DAppBar(
-        showBackArrow: false,
-        title: Text(
-          'Settings',
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-      ),
+      appBar: tabScreenAppBar(context, title: 'Settings'),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(DSizes.md),
+        padding: const EdgeInsets.fromLTRB(
+          DSizes.defaultSpace,
+          DSizes.sm,
+          DSizes.defaultSpace,
+          DSizes.lg,
+        ),
         child: Column(
           children: [
-            // Profile Header with editable name
+            // Profile card with editable name
             const DProfileHeader(),
             const SizedBox(height: DSizes.md),
 
-            // Settings Sections
+            // Grouped settings sections
             DSettingsSection(
               themeMode: _selectedThemeMode,
               onThemeModeChanged: (mode) {
@@ -391,8 +391,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 UserService.biometricEnabled = enabled;
               },
               canUseBiometrics: _canUseBiometrics,
-              onExportCsv: _exportCsv,
+              onChangePin: _setupPinCode,
+              onOpenCategories:
+                  () => DHelperFunctions.navigateToScreen(
+                    context,
+                    const CategoryScreen(),
+                  ),
+              onOpenInsights:
+                  () => DHelperFunctions.navigateToScreen(
+                    context,
+                    const InsightsScreen(showBackArrow: true),
+                  ),
               onExportBackup: _exportBackup,
+              onExportCsv: _exportCsv,
               onImportBackup: _importBackup,
               onClearCompleted: _clearCompletedTasks,
               onClearTasks: _clearTasks,
@@ -401,9 +412,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: DSizes.md),
 
-            // About Planora Section
+            // About Planora
             const AboutSection(),
-            const SizedBox(height: DSizes.xl),
           ],
         ),
       ),

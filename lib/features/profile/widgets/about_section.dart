@@ -1,173 +1,165 @@
 import 'package:dedo/core/constants/app_branding.dart';
 import 'package:dedo/core/constants/colors.dart';
 import 'package:dedo/core/constants/sizes.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
+import 'package:dedo/shared/widgets/settings_section_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// A redesigned reusable widget that displays app information matching the application design system.
+/// About section with app branding, privacy note and feedback action.
 class AboutSection extends StatelessWidget {
   const AboutSection({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  static const String _feedbackEmail = 'jasirmm307@gmail.com';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? DColors.cardDark : DColors.cardLight,
-        borderRadius: BorderRadius.circular(DSizes.cardRadius),
-        border: Border.all(
-          color: isDark ? DColors.darkBorder : DColors.lightBorder,
-          width: 1.0,
-        ),
-        boxShadow:
-            isDark
-                ? null
-                : [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-      ),
-      padding: const EdgeInsets.all(DSizes.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Section title
-          Text(
-            "About",
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: DColors.primary,
-            ),
-          ),
-          const SizedBox(height: DSizes.md),
-
-          // Information tiles
-          _aboutTile(
-            context,
-            icon: Icons.apps_rounded,
-            title: "App Name",
-            value: AppBranding.displayName,
-          ),
-          _divider(isDark),
-
-          _aboutTile(
-            context,
-            icon: Icons.system_update_alt_rounded,
-            title: "Version",
-            value: "1.0.0",
-          ),
-          _divider(isDark),
-
-          _aboutTile(
-            context,
-            icon: Icons.description_outlined,
-            title: "Description",
-            value:
-                "Dedo is a sleek task management app built to organize tasks, track progress, and boost productivity.",
-          ),
-          _divider(isDark),
-
-          _aboutTile(
-            context,
-            icon: Icons.person_outline_rounded,
-            title: "Developed by",
-            value: "VNJ Softworks",
-          ),
-          _divider(isDark),
-
-          _aboutTile(
-            context,
-            icon: Icons.alternate_email_rounded,
-            title: "Support & Feedback",
-            value: "Contact Support",
-            isLink: true, // Launches email on tap
-          ),
-        ],
-      ),
+  Future<void> _sendFeedback(BuildContext context) async {
+    final subject = Uri.encodeComponent(
+      'Planora App Feedback (v${AppBranding.version})',
     );
+    final body = Uri.encodeComponent('Here is my feedback for Planora:\n\n');
+    final emailLaunchUri = Uri.parse(
+      'mailto:$_feedbackEmail?subject=$subject&body=$body',
+    );
+
+    try {
+      final success = await launchUrl(
+        emailLaunchUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!success && context.mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Could not send email',
+          message: 'Please email your feedback directly to $_feedbackEmail',
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+      }
+    } catch (_) {
+      await Clipboard.setData(const ClipboardData(text: _feedbackEmail));
+      if (context.mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Email copied',
+          message:
+              'No email client found. $_feedbackEmail copied to clipboard.',
+          icon: Icons.copy_rounded,
+          context: context,
+          bgColor: DColors.primary,
+        );
+      }
+    }
   }
 
-  // Reusable divider between items
-  static Widget _divider(bool isDark) => Divider(
-    height: 24,
-    thickness: 0.5,
-    color: isDark ? Colors.white12 : Colors.black12,
-  );
+  @override
+  Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
 
-  // Widget that displays a single row with an icon, title and value
-  static Widget _aboutTile(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String value,
-    bool isLink = false, // If true, value is tap-to-email
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return DSettingsSectionCard(
+      title: 'About',
       children: [
-        Icon(icon, size: 22, color: DColors.primary),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        Container(
+          padding: const EdgeInsets.all(DSizes.md),
+          decoration: BoxDecoration(
+            color: DColors.primary.withValues(alpha: isDark ? 0.12 : 0.08),
+            borderRadius: BorderRadius.circular(DSizes.cardRadius),
+            border: Border.all(
+              color: DColors.primary.withValues(alpha: isDark ? 0.25 : 0.18),
+            ),
+          ),
+          child: Row(
             children: [
-              Text(
-                title,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white70 : Colors.black87,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: DColors.primary,
+                  borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+                ),
+                child: const Icon(
+                  Icons.task_alt_rounded,
+                  color: Colors.white,
+                  size: 24,
                 ),
               ),
-              const SizedBox(height: 4),
-              isLink
-                  ? GestureDetector(
-                    onTap: () async {
-                      final Uri emailLaunchUri = Uri(
-                        scheme: 'mailto',
-                        path: 'sdedodedo80@gmail.com',
-                        queryParameters: {'subject': 'Dedo Support & Feedback'},
-                      );
-                      if (await canLaunchUrl(emailLaunchUri)) {
-                        await launchUrl(emailLaunchUri);
-                      } else {
-                        await Clipboard.setData(
-                          const ClipboardData(text: 'sdedodedo80@gmail.com'),
-                        );
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Support email copied to clipboard',
-                              ),
-                              duration: Duration(seconds: 2),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          AppBranding.displayName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color:
+                                isDark
+                                    ? DColors.darkInkPrimary
+                                    : DColors.lightInkPrimary,
+                          ),
+                        ),
+                        const SizedBox(width: DSizes.sm),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: DColors.primary.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(
+                              DSizes.borderRadiusSm,
                             ),
-                          );
-                        }
-                      }
-                    },
-                    child: Text(
-                      value,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Colors.blueAccent,
-                        decoration: TextDecoration.underline,
+                          ),
+                          child: Text(
+                            'v${AppBranding.version}',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              color: DColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Tasks, habits & focus — offline & private.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color:
+                            isDark
+                                ? DColors.darkInkSecondary
+                                : DColors.lightInkSecondary,
                       ),
                     ),
-                  )
-                  : Text(
-                    value,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isDark ? Colors.white54 : DColors.textSecondary,
-                    ),
-                  ),
+                  ],
+                ),
+              ),
             ],
           ),
+        ),
+        const SizedBox(height: DSizes.sm),
+        const DSettingsDivider(),
+        DSettingsTile(
+          icon: Icons.offline_bolt_outlined,
+          title: 'Offline & private',
+          subtitle:
+              'All data stays strictly on your device. Zero trackers, no cloud sync.',
+          iconColor:
+              isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+          showChevron: false,
+        ),
+        const DSettingsDivider(),
+        DSettingsTile(
+          icon: Icons.feedback_outlined,
+          title: 'Send feedback',
+          subtitle:
+              'Report bugs or share feature ideas directly with the developer',
+          iconColor:
+              isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+          onTap: () => _sendFeedback(context),
         ),
       ],
     );

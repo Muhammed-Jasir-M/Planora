@@ -1,0 +1,296 @@
+import 'package:dedo/core/constants/colors.dart';
+import 'package:dedo/core/constants/sizes.dart';
+import 'package:dedo/core/utils/helper_functions.dart';
+import 'package:dedo/data/models/category_model.dart';
+import 'package:dedo/data/models/task_model.dart';
+import 'package:dedo/features/task/bloc/task_bloc.dart';
+import 'package:dedo/features/task/widgets/task_detail_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
+
+/// Editorial task row used across Home, Tasks and Category screens.
+///
+/// Anatomy: inline completion toggle, title, meta pills (time, category, date)
+/// and a single-line note preview. Tapping the row opens the task detail sheet.
+class DTaskTile extends StatelessWidget {
+  const DTaskTile({
+    super.key,
+    required this.task,
+    this.category,
+    this.onTap,
+    this.showDate = false,
+    this.margin = const EdgeInsets.only(bottom: DSizes.sm),
+  });
+
+  final TaskModel task;
+  final CategoryModel? category;
+  final VoidCallback? onTap;
+  final bool showDate;
+  final EdgeInsetsGeometry margin;
+
+  DateTime? _parseDate(String value) {
+    try {
+      final parts = value.split('/');
+      if (parts.length == 3) {
+        return DateTime(
+          int.parse(parts[2]),
+          int.parse(parts[1]),
+          int.parse(parts[0]),
+        );
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final categoryColor =
+        category == null ? DColors.primary : Color(category!.color);
+    final taskDate = _parseDate(task.date);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final isOverdue =
+        !task.isCompleted &&
+        taskDate != null &&
+        DateTime(taskDate.year, taskDate.month, taskDate.day).isBefore(today);
+
+    final hasTime = task.startTime.isNotEmpty;
+
+    return Container(
+      margin: margin,
+      decoration: BoxDecoration(
+        color: isDark ? DColors.cardDark : DColors.cardLight,
+        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        border: Border.all(
+          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          width: 1.0,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap ?? () => showTaskDetailSheet(context, task),
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: _CompletionToggle(task: task, accent: categoryColor),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        task.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          decoration:
+                              task.isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                          color:
+                              task.isCompleted
+                                  ? (isDark
+                                      ? DColors.darkInkSecondary
+                                      : DColors.lightInkSecondary)
+                                  : (isDark
+                                      ? DColors.darkInkPrimary
+                                      : DColors.lightInkPrimary),
+                        ),
+                      ),
+                      if (hasTime ||
+                          category != null ||
+                          showDate ||
+                          isOverdue) ...[
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            if (hasTime)
+                              _MetaPill(
+                                icon: Icons.schedule_rounded,
+                                label:
+                                    task.endTime.isEmpty
+                                        ? task.startTime
+                                        : '${task.startTime} – ${task.endTime}',
+                              ),
+                            if (category != null)
+                              _MetaPill(
+                                icon: Icons.circle,
+                                iconSize: 7,
+                                label: category!.name,
+                                color: categoryColor,
+                                background: categoryColor.withValues(
+                                  alpha: 0.12,
+                                ),
+                              ),
+                            if (isOverdue)
+                              _MetaPill(
+                                icon: Icons.warning_amber_rounded,
+                                label: 'Overdue',
+                                color: DColors.terracotta,
+                                background: DColors.terracotta.withValues(
+                                  alpha: 0.12,
+                                ),
+                              )
+                            else if (showDate && taskDate != null)
+                              _MetaPill(
+                                icon: Icons.calendar_today_rounded,
+                                label: DateFormat('d MMM').format(taskDate),
+                              ),
+                          ],
+                        ),
+                      ],
+                      if (task.note.isNotEmpty) ...[
+                        const SizedBox(height: 5),
+                        Text(
+                          task.note,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(
+                            color:
+                                isDark
+                                    ? DColors.darkInkSecondary
+                                    : DColors.lightInkSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    Icons.chevron_right_rounded,
+                    size: 20,
+                    color:
+                        isDark
+                            ? DColors.darkInkTertiary
+                            : DColors.lightInkTertiary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Circular completion toggle that updates the task inline.
+class _CompletionToggle extends StatelessWidget {
+  const _CompletionToggle({required this.task, required this.accent});
+
+  final TaskModel task;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: task.isCompleted ? 'Mark as pending' : 'Mark as completed',
+      child: InkResponse(
+        radius: 22,
+        onTap: () {
+          if (task.id == null) return;
+          HapticFeedback.selectionClick();
+          context.read<TaskBloc>().add(
+            ToggleTaskCompletion(task.id!, task.isCompleted),
+          );
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: task.isCompleted ? DColors.forestSage : Colors.transparent,
+            border: Border.all(
+              color:
+                  task.isCompleted
+                      ? DColors.forestSage
+                      : accent.withValues(alpha: 0.55),
+              width: 1.6,
+            ),
+          ),
+          child:
+              task.isCompleted
+                  ? const Icon(
+                    Icons.check_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  )
+                  : null,
+        ),
+      ),
+    );
+  }
+}
+
+/// Small tinted metadata pill used inside task rows.
+class _MetaPill extends StatelessWidget {
+  const _MetaPill({
+    required this.icon,
+    required this.label,
+    this.color,
+    this.background,
+    this.iconSize = 12,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color? color;
+  final Color? background;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final effectiveColor =
+        color ??
+        (isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary);
+    final effectiveBackground =
+        background ??
+        (isDark ? DColors.darkSurfaceSubtle : DColors.lightSurfaceSubtle);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: effectiveBackground,
+        borderRadius: BorderRadius.circular(DSizes.borderRadiusSm + 2),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: iconSize, color: effectiveColor),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: effectiveColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,9 +1,10 @@
+import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
+import 'package:dedo/data/models/category_model.dart';
 import 'package:dedo/data/models/task_model.dart';
-import 'package:dedo/features/home/widgets/task_bottom_sheet.dart';
 import 'package:dedo/core/constants/enum.dart';
 import 'package:dedo/core/constants/sizes.dart';
-import 'package:dedo/features/task/widgets/task_tile.dart';
+import 'package:dedo/shared/widgets/task_tile.dart';
 import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,7 +43,7 @@ class DTaskList extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error, color: Colors.red),
+                  const Icon(Icons.error, color: Colors.red),
                   const SizedBox(height: DSizes.sm),
                   Text(
                     state.message,
@@ -88,12 +89,9 @@ class DTaskList extends StatelessWidget {
               position: index,
               child: SlideAnimation(
                 child: FadeInAnimation(
-                  child: GestureDetector(
-                    onTap: () {
-                      // Show bottom sheet with task options when tapped
-                      taskOptionsBottomSheet(context, task);
-                    },
-                    child: DTaskTile(task: task),
+                  child: DTaskTile(
+                    task: task,
+                    category: _categoryFor(context, task),
                   ),
                 ),
               ),
@@ -102,6 +100,20 @@ class DTaskList extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Resolves the task's category for the inline category pill.
+  CategoryModel? _categoryFor(BuildContext context, TaskModel task) {
+    if (task.categoryId == null) return null;
+    final state = context.read<CategoryBloc>().state;
+    final List<CategoryModel> categories =
+        state is CategoryLoaded
+            ? state.categories
+            : (state is CategorySuccess ? state.categories : const []);
+    for (final category in categories) {
+      if (category.id == task.categoryId) return category;
+    }
+    return null;
   }
 
   // Function to filter and sort tasks based on date, filter, search, and sort options
