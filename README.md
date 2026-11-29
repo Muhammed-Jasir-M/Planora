@@ -7,27 +7,32 @@ Planora is an offline-first personal task, schedule, and productivity management
 ## Highlights & Capabilities
 
 ### 1. Intentional Daily Focus & Priority Management
+
 - **Dashboard Overview**: Personalized greeting with live date formatting and a distraction-free daily focus snapshot.
 - **Priority Tiering**: Automated classification of Overdue, Today's Focus, and Upcoming tasks.
 - **Time-Block Scheduling**: Dedicated start and end time scheduling with custom reminder intervals.
 - **Collapsible Search & Quick Filtering**: Fast search bar with toggle control, quick status chips (**All**, **Pending**, **Completed**, **Overdue**), and advanced modal filters (sort by date, creation, priority).
 
 ### 2. Category Architecture & Structure
+
 - **Multi-Category Management**: Add, edit, or customize categories with custom editorial colors and icons.
 - **Tactile Category Cards**: Expandable container showing category progress, pending counters, and quick category filtering.
 
 ### 3. Productivity Insights & Analytics
+
 - **Performance Metrics**: Real-time KPI grid tracking Overall Completion Rate, On-Time Delivery Rate, and Active Streaks.
 - **Weekly Activity Chart**: Clean interactive line graph visualizing completed tasks across the week with touch tooltips and peak focus indicators.
 - **Actionable Category Breakdown**: Categories ordered by pending priority so actionable tasks stay in focus.
 - **Productivity Peak Window**: Smart detection of your most productive hours (e.g. Morning vs Afternoon focus).
 
 ### 4. Security & Biometrics
+
 - **App Lock**: Protect your tasks with an encrypted 4-digit PIN lock.
 - **Biometric Unlock**: Seamless fingerprint and face authentication powered by `local_auth` and `flutter_secure_storage`.
 - **Auto-Lock Security Gate**: Automatic protection on app minimize and cold start.
 
 ### 5. Data Sovereignty & Portability
+
 - **100% Offline-First**: Local persistence powered by SQLite (`sqflite`). No mandatory accounts or cloud telemetry.
 - **Complete JSON Backup & Restore**: Export your entire database, categories, and settings to a single encrypted JSON file and restore anytime.
 - **CSV Spreadsheet Export**: Export full task logs for analysis in Excel or Google Sheets.
@@ -35,6 +40,7 @@ Planora is an offline-first personal task, schedule, and productivity management
 - **Sample Data Seeder**: Built-in debug seeder to quickly populate demo tasks and categories for testing.
 
 ### 6. Hybrid Modern Editorial Design System
+
 - **Twin Design Language**: Editorial typography (`Poppins`, `Lato`), tactile hairline borders, and restrained radii (8–12dp).
 - **Tactile Color Tokens**:
   - Light Palette: Warm archival paper (`#FBFBFA`), crisp white cards (`#FFFFFF`), visible hairline borders (`#C5C2BC`).
@@ -80,22 +86,23 @@ lib/
 
 ## Technology Stack
 
-| Layer | Technologies |
-|---|---|
-| **Framework** | Flutter `>=3.29.0`, Dart SDK `^3.7.0` |
-| **State Management** | `flutter_bloc: ^9.1.0`, `bloc: ^9.0.0`, `equatable: ^2.0.7` |
-| **Local Database** | `sqflite: ^2.4.2` (`DBHelper` singleton SQLite) |
-| **Key-Value & Cache** | `get_storage: ^2.1.1`, `hive: ^2.2.3` |
-| **Security & Auth** | `local_auth: ^2.3.0`, `flutter_secure_storage: ^9.2.4` |
-| **Notifications** | `flutter_local_notifications: ^19.1.0`, `timezone: ^0.10.1`, `flutter_timezone: ^4.1.0` |
-| **Data Export** | `csv: ^6.0.0`, `archive: ^4.0.9`, `share_plus: ^10.1.4`, `file_picker: ^8.1.7` |
-| **Analytics & UI** | `fl_chart: ^0.71.0`, `font_awesome_flutter: ^10.8.0`, `google_fonts: ^6.2.1` |
+| Layer                 | Technologies                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| **Framework**         | Flutter `>=3.29.0`, Dart SDK `^3.7.0`                                                   |
+| **State Management**  | `flutter_bloc: ^9.1.0`, `bloc: ^9.0.0`, `equatable: ^2.0.7`                             |
+| **Local Database**    | `sqflite: ^2.4.2` (`DBHelper` singleton SQLite)                                         |
+| **Key-Value & Cache** | `get_storage: ^2.1.1`, `hive: ^2.2.3`                                                   |
+| **Security & Auth**   | `local_auth: ^2.3.0`, `flutter_secure_storage: ^9.2.4`                                  |
+| **Notifications**     | `flutter_local_notifications: ^19.1.0`, `timezone: ^0.10.1`, `flutter_timezone: ^4.1.0` |
+| **Data Export**       | `csv: ^6.0.0`, `archive: ^4.0.9`, `share_plus: ^10.1.4`, `file_picker: ^8.1.7`          |
+| **Analytics & UI**    | `fl_chart: ^0.71.0`, `font_awesome_flutter: ^10.8.0`, `google_fonts: ^6.2.1`            |
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
+
 - [Flutter SDK](https://docs.flutter.dev/get-started/install) `>=3.29.0`
 - [Android Studio](https://developer.android.com/studio) or VS Code with Flutter extension
 - Physical device or Android emulator (API 26+)
@@ -103,17 +110,20 @@ lib/
 ### Installation & Run
 
 1. **Clone the repository**:
+
    ```bash
-   git clone https://github.com/Muhammed-Jasir-M/Dedo-Todo-App.git
-   cd Dedo-Todo-App
+   git clone https://github.com/Muhammed-Jasir-M/Planora.git
+   cd Planora
    ```
 
 2. **Install dependencies**:
+
    ```bash
    flutter pub get
    ```
 
 3. **Run static analysis & verify zero errors**:
+
    ```bash
    dart analyze
    ```
@@ -128,6 +138,7 @@ lib/
 ## Testing & Sample Data
 
 To explore the dashboard and charts with pre-populated tasks:
+
 1. Navigate to **Profile / Settings** (last tab).
 2. Scroll to the **Data Management** section.
 3. Tap **Load sample data (Debug)**.

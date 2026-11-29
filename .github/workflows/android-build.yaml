@@ -1,4 +1,4 @@
-name: 'Android Build'
+name: 'Android Build & Release'
 on:
   pull_request:
     branches:
@@ -6,14 +6,15 @@ on:
   push:
     branches:
       - master
+    tags:
+      - 'v*'
 
 jobs:
   build:
     name: Build Android APKs
     runs-on: ubuntu-latest
     permissions:
-      actions: write
-      contents: read
+      contents: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -37,28 +38,33 @@ jobs:
       - name: Install Dependencies
         run: flutter pub get
 
-      - name: Build Debug APK
-        run: flutter build apk --debug
-
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          overwrite: true
-
       - name: Build Release APK
         run: flutter build apk --release
 
-      - name: Upload Release APK
+      - name: Rename APK
+        run: |
+          TAG_NAME="${{ github.ref_name }}"
+          if [ -z "$TAG_NAME" ] || [[ ! "$TAG_NAME" =~ ^v ]]; then
+            TAG_NAME="v1.0.0"
+          fi
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/Planora-${TAG_NAME}.apk
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/Planora.apk
+
+      - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: Planora-Release-APK
+          path: build/app/outputs/flutter-apk/Planora.apk
           overwrite: true
 
-      - name: Delete old artifacts
-        uses: c-hive/gha-remove-artifacts@v1
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
         with:
-          age: '1 day' 
-          skip-recent: 1 
+          name: Planora ${{ github.ref_name }}
+          files: |
+            build/app/outputs/flutter-apk/Planora-${{ github.ref_name }}.apk
+            build/app/outputs/flutter-apk/Planora.apk
+          generate_release_notes: true
+          draft: false
+          prerelease: false
