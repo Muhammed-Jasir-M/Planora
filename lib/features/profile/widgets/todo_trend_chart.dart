@@ -70,18 +70,12 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) {
-        return Column(
-          children: [
-            SizedBox(
-              height: 200,
-              child: LineChart(
-                _buildChartData(context), // Chart configuration
-                duration: const Duration(milliseconds: 250), // Refresh duration
-              ),
-            ),
-            const SizedBox(height: 16),
-            _buildWeekdayLegend(context), // Weekday labels below the chart
-          ],
+        return SizedBox(
+          height: 200,
+          child: LineChart(
+            _buildChartData(context), // Chart configuration
+            duration: const Duration(milliseconds: 250), // Refresh duration
+          ),
         );
       },
     );
@@ -358,88 +352,6 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
           ),
         ),
       ],
-    );
-  }
-
-  // Builds the weekday legend below the chart with tap interaction
-  Widget _buildWeekdayLegend(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-    final labelColor =
-        isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary;
-    final emptyColor =
-        isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary;
-    final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    final today = DateTime.now().weekday - 1; // 0 = Monday
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children:
-          days.asMap().entries.map((entry) {
-            final index = entry.key;
-            final day = entry.value;
-            final isToday = index == today;
-            final value =
-                index < widget.weeklyData.length
-                    ? widget.weeklyData[index]
-                    : 0.0;
-
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  // Toggle highlight on tap
-                  _touchedIndex = _touchedIndex == index ? null : index;
-                });
-              },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  // Highlight today's background with low opacity color
-                  color:
-                      isToday
-                          ? (widget.lineColor ?? DColors.primary).withValues(
-                            alpha: 0.1,
-                          )
-                          : null,
-                  borderRadius: BorderRadius.circular(8),
-                  border:
-                      _touchedIndex == index
-                          ? Border.all(
-                            color: widget.lineColor ?? DColors.primary,
-                          )
-                          : null,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      day,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight:
-                            isToday ? FontWeight.bold : FontWeight.normal,
-                        color:
-                            isToday
-                                ? widget.lineColor ?? DColors.primary
-                                : labelColor,
-                      ),
-                    ),
-                    Text(
-                      value.toInt().toString(),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color:
-                            value > 0
-                                ? widget.lineColor ?? DColors.primary
-                                : emptyColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }).toList(),
     );
   }
 

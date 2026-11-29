@@ -5,16 +5,17 @@ import 'package:dedo/core/services/lock_service.dart';
 import 'package:dedo/core/services/user_services.dart';
 import 'package:dedo/core/theme/bloc/theme_bloc.dart';
 import 'package:dedo/core/utils/helper_functions.dart';
+import 'package:dedo/data/seed/sample_data_seeder.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
 import 'package:dedo/features/category/category.dart';
 import 'package:dedo/features/profile/widgets/about_section.dart';
 import 'package:dedo/features/profile/widgets/lock_screen.dart';
 import 'package:dedo/features/profile/widgets/profile_header.dart';
 import 'package:dedo/features/profile/widgets/settings_section.dart';
-import 'package:dedo/shared/widgets/settings_section_card.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
 import 'package:dedo/features/username/username.dart';
 import 'package:dedo/shared/widgets/appbar.dart';
+import 'package:dedo/shared/widgets/button.dart';
 import 'package:dedo/shared/widgets/confirm_dialog.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -196,122 +197,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _clearCompletedTasks() async {
-    final taskBloc = context.read<TaskBloc>();
-    final confirm = await DConfirmDialog.show(
-      context: context,
-      title: 'Clear Completed Tasks?',
-      message:
-          'All completed tasks will be permanently deleted from the database.',
-      confirmLabel: 'Clear Completed',
-      isDestructive: true,
-      icon: Icons.done_all_rounded,
-    );
-
-    if (confirm != true) return;
-
-    try {
-      await taskBloc.taskRepo.clearCompletedTasks();
-      if (!mounted) return;
-      taskBloc.add(LoadTasks());
-      DHelperFunctions.showSnackBar(
-        title: 'Tasks Cleared',
-        message: 'All completed tasks have been removed.',
-        icon: Icons.check_circle,
-        context: context,
-        bgColor: DColors.forestSage,
-      );
-    } catch (e) {
-      if (mounted) {
-        DHelperFunctions.showSnackBar(
-          title: 'Clear Failed',
-          message: e.toString(),
-          icon: Icons.error_outline,
-          context: context,
-          bgColor: DColors.terracotta,
-        );
-      }
-    }
-  }
-
-  Future<void> _clearTasks() async {
-    final taskBloc = context.read<TaskBloc>();
-    final confirm = await DConfirmDialog.show(
-      context: context,
-      title: 'Clear All Tasks?',
-      message:
-          'This will permanently delete every task. This action cannot be undone.',
-      confirmLabel: 'Clear All Tasks',
-      isDestructive: true,
-      icon: Icons.delete_sweep_rounded,
-    );
-
-    if (confirm != true) return;
-
-    try {
-      await taskBloc.taskRepo.clearAllTasks();
-      if (!mounted) return;
-      taskBloc.add(LoadTasks());
-      DHelperFunctions.showSnackBar(
-        title: 'Tasks Cleared',
-        message: 'All tasks have been successfully removed.',
-        icon: Icons.check_circle,
-        context: context,
-        bgColor: DColors.forestSage,
-      );
-    } catch (e) {
-      if (mounted) {
-        DHelperFunctions.showSnackBar(
-          title: 'Clear Failed',
-          message: e.toString(),
-          icon: Icons.error_outline,
-          context: context,
-          bgColor: DColors.terracotta,
-        );
-      }
-    }
-  }
-
-  Future<void> _clearCategories() async {
-    final categoryBloc = context.read<CategoryBloc>();
-    final taskBloc = context.read<TaskBloc>();
-    final confirm = await DConfirmDialog.show(
-      context: context,
-      title: 'Clear All Categories?',
-      message:
-          'This will permanently delete all categories and unassign associated tasks.',
-      confirmLabel: 'Clear All Categories',
-      isDestructive: true,
-      icon: Icons.folder_off_rounded,
-    );
-
-    if (confirm != true) return;
-
-    try {
-      await categoryBloc.categoryRepo.clearAllCategories();
-      if (!mounted) return;
-      categoryBloc.add(LoadCategories());
-      taskBloc.add(LoadTasks());
-      DHelperFunctions.showSnackBar(
-        title: 'Categories Cleared',
-        message: 'All custom categories have been removed.',
-        icon: Icons.check_circle,
-        context: context,
-        bgColor: DColors.forestSage,
-      );
-    } catch (e) {
-      if (mounted) {
-        DHelperFunctions.showSnackBar(
-          title: 'Clear Failed',
-          message: e.toString(),
-          icon: Icons.error_outline,
-          context: context,
-          bgColor: DColors.terracotta,
-        );
-      }
-    }
-  }
-
   Future<void> _resetAllData() async {
     final taskBloc = context.read<TaskBloc>();
     final categoryBloc = context.read<CategoryBloc>();
@@ -353,8 +238,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _openDataManagement() async {
+  Future<void> _openClearDataDialog() async {
     final isDark = DHelperFunctions.isDarkMode(context);
+    bool clearCompleted = false;
+    bool clearAllTasks = false;
+    bool clearCategories = false;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -364,79 +252,207 @@ class _ProfileScreenState extends State<ProfileScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              DSizes.defaultSpace,
-              0,
-              DSizes.defaultSpace,
-              DSizes.lg,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Text(
-                    'Data Management',
-                    style: Theme.of(sheetContext).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final hasSelection =
+                clearCompleted || clearAllTasks || clearCategories;
+
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DSizes.defaultSpace,
+                  0,
+                  DSizes.defaultSpace,
+                  DSizes.lg,
                 ),
-                const SizedBox(height: DSizes.md),
-                DSettingsTile(
-                  icon: Icons.done_all_rounded,
-                  title: 'Clear completed tasks',
-                  subtitle: 'Remove all finished task entries',
-                  iconColor: DColors.warmAmber,
-                  destructive: true,
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _clearCompletedTasks();
-                  },
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Text(
+                        'Clear Data',
+                        style: Theme.of(sheetContext).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    const SizedBox(height: DSizes.xs),
+                    Center(
+                      child: Text(
+                        'Select the items you want to permanently delete.',
+                        style: Theme.of(
+                          sheetContext,
+                        ).textTheme.bodySmall?.copyWith(
+                          color:
+                              isDark
+                                  ? DColors.darkInkSecondary
+                                  : DColors.lightInkSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: DSizes.md),
+                    CheckboxListTile(
+                      value: clearCompleted,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: DColors.terracotta,
+                      title: const Text('Completed tasks'),
+                      subtitle: const Text(
+                        'Delete all tasks marked as completed',
+                      ),
+                      onChanged:
+                          clearAllTasks
+                              ? null
+                              : (val) {
+                                setModalState(
+                                  () => clearCompleted = val ?? false,
+                                );
+                              },
+                    ),
+                    CheckboxListTile(
+                      value: clearAllTasks,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: DColors.terracotta,
+                      title: const Text('All tasks'),
+                      subtitle: const Text(
+                        'Delete both pending and completed tasks',
+                      ),
+                      onChanged: (val) {
+                        setModalState(() {
+                          clearAllTasks = val ?? false;
+                          if (clearAllTasks) clearCompleted = true;
+                        });
+                      },
+                    ),
+                    CheckboxListTile(
+                      value: clearCategories,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: DColors.terracotta,
+                      title: const Text('Custom categories'),
+                      subtitle: const Text('Delete all custom categories'),
+                      onChanged: (val) {
+                        setModalState(() => clearCategories = val ?? false);
+                      },
+                    ),
+                    const SizedBox(height: DSizes.md),
+                    DButton(
+                      width: double.infinity,
+                      btnTitle: 'Clear Selected Data',
+                      btnColor: hasSelection ? DColors.terracotta : null,
+                      icon: Icons.delete_outline_rounded,
+                      onTap:
+                          !hasSelection
+                              ? null
+                              : () async {
+                                Navigator.pop(sheetContext);
+                                await _executeClearData(
+                                  clearAllTasks: clearAllTasks,
+                                  clearCompleted: clearCompleted,
+                                  clearCategories: clearCategories,
+                                );
+                              },
+                    ),
+                  ],
                 ),
-                const DSettingsDivider(),
-                DSettingsTile(
-                  icon: Icons.delete_sweep_outlined,
-                  title: 'Clear all tasks',
-                  subtitle: 'Permanently remove every task',
-                  iconColor: DColors.terracotta,
-                  destructive: true,
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _clearTasks();
-                  },
-                ),
-                const DSettingsDivider(),
-                DSettingsTile(
-                  icon: Icons.folder_off_outlined,
-                  title: 'Clear all categories',
-                  subtitle: 'Permanently delete all custom categories',
-                  iconColor: DColors.terracotta,
-                  destructive: true,
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _clearCategories();
-                  },
-                ),
-                const DSettingsDivider(),
-                DSettingsTile(
-                  icon: Icons.delete_forever_outlined,
-                  title: 'Reset all data',
-                  subtitle: 'Delete everything and restore app defaults',
-                  iconColor: DColors.terracotta,
-                  destructive: true,
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _resetAllData();
-                  },
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
+  }
+
+  Future<void> _executeClearData({
+    required bool clearAllTasks,
+    required bool clearCompleted,
+    required bool clearCategories,
+  }) async {
+    final taskBloc = context.read<TaskBloc>();
+    final categoryBloc = context.read<CategoryBloc>();
+
+    final confirm = await DConfirmDialog.show(
+      context: context,
+      title: 'Confirm Deletion',
+      message:
+          'Are you sure you want to permanently delete the selected data? This cannot be undone.',
+      confirmLabel: 'Delete Selected',
+      isDestructive: true,
+      icon: Icons.delete_sweep_rounded,
+    );
+
+    if (confirm != true) return;
+
+    try {
+      if (clearAllTasks) {
+        await taskBloc.taskRepo.clearAllTasks();
+      } else if (clearCompleted) {
+        await taskBloc.taskRepo.clearCompletedTasks();
+      }
+
+      if (clearCategories) {
+        await categoryBloc.categoryRepo.clearAllCategories();
+      }
+
+      if (!mounted) return;
+      taskBloc.add(LoadTasks());
+      taskBloc.add(LoadStreak());
+      if (clearCategories) {
+        categoryBloc.add(LoadCategories());
+      }
+
+      DHelperFunctions.showSnackBar(
+        title: 'Data Cleared',
+        message: 'Selected data has been removed.',
+        icon: Icons.check_circle,
+        context: context,
+        bgColor: DColors.forestSage,
+      );
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Clear Failed',
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+      }
+    }
+  }
+
+  Future<void> _loadSampleData() async {
+    try {
+      final taskBloc = context.read<TaskBloc>();
+      final categoryBloc = context.read<CategoryBloc>();
+
+      await SampleDataSeeder.seed(
+        categoryRepo: categoryBloc.categoryRepo,
+        taskRepo: taskBloc.taskRepo,
+        force: true,
+      );
+
+      if (!mounted) return;
+      categoryBloc.add(LoadCategories());
+      taskBloc.add(LoadTasks());
+      taskBloc.add(LoadStreak());
+
+      DHelperFunctions.showSnackBar(
+        title: 'Sample Data Loaded',
+        message: 'Demo tasks and categories populated.',
+        icon: Icons.science_outlined,
+        context: context,
+        bgColor: DColors.primary,
+      );
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Load Failed',
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+      }
+    }
   }
 
   @override
@@ -486,7 +502,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onExportBackup: _exportBackup,
               onExportCsv: _exportCsv,
               onImportBackup: _importBackup,
-              onOpenDataManagement: _openDataManagement,
+              onClearData: _openClearDataDialog,
+              onResetAllData: _resetAllData,
+              onLoadSampleData: _loadSampleData,
             ),
             const SizedBox(height: DSizes.md),
 

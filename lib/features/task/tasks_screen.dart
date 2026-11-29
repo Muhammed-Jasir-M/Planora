@@ -34,9 +34,8 @@ class _TasksScreenState extends State<TasksScreen> {
   final _searchFocusNode = FocusNode();
 
   String _searchQuery = '';
-  // Default filter set to Pending tasks
-  TaskFilters _filters = const TaskFilters(status: TaskStatusFilter.pending);
-  bool _showSearch = false;
+  // Default filter set to All tasks
+  TaskFilters _filters = const TaskFilters(status: TaskStatusFilter.all);
 
   @override
   void initState() {
@@ -196,27 +195,11 @@ class _TasksScreenState extends State<TasksScreen> {
               _searchController.clear();
               setState(() {
                 _searchQuery = '';
-                _filters = const TaskFilters(status: TaskStatusFilter.pending);
+                _filters = const TaskFilters(status: TaskStatusFilter.all);
               });
             },
           ),
     );
-  }
-
-  void _toggleSearch() {
-    HapticFeedback.selectionClick();
-    setState(() {
-      _showSearch = !_showSearch;
-      if (!_showSearch) {
-        _searchFocusNode.unfocus();
-        _searchController.clear();
-        _searchQuery = '';
-      } else {
-        Future.delayed(const Duration(milliseconds: 150), () {
-          if (mounted) _searchFocusNode.requestFocus();
-        });
-      }
-    });
   }
 
   void _selectQuickStatus(TaskStatusFilter status) {
@@ -236,13 +219,6 @@ class _TasksScreenState extends State<TasksScreen> {
         context,
         title: 'Tasks',
         actions: [
-          IconButton(
-            onPressed: _toggleSearch,
-            tooltip: _showSearch ? 'Close search' : 'Search tasks',
-            icon: Icon(
-              _showSearch ? Icons.close_rounded : Icons.search_rounded,
-            ),
-          ),
           IconButton(
             onPressed: _openFiltersSortSheet,
             tooltip: 'Filter & sort',
@@ -305,46 +281,37 @@ class _TasksScreenState extends State<TasksScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Collapsible Search Field (Hidden by default)
-              AnimatedCrossFade(
-                duration: const Duration(milliseconds: 200),
-                sizeCurve: Curves.easeOutCubic,
-                crossFadeState:
-                    _showSearch
-                        ? CrossFadeState.showFirst
-                        : CrossFadeState.showSecond,
-                firstChild: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DSizes.defaultSpace,
-                    DSizes.xs,
-                    DSizes.defaultSpace,
-                    DSizes.xs,
-                  ),
-                  child: DTextFormField(
-                    controller: _searchController,
-                    focusNode: _searchFocusNode,
-                    title: 'Search',
-                    hintText: 'Search title or note...',
-                    prefixIcon: Icons.search_rounded,
-                    suffixWidget:
-                        _searchQuery.isEmpty
-                            ? null
-                            : IconButton(
-                              tooltip: 'Clear',
-                              icon: const Icon(Icons.close_rounded, size: 18),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _searchQuery = '');
-                              },
-                            ),
-                    onChanged:
-                        (value) => setState(() => _searchQuery = value.trim()),
-                  ),
+              // Search Field
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DSizes.defaultSpace,
+                  DSizes.xs,
+                  DSizes.defaultSpace,
+                  DSizes.xs,
                 ),
-                secondChild: const SizedBox(width: double.infinity),
+                child: DTextFormField(
+                  controller: _searchController,
+                  focusNode: _searchFocusNode,
+                  title: 'Search',
+                  hintText: 'Search title or note...',
+                  prefixIcon: Icons.search_rounded,
+                  suffixWidget:
+                      _searchQuery.isEmpty
+                          ? null
+                          : IconButton(
+                            tooltip: 'Clear',
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          ),
+                  onChanged:
+                      (value) => setState(() => _searchQuery = value.trim()),
+                ),
               ),
 
-              // Status Filter Chips (Without Icons, With Count Numbers)
+              // Status Filter Chips (Order: All, Pending, Completed, Overdue)
               _buildQuickFilterChips(
                 totalCount: allTasks.length,
                 pendingCount: pendingCount,
@@ -385,7 +352,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             DSizes.defaultSpace,
                             DSizes.xs,
                             DSizes.defaultSpace,
-                            80,
+                            40,
                           ),
                           itemCount: filteredTasks.length,
                           itemBuilder: (context, index) {
@@ -421,6 +388,15 @@ class _TasksScreenState extends State<TasksScreen> {
       child: Row(
         children: [
           DOptionChip(
+            label: 'All ($totalCount)',
+            compact: true,
+            selected:
+                _filters.status == TaskStatusFilter.all &&
+                _filters.period == TaskPeriodFilter.all,
+            onTap: () => _selectQuickStatus(TaskStatusFilter.all),
+          ),
+          const SizedBox(width: DSizes.xs + 2),
+          DOptionChip(
             label: 'Pending ($pendingCount)',
             compact: true,
             selected: _filters.status == TaskStatusFilter.pending,
@@ -445,15 +421,6 @@ class _TasksScreenState extends State<TasksScreen> {
               onTap: () => _selectQuickStatus(TaskStatusFilter.overdue),
             ),
           ],
-          const SizedBox(width: DSizes.xs + 2),
-          DOptionChip(
-            label: 'All ($totalCount)',
-            compact: true,
-            selected:
-                _filters.status == TaskStatusFilter.all &&
-                _filters.period == TaskPeriodFilter.all,
-            onTap: () => _selectQuickStatus(TaskStatusFilter.all),
-          ),
         ],
       ),
     );

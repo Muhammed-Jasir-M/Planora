@@ -9,11 +9,12 @@ class SampleDataSeeder {
   static Future<void> seed({
     required CategoryRepository categoryRepo,
     required TaskRepository taskRepo,
+    bool force = false,
   }) async {
     try {
       // 1. Check if categories already exist
       final existingCategories = await categoryRepo.getAllCategories();
-      if (existingCategories.isNotEmpty) {
+      if (existingCategories.isNotEmpty && !force) {
         debugPrint('Database already seeded. Skipping.');
         return;
       }
@@ -24,22 +25,37 @@ class SampleDataSeeder {
 
       // 2. Define default categories
       final categories = [
-        const CategoryModel(id: 'work', name: 'Work', color: 0xFF4B68FF),
+        const CategoryModel(
+          id: 'work',
+          name: 'Work',
+          color: 0xFF4B68FF,
+          iconIndex: 1,
+        ),
         const CategoryModel(
           id: 'personal',
           name: 'Personal',
           color: 0xFFFF9800,
+          iconIndex: 0,
         ),
-        const CategoryModel(id: 'health', name: 'Health', color: 0xFF4CAF50),
+        const CategoryModel(
+          id: 'health',
+          name: 'Health',
+          color: 0xFF4CAF50,
+          iconIndex: 2,
+        ),
         const CategoryModel(
           id: 'shopping',
           name: 'Shopping',
           color: 0xFFE064F7,
+          iconIndex: 3,
         ),
       ];
 
       for (final category in categories) {
-        await categoryRepo.insertCategory(category);
+        final exists = existingCategories.any((c) => c.id == category.id);
+        if (!exists) {
+          await categoryRepo.insertCategory(category);
+        }
       }
 
       // 3. Define sample tasks with different dates/statuses to populate UI & charts

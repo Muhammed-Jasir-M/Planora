@@ -137,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: DSizes.lg),
+                const SizedBox(height: DSizes.sm),
 
                 // 3. Categories Card (expandable 3-item container)
                 DSectionHeading(
@@ -151,11 +151,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: DSizes.xs),
                 const DCategoryCardContainer(),
-                const SizedBox(height: DSizes.lg),
+                const SizedBox(height: DSizes.sm),
 
                 // 4. Priority Action List (Overdue -> Today -> Upcoming)
                 const DPriorityTaskList(),
-                const SizedBox(height: 80),
+                const SizedBox(height: 40),
               ],
             ),
           ),

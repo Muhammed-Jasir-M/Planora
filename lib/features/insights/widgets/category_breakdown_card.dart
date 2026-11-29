@@ -30,17 +30,24 @@ class DCategoryBreakdownCard extends StatelessWidget {
                   tasks.where((t) => t.categoryId == cat.id).toList();
               final total = catTasks.length;
               final completed = catTasks.where((t) => t.isCompleted).length;
+              final pending = total - completed;
               final ratio = total == 0 ? 0.0 : completed / total;
               return (
                 category: cat,
                 total: total,
                 completed: completed,
+                pending: pending,
                 ratio: ratio,
               );
             })
             .where((item) => item.total > 0)
             .toList()
-          ..sort((a, b) => b.total.compareTo(a.total));
+          ..sort((a, b) {
+            // Prioritize categories with pending tasks (actionable priority)
+            final pendingComp = b.pending.compareTo(a.pending);
+            if (pendingComp != 0) return pendingComp;
+            return b.total.compareTo(a.total);
+          });
 
     return Container(
       padding: const EdgeInsets.all(16),

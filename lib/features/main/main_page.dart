@@ -15,6 +15,12 @@ import 'package:flutter/services.dart';
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
+  /// Switches the active bottom navigation tab from any descendant context.
+  static void switchTab(BuildContext context, int index) {
+    final state = context.findAncestorStateOfType<_MainPageState>();
+    state?.setTab(index);
+  }
+
   @override
   State<MainPage> createState() => _MainPageState();
 }
@@ -22,6 +28,12 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   // Current index of the selected tab in bottom navigation
   int currentIndex = 0;
+
+  void setTab(int index) {
+    if (mounted) {
+      setState(() => currentIndex = index);
+    }
+  }
 
   // List of screens corresponding to the bottom navbar tabs
   final List<Widget> _screens = [

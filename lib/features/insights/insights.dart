@@ -189,7 +189,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     DSizes.defaultSpace,
                     DSizes.xs,
                     DSizes.defaultSpace,
-                    DSizes.lg + 40,
+                    DSizes.xl + 8,
                   ),
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [

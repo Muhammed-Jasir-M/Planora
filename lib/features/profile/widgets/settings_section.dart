@@ -20,7 +20,9 @@ class DSettingsSection extends StatelessWidget {
     required this.onExportBackup,
     required this.onExportCsv,
     required this.onImportBackup,
-    required this.onOpenDataManagement,
+    required this.onClearData,
+    required this.onResetAllData,
+    required this.onLoadSampleData,
   });
 
   final ThemeMode themeMode;
@@ -35,7 +37,9 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onExportBackup;
   final VoidCallback onExportCsv;
   final VoidCallback onImportBackup;
-  final VoidCallback onOpenDataManagement;
+  final VoidCallback onClearData;
+  final VoidCallback onResetAllData;
+  final VoidCallback onLoadSampleData;
 
   @override
   Widget build(BuildContext context) {
@@ -182,10 +186,27 @@ class DSettingsSection extends StatelessWidget {
             DSettingsTile(
               icon: Icons.delete_sweep_outlined,
               title: 'Clear data',
-              subtitle: 'Clear completed tasks, all tasks, or reset everything',
+              subtitle: 'Select specific tasks or categories to remove',
               iconColor: DColors.terracotta,
               destructive: true,
-              onTap: onOpenDataManagement,
+              onTap: onClearData,
+            ),
+            const DSettingsDivider(),
+            DSettingsTile(
+              icon: Icons.restore_from_trash_outlined,
+              title: 'Reset all data',
+              subtitle: 'Permanently wipe all data and return to initial state',
+              iconColor: DColors.terracotta,
+              destructive: true,
+              onTap: onResetAllData,
+            ),
+            const DSettingsDivider(),
+            DSettingsTile(
+              icon: Icons.science_outlined,
+              title: 'Load sample data (Debug)',
+              subtitle: 'Populate demo tasks and categories for testing',
+              iconColor: DColors.primary,
+              onTap: onLoadSampleData,
             ),
           ],
         ),

@@ -4,8 +4,8 @@ import 'package:dedo/core/utils/helper_functions.dart';
 import 'package:dedo/data/models/category_model.dart';
 import 'package:dedo/data/models/task_model.dart';
 import 'package:dedo/features/category/bloc/category_bloc.dart';
+import 'package:dedo/features/main/main_page.dart';
 import 'package:dedo/features/task/bloc/task_bloc.dart';
-import 'package:dedo/features/task/tasks_screen.dart';
 import 'package:dedo/shared/widgets/empty_state.dart';
 import 'package:dedo/shared/widgets/section_heading.dart';
 import 'package:dedo/shared/widgets/task_tile.dart';
@@ -112,13 +112,9 @@ class DPriorityTaskList extends StatelessWidget {
               children: [
                 DSectionHeading(
                   title: 'Priority Tasks',
-                  buttontitle: 'View all (${allTasks.length})',
+                  buttontitle: 'See all tasks',
                   showActionbutton: allTasks.isNotEmpty,
-                  onPressed:
-                      () => DHelperFunctions.navigateToScreen(
-                        context,
-                        const TasksScreen(),
-                      ),
+                  onPressed: () => MainPage.switchTab(context, 1),
                 ),
                 const SizedBox(height: DSizes.xs),
 
@@ -150,18 +146,14 @@ class DPriorityTaskList extends StatelessWidget {
                     const SizedBox(height: DSizes.xs),
                     Center(
                       child: TextButton.icon(
-                        onPressed:
-                            () => DHelperFunctions.navigateToScreen(
-                              context,
-                              const TasksScreen(),
-                            ),
+                        onPressed: () => MainPage.switchTab(context, 1),
                         icon: const Icon(
                           Icons.arrow_forward_rounded,
                           size: 16,
                           color: DColors.primary,
                         ),
                         label: Text(
-                          'View all ${pendingTasks.length} pending tasks',
+                          'See all ${pendingTasks.length} pending tasks',
                           style: const TextStyle(
                             color: DColors.primary,
                             fontWeight: FontWeight.w600,
