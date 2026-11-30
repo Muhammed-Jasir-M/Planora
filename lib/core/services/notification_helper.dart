@@ -1,7 +1,7 @@
-import 'package:planora/data/models/task_model.dart';
-import 'package:planora/core/services/notification_service.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/data/models/task_model.dart';
 
 class TaskNotificationHelper {
   final NotificationService _notificationService;
@@ -9,28 +9,59 @@ class TaskNotificationHelper {
   // Constructor receives a NotificationService instance
   TaskNotificationHelper(this._notificationService);
 
+  /// Resolves the relevant target date for scheduling notifications.
+  /// For one-off tasks, returns the scheduled date.
+  /// For recurring tasks/habits, finds the next occurrence whose start time is in the future.
+  DateTime _resolveNextTargetDate(TaskModel task) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    if (!task.isRecurring) {
+      if (task.date.isEmpty) return today;
+      try {
+        return DateFormat('dd/MM/yyyy').parse(task.date);
+      } catch (_) {
+        return today;
+      }
+    }
+
+    // For recurring tasks, find the nearest occurrence whose start time is in the future
+    for (int i = 0; i <= 14; i++) {
+      final date = today.add(Duration(days: i));
+      if (task.matchesDate(date)) {
+        try {
+          final startTime = _parseTime(task.startTime, date);
+          if (startTime.isAfter(now)) {
+            return date;
+          }
+        } catch (_) {}
+      }
+    }
+
+    return today;
+  }
+
   // Schedule all relevant notifications for a given task
   Future<void> scheduleTaskNotifications(TaskModel task) async {
-    if (task.id == null || task.date.isEmpty || task.startTime.isEmpty) return;
+    if (task.id == null || task.startTime.isEmpty) return;
+    if (!task.isRecurring && task.date.isEmpty) return;
 
     try {
-      // Parse the task date (e.g., "25/12/2024") into a DateTime object
-      final taskDate = DateFormat('dd/MM/yyyy').parse(task.date);
+      final taskDate = _resolveNextTargetDate(task);
 
       // Parse the start and end times into DateTime objects combined with taskDate
       final startTime = _parseTime(task.startTime, taskDate);
-      final endTime = _parseTime(task.endTime, taskDate);
+      final endTime =
+          task.endTime.isNotEmpty ? _parseTime(task.endTime, taskDate) : null;
 
       // Schedule reminder notification if remind time is greater than 0
       if (task.remind > 0) {
-        // Calculate reminder time by subtracting the reminder minutes from startTime
         final reminderTime = startTime.subtract(Duration(minutes: task.remind));
         debugPrint('Scheduling reminder at $reminderTime');
 
-        // Only schedule if reminder time is in the future
         if (reminderTime.isAfter(DateTime.now())) {
           await _notificationService.scheduleNotification(
-            id: _generateId(task.id!, 'reminder'), // Unique ID for reminder
+            id: _generateId(task.id!, 'reminder'),
             title: '🔔 Reminder: ${task.title}',
             body: 'Starts in ${task.remind} minutes',
             scheduledTime: reminderTime,
@@ -39,28 +70,30 @@ class TaskNotificationHelper {
       }
 
       debugPrint('Scheduling start notification at $startTime');
-      // Schedule notification at task start time if it is in the future
       if (startTime.isAfter(DateTime.now())) {
         await _notificationService.scheduleNotification(
-          id: _generateId(task.id!, 'start'), // Unique ID for start
+          id: _generateId(task.id!, 'start'),
           title: '⏰ ${task.title}',
-          body: 'Task is starting now',
+          body:
+              task.isRecurring
+                  ? 'Habit time: ${task.title}'
+                  : 'Task is starting now',
           scheduledTime: startTime,
         );
       }
 
-      debugPrint('Scheduling end notification at $endTime');
-      // Schedule notification at task end time if it is after start and now
-      if (endTime.isAfter(startTime) && endTime.isAfter(DateTime.now())) {
-        await _notificationService.scheduleNotification(
-          id: _generateId(task.id!, 'end'), // Unique ID for end
-          title: '✅ ${task.title}',
-          body: 'Task is ending now',
-          scheduledTime: endTime,
-        );
+      if (endTime != null) {
+        debugPrint('Scheduling end notification at $endTime');
+        if (endTime.isAfter(startTime) && endTime.isAfter(DateTime.now())) {
+          await _notificationService.scheduleNotification(
+            id: _generateId(task.id!, 'end'),
+            title: '✅ ${task.title}',
+            body: 'Task is ending now',
+            scheduledTime: endTime,
+          );
+        }
       }
     } catch (e) {
-      // Catch and debugPrint any errors during scheduling
       debugPrint('Error scheduling notifications: $e');
     }
   }
@@ -84,14 +117,13 @@ class TaskNotificationHelper {
 
   // Helper method to parse time string (e.g., "10:30 AM") into DateTime combined with given date
   DateTime _parseTime(String timeString, DateTime date) {
-    final format = DateFormat('hh:mm a'); // Format for parsing time
+    final format = DateFormat('hh:mm a');
     final time = format.parse(timeString);
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
   // Generate unique notification ID based on task ID and notification type
   int _generateId(int taskId, String type) {
-    // Map each notification type to a unique code
     const typeCodes = {'reminder': 1, 'start': 2, 'end': 3};
     return taskId * 10 + typeCodes[type]!;
   }

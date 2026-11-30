@@ -22,6 +22,7 @@ class DTaskTile extends StatelessWidget {
     this.category,
     this.onTap,
     this.showDate = false,
+    this.date,
     this.margin = const EdgeInsets.only(bottom: DSizes.sm),
   });
 
@@ -29,6 +30,7 @@ class DTaskTile extends StatelessWidget {
   final CategoryModel? category;
   final VoidCallback? onTap;
   final bool showDate;
+  final String? date;
   final EdgeInsetsGeometry margin;
 
   DateTime? _parseDate(String value) {
@@ -51,13 +53,6 @@ class DTaskTile extends StatelessWidget {
     final categoryColor =
         category == null ? DColors.primary : Color(category!.color);
     final taskDate = _parseDate(task.date);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final isOverdue =
-        !task.isCompleted &&
-        taskDate != null &&
-        DateTime(taskDate.year, taskDate.month, taskDate.day).isBefore(today);
-
     final hasTime = task.startTime.isNotEmpty;
 
     return Container(
@@ -81,10 +76,7 @@ class DTaskTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // 3.5dp left color accent strap
-                Container(
-                  width: 3.5,
-                  color: isOverdue ? DColors.terracotta : categoryColor,
-                ),
+                Container(width: 3.5, color: categoryColor),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
@@ -96,6 +88,7 @@ class DTaskTile extends StatelessWidget {
                           child: _CompletionToggle(
                             task: task,
                             accent: categoryColor,
+                            date: date,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -127,13 +120,22 @@ class DTaskTile extends StatelessWidget {
                               ),
                               if (hasTime ||
                                   category != null ||
-                                  showDate ||
-                                  isOverdue) ...[
+                                  task.isRecurring ||
+                                  showDate) ...[
                                 const SizedBox(height: 6),
                                 Wrap(
                                   spacing: 6,
                                   runSpacing: 4,
                                   children: [
+                                    if (task.isRecurring)
+                                      _MetaPill(
+                                        icon: Icons.repeat_rounded,
+                                        label: task.recurrenceLabel,
+                                        color: DColors.primary,
+                                        background: DColors.primary.withValues(
+                                          alpha: 0.12,
+                                        ),
+                                      ),
                                     if (hasTime)
                                       _MetaPill(
                                         icon: Icons.schedule_rounded,
@@ -157,15 +159,7 @@ class DTaskTile extends StatelessWidget {
                                           alpha: 0.12,
                                         ),
                                       ),
-                                    if (isOverdue)
-                                      _MetaPill(
-                                        icon: Icons.warning_amber_rounded,
-                                        label: 'Overdue',
-                                        color: DColors.terracotta,
-                                        background: DColors.terracotta
-                                            .withValues(alpha: 0.12),
-                                      )
-                                    else if (showDate && taskDate != null)
+                                    if (showDate && taskDate != null)
                                       _MetaPill(
                                         icon: Icons.calendar_today_rounded,
                                         label: DateFormat(
@@ -221,10 +215,15 @@ class DTaskTile extends StatelessWidget {
 
 /// Circular completion toggle that updates the task inline.
 class _CompletionToggle extends StatelessWidget {
-  const _CompletionToggle({required this.task, required this.accent});
+  const _CompletionToggle({
+    required this.task,
+    required this.accent,
+    this.date,
+  });
 
   final TaskModel task;
   final Color accent;
+  final String? date;
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +236,7 @@ class _CompletionToggle extends StatelessWidget {
           if (task.id == null) return;
           HapticFeedback.selectionClick();
           context.read<TaskBloc>().add(
-            ToggleTaskCompletion(task.id!, task.isCompleted),
+            ToggleTaskCompletion(task.id!, task.isCompleted, date: date),
           );
         },
         child: AnimatedContainer(

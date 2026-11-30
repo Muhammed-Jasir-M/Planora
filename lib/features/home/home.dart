@@ -3,11 +3,13 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/constants/text.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
 import 'package:planora/features/home/widgets/category_card_container.dart';
-import 'package:planora/features/home/widgets/priority_task_list.dart';
+import 'package:planora/features/home/widgets/daily_routine_card.dart';
+import 'package:planora/features/home/widgets/overdue_task_list.dart';
 import 'package:planora/features/home/widgets/productivity_card.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
@@ -137,9 +139,39 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: DSizes.sm),
+                const SizedBox(height: DSizes.md),
 
-                // 3. Categories Card (expandable 3-item container)
+                // 3. Today's Schedule Card (Unified today's routines & one-off tasks)
+                BlocBuilder<TaskBloc, TaskState>(
+                  builder: (context, taskState) {
+                    List<TaskModel> tasks = [];
+                    if (taskState is TaskDataLoaded) {
+                      tasks = taskState.tasks;
+                    } else if (taskState is TaskSuccess) {
+                      tasks = taskState.tasks;
+                    }
+
+                    return BlocBuilder<CategoryBloc, CategoryState>(
+                      builder: (context, catState) {
+                        List<CategoryModel> categories = [];
+                        if (catState is CategoryLoaded) {
+                          categories = catState.categories;
+                        } else if (catState is CategorySuccess) {
+                          categories = catState.categories;
+                        }
+
+                        return DailyRoutineCard(
+                          selectedDate: DateTime.now(),
+                          tasks: tasks,
+                          categories: categories,
+                        );
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: DSizes.md),
+
+                // 4. Categories Card (expandable 3-item container)
                 DSectionHeading(
                   title: 'Categories',
                   buttontitle: 'Manage',
@@ -153,8 +185,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const DCategoryCardContainer(),
                 const SizedBox(height: DSizes.sm),
 
-                // 4. Priority Action List (Overdue -> Today -> Upcoming)
-                const DPriorityTaskList(),
+                // 5. Overdue Tasks (only appears when one-off overdue tasks exist)
+                const DOverdueTaskList(),
                 const SizedBox(height: 40),
               ],
             ),

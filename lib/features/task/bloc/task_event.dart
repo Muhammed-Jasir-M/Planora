@@ -56,11 +56,12 @@ class DeleteTask extends TaskEvent {
 class ToggleTaskCompletion extends TaskEvent {
   final int taskId;
   final bool isCompleted;
+  final String? date;
 
-  const ToggleTaskCompletion(this.taskId, this.isCompleted);
+  const ToggleTaskCompletion(this.taskId, this.isCompleted, {this.date});
 
   @override
-  List<Object> get props => [taskId, isCompleted];
+  List<Object> get props => [taskId, isCompleted, if (date != null) date!];
 }
 
 /// Event to load statistics for the current week.

@@ -1,12 +1,17 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/models/task_model.dart';
-import 'package:flutter/material.dart';
+import 'package:sqflite/sqflite.dart';
 
-/// Repository for managing tasks in the database.
+/// Repository for managing tasks and recurring habit completions in the database.
 class TaskRepository {
   final DBHelper dbHelper;
 
   TaskRepository(this.dbHelper);
+
+  /// Formats a [DateTime] into the standard Planora date string format (`dd/MM/yyyy`).
+  String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy').format(dt);
 
   /// Inserts a new task and returns the inserted row ID.
   Future<int> insertTask(TaskModel task) async {
@@ -15,14 +20,45 @@ class TaskRepository {
   }
 
   /// Retrieves all tasks ordered by creation date (newest first).
-  Future<List<TaskModel>> getAllTasks() async {
+  /// For recurring tasks, their [isCompleted] and [completedAt] values are resolved
+  /// against the [task_completions] log for [forDate] (defaults to today).
+  Future<List<TaskModel>> getAllTasks({String? forDate}) async {
     final db = await dbHelper.database;
     final results = await db.query('tasks', orderBy: 'createdAt DESC');
-    return results.map((result) => TaskModel.fromMap(result)).toList();
+    final targetDate = forDate ?? _formatDate(DateTime.now());
+
+    final completions = await db.query(
+      'task_completions',
+      where: 'date = ?',
+      whereArgs: [targetDate],
+    );
+    final completedMap = <int, String>{};
+    for (var row in completions) {
+      final taskId = row['taskId'] as int?;
+      final completedAt = row['completedAt'] as String?;
+      if (taskId != null && completedAt != null) {
+        completedMap[taskId] = completedAt;
+      }
+    }
+
+    return results.map((result) {
+      final task = TaskModel.fromMap(result);
+      if (task.isRecurring && task.id != null) {
+        final isDone = completedMap.containsKey(task.id);
+        return task.copyWith(
+          isCompleted: isDone,
+          completedAt: isDone ? completedMap[task.id] : null,
+        );
+      }
+      return task;
+    }).toList();
   }
 
   /// Gets tasks filtered by category ID, ordered by creation date.
-  Future<List<TaskModel>> getTasksByCategory(String categoryId) async {
+  Future<List<TaskModel>> getTasksByCategory(
+    String categoryId, {
+    String? forDate,
+  }) async {
     final db = await dbHelper.database;
     final results = await db.query(
       'tasks',
@@ -30,7 +66,33 @@ class TaskRepository {
       whereArgs: [categoryId],
       orderBy: 'createdAt DESC',
     );
-    return results.map((result) => TaskModel.fromMap(result)).toList();
+    final targetDate = forDate ?? _formatDate(DateTime.now());
+
+    final completions = await db.query(
+      'task_completions',
+      where: 'date = ?',
+      whereArgs: [targetDate],
+    );
+    final completedMap = <int, String>{};
+    for (var row in completions) {
+      final taskId = row['taskId'] as int?;
+      final completedAt = row['completedAt'] as String?;
+      if (taskId != null && completedAt != null) {
+        completedMap[taskId] = completedAt;
+      }
+    }
+
+    return results.map((result) {
+      final task = TaskModel.fromMap(result);
+      if (task.isRecurring && task.id != null) {
+        final isDone = completedMap.containsKey(task.id);
+        return task.copyWith(
+          isCompleted: isDone,
+          completedAt: isDone ? completedMap[task.id] : null,
+        );
+      }
+      return task;
+    }).toList();
   }
 
   /// Gets tasks filtered by a date range, ordered by date ascending.
@@ -59,26 +121,28 @@ class TaskRepository {
     );
   }
 
-  /// Deletes a task by ID.
+  /// Deletes a task by ID, also removing any completion logs for recurring habits.
   Future<int> deleteTask(int id) async {
     final db = await dbHelper.database;
+    await db.delete('task_completions', where: 'taskId = ?', whereArgs: [id]);
     return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
-  /// Deletes every completed task and returns the number of removed rows.
+  /// Deletes every completed one-off task and returns the number of removed rows.
   Future<int> clearCompletedTasks() async {
     final db = await dbHelper.database;
     return await db.delete('tasks', where: 'isCompleted = ?', whereArgs: [1]);
   }
 
-  /// Deletes every task and returns the number of removed rows.
+  /// Deletes every task and completion log, returning the number of removed task rows.
   Future<int> clearAllTasks() async {
     final db = await dbHelper.database;
+    await db.delete('task_completions');
     return await db.delete('tasks');
   }
 
   /// Retrieves a single task by ID.
-  Future<TaskModel?> getTaskById(int id) async {
+  Future<TaskModel?> getTaskById(int id, {String? forDate}) async {
     final db = await dbHelper.database;
     final results = await db.query(
       'tasks',
@@ -86,15 +150,111 @@ class TaskRepository {
       whereArgs: [id],
       limit: 1,
     );
-    if (results.isNotEmpty) return TaskModel.fromMap(results.first);
-    return null;
+    if (results.isEmpty) return null;
+    final task = TaskModel.fromMap(results.first);
+
+    if (task.isRecurring) {
+      final targetDate = forDate ?? _formatDate(DateTime.now());
+      final completions = await db.query(
+        'task_completions',
+        where: 'taskId = ? AND date = ?',
+        whereArgs: [id, targetDate],
+        limit: 1,
+      );
+      final isDone = completions.isNotEmpty;
+      return task.copyWith(
+        isCompleted: isDone,
+        completedAt:
+            isDone ? completions.first['completedAt'] as String? : null,
+      );
+    }
+
+    return task;
+  }
+
+  /// Checks if a recurring task was completed on a specific [dateStr] (`dd/MM/yyyy`).
+  Future<bool> isTaskCompletedOnDate(int taskId, String dateStr) async {
+    final db = await dbHelper.database;
+    final results = await db.query(
+      'task_completions',
+      where: 'taskId = ? AND date = ?',
+      whereArgs: [taskId, dateStr],
+      limit: 1,
+    );
+    return results.isNotEmpty;
+  }
+
+  /// Retrieves all completed dates (`dd/MM/yyyy`) for a given task ID.
+  Future<List<String>> getCompletedDatesForTask(int taskId) async {
+    final db = await dbHelper.database;
+    final results = await db.query(
+      'task_completions',
+      columns: ['date'],
+      where: 'taskId = ?',
+      whereArgs: [taskId],
+      orderBy: 'completedAt DESC',
+    );
+    return results.map((row) => row['date'] as String).toList();
+  }
+
+  /// Explicitly records or clears completion for a task on a given date.
+  Future<void> setTaskCompletionForDate(
+    int taskId,
+    String dateStr,
+    bool isCompleted,
+  ) async {
+    final db = await dbHelper.database;
+    final now = DateTime.now().toIso8601String();
+
+    if (isCompleted) {
+      await db.insert('task_completions', {
+        'taskId': taskId,
+        'date': dateStr,
+        'completedAt': now,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
+    } else {
+      await db.delete(
+        'task_completions',
+        where: 'taskId = ? AND date = ?',
+        whereArgs: [taskId, dateStr],
+      );
+    }
   }
 
   /// Toggles a task's completion status.
-  /// Also updates 'completedAt' and 'updatedAt' timestamps.
-  Future<int> toggleTaskCompletion(int id, bool isCompleted) async {
+  /// For recurring tasks, logs or removes the completion in [task_completions] for [date]
+  /// (defaulting to today). For one-off tasks, updates the [tasks] row.
+  Future<int> toggleTaskCompletion(
+    int id,
+    bool isCompleted, {
+    String? date,
+  }) async {
     final db = await dbHelper.database;
     final now = DateTime.now().toIso8601String();
+    final task = await getTaskById(id);
+
+    if (task != null && task.isRecurring) {
+      final targetDate = date ?? _formatDate(DateTime.now());
+      if (isCompleted) {
+        await db.insert('task_completions', {
+          'taskId': id,
+          'date': targetDate,
+          'completedAt': now,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      } else {
+        await db.delete(
+          'task_completions',
+          where: 'taskId = ? AND date = ?',
+          whereArgs: [id, targetDate],
+        );
+      }
+      return await db.update(
+        'tasks',
+        {'updatedAt': now},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    }
 
     return await db.update(
       'tasks',
@@ -108,7 +268,8 @@ class TaskRepository {
     );
   }
 
-  /// Returns a list of counts of completed tasks per day for the current week (Mon-Sun).
+  /// Returns a list of counts of completed tasks per day for the current week (Mon-Sun),
+  /// including both one-off tasks and recurring habit check-ins.
   Future<List<double>> getCurrentWeekCompletionStats() async {
     final db = await dbHelper.database;
     final now = DateTime.now();
@@ -136,9 +297,18 @@ class TaskRepository {
       ],
     );
 
+    final habitResults = await db.query(
+      'task_completions',
+      where: 'completedAt >= ? AND completedAt <= ?',
+      whereArgs: [
+        startOfWeekDate.toIso8601String(),
+        endOfWeek.toIso8601String(),
+      ],
+    );
+
     List<double> dailyCounts = List.filled(7, 0);
 
-    for (var row in results) {
+    void countRow(dynamic row) {
       final completedAtStr = row['completedAt'] as String?;
       if (completedAtStr != null) {
         try {
@@ -153,11 +323,19 @@ class TaskRepository {
       }
     }
 
+    for (var row in results) {
+      countRow(row);
+    }
+    for (var row in habitResults) {
+      countRow(row);
+    }
+
     debugPrint('Weekly stats: $dailyCounts');
     return dailyCounts;
   }
 
-  /// Calculates the current consecutive day streak of completed tasks.
+  /// Calculates the current consecutive day streak of completed tasks,
+  /// including both one-off tasks and recurring habit check-ins.
   Future<int> getCurrentStreak() async {
     final db = await dbHelper.database;
     final now = DateTime.now();
@@ -169,11 +347,17 @@ class TaskRepository {
       orderBy: 'completedAt DESC',
     );
 
-    if (results.isEmpty) return 0;
+    final habitResults = await db.query(
+      'task_completions',
+      where: 'completedAt IS NOT NULL',
+      orderBy: 'completedAt DESC',
+    );
+
+    if (results.isEmpty && habitResults.isEmpty) return 0;
 
     final completionDates = <DateTime>{};
 
-    for (var row in results) {
+    void addCompletionDate(dynamic row) {
       final completedAtStr = row['completedAt'] as String?;
       if (completedAtStr != null) {
         try {
@@ -188,6 +372,13 @@ class TaskRepository {
           debugPrint('Error parsing completedAt date for streak: $e');
         }
       }
+    }
+
+    for (var row in results) {
+      addCompletionDate(row);
+    }
+    for (var row in habitResults) {
+      addCompletionDate(row);
     }
 
     final sortedDates =
@@ -214,26 +405,32 @@ class TaskRepository {
   }
 
   /// Provides a summary of task counts: completed, pending, overdue, total.
-  Future<Map<String, int>> getTaskCompletionSummary() async {
-    final db = await dbHelper.database;
-    final results = await db.query('tasks');
+  Future<Map<String, int>> getTaskCompletionSummary({String? forDate}) async {
+    final tasks = await getAllTasks(forDate: forDate);
 
     int completed = 0;
     int pending = 0;
     int overdue = 0;
     final now = DateTime.now();
 
-    for (var row in results) {
-      final isCompleted = (row['isCompleted'] as int) == 1;
-      if (isCompleted) {
+    for (var task in tasks) {
+      if (task.isCompleted) {
         completed++;
       } else {
         pending++;
-        final dueDateStr = row['date'] as String?;
-        if (dueDateStr != null) {
+        if (!task.isRecurring && task.date.isNotEmpty) {
           try {
-            final dueDate = DateTime.parse(dueDateStr);
-            if (dueDate.isBefore(now)) overdue++;
+            final parts = task.date.split('/');
+            if (parts.length == 3) {
+              final dueDate = DateTime(
+                int.parse(parts[2]),
+                int.parse(parts[1]),
+                int.parse(parts[0]),
+              );
+              if (dueDate.isBefore(DateTime(now.year, now.month, now.day))) {
+                overdue++;
+              }
+            }
           } catch (e) {
             debugPrint('Error parsing due date: $e');
           }
@@ -245,7 +442,7 @@ class TaskRepository {
       'completed': completed,
       'pending': pending,
       'overdue': overdue,
-      'total': results.length,
+      'total': tasks.length,
     };
   }
 
@@ -262,10 +459,16 @@ class TaskRepository {
       whereArgs: [startOfMonth.toIso8601String(), endOfMonth.toIso8601String()],
     );
 
+    final habitResults = await db.query(
+      'task_completions',
+      where: 'completedAt >= ? AND completedAt <= ?',
+      whereArgs: [startOfMonth.toIso8601String(), endOfMonth.toIso8601String()],
+    );
+
     final daysInMonth = endOfMonth.day;
     List<double> dailyCounts = List.filled(daysInMonth, 0);
 
-    for (var row in results) {
+    void countMonthlyRow(dynamic row) {
       final completedAtStr = row['completedAt'] as String?;
       if (completedAtStr != null) {
         try {
@@ -282,25 +485,28 @@ class TaskRepository {
       }
     }
 
+    for (var row in results) {
+      countMonthlyRow(row);
+    }
+    for (var row in habitResults) {
+      countMonthlyRow(row);
+    }
+
     return dailyCounts;
   }
 
   /// Returns completion rates (%) per category.
   Future<Map<String, double>> getCategoryCompletionStats() async {
-    final db = await dbHelper.database;
-    final results = await db.query('tasks');
-
+    final tasks = await getAllTasks();
     final categoryStats = <String, Map<String, int>>{};
 
-    for (var row in results) {
-      final categoryId = row['categoryId'] as String? ?? 'Uncategorized';
-      final isCompleted = (row['isCompleted'] as int) == 1;
-
+    for (var task in tasks) {
+      final categoryId = task.categoryId ?? 'Uncategorized';
       categoryStats.putIfAbsent(categoryId, () => {'completed': 0, 'total': 0});
       categoryStats[categoryId]!['total'] =
           categoryStats[categoryId]!['total']! + 1;
 
-      if (isCompleted) {
+      if (task.isCompleted) {
         categoryStats[categoryId]!['completed'] =
             categoryStats[categoryId]!['completed']! + 1;
       }
@@ -326,11 +532,17 @@ class TaskRepository {
       orderBy: 'completedAt ASC',
     );
 
-    if (results.isEmpty) return 0;
+    final habitResults = await db.query(
+      'task_completions',
+      where: 'completedAt IS NOT NULL',
+      orderBy: 'completedAt ASC',
+    );
+
+    if (results.isEmpty && habitResults.isEmpty) return 0;
 
     final completionDates = <DateTime>{};
 
-    for (var row in results) {
+    void addDate(dynamic row) {
       final completedAtStr = row['completedAt'] as String?;
       if (completedAtStr != null) {
         try {
@@ -345,6 +557,13 @@ class TaskRepository {
           debugPrint('Error parsing date for longest streak: $e');
         }
       }
+    }
+
+    for (var row in results) {
+      addDate(row);
+    }
+    for (var row in habitResults) {
+      addDate(row);
     }
 
     final sortedDates = completionDates.toList()..sort();

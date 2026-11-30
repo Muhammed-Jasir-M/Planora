@@ -38,6 +38,34 @@ class DHelperFunctions {
     return DateFormat('dd-MMM-yyyy').format(date);
   }
 
+  /// Parses a time string like "07:30 AM", "10:15 PM", or "14:30" into total minutes from midnight (0..1439).
+  /// If empty or invalid (all-day task), returns -1 so it sorts to the very top.
+  static int parseTimeToMinutes(String? timeStr) {
+    if (timeStr == null || timeStr.trim().isEmpty) return -1;
+    final clean = timeStr.trim().toUpperCase();
+    try {
+      // 12-hour format "hh:mm a"
+      final parts = clean.split(' ');
+      if (parts.length >= 2) {
+        final timeParts = parts[0].split(':');
+        int hour = int.parse(timeParts[0]);
+        final minute = int.parse(timeParts[1]);
+        final isPm = parts[1].contains('PM');
+        if (isPm && hour < 12) hour += 12;
+        if (!isPm && hour == 12) hour = 0;
+        return hour * 60 + minute;
+      }
+      // 24-hour format "HH:mm"
+      final timeParts = clean.split(':');
+      if (timeParts.length == 2) {
+        final hour = int.parse(timeParts[0]);
+        final minute = int.parse(timeParts[1]);
+        return hour * 60 + minute;
+      }
+    } catch (_) {}
+    return -1;
+  }
+
   /// Shows a simple alert dialog with [title] and [message]
   static void showAlert(String title, String message, BuildContext context) {
     showDialog(

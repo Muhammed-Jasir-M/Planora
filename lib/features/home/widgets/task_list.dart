@@ -4,6 +4,7 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/core/constants/enum.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
@@ -92,6 +93,7 @@ class DTaskList extends StatelessWidget {
                   child: DTaskTile(
                     task: task,
                     category: _categoryFor(context, task),
+                    date: DateFormat('dd/MM/yyyy').format(selectedDate),
                   ),
                 ),
               ),
@@ -118,11 +120,9 @@ class DTaskList extends StatelessWidget {
 
   // Function to filter and sort tasks based on date, filter, search, and sort options
   List<TaskModel> filterAndSortTasks(List<TaskModel> tasks) {
-    // Format selectedDate to string to compare with task dates
-    final dateString = DateFormat('dd/MM/yyyy').format(selectedDate);
-
-    // Filter tasks by selected date
-    var filteredTasks = tasks.where((task) => task.date == dateString).toList();
+    // Filter tasks by selected date (supports one-off tasks and recurring habit schedules)
+    var filteredTasks =
+        tasks.where((task) => task.matchesDate(selectedDate)).toList();
 
     // Filter tasks based on completion status if filter applied
     if (currentFilter == TaskFilter.pending) {
@@ -148,10 +148,18 @@ class DTaskList extends StatelessWidget {
     // Sort filtered tasks based on currentSort option
     switch (currentSort) {
       case SortOption.newest:
-        filteredTasks.sort((a, b) => b.startTime.compareTo(a.startTime));
+        filteredTasks.sort(
+          (a, b) => DHelperFunctions.parseTimeToMinutes(
+            b.startTime,
+          ).compareTo(DHelperFunctions.parseTimeToMinutes(a.startTime)),
+        );
         break;
       case SortOption.oldest:
-        filteredTasks.sort((a, b) => a.startTime.compareTo(b.startTime));
+        filteredTasks.sort(
+          (a, b) => DHelperFunctions.parseTimeToMinutes(
+            a.startTime,
+          ).compareTo(DHelperFunctions.parseTimeToMinutes(b.startTime)),
+        );
         break;
       case SortOption.titleAsc:
         filteredTasks.sort((a, b) => a.title.compareTo(b.title));

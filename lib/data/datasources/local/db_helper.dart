@@ -36,14 +36,14 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
   }
 
   /// Callback to create database schema on first database creation.
-  /// Defines two tables: `categories` and `tasks`, with appropriate fields and constraints.
+  /// Defines tables: `categories`, `tasks`, and `task_completions`.
   Future _createDatabase(Database db, int version) async {
     // Categories table holds user-defined task categories with unique text IDs and color.
     await db.execute('''
@@ -71,7 +71,20 @@ class DBHelper {
         categoryId TEXT,
         createdAt TEXT,
         updatedAt TEXT,
+        recurrenceType TEXT NOT NULL DEFAULT 'none',
+        recurrenceDays TEXT,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+      )
+    ''');
+
+    // Task completions log for recurring habits across specific dates.
+    await db.execute('''
+      CREATE TABLE task_completions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        taskId INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        completedAt TEXT NOT NULL,
+        FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
       )
     ''');
   }
@@ -92,6 +105,40 @@ class DBHelper {
         }
       } catch (e) {
         // Safely ignore if column already exists
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
+    }
+
+    if (oldVersion < 3) {
+      try {
+        final taskColumns = await db.rawQuery('PRAGMA table_info(tasks)');
+        final taskColumnNames =
+            taskColumns
+                .map((col) => col['name']?.toString())
+                .whereType<String>()
+                .toSet();
+
+        if (!taskColumnNames.contains('recurrenceType')) {
+          await db.execute(
+            "ALTER TABLE tasks ADD COLUMN recurrenceType TEXT NOT NULL DEFAULT 'none'",
+          );
+        }
+        if (!taskColumnNames.contains('recurrenceDays')) {
+          await db.execute('ALTER TABLE tasks ADD COLUMN recurrenceDays TEXT');
+        }
+
+        await db.execute('''
+          CREATE TABLE IF NOT EXISTS task_completions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            taskId INTEGER NOT NULL,
+            date TEXT NOT NULL,
+            completedAt TEXT NOT NULL,
+            FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
+          )
+        ''');
+      } catch (e) {
         if (!e.toString().contains('duplicate column name')) {
           rethrow;
         }

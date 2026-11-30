@@ -203,7 +203,7 @@ class DSettingsSection extends StatelessWidget {
             const DSettingsDivider(),
             DSettingsTile(
               icon: Icons.science_outlined,
-              title: 'Load sample data (Debug)',
+              title: 'Load sample data',
               subtitle: 'Populate demo tasks and categories for testing',
               iconColor: DColors.primary,
               onTap: onLoadSampleData,

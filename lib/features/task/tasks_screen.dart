@@ -35,8 +35,11 @@ class _TasksScreenState extends State<TasksScreen> {
 
   String _searchQuery = '';
   bool _isSearchVisible = true;
-  // Default filter set to All tasks
-  TaskFilters _filters = const TaskFilters(status: TaskStatusFilter.all);
+  // Default filter set to Pending tasks, sorted earliest to be done first (ascending)
+  TaskFilters _filters = const TaskFilters(
+    status: TaskStatusFilter.pending,
+    sortOrder: SortOption.oldest,
+  );
 
   @override
   void initState() {
@@ -73,27 +76,40 @@ class _TasksScreenState extends State<TasksScreen> {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   bool _matchesStatus(TaskModel task, TaskStatusFilter status) {
-    final taskDate = _parseTaskDate(task.date);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-
     return switch (status) {
       TaskStatusFilter.all => true,
-      TaskStatusFilter.pending => !task.isCompleted,
-      TaskStatusFilter.completed => task.isCompleted,
-      TaskStatusFilter.overdue =>
-        !task.isCompleted && taskDate != null && taskDate.isBefore(today),
+      TaskStatusFilter.pending => !task.isRecurring && !task.isCompleted,
+      TaskStatusFilter.completed => !task.isRecurring && task.isCompleted,
+      TaskStatusFilter.habits => task.isRecurring,
     };
   }
 
   bool _matchesPeriod(TaskModel task, TaskPeriodFilter period) {
     if (period == TaskPeriodFilter.all) return true;
 
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    if (task.isRecurring) {
+      return switch (period) {
+        TaskPeriodFilter.today => task.matchesDate(today),
+        TaskPeriodFilter.upcoming => true,
+        TaskPeriodFilter.thisWeek => () {
+          final startOfWeek = today.subtract(Duration(days: today.weekday - 1));
+          for (int i = 0; i < 7; i++) {
+            if (task.matchesDate(startOfWeek.add(Duration(days: i)))) {
+              return true;
+            }
+          }
+          return false;
+        }(),
+        TaskPeriodFilter.all => true,
+      };
+    }
+
     final taskDate = _parseTaskDate(task.date);
     if (taskDate == null) return true;
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
     final taskDay = DateTime(taskDate.year, taskDate.month, taskDate.day);
 
     return switch (period) {
@@ -133,7 +149,11 @@ class _TasksScreenState extends State<TasksScreen> {
         final byDate = dateA.compareTo(dateB);
         if (byDate != 0) return byDate;
       }
-      return a.startTime.compareTo(b.startTime);
+      final ta = DHelperFunctions.parseTimeToMinutes(a.startTime);
+      final tb = DHelperFunctions.parseTimeToMinutes(b.startTime);
+      final cmpTime = ta.compareTo(tb);
+      if (cmpTime != 0) return cmpTime;
+      return a.title.toLowerCase().compareTo(b.title.toLowerCase());
     }
 
     switch (_filters.sortOrder) {
@@ -282,21 +302,17 @@ class _TasksScreenState extends State<TasksScreen> {
 
           final filteredTasks = _filterAndSort(allTasks);
 
-          final now = DateTime.now();
-          final today = DateTime(now.year, now.month, now.day);
           int pendingCount = 0;
           int doneCount = 0;
-          int overdueCount = 0;
+          int habitsCount = 0;
 
           for (final task in allTasks) {
-            if (task.isCompleted) {
+            if (task.isRecurring) {
+              habitsCount++;
+            } else if (task.isCompleted) {
               doneCount++;
             } else {
               pendingCount++;
-              final date = _parseTaskDate(task.date);
-              if (date != null && date.isBefore(today)) {
-                overdueCount++;
-              }
             }
           }
 
@@ -341,12 +357,12 @@ class _TasksScreenState extends State<TasksScreen> {
                 duration: const Duration(milliseconds: 200),
               ),
 
-              // Status Filter Chips (Order: All, Pending, Completed, Overdue)
+              // Status Filter Chips (Order: All, Pending, Completed, Habits)
               _buildQuickFilterChips(
                 totalCount: allTasks.length,
                 pendingCount: pendingCount,
                 doneCount: doneCount,
-                overdueCount: overdueCount,
+                habitsCount: habitsCount,
               ),
 
               const SizedBox(height: DSizes.xs),
@@ -406,7 +422,7 @@ class _TasksScreenState extends State<TasksScreen> {
     required int totalCount,
     required int pendingCount,
     required int doneCount,
-    required int overdueCount,
+    required int habitsCount,
   }) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -441,14 +457,14 @@ class _TasksScreenState extends State<TasksScreen> {
             accentColor: DColors.forestSage,
             onTap: () => _selectQuickStatus(TaskStatusFilter.completed),
           ),
-          if (overdueCount > 0) ...[
+          if (habitsCount > 0) ...[
             const SizedBox(width: DSizes.xs + 2),
             DOptionChip(
-              label: 'Overdue ($overdueCount)',
+              label: 'Habits ($habitsCount)',
               compact: true,
-              selected: _filters.status == TaskStatusFilter.overdue,
-              accentColor: DColors.terracotta,
-              onTap: () => _selectQuickStatus(TaskStatusFilter.overdue),
+              selected: _filters.status == TaskStatusFilter.habits,
+              accentColor: DColors.primary,
+              onTap: () => _selectQuickStatus(TaskStatusFilter.habits),
             ),
           ],
         ],

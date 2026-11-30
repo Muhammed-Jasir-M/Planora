@@ -148,12 +148,21 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       emit(_buildCompositeState());
 
       // Persist to database
-      await taskRepo.toggleTaskCompletion(event.taskId, newStatus);
+      await taskRepo.toggleTaskCompletion(
+        event.taskId,
+        newStatus,
+        date: event.date,
+      );
 
-      if (newStatus) {
+      if (updatedTask.isRecurring) {
         await notificationHelper.cancelTaskNotifications(updatedTask);
-      } else {
         await notificationHelper.scheduleTaskNotifications(updatedTask);
+      } else {
+        if (newStatus) {
+          await notificationHelper.cancelTaskNotifications(updatedTask);
+        } else {
+          await notificationHelper.scheduleTaskNotifications(updatedTask);
+        }
       }
 
       // Refresh streak & stats in background

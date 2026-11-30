@@ -138,6 +138,8 @@ class TaskDetailSheet extends StatelessWidget {
                     runSpacing: DSizes.xs,
                     children: [
                       _StatusPill(isCompleted: current.isCompleted),
+                      if (current.isRecurring)
+                        _RecurrencePill(label: current.recurrenceLabel),
                       if (category != null)
                         _CategoryPill(
                           name: category.name,
@@ -220,6 +222,14 @@ class TaskDetailSheet extends StatelessWidget {
                                   ? 'None'
                                   : '${current.remind} minutes before',
                         ),
+                        if (current.isRecurring) ...[
+                          const _DetailDivider(),
+                          _DetailRow(
+                            icon: Icons.repeat_rounded,
+                            label: 'Repeats',
+                            value: current.recurrenceLabel,
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -319,6 +329,38 @@ class _StatusPill extends StatelessWidget {
               fontSize: 12,
               fontWeight: FontWeight.bold,
               color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecurrencePill extends StatelessWidget {
+  const _RecurrencePill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: DColors.primary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.repeat_rounded, size: 14, color: DColors.primary),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+              color: DColors.primary,
             ),
           ),
         ],

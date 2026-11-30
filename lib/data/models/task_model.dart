@@ -17,6 +17,9 @@ class TaskModel {
   String? completedAt; // Timestamp when task was marked completed.
   String? updatedAt; // Timestamp of the last update.
   String? createdAt; // Timestamp when the task was created.
+  final String
+  recurrenceType; // 'none', 'daily', 'weekdays', 'weekends', 'custom'
+  final String? recurrenceDays; // e.g. '1,3,5' for Mon, Wed, Fri
 
   /// Constructs a [TaskModel] with required and optional task properties.
   /// Defaults like empty strings and `isCompleted = false` are used to simplify task creation.
@@ -34,7 +37,119 @@ class TaskModel {
     this.completedAt,
     this.createdAt,
     this.updatedAt,
+    this.recurrenceType = 'none',
+    this.recurrenceDays,
   });
+
+  /// Whether this task repeats on a schedule or habit routine.
+  bool get isRecurring => recurrenceType != 'none';
+
+  /// Checks whether this task should appear on a given calendar [targetDate].
+  bool matchesDate(DateTime targetDate) {
+    if (!isRecurring) {
+      if (date.isEmpty) return false;
+      try {
+        final parts = date.split('/');
+        if (parts.length == 3) {
+          final d = DateTime(
+            int.parse(parts[2]),
+            int.parse(parts[1]),
+            int.parse(parts[0]),
+          );
+          return d.year == targetDate.year &&
+              d.month == targetDate.month &&
+              d.day == targetDate.day;
+        }
+      } catch (_) {
+        return false;
+      }
+      return false;
+    }
+
+    // For recurring tasks, ensure targetDate is not before the initial start date
+    if (date.isNotEmpty) {
+      try {
+        final parts = date.split('/');
+        if (parts.length == 3) {
+          final startDate = DateTime(
+            int.parse(parts[2]),
+            int.parse(parts[1]),
+            int.parse(parts[0]),
+          );
+          final dayStart = DateTime(
+            targetDate.year,
+            targetDate.month,
+            targetDate.day,
+          );
+          final taskDayStart = DateTime(
+            startDate.year,
+            startDate.month,
+            startDate.day,
+          );
+          if (dayStart.isBefore(taskDayStart)) {
+            return false;
+          }
+        }
+      } catch (_) {}
+    }
+
+    final weekday = targetDate.weekday; // 1 = Monday, 7 = Sunday
+    switch (recurrenceType) {
+      case 'daily':
+        return true;
+      case 'weekdays':
+        return weekday >= DateTime.monday && weekday <= DateTime.friday;
+      case 'weekends':
+        return weekday == DateTime.saturday || weekday == DateTime.sunday;
+      case 'custom':
+        if (recurrenceDays == null || recurrenceDays!.isEmpty) return false;
+        final days =
+            recurrenceDays!
+                .split(',')
+                .map((s) => int.tryParse(s.trim()))
+                .whereType<int>()
+                .toSet();
+        return days.contains(weekday);
+      default:
+        return false;
+    }
+  }
+
+  /// Returns a clean human-readable recurrence label (e.g. 'Daily', 'Weekdays', 'Mon, Wed, Fri')
+  String get recurrenceLabel {
+    switch (recurrenceType) {
+      case 'daily':
+        return 'Daily';
+      case 'weekdays':
+        return 'Weekdays';
+      case 'weekends':
+        return 'Weekends';
+      case 'custom':
+        if (recurrenceDays == null || recurrenceDays!.isEmpty) return 'Custom';
+        const dayNames = {
+          1: 'Mon',
+          2: 'Tue',
+          3: 'Wed',
+          4: 'Thu',
+          5: 'Fri',
+          6: 'Sat',
+          7: 'Sun',
+        };
+        final days =
+            recurrenceDays!
+                .split(',')
+                .map((s) => int.tryParse(s.trim()))
+                .whereType<int>()
+                .toList()
+              ..sort();
+        return days
+            .map((d) => dayNames[d] ?? '')
+            .where((s) => s.isNotEmpty)
+            .join(', ');
+      default:
+        return '';
+    }
+  }
 
   /// Returns a new [TaskModel] with updated fields.
   /// Useful for state updates where only some properties change.
@@ -52,6 +167,8 @@ class TaskModel {
     String? completedAt,
     String? createdAt,
     String? updatedAt,
+    String? recurrenceType,
+    String? recurrenceDays,
   }) {
     return TaskModel(
       id: id ?? this.id,
@@ -67,6 +184,8 @@ class TaskModel {
       completedAt: completedAt ?? this.completedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      recurrenceType: recurrenceType ?? this.recurrenceType,
+      recurrenceDays: recurrenceDays ?? this.recurrenceDays,
     );
   }
 
@@ -87,6 +206,8 @@ class TaskModel {
       'completedAt': completedAt,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
+      'recurrenceType': recurrenceType,
+      'recurrenceDays': recurrenceDays,
     };
   }
 
@@ -107,6 +228,8 @@ class TaskModel {
       completedAt: map['completedAt'] ?? '',
       createdAt: map['createdAt'],
       updatedAt: map['updatedAt'],
+      recurrenceType: map['recurrenceType'] ?? 'none',
+      recurrenceDays: map['recurrenceDays'],
     );
   }
 }

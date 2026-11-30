@@ -61,8 +61,10 @@ class DPriorityTaskList extends StatelessWidget {
         final startOfToday = DateTime(now.year, now.month, now.day);
         final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
-        // Separate pending tasks into overdue, today, and upcoming
-        final pendingTasks = allTasks.where((t) => !t.isCompleted).toList();
+        // Separate pending one-off tasks into overdue, today, and upcoming
+        // Recurring habits are shown in the DailyRoutineCard, not here.
+        final pendingTasks =
+            allTasks.where((t) => !t.isCompleted && !t.isRecurring).toList();
 
         final overdueTasks = <TaskModel>[];
         final todayTasks = <TaskModel>[];
@@ -88,6 +90,18 @@ class DPriorityTaskList extends StatelessWidget {
           return da.compareTo(db);
         });
 
+        // Sort today's tasks ascending by start time (earliest to be done first)
+        todayTasks.sort((a, b) => a.startTime.compareTo(b.startTime));
+
+        // Sort upcoming tasks ascending by date then start time
+        upcomingTasks.sort((a, b) {
+          final da = _parseDate(a.date) ?? DateTime(2100);
+          final db = _parseDate(b.date) ?? DateTime(2100);
+          final cmp = da.compareTo(db);
+          if (cmp != 0) return cmp;
+          return a.startTime.compareTo(b.startTime);
+        });
+
         // Combine prioritized tasks: overdue -> today -> upcoming
         final priorityTasks =
             [...overdueTasks, ...todayTasks, ...upcomingTasks].take(5).toList();
@@ -111,15 +125,16 @@ class DPriorityTaskList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DSectionHeading(
-                  title: 'Priority Tasks',
-                  buttontitle: 'See all tasks',
+                  title: 'Focus Tasks',
+                  buttontitle: 'View All',
                   showActionbutton: allTasks.isNotEmpty,
                   onPressed: () => MainPage.switchTab(context, 1),
                 ),
-                const SizedBox(height: DSizes.xs),
+                const SizedBox(height: DSizes.sm),
 
                 if (priorityTasks.isEmpty)
                   Container(
+                    margin: const EdgeInsets.only(bottom: DSizes.md),
                     padding: const EdgeInsets.symmetric(vertical: DSizes.md),
                     decoration: BoxDecoration(
                       color: isDark ? DColors.cardDark : DColors.cardLight,
@@ -142,27 +157,6 @@ class DPriorityTaskList extends StatelessWidget {
                     final cat = getCategory(task.categoryId);
                     return DTaskTile(task: task, category: cat, showDate: true);
                   }),
-                  if (pendingTasks.length > 5) ...[
-                    const SizedBox(height: DSizes.xs),
-                    Center(
-                      child: TextButton.icon(
-                        onPressed: () => MainPage.switchTab(context, 1),
-                        icon: const Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 16,
-                          color: DColors.primary,
-                        ),
-                        label: Text(
-                          'See all ${pendingTasks.length} pending tasks',
-                          style: const TextStyle(
-                            color: DColors.primary,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ],
             );

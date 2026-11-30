@@ -10,7 +10,7 @@ Verified description of persisted data. **This is the only place the schema is w
 
 | Store | Technology | Holds |
 |---|---|---|
-| SQLite `task_manager.db` | `sqflite` via `DBHelper.instance` | `categories`, `tasks` |
+| SQLite `task_manager.db` | `sqflite` via `DBHelper.instance` | `categories`, `tasks`, `task_completions` |
 | Key-value | `get_storage` | username, onboarding flag, theme mode, lock flags (exact keys: read `user_services.dart`, `theme_bloc.dart`, `lock_service.dart`; not enumerated here) |
 | Secure storage | `flutter_secure_storage` | PIN hash (`lock_service.dart`) |
 
@@ -18,7 +18,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 
 ## 2. Connection (VERIFIED)
 
-- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 2**.
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 3**.
 - `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`. No `onDowngrade`.
 - No `PRAGMA foreign_keys = ON` anywhere in `lib/**` (INFERRED: foreign keys are not enforced, KI-05).
 
@@ -46,69 +46,69 @@ CREATE TABLE tasks (
   categoryId TEXT,
   createdAt TEXT,
   updatedAt TEXT,
+  recurrenceType TEXT NOT NULL DEFAULT 'none',
+  recurrenceDays TEXT,
   FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+);
+
+CREATE TABLE task_completions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  taskId INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  completedAt TEXT NOT NULL,
+  FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
 );
 ```
 
 Notes:
-- `tasks.id` is an **integer autoincrement**; `categories.id` is **text**. There is no `priority`, `description`, or `reminder` column (older docs that list them are wrong).
-- Column is `note`, not `description`; `remind`, not `reminder`.
+- `tasks.id` is an **integer autoincrement**; `categories.id` is **text**.
+- `recurrenceType` values: `'none'`, `'daily'`, `'weekdays'`, `'weekends'`, `'custom'`.
+- `recurrenceDays` is comma-separated weekday integers (1=Monday .. 7=Sunday), e.g. `'1,3,5'`.
+- For recurring tasks (`recurrenceType != 'none'`), individual day completions are recorded in `task_completions` table (`taskId`, `date` as `dd/MM/yyyy`, and `completedAt` timestamp).
 - Booleans are `INTEGER` 0/1. Colors are `INTEGER` (ARGB int).
-- UNKNOWN: meaning of `remind` values beyond what `notification_helper.dart` implements; read that file before relying on it.
 
 ## 4. Migrations (VERIFIED)
 
 | From → To | Change | Mechanism |
 |---|---|---|
 | 1 → 2 | Add `categories.iconIndex` | `PRAGMA table_info(categories)` check, then `ALTER TABLE`; rethrows non-duplicate-column errors |
-
-- No task-table migration exists.
-- UNKNOWN: the exact v1 `tasks` schema and whether older installs upgrade cleanly beyond `iconIndex`.
+| 2 → 3 | Add `tasks.recurrenceType`, `tasks.recurrenceDays`, create `task_completions` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE` and `CREATE TABLE IF NOT EXISTS task_completions` |
 
 ## 5. Models (VERIFIED)
 
 | Model | Shape | Notes |
 |---|---|---|
-| `TaskModel` | Mutable fields: `id`, `isCompleted`, `completedAt`, `updatedAt`, `createdAt`. Has `copyWith`, `toMap` (includes `id`), `fromMap` | No `Equatable`, `==`, or `hashCode`. `fromMap` coerces null `completedAt` to empty string (KI-15) |
+| `TaskModel` | Fields: `id`, `title`, `note`, `date`, `startTime`, `endTime`, `color`, `remind`, `isCompleted`, `categoryId`, `completedAt`, `createdAt`, `updatedAt`, `recurrenceType`, `recurrenceDays`. Has `copyWith`, `toMap`, `fromMap`, `isRecurring`, `matchesDate()`, `recurrenceLabel` | Date format is `dd/MM/yyyy`. Recurrence helper `matchesDate(DateTime targetDate)` |
 | `CategoryModel` | Immutable, const constructor, `toMap`/`fromMap` | `==`/`hashCode` compare **only `id`**. No `copyWith` (KI-16) |
 
 ## 6. Repositories (VERIFIED)
 
 | Repository | File | Notes |
 |---|---|---|
-| `TaskRepository` | `lib/data/repositories/task_repository.dart` | CRUD and queries via `dbHelper.database`; parameterized `whereArgs`; `debugPrint` logging |
+| `TaskRepository` | `lib/data/repositories/task_repository.dart` | CRUD and queries via `dbHelper.database`; joins `task_completions` for recurring task statuses; incorporates habit completions in streaks and weekly stats |
 | `CategoryRepository` | `lib/data/repositories/category_repository.dart` | CRUD via `dbHelper.database`; parameterized queries |
-
-Dead or latent methods: `getTasksByDateRange` (format bug, KI-06) and analytics methods `getTaskCompletionSummary`, `getMonthlyCompletionStats`, `getCategoryCompletionStats`, `getLongestStreak` (KI-48). No interfaces or abstract bases exist; DI is concrete constructor injection.
-
-Seeder: `lib/data/seed/sample_data_seeder.dart` (`force: true` duplicates tasks, KI-07).
 
 ## 7. Stored value formats (VERIFIED)
 
 | Field | Format | Evidence |
 |---|---|---|
-| `tasks.date` | `dd/MM/yyyy` string (not ISO) | `task_form.dart`, `sample_data_seeder.dart` |
+| `tasks.date`, `task_completions.date` | `dd/MM/yyyy` string (not ISO) | `task_form.dart`, `task_repository.dart` |
 | `tasks.startTime`, `tasks.endTime` | 12-hour `hh:mm a` string | `notification_helper.dart` parses `hh:mm a` |
-| `tasks.createdAt`, `updatedAt`, `completedAt` | Text timestamps; null `completedAt` becomes `''` in `fromMap` | `task_model.dart` |
+| `tasks.createdAt`, `updatedAt`, `completedAt` | Text timestamps (ISO-8601 strings) | `task_model.dart`, `task_repository.dart` |
 | `categories.color`, `tasks.color` | Integer color value | schema |
-
-Because of these formats, **date strings cannot be compared as strings** and must be parsed first (KI-06, KI-41).
 
 ## 8. Notifications tied to data (VERIFIED)
 
 - Notification id scheme: `taskId * 10 + {1, 2, 3}` (`notification_helper.dart`).
 - `TaskNotificationHelper` parses `dd/MM/yyyy` and `hh:mm a`.
-- Scheduling and cancellation errors are swallowed with `debugPrint`.
-- `cancelAllNotifications()` exists but has no call sites (KI-04).
+- For recurring tasks, next upcoming valid occurrence datetime in the future is computed and scheduled.
 
 ## 9. Backup and restore format (VERIFIED)
 
 | Aspect | Fact |
 |---|---|
-| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + metadata, written to the temp dir as `.json`, shared via `share_plus`. **Not encrypted** (KI-26) |
-| CSV export | Supported via the `csv` package |
-| Restore input | `.json` or a ZIP containing `data.json` (service level) |
-| Restore UI | File picker allows **only ZIP**; no code writes a ZIP (KI-01) |
-| Restore behavior | Deletes both tables then inserts in a transaction; metadata ignored (KI-02) |
-| Post-restore refresh | Only `LoadTasks` and `LoadCategories` (KI-03) |
-| Excluded | `GetStorage` preferences and the PIN (KI-08) |
+| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + metadata, written to temp dir as `.json`, shared via `share_plus` |
+| CSV export | Supported via `csv` package; includes recurrence fields |
+| Restore input | `.json` or ZIP containing `data.json` |
+| Restore behavior | Deletes `task_completions`, `tasks`, and `categories`, then inserts in a transaction; backwards-compatible defaults for missing recurrence fields |
+| Excluded | `GetStorage` preferences and PIN (KI-08) |

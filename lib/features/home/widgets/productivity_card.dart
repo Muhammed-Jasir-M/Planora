@@ -3,7 +3,6 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 /// Clean tactile 'Today\'s Focus' summary card for the Home screen.
 /// Displays today's task counts, pending, completed, overdue, and streak badge without progress bar.
@@ -34,21 +33,19 @@ class DProductivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    final today = DateFormat('dd/MM/yyyy').format(DateTime.now());
-    final todayTasks = tasks.where((task) => task.date == today).toList();
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+
+    // Includes both one-off tasks scheduled for today and recurring habits active today
+    final todayTasks = tasks.where((task) => task.matchesDate(now)).toList();
     final completed = todayTasks.where((task) => task.isCompleted).length;
     final total = todayTasks.length;
     final pending = total - completed;
 
-    final todayDate = DateTime.now();
-    final startOfToday = DateTime(
-      todayDate.year,
-      todayDate.month,
-      todayDate.day,
-    );
     final overdueCount =
         tasks.where((task) {
           if (task.isCompleted) return false;
+          if (task.isRecurring) return false;
           final date = _parseDate(task.date);
           return date != null && date.isBefore(startOfToday);
         }).length;

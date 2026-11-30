@@ -24,6 +24,7 @@ class BackupService {
 
     final categories = await db.query('categories');
     final tasks = await db.query('tasks');
+    final taskCompletions = await db.query('task_completions');
 
     final payload = {
       'appName': 'Planora',
@@ -31,6 +32,7 @@ class BackupService {
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'categories': categories,
       'tasks': tasks,
+      'task_completions': taskCompletions,
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -69,6 +71,8 @@ class BackupService {
         'Category',
         'Completed',
         'Completed At',
+        'Recurrence',
+        'Recurrence Days',
       ],
     ];
 
@@ -84,6 +88,8 @@ class BackupService {
         catMap[catId] ?? 'Uncategorized',
         t['isCompleted'] == 1 ? 'Yes' : 'No',
         t['completedAt'] ?? '',
+        t['recurrenceType'] ?? 'none',
+        t['recurrenceDays'] ?? '',
       ]);
     }
 
@@ -142,10 +148,15 @@ class BackupService {
         [];
     final tasks =
         (data['tasks'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+    final taskCompletions =
+        (data['task_completions'] as List<dynamic>?)
+            ?.cast<Map<String, dynamic>>() ??
+        [];
 
     final db = await DBHelper.instance.database;
 
     await db.transaction((txn) async {
+      await txn.delete('task_completions');
       await txn.delete('tasks');
       await txn.delete('categories');
 
@@ -154,7 +165,13 @@ class BackupService {
       }
 
       for (final task in tasks) {
-        await txn.insert('tasks', task);
+        final cleanTask = Map<String, dynamic>.from(task);
+        cleanTask.putIfAbsent('recurrenceType', () => 'none');
+        await txn.insert('tasks', cleanTask);
+      }
+
+      for (final comp in taskCompletions) {
+        await txn.insert('task_completions', comp);
       }
     });
   }

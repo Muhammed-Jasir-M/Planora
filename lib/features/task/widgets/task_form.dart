@@ -1,3 +1,7 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -13,17 +17,19 @@ import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/color_swatch_picker.dart';
 import 'package:planora/shared/widgets/option_chip.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
-/// Editorial task form matching bordered field styling.
+/// Editorial task form matching bordered field styling with habit routines support.
 class DTaskForm extends StatefulWidget {
-  const DTaskForm({super.key, this.task, required this.isEditing});
+  const DTaskForm({
+    super.key,
+    this.task,
+    required this.isEditing,
+    this.initialRecurrenceType,
+  });
 
   final TaskModel? task;
   final bool isEditing;
+  final String? initialRecurrenceType;
 
   @override
   State<DTaskForm> createState() => _DTaskFormState();
@@ -45,6 +51,9 @@ class _DTaskFormState extends State<DTaskForm> {
   int _selectedRemind = 5;
   late Color _selectedColor;
 
+  String _selectedRecurrenceType = 'none';
+  Set<int> _selectedCustomDays = {1, 3, 5};
+
   final List<int> _remindOptions = [0, 5, 10, 15, 30, 60];
 
   @override
@@ -58,6 +67,18 @@ class _DTaskFormState extends State<DTaskForm> {
       _noteController.text = task.note;
       _selectedRemind = task.remind;
       _selectedColor = Color(task.color);
+      _selectedRecurrenceType = task.recurrenceType;
+      if (task.recurrenceDays != null && task.recurrenceDays!.isNotEmpty) {
+        _selectedCustomDays =
+            task.recurrenceDays!
+                .split(',')
+                .map(int.tryParse)
+                .whereType<int>()
+                .toSet();
+        if (_selectedCustomDays.isEmpty) {
+          _selectedCustomDays = {1, 3, 5};
+        }
+      }
 
       // Parse date
       try {
@@ -102,6 +123,8 @@ class _DTaskFormState extends State<DTaskForm> {
         minute: _startTime.minute,
       );
       _selectedColor = DColors.primary;
+      _selectedRecurrenceType = widget.initialRecurrenceType ?? 'none';
+      _selectedCustomDays = {1, 3, 5};
     }
 
     _refreshScheduleFields();
@@ -136,6 +159,43 @@ class _DTaskFormState extends State<DTaskForm> {
         return;
       }
     }
+  }
+
+  CategoryModel? _findCategoryByName(List<String> candidateNames) {
+    final categories = _categoriesFromState(context.read<CategoryBloc>().state);
+    for (final name in candidateNames) {
+      for (final cat in categories) {
+        if (cat.name.toLowerCase().contains(name.toLowerCase())) {
+          return cat;
+        }
+      }
+    }
+    return categories.isNotEmpty ? categories.first : null;
+  }
+
+  void _applyPreset({
+    required String title,
+    required String note,
+    required String recurrence,
+    required TimeOfDay start,
+    required TimeOfDay end,
+    required List<String> candidateCategories,
+  }) {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _titleController.text = title;
+      _noteController.text = note;
+      _selectedRecurrenceType = recurrence;
+      _startTime = start;
+      _endTime = end;
+      _refreshScheduleFields();
+      final cat = _findCategoryByName(candidateCategories);
+      if (cat != null) {
+        _selectedCategory = cat;
+        _categoryController.text = cat.name;
+        _selectedColor = Color(cat.color);
+      }
+    });
   }
 
   String _formatDate(DateTime date) => DateFormat('dd/MM/yyyy').format(date);
@@ -227,6 +287,20 @@ class _DTaskFormState extends State<DTaskForm> {
     return '$minutes min';
   }
 
+  String _formatCustomDays(Set<int> days) {
+    const names = {
+      1: 'Mon',
+      2: 'Tue',
+      3: 'Wed',
+      4: 'Thu',
+      5: 'Fri',
+      6: 'Sat',
+      7: 'Sun',
+    };
+    final sorted = days.toList()..sort();
+    return sorted.map((d) => names[d]).join(', ');
+  }
+
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -248,6 +322,11 @@ class _DTaskFormState extends State<DTaskForm> {
               : DateTime.now().toIso8601String(),
       updatedAt: DateTime.now().toIso8601String(),
       completedAt: widget.isEditing ? widget.task?.completedAt : null,
+      recurrenceType: _selectedRecurrenceType,
+      recurrenceDays:
+          _selectedRecurrenceType == 'custom'
+              ? (_selectedCustomDays.toList()..sort()).join(',')
+              : null,
     );
 
     if (widget.isEditing) {
@@ -303,6 +382,190 @@ class _DTaskFormState extends State<DTaskForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Routine Presets (Quick Habits)
+              if (!widget.isEditing) ...[
+                Text(
+                  'Routine Presets',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: DSizes.formLabelSize,
+                  ),
+                ),
+                const SizedBox(height: DSizes.xs),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      DOptionChip(
+                        label: '🪥 Brushing',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Brush Teeth',
+                              note: 'Morning oral care routine',
+                              recurrence: 'daily',
+                              start: const TimeOfDay(hour: 7, minute: 0),
+                              end: const TimeOfDay(hour: 7, minute: 15),
+                              candidateCategories: [
+                                'Health',
+                                'Routine',
+                                'Personal',
+                              ],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '🏃 Workout',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Workout',
+                              note: 'Physical exercise & stretching',
+                              recurrence: 'weekdays',
+                              start: const TimeOfDay(hour: 6, minute: 30),
+                              end: const TimeOfDay(hour: 7, minute: 30),
+                              candidateCategories: [
+                                'Fitness',
+                                'Health',
+                                'Personal',
+                              ],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '💧 Drink Water',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Drink Water',
+                              note:
+                                  'Morning glass of water & hydration tracking',
+                              recurrence: 'daily',
+                              start: const TimeOfDay(hour: 8, minute: 0),
+                              end: const TimeOfDay(hour: 8, minute: 15),
+                              candidateCategories: [
+                                'Health',
+                                'Routine',
+                                'Personal',
+                              ],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '🧘 Meditation',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Meditation',
+                              note: '10-minute mindfulness & breathing break',
+                              recurrence: 'daily',
+                              start: const TimeOfDay(hour: 7, minute: 30),
+                              end: const TimeOfDay(hour: 7, minute: 45),
+                              candidateCategories: [
+                                'Personal',
+                                'Health',
+                                'Routine',
+                              ],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '💻 Deep Work',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Deep Work Block',
+                              note:
+                                  'Focused, distraction-free work or study session',
+                              recurrence: 'weekdays',
+                              start: const TimeOfDay(hour: 9, minute: 30),
+                              end: const TimeOfDay(hour: 11, minute: 0),
+                              candidateCategories: [
+                                'Work',
+                                'Study',
+                                'Personal',
+                              ],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '📖 Reading',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Daily Reading',
+                              note: 'Read 15-20 pages of a book',
+                              recurrence: 'daily',
+                              start: const TimeOfDay(hour: 21, minute: 0),
+                              end: const TimeOfDay(hour: 21, minute: 30),
+                              candidateCategories: [
+                                'Study',
+                                'Personal',
+                                'Work',
+                              ],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '🚶 Evening Walk',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Evening Walk',
+                              note: '30-minute walk and fresh air',
+                              recurrence: 'daily',
+                              start: const TimeOfDay(hour: 18, minute: 0),
+                              end: const TimeOfDay(hour: 18, minute: 30),
+                              candidateCategories: [
+                                'Fitness',
+                                'Health',
+                                'Personal',
+                              ],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '📝 Journaling',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Daily Journaling',
+                              note: 'Evening reflection, gratitude & notes',
+                              recurrence: 'daily',
+                              start: const TimeOfDay(hour: 21, minute: 45),
+                              end: const TimeOfDay(hour: 22, minute: 0),
+                              candidateCategories: ['Personal', 'Routine'],
+                            ),
+                      ),
+                      const SizedBox(width: DSizes.xs + 2),
+                      DOptionChip(
+                        label: '😴 Sleep Routine',
+                        selected: false,
+                        compact: true,
+                        onTap:
+                            () => _applyPreset(
+                              title: 'Wind Down & Sleep',
+                              note: 'Evening wind-down & 8hr restorative sleep',
+                              recurrence: 'daily',
+                              start: const TimeOfDay(hour: 22, minute: 30),
+                              end: const TimeOfDay(hour: 6, minute: 30),
+                              candidateCategories: ['Health', 'Personal'],
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: DSizes.md),
+              ],
+
               // Title
               DTextFormField(
                 title: 'Title',
@@ -356,7 +619,8 @@ class _DTaskFormState extends State<DTaskForm> {
 
               // Date
               DTextFormField(
-                title: 'Date',
+                title:
+                    _selectedRecurrenceType == 'none' ? 'Date' : 'Start Date',
                 hintText: 'Pick a date',
                 prefixIcon: Icons.calendar_today_rounded,
                 controller: _dateController,
@@ -396,6 +660,112 @@ class _DTaskFormState extends State<DTaskForm> {
                 ],
               ),
               const SizedBox(height: DSizes.sm),
+
+              // Recurrence / Repeat
+              Text(
+                'Repeat / Recurrence',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontSize: DSizes.formLabelSize,
+                ),
+              ),
+              const SizedBox(height: DSizes.xs + 2),
+              Wrap(
+                spacing: DSizes.sm,
+                runSpacing: DSizes.sm,
+                children: [
+                  DOptionChip(
+                    label: 'Once',
+                    selected: _selectedRecurrenceType == 'none',
+                    accentColor: _selectedColor,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedRecurrenceType = 'none');
+                    },
+                  ),
+                  DOptionChip(
+                    label: 'Daily',
+                    selected: _selectedRecurrenceType == 'daily',
+                    accentColor: _selectedColor,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedRecurrenceType = 'daily');
+                    },
+                  ),
+                  DOptionChip(
+                    label: 'Weekdays',
+                    selected: _selectedRecurrenceType == 'weekdays',
+                    accentColor: _selectedColor,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedRecurrenceType = 'weekdays');
+                    },
+                  ),
+                  DOptionChip(
+                    label: 'Weekends',
+                    selected: _selectedRecurrenceType == 'weekends',
+                    accentColor: _selectedColor,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedRecurrenceType = 'weekends');
+                    },
+                  ),
+                  DOptionChip(
+                    label: 'Custom',
+                    selected: _selectedRecurrenceType == 'custom',
+                    accentColor: _selectedColor,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedRecurrenceType = 'custom');
+                    },
+                  ),
+                ],
+              ),
+              if (_selectedRecurrenceType == 'custom') ...[
+                const SizedBox(height: DSizes.sm),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final dayEntry in [
+                      (1, 'M'),
+                      (2, 'T'),
+                      (3, 'W'),
+                      (4, 'T'),
+                      (5, 'F'),
+                      (6, 'S'),
+                      (7, 'S'),
+                    ])
+                      DOptionChip(
+                        compact: true,
+                        label: dayEntry.$2,
+                        selected: _selectedCustomDays.contains(dayEntry.$1),
+                        accentColor: _selectedColor,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() {
+                            if (_selectedCustomDays.contains(dayEntry.$1)) {
+                              if (_selectedCustomDays.length > 1) {
+                                _selectedCustomDays.remove(dayEntry.$1);
+                              }
+                            } else {
+                              _selectedCustomDays.add(dayEntry.$1);
+                            }
+                          });
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: DSizes.xs),
+                Text(
+                  'Repeats on: ${_formatCustomDays(_selectedCustomDays)}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+              const SizedBox(height: DSizes.md),
 
               // Reminder
               Text(

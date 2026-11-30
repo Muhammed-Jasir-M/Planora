@@ -25,7 +25,7 @@ enum TaskStatusFilter {
   all('All'),
   pending('Pending'),
   completed('Completed'),
-  overdue('Overdue');
+  habits('Habits');
 
   const TaskStatusFilter(this.label);
   final String label;
@@ -35,9 +35,9 @@ enum TaskStatusFilter {
 class TaskFilters {
   const TaskFilters({
     this.period = TaskPeriodFilter.all,
-    this.status = TaskStatusFilter.all,
+    this.status = TaskStatusFilter.pending,
     this.categoryId,
-    this.sortOrder = SortOption.newest,
+    this.sortOrder = SortOption.oldest,
   });
 
   final TaskPeriodFilter period;
@@ -47,9 +47,9 @@ class TaskFilters {
 
   bool get hasActiveFilters =>
       period != TaskPeriodFilter.all ||
-      status != TaskStatusFilter.all ||
+      status != TaskStatusFilter.pending ||
       categoryId != null ||
-      sortOrder != SortOption.newest;
+      sortOrder != SortOption.oldest;
 
   TaskFilters copyWith({
     TaskPeriodFilter? period,
@@ -239,19 +239,19 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
                 runSpacing: DSizes.sm,
                 children: [
                   DOptionChip(
-                    label: 'Newest first',
-                    selected: _filters.sortOrder == SortOption.newest,
-                    onTap:
-                        () => _update(
-                          _filters.copyWith(sortOrder: SortOption.newest),
-                        ),
-                  ),
-                  DOptionChip(
-                    label: 'Oldest first',
+                    label: 'Earliest first',
                     selected: _filters.sortOrder == SortOption.oldest,
                     onTap:
                         () => _update(
                           _filters.copyWith(sortOrder: SortOption.oldest),
+                        ),
+                  ),
+                  DOptionChip(
+                    label: 'Latest first',
+                    selected: _filters.sortOrder == SortOption.newest,
+                    onTap:
+                        () => _update(
+                          _filters.copyWith(sortOrder: SortOption.newest),
                         ),
                   ),
                   DOptionChip(
@@ -284,7 +284,7 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
       TaskStatusFilter.all => DColors.primary,
       TaskStatusFilter.pending => DColors.warmAmber,
       TaskStatusFilter.completed => DColors.forestSage,
-      TaskStatusFilter.overdue => DColors.terracotta,
+      TaskStatusFilter.habits => DColors.primary,
     };
   }
 }

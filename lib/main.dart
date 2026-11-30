@@ -9,6 +9,7 @@ import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/repositories/category_repository.dart';
 import 'package:planora/data/repositories/task_repository.dart';
+import 'package:planora/data/seed/sample_data_seeder.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/username/username.dart';
 import 'package:planora/core/services/notification_helper.dart';
@@ -40,6 +41,9 @@ void main() async {
   // Create repository instances that interact with database
   final categoryRepo = CategoryRepository(dbHelper);
   final taskRepo = TaskRepository(dbHelper);
+
+  // Seed default categories if database has no categories yet
+  await SampleDataSeeder.seedDefaultCategoriesIfEmpty(categoryRepo);
 
   // Initialize notification service
   final notificationService = NotificationService();
