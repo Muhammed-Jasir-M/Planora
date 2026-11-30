@@ -1,0 +1,114 @@
+# Database and Data Formats — Planora
+
+Verified description of persisted data. **This is the only place the schema is written down.** Rules point here.
+
+- Source of truth: `lib/data/datasources/local/db_helper.dart`, `lib/data/models/*.dart`, `lib/data/repositories/*.dart`, `lib/core/services/backup_service.dart`.
+- If this file and the code disagree, the code wins. Update this file in the same change that alters the schema, models, formats, or backup shape.
+- Labels: VERIFIED, INFERRED, UNKNOWN (see `known-issues.md`).
+
+## 1. Storage overview (VERIFIED)
+
+| Store | Technology | Holds |
+|---|---|---|
+| SQLite `task_manager.db` | `sqflite` via `DBHelper.instance` | `categories`, `tasks` |
+| Key-value | `get_storage` | username, onboarding flag, theme mode, lock flags (exact keys: read `user_services.dart`, `theme_bloc.dart`, `lock_service.dart`; not enumerated here) |
+| Secure storage | `flutter_secure_storage` | PIN hash (`lock_service.dart`) |
+
+Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
+
+## 2. Connection (VERIFIED)
+
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 2**.
+- `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`. No `onDowngrade`.
+- No `PRAGMA foreign_keys = ON` anywhere in `lib/**` (INFERRED: foreign keys are not enforced, KI-05).
+
+## 3. Schema (VERIFIED)
+
+```sql
+CREATE TABLE categories (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  color INTEGER NOT NULL,
+  iconIndex INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE tasks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  note TEXT NOT NULL,
+  date TEXT,
+  startTime TEXT,
+  endTime TEXT,
+  remind INTEGER,
+  color INTEGER,
+  isCompleted INTEGER NOT NULL DEFAULT 0,
+  completedAt TEXT,
+  categoryId TEXT,
+  createdAt TEXT,
+  updatedAt TEXT,
+  FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+);
+```
+
+Notes:
+- `tasks.id` is an **integer autoincrement**; `categories.id` is **text**. There is no `priority`, `description`, or `reminder` column (older docs that list them are wrong).
+- Column is `note`, not `description`; `remind`, not `reminder`.
+- Booleans are `INTEGER` 0/1. Colors are `INTEGER` (ARGB int).
+- UNKNOWN: meaning of `remind` values beyond what `notification_helper.dart` implements; read that file before relying on it.
+
+## 4. Migrations (VERIFIED)
+
+| From → To | Change | Mechanism |
+|---|---|---|
+| 1 → 2 | Add `categories.iconIndex` | `PRAGMA table_info(categories)` check, then `ALTER TABLE`; rethrows non-duplicate-column errors |
+
+- No task-table migration exists.
+- UNKNOWN: the exact v1 `tasks` schema and whether older installs upgrade cleanly beyond `iconIndex`.
+
+## 5. Models (VERIFIED)
+
+| Model | Shape | Notes |
+|---|---|---|
+| `TaskModel` | Mutable fields: `id`, `isCompleted`, `completedAt`, `updatedAt`, `createdAt`. Has `copyWith`, `toMap` (includes `id`), `fromMap` | No `Equatable`, `==`, or `hashCode`. `fromMap` coerces null `completedAt` to empty string (KI-15) |
+| `CategoryModel` | Immutable, const constructor, `toMap`/`fromMap` | `==`/`hashCode` compare **only `id`**. No `copyWith` (KI-16) |
+
+## 6. Repositories (VERIFIED)
+
+| Repository | File | Notes |
+|---|---|---|
+| `TaskRepository` | `lib/data/repositories/task_repository.dart` | CRUD and queries via `dbHelper.database`; parameterized `whereArgs`; `debugPrint` logging |
+| `CategoryRepository` | `lib/data/repositories/category_repository.dart` | CRUD via `dbHelper.database`; parameterized queries |
+
+Dead or latent methods: `getTasksByDateRange` (format bug, KI-06) and analytics methods `getTaskCompletionSummary`, `getMonthlyCompletionStats`, `getCategoryCompletionStats`, `getLongestStreak` (KI-48). No interfaces or abstract bases exist; DI is concrete constructor injection.
+
+Seeder: `lib/data/seed/sample_data_seeder.dart` (`force: true` duplicates tasks, KI-07).
+
+## 7. Stored value formats (VERIFIED)
+
+| Field | Format | Evidence |
+|---|---|---|
+| `tasks.date` | `dd/MM/yyyy` string (not ISO) | `task_form.dart`, `sample_data_seeder.dart` |
+| `tasks.startTime`, `tasks.endTime` | 12-hour `hh:mm a` string | `notification_helper.dart` parses `hh:mm a` |
+| `tasks.createdAt`, `updatedAt`, `completedAt` | Text timestamps; null `completedAt` becomes `''` in `fromMap` | `task_model.dart` |
+| `categories.color`, `tasks.color` | Integer color value | schema |
+
+Because of these formats, **date strings cannot be compared as strings** and must be parsed first (KI-06, KI-41).
+
+## 8. Notifications tied to data (VERIFIED)
+
+- Notification id scheme: `taskId * 10 + {1, 2, 3}` (`notification_helper.dart`).
+- `TaskNotificationHelper` parses `dd/MM/yyyy` and `hh:mm a`.
+- Scheduling and cancellation errors are swallowed with `debugPrint`.
+- `cancelAllNotifications()` exists but has no call sites (KI-04).
+
+## 9. Backup and restore format (VERIFIED)
+
+| Aspect | Fact |
+|---|---|
+| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + metadata, written to the temp dir as `.json`, shared via `share_plus`. **Not encrypted** (KI-26) |
+| CSV export | Supported via the `csv` package |
+| Restore input | `.json` or a ZIP containing `data.json` (service level) |
+| Restore UI | File picker allows **only ZIP**; no code writes a ZIP (KI-01) |
+| Restore behavior | Deletes both tables then inserts in a transaction; metadata ignored (KI-02) |
+| Post-restore refresh | Only `LoadTasks` and `LoadCategories` (KI-03) |
+| Excluded | `GetStorage` preferences and the PIN (KI-08) |

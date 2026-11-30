@@ -1,0 +1,106 @@
+# Known Issues Register — Planora
+
+Stable IDs for every tracked defect, inconsistency, and piece of technical debt. Source: the read-only application audit plus direct source inspection. Line numbers are from the audit snapshot and may have drifted; always re-open the file before editing.
+
+## How agents use this register
+
+1. **Before starting a task**, scan this file for issues that touch the files or behavior you will change.
+2. **Report, do not fix.** If an issue is relevant to your task, mention its ID in your plan. Do **not** fix any known issue unless the user approved it in scope. Seek approval before expanding the work (see `AGENTS.md` §6).
+3. **Never make an issue worse.** Do not add new instances of a tracked pattern (for example a new `shared/` → `features/` import, KI-07).
+4. **When an approved change fixes an issue**, set its Status to `Resolved` in the same change and add a one-line note. Do not delete the row; IDs are permanent and never reused.
+5. **New issues you discover**: report them to the user. Add a row (next free ID) only when the user approves registering it.
+6. Do not cite a known issue as precedent for new code.
+
+## Field definitions
+
+- **Confidence**: `VERIFIED` = observed in source/config. `INFERRED` = strongly implied by verified code, runtime not executed. `UNKNOWN` = needs execution or data that was unavailable.
+- **Severity**: `High` = likely user-visible breakage or data risk. `Medium` = correctness or maintainability risk. `Low` = cosmetic, config, or hygiene.
+- **Status**: `Open`, `Resolved`, `Accepted` (deliberate, documented exception).
+- **Phase scope**: Items marked *CI/platform* or *Docs* sit outside the agent-instruction phase and need their own approved task.
+
+## A. Data, backup, and restore
+
+| ID | Severity | Confidence | Status | Issue | Evidence | Agent guidance |
+|---|---|---|---|---|---|---|
+| KI-01 | High | VERIFIED (flow); INFERRED (user impact) | Open | Backup/restore mismatch: the app exports `.json` (and CSV) but the restore file picker only allows `.zip`, and no code writes a ZIP. In-app backups cannot be restored through the UI. | `lib/core/services/backup_service.dart` (export ~:42; restore ~:107-138), `lib/features/profile/profile.dart` (~:151-157) | Do not change the export format or picker without approval. Any fix must make both sides agree and update `db-schema.md` §9. |
+| KI-02 | Medium | VERIFIED | Open | Restore ignores backup metadata and deletes both tables before inserting (inside one transaction). Payload validation before the destructive step is not evidenced. | `backup_service.dart` (~:22-36 export metadata, ~:146-159 restore) | When touching restore, validate before deleting. Report this ID in the plan. |
+| KI-03 | Medium | VERIFIED | Open | After restore only `LoadTasks` and `LoadCategories` are dispatched; weekly stats and streak data are left stale. | `profile.dart` (~:177-178) | Use the existing refresh event that rebuilds all derived data if a fix is approved. |
+| KI-04 | Medium | VERIFIED (code); INFERRED (effect) | Open | Scheduled notifications are not cleared on restore, factory reset, or bulk deletion. `cancelAllNotifications()` has no call sites. | `notification_service.dart` (~:139-141), `notification_helper.dart` | Any change that deletes tasks in bulk must report this ID and ask whether to include notification cleanup. |
+| KI-05 | Medium | INFERRED | Open | `ON DELETE SET NULL` on `tasks.categoryId` is likely inert: no `PRAGMA foreign_keys = ON` found. | `lib/data/datasources/local/db_helper.dart` (~:74) | Do not rely on FK cascade behavior. Enabling it is a data-layer change that needs approval. |
+| KI-06 | Medium | VERIFIED | Open | `getTasksByDateRange` compares ISO-8601 strings against dates stored as `dd/MM/yyyy`. No call sites today (latent). | `lib/data/repositories/task_repository.dart` (~:37-49) | Do not call this method. Never compare these date strings lexicographically. |
+| KI-07 | Low | VERIFIED | Open | "Load sample data" always passes `force: true`; repeated use inserts duplicate tasks. Seeder swallows errors. | `profile.dart` (~:427-431), `lib/data/seed/sample_data_seeder.dart` (~:14-20, :175-182) | Report if seeder behavior is touched. |
+| KI-08 | Low | VERIFIED | Open | Backup excludes `GetStorage` preferences (username, theme, lock flags) and the secure-storage PIN. | `backup_service.dart` | Treat as a documented limitation. Do not describe backups as "complete" in UI text. |
+
+## B. Architecture boundaries
+
+| ID | Severity | Confidence | Status | Issue | Evidence | Agent guidance |
+|---|---|---|---|---|---|---|
+| KI-09 | Medium | VERIFIED | Open | `shared/` imports `features/`: `DFloatingActionButton` imports the add-task screen; `DTaskTile` imports the task BLoC and detail sheet. | `lib/shared/widgets/floating_button.dart` (:6), `task_tile.dart` (:7-8) | Never add new `shared/` → `features/` imports. Do not refactor existing ones without approval. |
+| KI-10 | Medium | VERIFIED | Open | Cross-feature widget imports: insights imports a profile widget; task form imports a category widget. | `insights/widgets/productivity_trend_card.dart` (:4), `task/widgets/task_form.dart` (:8) | Do not add more. Promotion to `shared/widgets/` needs approval. |
+| KI-11 | Medium | VERIFIED | Open | Repository bypass: `BackupService` queries `DBHelper.instance.database` directly; `profile.dart` reaches through public BLoC fields (`bloc.taskRepo`, `bloc.categoryRepo`). | `backup_service.dart` (:5, 23-26, 54-56, 146-159), `profile.dart` (:216-217, 386-392, 427-430) | New code must go UI → BLoC event → repository. Do not copy these patterns. |
+| KI-12 | Low | VERIFIED | Open | Inconsistent service lifetime: `NotificationService` is a factory singleton; `BackupService` and `LockService` are constructed ad hoc in widgets. | `notification_service.dart` (:9-11), `profile.dart` (:33-34), `lock_gate.dart` (:17) | Follow the pattern of the file you edit; do not introduce a service locator. |
+| KI-13 | Low | VERIFIED | Open | Bootstrap duplicates `UserService` logic; `ThemeBloc` uses `GetStorage` directly. | `main.dart` (:27-35) vs `user_services.dart` (:8-17), `theme_bloc.dart` | Report only. |
+| KI-14 | Medium | INFERRED | Open | Onboarding and username routes are installed as `MaterialApp.home` outside `LockGate`; if the username is cleared while lock flags remain, setup screens bypass the lock. | `app.dart` (:37), `main.dart` (:27-35) | Report if routing or lock behavior is touched. |
+
+## C. State management
+
+| ID | Severity | Confidence | Status | Issue | Evidence | Agent guidance |
+|---|---|---|---|---|---|---|
+| KI-15 | High | VERIFIED (code); INFERRED (runtime) | Open | `TaskBloc` toggle mutates `_currentTasks` in place and reuses the same list in emitted states; `TaskModel` has no value equality. An optimistic emission can be suppressed as "equal". | `task_bloc.dart` (:18, 144-148, 160-164, 223-228), `task_model.dart` (:4-112) | Never mutate state-held lists. A fix touches model equality and BLoC emission together; get approval. |
+| KI-16 | Medium | VERIFIED (code); INFERRED (runtime) | Open | `CategoryModel.==`/`hashCode` compare only `id`; a rename or recolor with the same id can look unchanged to Equatable. `CategoryModel` has no `copyWith`. | `category_model.dart` (:33-41) | Report when editing category state flows. |
+| KI-17 | Low | VERIFIED | Open | Dead task states (`TaskLoaded`, `WeeklyStatsLoaded`, `StreakLoaded`) are never emitted; real state is `TaskDataLoaded`. | `task_state.dart` (:22-29, 74-109), `task_bloc.dart` (:223-228) | Do not emit or build on dead states. Removal needs approval. |
+| KI-18 | Low | VERIFIED | Open | No `buildWhen` anywhere; one `listenWhen` (`task_form.dart:268`). Other listeners have no predicate. | `lib/**` | Add predicates in code you touch; do not sweep the codebase. |
+| KI-19 | Low | VERIFIED (code); INFERRED (effect) | Open | `TaskBloc` dispatches `RefreshAllData()` in its constructor while screens also dispatch loads in `initState`, producing overlapping loads and transient `TaskLoading`. | `task_bloc.dart` (:36-37), `home.dart` (:32-37), `tasks_screen.dart` (:41-46), `insights.dart` (:34-46) | Do not add further load dispatches on screen init without checking this. |
+| KI-20 | Low | VERIFIED | Open | `Future.wait` with unchecked casts when building task data state. | `task_bloc.dart` (:210-220) | Preserve types when editing. |
+| KI-21 | Low | VERIFIED | Open | `ThemeBloc` emits a raw `ThemeMode`; `ThemeEvent` is not `Equatable`. | `theme_bloc.dart` (:8), `theme_event.dart` (:5-6) | Report only. |
+| KI-22 | Low | VERIFIED | Open | Error states carry raw `e.toString()` surfaced to users via SnackBar/`DEmptyState`. | `task_bloc.dart` (:48, 70, 92, ...), `category_bloc.dart`, `profile.dart` | New error paths must use user-readable messages. |
+
+## D. Platform, services, and security
+
+| ID | Severity | Confidence | Status | Issue | Evidence | Agent guidance |
+|---|---|---|---|---|---|---|
+| KI-23 | High | VERIFIED (code); INFERRED (runtime) | Open | `NotificationService.init()` can throw during timezone setup and `main.dart` has no try/catch, so startup can abort. | `notification_service.dart` (:66-73), `main.dart` (:46) | Report if startup is touched. |
+| KI-24 | Low | VERIFIED | Open | `AppPermissions.openAppSettings()` calls the unqualified `openAppSettings()` and recurses into itself. No call sites (latent). | `lib/core/services/permission_handler.dart` (:29-31) | Do not call it until fixed. |
+| KI-25 | Medium | VERIFIED | Open | PIN is stored as an unsalted SHA-256 hash (in encrypted secure storage). Docs call it an "encrypted PIN". | `lock_service.dart` (:21-23, 134-135) | Do not change hashing without an approved migration plan. See `security-and-privacy.md`. |
+| KI-26 | Medium | VERIFIED | Open | Backup JSON is plain text, not encrypted, despite README wording. | `backup_service.dart` (:36) | Never describe backups as encrypted in code or UI. |
+| KI-27 | Low | VERIFIED | Open | iOS `Info.plist` has no `NSFaceIDUsageDescription` although biometrics are used. *(CI/platform)* | `ios/Runner/Info.plist`, `lock_service.dart` (:77-85) | Platform change; separate approval. |
+| KI-28 | Low | VERIFIED | Open | Release build uses the debug signing config. *(CI/platform)* | `android/app/build.gradle.kts` (:41-45) | Do not touch signing. |
+| KI-29 | Low | VERIFIED | Open | Android `applicationId` is `com.example.planora`; `AppBranding.applicationId` says `com.planora.app`. *(CI/platform)* | `android/app/build.gradle.kts` (:26), `app_branding.dart` (:8) | Do not change either without approval. |
+| KI-30 | Low | VERIFIED | Open | Web shell and `pubspec.yaml` description still use default/`dedo` text. *(CI/platform)* | `web/index.html` (:21, 26, 32), `pubspec.yaml` (:2) | Report only. |
+
+## E. Design system and UI
+
+| ID | Severity | Confidence | Status | Issue | Evidence | Agent guidance |
+|---|---|---|---|---|---|---|
+| KI-31 | Medium | VERIFIED | Open | Raw `Color(0x...)`/`Colors.*` and literal sizes bypass tokens in many feature files (for example `date_timeline.dart`, `lock_screen.dart`, `todo_trend_chart.dart`, `onboarding_preview_cards.dart`). | See `design-tokens.md` §9 | Do not add new raw values. Migrate only what your task touches. |
+| KI-32 | Medium | VERIFIED | Open | `#6366F1` is used in feature code, not a `DColors` token. | `insights_kpi_grid.dart` (:73), `settings_section.dart` (:119, 133, 142) | Do not copy. Tokenizing it needs approval (see PROPOSED in `design-tokens.md`). |
+| KI-33 | Low | VERIFIED | Open | Two category color systems: `DColors.categoryColors` (unused) and `categoryColorSwatches` (used by pickers). | `colors.dart` (:113-121), `category_colors.dart` (:4-32) | Use `categoryColorSwatches` for user-selectable category colors only. |
+| KI-34 | Medium | VERIFIED (config); INFERRED (offline effect) | Open | Typography duality: bundled Poppins plus runtime `google_fonts` (`GoogleFonts.poppins`, `GoogleFonts.lato`); Lato is not bundled. May conflict with the offline-first claim. | `text_theme.dart`, `pubspec.yaml` (:70-87) | No new `GoogleFonts.*` calls. Choose-one-strategy needs approval. |
+| KI-35 | Low | VERIFIED | Open | Poppins italic/semibold-italic/bold-italic files exist but are not all declared; `Poppins-Bold.ttf` is declared at weight 800. | `pubspec.yaml` (:70-87) | Platform/asset change; report only. |
+| KI-36 | Low | VERIFIED | Open | Duplicated UI: manual FAB in `main_page.dart` vs `DFloatingActionButton`; repeated card surfaces vs `DContainer`; duplicate enum `CategoryPickerAction`; `_DetailDivider` vs `DSettingsDivider`; `_SectionLabel` vs canonical label; `DHelperFunctions.showConfirmDialog` vs `DConfirmDialog`; custom error UI vs `DEmptyState`. | `component-catalog.md` §5 | Use the canonical widget in new code. |
+| KI-37 | Low | VERIFIED | Open | `DTaskTile` uses `IntrinsicHeight`. | `task_tile.dart` (:79) | Do not add more `IntrinsicHeight`. |
+| KI-38 | Low | VERIFIED | Open | Unused tokens and widgets: `DSizes` font/button/grid/loading tokens, unused `DColors` aliases and gradients, `DFloatingActionButton`, `DFilterChip`, `DDropdown`, `DToggleListTile`. | `design-tokens.md`, `component-catalog.md` | Do not delete in unrelated work. |
+| KI-39 | Low | VERIFIED | Open | `DAppTheme` defines no `dialogTheme`, `bottomSheetTheme`, `snackBarTheme`, or `buttonTheme`; no `ThemeExtension`. Dialog/snackbar styling lives partly in `DHelperFunctions`. | `theme.dart`, `helper_functions.dart` | Report only. |
+| KI-40 | Low | UNKNOWN | Open | Runtime overflow at narrow widths or large font scale, and actual rendered contrast, were never observed. | n/a | Verify visually when you change layout; say so if you could not. |
+
+## F. Code quality and process
+
+| ID | Severity | Confidence | Status | Issue | Evidence | Agent guidance |
+|---|---|---|---|---|---|---|
+| KI-41 | Low | VERIFIED | Open | Date parsing is implemented in at least five places with the same `dd/MM/yyyy` assumption. | `insights.dart` (:48-60), `tasks_screen.dart` (:58-70), `task_form.dart` (:62-93), `notification_helper.dart` (:86-90), `helper_functions.dart` (:36-39) | Do not add a sixth. See `data-and-sqlite.md` §4. |
+| KI-42 | Low | VERIFIED | Open | Several files exceed the 150-line guideline: `tasks_screen.dart` (~458), `task_form.dart` (>469), `profile.dart` (>464). | those files | Do not grow them further; extract when you touch them if in scope. |
+| KI-43 | Low | VERIFIED | Open | Silent catches in parsing/analytics paths (`catch (_) {}` / `debugPrint` only). | `insights.dart` (:58, 167), `tasks_screen.dart` (:59-68), `priority_task_list.dart` (:21-30), `productivity_card.dart` (:21-30), `task_form.dart` (:70, 81, 88), `notification_helper.dart` | No new silent catches. |
+| KI-44 | Low | VERIFIED | Open | Artificial `Future.delayed` in refresh handlers (350 ms, 400 ms). | `home.dart` (:39-44), `insights.dart` (:181-186) | Report only. |
+| KI-45 | Medium | VERIFIED (content); INFERRED (would fail) | Open | `test/widget_test.dart` is the untouched Flutter counter template; it pumps `MyApp` without BLoC providers. | `test/widget_test.dart` (:12-28) | Do not rely on it. Replacement is a separate approved task. |
+| KI-46 | Medium | VERIFIED | Open | CI builds Android only: no `flutter analyze`, `dart format`, or `flutter test` steps. *(CI/platform)* | `.github/workflows/android-build.yaml` | Do not edit workflows. Report that gates are not enforced. |
+| KI-47 | Low | VERIFIED | Open | Unused dependencies: `shimmer`, `hive`, `hive_flutter`, `hive_generator`, and (inferred) `build_runner`. `flutter_native_splash` sits in runtime `dependencies`. | `pubspec.yaml` | Do not add or remove dependencies without approval. |
+| KI-48 | Low | VERIFIED | Open | Dead repository analytics methods (`getTaskCompletionSummary`, `getMonthlyCompletionStats`, `getCategoryCompletionStats`, `getLongestStreak`); analytics logic partly lives in widgets. | `task_repository.dart` (:217-369) | Do not assume these are correct; they are not exercised. |
+| KI-49 | Low | VERIFIED | Open | `README.md` is out of date: claims encrypted JSON backup and "encrypted PIN", Hive and direct `bloc` dependency, Flutter `>=3.29.0`. *(Docs; not edited in this phase)* | `README.md` (:30, 37, 91-94) | README is human-facing and lower authority. Fix in a separate docs task. |
+
+## G. Unknowns that must not be assumed
+
+- The local Flutter SDK version, IDE problem count, and analyzer output were never established. Do not claim "0 problems" without running the analyzer.
+- Dependency SDK compatibility: `url_launcher ^6.3.3` requires minimum Dart SDK `^3.11.0` (Flutter 3.41+). CI builds with Flutter 3.41.9 succeed, but local development on Flutter 3.29.x (Dart 3.7.0) will fail dependency resolution unless `url_launcher` is capped to `<6.3.3` (such as `url_launcher: ">=6.3.1 <6.3.3"`, which resolves 6.3.2).
+- Whether older installs upgrade cleanly beyond the v1 → v2 `categories.iconIndex` migration.
+- Runtime behavior of notifications, biometrics, and `google_fonts` on devices.
+- The semantic meaning of `tasks.remind` beyond what `notification_helper.dart` implements. Read the code before relying on it.

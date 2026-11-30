@@ -1,73 +1,60 @@
-# Project Architecture & Folder Organization — Planora (Dedo)
+# Architecture Rules — Planora
 
-This project strictly adheres to a **Feature-First + Clean Architecture** structure.
+Layer flow, import boundaries, and how to handle the places where the code already breaks them. Facts about folders live in `.agents/references/project-structure.md`; tracked violations live in `.agents/references/known-issues.md`.
 
----
-
-## 1. Directory Structure & Responsibilities
+## 1. Layer flow
 
 ```
-lib/
-├── app.dart                   # Root MaterialApp with ThemeBloc, MultiBlocProvider, LockGate
-├── main.dart                  # Services init, DB bootstrap, Dependency Injection
-├── core/                      # Global cross-cutting infrastructure & utilities
-│   ├── constants/             # DColors, DSizes, DTexts, Enums (TaskFilter, SortOption)
-│   ├── services/              # LockGate, LockService, BackupService, NotificationService, PermissionHandler, UserService
-│   ├── theme/                 # DAppTheme, DTextTheme, DAppbarTheme, ThemeBloc
-│   └── utils/                 # DHelperFunctions
-├── data/                      # Persistence, models, repositories, seeders
-│   ├── datasources/local/     # DBHelper (SQLite singleton database wrapper)
-│   ├── models/                # Domain entities (TaskModel, CategoryModel)
-│   ├── repositories/          # Domain repositories (TaskRepository, CategoryRepository)
-│   └── seed/                  # SampleDataSeeder
-├── features/                  # Vertical feature slices
-│   ├── category/              # Category management, category items & category details
-│   ├── home/                  # Daily dashboard, date timeline, category list, task bottom sheet
-│   ├── insights/              # Productivity analytics, completion rates, weekly trends
-│   ├── main/                  # Bottom navigation shell (MainScreen, BottomNavbar)
-│   ├── profile/               # Profile, security, lock screen, statistics, settings, backup
-│   ├── task/                  # Add, edit, tasks screen, task detail, task form & tiles
-│   └── username/              # Username dialog & onboarding setup
-└── shared/                    # Reusable cross-feature UI components
-    └── widgets/               # Canonical design system widgets (DButton, DTextFormField, DAppBar, DContainer, etc.)
+UI (screen/widget) -> BLoC -> Repository -> DBHelper -> SQLite
 ```
 
----
+- UI dispatches events and reads state. It never queries `DBHelper` or SQL.
+- BLoCs call repositories. They never import `BuildContext`, widgets, or `DBHelper`.
+- Repositories are the only classes that call `DBHelper` (plus the composition root, §3).
+- `data/` never imports `features/` or `shared/`.
+- Do not skip layers, even for "just one read".
 
-## 2. Feature Slicing Anatomy
+## 2. Import boundaries for new and changed code
 
-Every active feature under `lib/features/<feature>/` maintains the following internal structure:
-- `bloc/`: `<feature>_bloc.dart`, `<feature>_event.dart`, `<feature>_state.dart`.
-- Screens: Root screen widget (e.g. `home.dart`, `tasks_screen.dart`, `profile.dart`).
-- `widgets/`: Feature-scoped reusable UI components used only inside this feature.
+| From | May import | Must not import |
+|---|---|---|
+| `features/<a>/` | `core/`, `data/models`, `shared/`, its own folder | `features/<b>/` widgets or BLoCs |
+| `shared/widgets/` | `core/`, `data/models` (read-only types) | any `features/` file |
+| `data/` | `core/` constants only where unavoidable | `features/`, `shared/`, widgets |
+| `core/` | `data/`, its own folders | `features/` |
 
-### Naming Conventions for Feature Folders
-- Keep feature folder names clean and unified:
-  - `features/task/` (Task management, add/edit/details)
-  - `features/category/` (Category management and details)
-  - `features/home/` (Dashboard, date timeline, quick list)
-  - `features/insights/` (Charts, productivity metrics)
-  - `features/profile/` (Settings, security, statistics, backup)
-  - `features/main/` (Navigation shell)
-  - `features/username/` (Username onboarding)
+- A widget needed by two or more features must live in `shared/widgets/` and must not import any feature. **Promoting an existing widget is a refactor: ask first.**
+- If your task seems to require a forbidden import, stop and report it instead of adding the import.
 
----
+## 3. Composition root
 
-## 3. Layer Dependency Rules
+`lib/main.dart` constructs `DBHelper`, repositories, services, and BLoCs and injects them through constructors. This is intentional and is the only place besides repositories where `DBHelper` may be instantiated. Do not introduce a service locator, DI package, or abstract repository interfaces without an approved architecture change.
 
-```
-UI (Screens & Feature Widgets)
-        ↓
-BLoC (lib/features/<feature>/bloc/)
-        ↓
-Repositories (lib/data/repositories/)
-        ↓
-Datasource (lib/data/datasources/local/db_helper.dart)
-        ↓
-Storage Engine (SQLite task_manager.db)
-```
+## 4. Existing violations (do not copy, do not silently fix)
 
-1. **Downwards Only**: Upper layers can depend on lower layers, never the reverse.
-2. **No Skipping Layers**: UI widgets must not access Repositories or Datasources directly.
-3. **Cross-Feature Decoupling**: Feature A must never import internal private widgets from Feature B. If a widget or utility is needed by multiple features, promote it to `lib/shared/widgets/` or `lib/core/utils/`.
-4. **Data Layer Independence**: `lib/data/` must never import from `lib/features/` or `lib/shared/`.
+These are tracked, not precedent. Fixing one requires explicit scope approval.
+
+| Pattern | Tracked as |
+|---|---|
+| `shared/` importing features (`floating_button.dart`, `task_tile.dart`) | KI-09 |
+| Cross-feature widget imports (insights → profile, task → category) | KI-10 |
+| `BackupService` using `DBHelper` directly; `profile.dart` using `bloc.taskRepo` / `bloc.categoryRepo` | KI-11 |
+| Inconsistent service construction | KI-12 |
+| Bootstrap duplicating `UserService`; `ThemeBloc` using `GetStorage` | KI-13 |
+
+When you must edit one of these files, keep your change behavior-neutral with respect to the violation: do not add a second violation next to it.
+
+## 5. Features and BLoCs
+
+- Not every feature has a BLoC. Only `task` and `category` own `bloc/` folders; others use the global BLoCs through `context.read` / `BlocProvider`. Do not create a new BLoC unless the feature needs state that no existing BLoC owns, and say so in the plan.
+- Feature-specific widgets stay in `features/<feature>/widgets/`.
+- Analytics and KPI calculations currently live partly in widgets (KI-48). New aggregations belong in a repository or BLoC, not in a widget's `build`.
+
+## 6. Services
+
+- `core/services/` holds cross-cutting services. A service must not import feature widgets.
+- Services that touch storage go through repositories unless the service is the persistence boundary itself (`LockService` with secure storage). Anything else needs approval.
+
+## 7. Unapproved architecture changes
+
+The following are never part of an ordinary task: new state-management packages, repository interfaces, moving folders, renaming layers, changing the layer flow, enabling new platforms, or adding dependencies. Propose them in the plan and wait for approval.
