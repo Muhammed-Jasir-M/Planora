@@ -90,14 +90,23 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
       return a.title.toLowerCase().compareTo(b.title.toLowerCase());
     });
 
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final target = DateTime(
+      widget.selectedDate.year,
+      widget.selectedDate.month,
+      widget.selectedDate.day,
+    );
+    final isPastDate = target.isBefore(today);
+
     // 1. If user has never created any tasks across the app
     if (totalTasksInApp.isEmpty) {
-      return _buildZeroStateCard(context, isDark);
+      return _buildZeroStateCard(context, isDark, isPastDate: isPastDate);
     }
 
     // 2. If user has tasks, but none match the selected day (e.g. rest day on weekends)
     if (dayTasks.isEmpty) {
-      return _buildRestDayCard(context, isDark);
+      return _buildRestDayCard(context, isDark, isPastDate: isPastDate);
     }
 
     // 3. User has tasks/routines active for the selected date
@@ -285,7 +294,11 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
   }
 
   /// Empty state when user has never set up habits
-  Widget _buildZeroStateCard(BuildContext context, bool isDark) {
+  Widget _buildZeroStateCard(
+    BuildContext context,
+    bool isDark, {
+    bool isPastDate = false,
+  }) {
     final borderColor = isDark ? DColors.darkBorder : DColors.lightBorder;
     final cardBg = isDark ? DColors.cardDark : DColors.cardLight;
 
@@ -336,27 +349,36 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              side: const BorderSide(color: DColors.primary, width: 1),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+          if (!isPastDate) ...[
+            const SizedBox(width: 8),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                side: const BorderSide(color: DColors.primary, width: 1),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+                ),
               ),
+              onPressed: _openAddRoutine,
+              child: const Text('Set Up', style: TextStyle(fontSize: 12)),
             ),
-            onPressed: _openAddRoutine,
-            child: const Text('Set Up', style: TextStyle(fontSize: 12)),
-          ),
+          ],
         ],
       ),
     );
   }
 
   /// Context-aware banner when today has no scheduled routines (e.g. rest day)
-  Widget _buildRestDayCard(BuildContext context, bool isDark) {
+  Widget _buildRestDayCard(
+    BuildContext context,
+    bool isDark, {
+    bool isPastDate = false,
+  }) {
     final borderColor = isDark ? DColors.darkBorder : DColors.lightBorder;
     final cardBg = isDark ? DColors.cardDark : DColors.cardLight;
 
@@ -389,20 +411,21 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
               ),
             ),
           ),
-          InkWell(
-            onTap: _openAddRoutine,
-            borderRadius: BorderRadius.circular(4),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Text(
-                '+ Add Activity',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: DColors.primary,
-                  fontWeight: FontWeight.w600,
+          if (!isPastDate)
+            InkWell(
+              onTap: _openAddRoutine,
+              borderRadius: BorderRadius.circular(4),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Text(
+                  '+ Add Activity',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: DColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -7,8 +7,9 @@ import 'package:flutter/material.dart';
 class DDateTimeline extends StatelessWidget {
   // Optional callback function to handle date changes
   final Function(DateTime)? onDateChange;
+  final DateTime? initialDate;
 
-  const DDateTimeline({super.key, this.onDateChange});
+  const DDateTimeline({super.key, this.onDateChange, this.initialDate});
 
   @override
   Widget build(BuildContext context) {
@@ -18,8 +19,8 @@ class DDateTimeline extends StatelessWidget {
     return DContainer(
       // EasyDateTimeLine widget from easy_date_timeline package
       child: EasyDateTimeLine(
-        // Set initial date to current date
-        initialDate: DateTime.now(),
+        // Set initial date to current date or provided date
+        initialDate: initialDate ?? DateTime.now(),
 
         // Color for the active (selected) date
         activeColor: DColors.primary,

@@ -213,11 +213,20 @@ class _DTaskFormState extends State<DTaskForm> {
   }
 
   Future<void> _pickDate() async {
+    final now = DateTime.now();
+    // New tasks may use past dates in the current month, but not previous months.
+    // Editing keeps the wider range so an existing task's date is not silently moved.
+    final firstDate =
+        widget.isEditing
+            ? now.subtract(const Duration(days: 365))
+            : DateTime(now.year, now.month, 1);
+    final initial = _taskDate.isBefore(firstDate) ? firstDate : _taskDate;
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: _taskDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: now.add(const Duration(days: 365 * 2)),
     );
     if (picked != null && mounted) {
       setState(() {

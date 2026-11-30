@@ -7,6 +7,7 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
+import 'package:planora/features/home/schedule_timeline_screen.dart';
 import 'package:planora/features/home/widgets/category_card_container.dart';
 import 'package:planora/features/home/widgets/daily_routine_card.dart';
 import 'package:planora/features/home/widgets/overdue_task_list.dart';
@@ -55,6 +56,15 @@ class _HomeScreenState extends State<HomeScreen> {
         context,
         title: DTexts.appName,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.calendar_today_outlined),
+            tooltip: 'Schedule Timeline',
+            onPressed:
+                () => DHelperFunctions.navigateToScreen(
+                  context,
+                  const ScheduleTimelineScreen(),
+                ),
+          ),
           IconButton(
             icon: const Icon(Icons.category_outlined),
             tooltip: 'Manage Categories',

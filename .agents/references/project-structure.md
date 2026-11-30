@@ -60,7 +60,7 @@ lib/
 │   └── seed/        sample_data_seeder
 ├── features/
 │   ├── category/    category, category_detail, bloc/*, widgets/{all_category_list_section, category_form_sheet}
-│   ├── home/        home, widgets/{category_card_container, category_list_section, daily_routine_card,
+│   ├── home/        home, schedule_timeline_screen, widgets/{category_card_container, category_list_section, daily_routine_card,
 │   │                date_timeline, home_appbar, overdue_task_list, priority_task_list, productivity_card, task_list}
 │   ├── insights/    insights, widgets/{category_breakdown_card, insights_kpi_grid,
 │   │                productivity_peak_badge, productivity_trend_card}
