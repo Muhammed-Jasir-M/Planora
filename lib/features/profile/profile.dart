@@ -5,7 +5,6 @@ import 'package:planora/core/services/lock_service.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:planora/data/seed/sample_data_seeder.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
@@ -195,7 +194,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['zip'],
+        allowedExtensions: ['json', 'zip'],
       );
       if (result == null || result.files.single.path == null) return;
 
@@ -217,7 +216,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await _backupService.restoreFromBackupFile(filePath);
 
       if (mounted) {
-        context.read<TaskBloc>().add(LoadTasks());
+        final taskBloc = context.read<TaskBloc>();
+        taskBloc.add(RefreshAllData());
+        taskBloc.add(ResyncTaskNotifications());
         context.read<CategoryBloc>().add(LoadCategories());
         DHelperFunctions.showSnackBar(
           title: 'Restore Complete',
@@ -256,8 +257,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirm != true) return;
 
     try {
-      await taskBloc.taskRepo.clearAllTasks();
-      await categoryBloc.categoryRepo.clearAllCategories();
+      taskBloc.add(const ClearTasks(completedOnly: false));
+      categoryBloc.add(ClearAllCategories());
       await _lockService.clearPin();
       final box = GetStorage();
       await box.erase();
@@ -425,22 +426,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (confirm != true) return;
 
     try {
-      if (clearAllTasks) {
-        await taskBloc.taskRepo.clearAllTasks();
-      } else if (clearCompleted) {
-        await taskBloc.taskRepo.clearCompletedTasks();
+      if (clearAllTasks || clearCompleted) {
+        taskBloc.add(ClearTasks(completedOnly: !clearAllTasks));
       }
 
       if (clearCategories) {
-        await categoryBloc.categoryRepo.clearAllCategories();
+        categoryBloc.add(ClearAllCategories());
       }
 
       if (!mounted) return;
-      taskBloc.add(LoadTasks());
-      taskBloc.add(LoadStreak());
-      if (clearCategories) {
-        categoryBloc.add(LoadCategories());
-      }
 
       DHelperFunctions.showSnackBar(
         title: 'Data Cleared',
@@ -467,17 +461,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final taskBloc = context.read<TaskBloc>();
       final categoryBloc = context.read<CategoryBloc>();
 
-      await SampleDataSeeder.seed(
-        categoryRepo: categoryBloc.categoryRepo,
-        taskRepo: taskBloc.taskRepo,
-        force: true,
-      );
+      taskBloc.add(const SeedSampleData(force: false));
+      categoryBloc.add(LoadCategories());
 
       if (!mounted) return;
-      categoryBloc.add(LoadCategories());
-      taskBloc.add(LoadTasks());
-      taskBloc.add(LoadStreak());
-
       DHelperFunctions.showSnackBar(
         title: 'Sample Data Loaded',
         message: 'Demo tasks and categories populated.',

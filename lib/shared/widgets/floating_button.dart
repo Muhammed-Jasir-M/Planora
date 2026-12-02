@@ -2,12 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:planora/core/constants/colors.dart';
-import 'package:planora/core/utils/helper_functions.dart';
-import 'package:planora/features/task/add_task.dart';
 
 /// Tactile floating action button with Cyan primary accent, dark icon, and haptics.
 class DFloatingActionButton extends StatelessWidget {
-  const DFloatingActionButton({super.key});
+  const DFloatingActionButton({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +16,7 @@ class DFloatingActionButton extends StatelessWidget {
       elevation: 2,
       onPressed: () {
         HapticFeedback.lightImpact();
-        DHelperFunctions.navigateToScreen(context, const AddTaskScreen());
+        onPressed?.call();
       },
       shape: const CircleBorder(),
       child: const Icon(CupertinoIcons.add, color: Colors.black, size: 26),

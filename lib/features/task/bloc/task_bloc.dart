@@ -1,7 +1,10 @@
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
+import 'package:planora/data/repositories/category_repository.dart';
 import 'package:planora/data/repositories/task_repository.dart';
+import 'package:planora/data/seed/sample_data_seeder.dart';
 import 'package:planora/core/services/notification_helper.dart';
+import 'package:planora/core/services/notification_service.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -38,6 +41,9 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<DeleteSubtask>(_onDeleteSubtask);
     on<UpdateSubtaskTitle>(_onUpdateSubtaskTitle);
     on<ReorderSubtasks>(_onReorderSubtasks);
+    on<ClearTasks>(_onClearTasks);
+    on<SeedSampleData>(_onSeedSampleData);
+    on<ResyncTaskNotifications>(_onResyncTaskNotifications);
 
     // Load initial data on BLoC creation
     add(RefreshAllData());
@@ -409,6 +415,82 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
     } catch (_) {
       emit(const TaskError('Could not reorder subtasks. Please try again.'));
+    }
+  }
+
+  /// Clears either completed tasks or all tasks and cancels stale notifications.
+  Future<void> _onClearTasks(ClearTasks event, Emitter<TaskState> emit) async {
+    emit(TaskLoading());
+    try {
+      if (event.completedOnly) {
+        final completedTasks =
+            _currentTasks.where((t) => t.isCompleted).toList();
+        for (final t in completedTasks) {
+          await notificationHelper.cancelTaskNotifications(t);
+        }
+        await taskRepo.clearCompletedTasks();
+      } else {
+        await NotificationService().cancelAllNotifications();
+        await taskRepo.clearAllTasks();
+      }
+      await _refreshAllData();
+      emit(
+        TaskSuccess(
+          tasks: List<TaskModel>.unmodifiable(_currentTasks),
+          weeklyStats: _currentWeeklyStats,
+          streakDays: _currentStreak,
+          message:
+              event.completedOnly
+                  ? 'Completed tasks cleared'
+                  : 'All tasks cleared',
+        ),
+      );
+    } catch (_) {
+      emit(const TaskError('Could not clear tasks. Please try again.'));
+    }
+  }
+
+  /// Seeds sample tasks & categories and refreshes all state.
+  Future<void> _onSeedSampleData(
+    SeedSampleData event,
+    Emitter<TaskState> emit,
+  ) async {
+    emit(TaskLoading());
+    try {
+      await SampleDataSeeder.seed(
+        categoryRepo: CategoryRepository(taskRepo.dbHelper),
+        taskRepo: taskRepo,
+        force: event.force,
+      );
+      await _refreshAllData();
+      emit(
+        TaskSuccess(
+          tasks: List<TaskModel>.unmodifiable(_currentTasks),
+          weeklyStats: _currentWeeklyStats,
+          streakDays: _currentStreak,
+          message: 'Sample data loaded',
+        ),
+      );
+    } catch (_) {
+      emit(const TaskError('Could not load sample data. Please try again.'));
+    }
+  }
+
+  /// Cancels all scheduled notifications and reschedules pending tasks (e.g. after restore).
+  Future<void> _onResyncTaskNotifications(
+    ResyncTaskNotifications event,
+    Emitter<TaskState> emit,
+  ) async {
+    try {
+      await NotificationService().cancelAllNotifications();
+      final tasks = await taskRepo.getAllTasks();
+      for (final task in tasks) {
+        if (!task.isCompleted || task.isRecurring) {
+          await notificationHelper.scheduleTaskNotifications(task);
+        }
+      }
+    } catch (_) {
+      // Non-fatal; tasks are already restored.
     }
   }
 

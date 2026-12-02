@@ -96,7 +96,17 @@ class DOverdueTaskList extends StatelessWidget {
                 const SizedBox(height: DSizes.xs),
                 ...overdueTasks.take(5).map((task) {
                   final cat = getCategory(task.categoryId);
-                  return DTaskTile(task: task, category: cat, showDate: true);
+                  return DTaskTile(
+                    task: task,
+                    category: cat,
+                    showDate: true,
+                    onToggle:
+                        task.id == null
+                            ? null
+                            : () => context.read<TaskBloc>().add(
+                              ToggleTaskCompletion(task.id!, task.isCompleted),
+                            ),
+                  );
                 }),
               ],
             );

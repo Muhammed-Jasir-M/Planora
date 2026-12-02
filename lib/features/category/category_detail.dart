@@ -88,6 +88,15 @@ class CategoryDetailScreen extends StatelessWidget {
                       task: task,
                       category: category,
                       showDate: true,
+                      onToggle:
+                          task.id == null
+                              ? null
+                              : () => context.read<TaskBloc>().add(
+                                ToggleTaskCompletion(
+                                  task.id!,
+                                  task.isCompleted,
+                                ),
+                              ),
                     ),
                   ),
                 ),

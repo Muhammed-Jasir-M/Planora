@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:csv/csv.dart';
-import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/repositories/task_repository.dart';
 import 'package:share_plus/share_plus.dart';
 
 class BackupException implements Exception {
@@ -16,27 +17,80 @@ class BackupException implements Exception {
 }
 
 class BackupService {
+  static final BackupService _instance = BackupService._internal(
+    TaskRepository(DBHelper.instance),
+  );
+
+  factory BackupService({TaskRepository? taskRepository}) {
+    if (taskRepository == null) return _instance;
+    return BackupService._internal(taskRepository);
+  }
+
+  BackupService._internal(this._taskRepository);
+
+  final TaskRepository _taskRepository;
   static const int backupVersion = 1;
 
-  /// Exports SQLite database categories and tasks tables as a formatted JSON file and shares it.
-  Future<void> exportAndShareBackup() async {
-    final db = await DBHelper.instance.database;
+  /// Validates the decoded JSON backup payload before any destructive database operation.
+  static Map<String, List<Map<String, dynamic>>> validateBackupPayload(
+    Map<String, dynamic> data,
+  ) {
+    if (data['appName'] != 'Planora') {
+      throw BackupException(
+        'Invalid backup file: unrecognized application format.',
+      );
+    }
+    final rawCategories = data['categories'];
+    final rawTasks = data['tasks'];
+    if (rawCategories is! List || rawTasks is! List) {
+      throw BackupException(
+        'Invalid backup file: missing categories or tasks data.',
+      );
+    }
 
-    final categories = await db.query('categories');
-    final tasks = await db.query('tasks');
-    final taskCompletions = await db.query('task_completions');
-    final subtasks = await db.query('subtasks');
-    final subtaskCompletions = await db.query('subtask_completions');
+    List<Map<String, dynamic>> toMapList(dynamic raw, String field) {
+      if (raw == null) return const [];
+      if (raw is! List) {
+        throw BackupException('Invalid backup file: malformed "$field" list.');
+      }
+      return raw.map((item) {
+        if (item is! Map) {
+          throw BackupException(
+            'Invalid backup file: malformed entry in "$field".',
+          );
+        }
+        return Map<String, dynamic>.from(item);
+      }).toList();
+    }
+
+    return {
+      'categories': toMapList(rawCategories, 'categories'),
+      'tasks': toMapList(rawTasks, 'tasks'),
+      'task_completions': toMapList(
+        data['task_completions'],
+        'task_completions',
+      ),
+      'subtasks': toMapList(data['subtasks'], 'subtasks'),
+      'subtask_completions': toMapList(
+        data['subtask_completions'],
+        'subtask_completions',
+      ),
+    };
+  }
+
+  /// Exports SQLite database tables as a formatted JSON file and shares it.
+  Future<void> exportAndShareBackup() async {
+    final snapshot = await _taskRepository.exportBackupSnapshot();
 
     final payload = {
       'appName': 'Planora',
       'version': backupVersion,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
-      'categories': categories,
-      'tasks': tasks,
-      'task_completions': taskCompletions,
-      'subtasks': subtasks,
-      'subtask_completions': subtaskCompletions,
+      'categories': snapshot['categories'],
+      'tasks': snapshot['tasks'],
+      'task_completions': snapshot['task_completions'],
+      'subtasks': snapshot['subtasks'],
+      'subtask_completions': snapshot['subtask_completions'],
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -57,9 +111,9 @@ class BackupService {
 
   /// Exports all tasks into a CSV file and shares it.
   Future<void> exportTasksToCsv() async {
-    final db = await DBHelper.instance.database;
-    final tasks = await db.query('tasks');
-    final categories = await db.query('categories');
+    final snapshot = await _taskRepository.exportBackupSnapshot();
+    final tasks = snapshot['tasks'] ?? const [];
+    final categories = snapshot['categories'] ?? const [];
     final catMap = {
       for (var c in categories) c['id'] as String: c['name'] as String,
     };
@@ -75,7 +129,7 @@ class BackupService {
         'Category',
         'Completed',
         'Completed At',
-        'Recurrence',
+        'Recurrence Type',
         'Recurrence Days',
       ],
     ];
@@ -122,78 +176,53 @@ class BackupService {
 
     Map<String, dynamic> data;
 
-    if (filePath.toLowerCase().endsWith('.json')) {
-      final rawJson = await file.readAsString();
-      data = jsonDecode(rawJson) as Map<String, dynamic>;
-    } else {
-      final bytes = await file.readAsBytes();
-      final archive = ZipDecoder().decodeBytes(bytes);
-
-      ArchiveFile? dataFile;
-      for (final f in archive) {
-        if (f.name == 'data.json') {
-          dataFile = f;
-          break;
+    try {
+      if (filePath.toLowerCase().endsWith('.json')) {
+        final rawJson = await file.readAsString();
+        final decoded = jsonDecode(rawJson);
+        if (decoded is! Map<String, dynamic>) {
+          throw BackupException('Invalid backup file: expected JSON object.');
         }
-      }
+        data = decoded;
+      } else {
+        final bytes = await file.readAsBytes();
+        final archive = ZipDecoder().decodeBytes(bytes);
 
-      if (dataFile == null) {
-        throw BackupException(
-          'Invalid backup archive. Missing data.json file.',
-        );
-      }
+        ArchiveFile? dataFile;
+        for (final f in archive) {
+          if (f.name == 'data.json') {
+            dataFile = f;
+            break;
+          }
+        }
 
-      final rawJson = utf8.decode(dataFile.content as List<int>);
-      data = jsonDecode(rawJson) as Map<String, dynamic>;
+        if (dataFile == null) {
+          throw BackupException(
+            'Invalid backup archive. Missing data.json file.',
+          );
+        }
+
+        final rawJson = utf8.decode(dataFile.content as List<int>);
+        final decoded = jsonDecode(rawJson);
+        if (decoded is! Map<String, dynamic>) {
+          throw BackupException('Invalid backup file: expected JSON object.');
+        }
+        data = decoded;
+      }
+    } on BackupException {
+      rethrow;
+    } catch (_) {
+      throw BackupException('Could not parse the selected backup file.');
     }
 
-    final categories =
-        (data['categories'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ??
-        [];
-    final tasks =
-        (data['tasks'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
-    final taskCompletions =
-        (data['task_completions'] as List<dynamic>?)
-            ?.cast<Map<String, dynamic>>() ??
-        [];
-    final subtasks =
-        (data['subtasks'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ??
-        [];
-    final subtaskCompletions =
-        (data['subtask_completions'] as List<dynamic>?)
-            ?.cast<Map<String, dynamic>>() ??
-        [];
+    final validated = validateBackupPayload(data);
 
-    final db = await DBHelper.instance.database;
-
-    await db.transaction((txn) async {
-      await txn.delete('subtask_completions');
-      await txn.delete('subtasks');
-      await txn.delete('task_completions');
-      await txn.delete('tasks');
-      await txn.delete('categories');
-
-      for (final cat in categories) {
-        await txn.insert('categories', cat);
-      }
-
-      for (final task in tasks) {
-        final cleanTask = Map<String, dynamic>.from(task);
-        cleanTask.putIfAbsent('recurrenceType', () => 'none');
-        await txn.insert('tasks', cleanTask);
-      }
-
-      for (final comp in taskCompletions) {
-        await txn.insert('task_completions', comp);
-      }
-
-      for (final sub in subtasks) {
-        await txn.insert('subtasks', sub);
-      }
-
-      for (final subComp in subtaskCompletions) {
-        await txn.insert('subtask_completions', subComp);
-      }
-    });
+    await _taskRepository.restoreBackupSnapshot(
+      categories: validated['categories']!,
+      tasks: validated['tasks']!,
+      taskCompletions: validated['task_completions']!,
+      subtasks: validated['subtasks']!,
+      subtaskCompletions: validated['subtask_completions']!,
+    );
   }
 }

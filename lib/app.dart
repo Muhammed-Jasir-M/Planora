@@ -33,8 +33,8 @@ class MyApp extends StatelessWidget {
           // Application title shown in OS task switcher and elsewhere
           title: DTexts.appName,
 
-          // Initial screen: defaults to MainPage wrapped in LockGate
-          home: home ?? const LockGate(child: MainPage()),
+          // Initial screen: wrapped in LockGate so setup routes cannot bypass an active lock
+          home: LockGate(child: home ?? const MainPage()),
         );
       },
     );

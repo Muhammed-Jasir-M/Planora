@@ -59,7 +59,7 @@ lib/
 │   ├── repositories/ category_repository, task_repository
 │   └── seed/        sample_data_seeder
 ├── features/
-│   ├── category/    category, category_detail, bloc/*, widgets/{all_category_list_section, category_form_sheet}
+│   ├── category/    category, category_detail, bloc/*, widgets/{all_category_list_section}
 │   ├── home/        home, schedule_timeline_screen, widgets/{category_card_container, category_list_section, daily_routine_card,
 │   │                daily_routine_skeleton, date_timeline, home_appbar, overdue_task_list, priority_task_list, productivity_card, task_list}
 │   ├── insights/    insights, widgets/{category_breakdown_card, insights_kpi_grid, insights_skeleton,
@@ -68,14 +68,15 @@ lib/
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
 │   ├── profile/     profile, widgets/{about_section, analytics, auto_lock_delay_sheet, lock_screen,
 │   │                pin_entry_sheet, pin_pad, profile_header, settings_section, stat_card,
-│   │                statistics_section, todo_trend_chart, trend_chart_section, username_dialog}
+│   │                statistics_section, trend_chart_section, username_dialog}
 │   ├── task/        add_task, edit_task, tasks_screen, bloc/*, widgets/{subtask_editor, task_detail_sheet,
 │   │                task_filter_sort_sheet, task_form, task_header}
 │   └── username/    username
-└── shared/widgets/  appbar, button, category_picker_sheet, category_tile, color_picker_modal,
-                     color_swatch_picker, confirm_dialog, container, dropdown, empty_state,
-                     filter_chip, floating_button, option_chip, section_heading,
-                     settings_section_card, shimmer_skeleton, task_tile, text_form_field, toggle_list_tile
+└── shared/widgets/  appbar, button, category_form_sheet, category_picker_sheet, category_tile,
+                     color_picker_modal, color_swatch_picker, confirm_dialog, container, dropdown,
+                     empty_state, filter_chip, floating_button, option_chip, section_heading,
+                     settings_section_card, shimmer_skeleton, task_tile, text_form_field,
+                     todo_trend_chart, toggle_list_tile
 ```
 
 Only `task` and `category` have `bloc/` folders; other features use the global BLoCs. `bloc/` folders hold `*_bloc.dart`, `*_event.dart`, `*_state.dart` (events/states via `part`).

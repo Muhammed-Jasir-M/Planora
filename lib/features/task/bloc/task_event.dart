@@ -152,3 +152,26 @@ class ReorderSubtasks extends TaskEvent {
   @override
   List<Object> get props => [taskId, oldIndex, newIndex];
 }
+
+/// Event to clear either completed tasks or all tasks.
+class ClearTasks extends TaskEvent {
+  final bool completedOnly;
+
+  const ClearTasks({required this.completedOnly});
+
+  @override
+  List<Object> get props => [completedOnly];
+}
+
+/// Event to seed sample data via [SampleDataSeeder].
+class SeedSampleData extends TaskEvent {
+  final bool force;
+
+  const SeedSampleData({this.force = false});
+
+  @override
+  List<Object> get props => [force];
+}
+
+/// Event to cancel all scheduled notifications and reschedule pending tasks.
+class ResyncTaskNotifications extends TaskEvent {}

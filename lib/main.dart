@@ -15,6 +15,7 @@ import 'package:planora/features/username/username.dart';
 import 'package:planora/core/services/notification_helper.dart';
 import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/core/services/permission_handler.dart';
+import 'package:planora/core/services/user_services.dart';
 
 void main() async {
   // Ensure Flutter bindings are initialized before using any plugins or async operations
@@ -22,11 +23,10 @@ void main() async {
 
   // Initialize persistent storage for simple key-value data
   await GetStorage.init();
-  final box = GetStorage();
 
   // Check onboarding state and username to decide the initial screen
-  final hasUsername = box.hasData('username');
-  final onboardingCompleted = box.read<bool>('onboarding_completed') ?? false;
+  final hasUsername = UserService.hasUsername;
+  final onboardingCompleted = UserService.onboardingCompleted;
 
   final Widget? initialScreen =
       hasUsername

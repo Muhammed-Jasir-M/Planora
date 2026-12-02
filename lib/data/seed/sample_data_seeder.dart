@@ -424,6 +424,7 @@ class SampleDataSeeder {
       debugPrint('Database successfully seeded with sample habits & tasks!');
     } catch (e) {
       debugPrint('Error seeding database: $e');
+      rethrow;
     }
   }
 }

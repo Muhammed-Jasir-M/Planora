@@ -3,9 +3,11 @@ import 'package:planora/features/home/home.dart';
 import 'package:planora/features/insights/insights.dart';
 import 'package:planora/features/profile/profile.dart';
 import 'package:planora/features/task/tasks_screen.dart';
+import 'package:planora/features/task/widgets/task_detail_sheet.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/main/widgets/bottom_navbar.dart';
+import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,6 +30,12 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   // Current index of the selected tab in bottom navigation
   int currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    DTaskTile.defaultOnTap = showTaskDetailSheet;
+  }
 
   void setTab(int index) {
     if (mounted) {

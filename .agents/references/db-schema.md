@@ -19,8 +19,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 ## 2. Connection (VERIFIED)
 
 - `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 5**.
-- `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`. No `onDowngrade`.
-- No `PRAGMA foreign_keys = ON` anywhere in `lib/**` (INFERRED: foreign keys are not enforced, KI-05).
+- `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`; `onConfigure` runs `PRAGMA foreign_keys = ON`. No `onDowngrade`.
 
 ## 3. Schema (VERIFIED)
 
@@ -129,6 +128,6 @@ Notes:
 |---|---|
 | JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + subtask_completions + metadata, written to temp dir as `.json`, shared via `share_plus` |
 | CSV export | Supported via `csv` package; includes recurrence fields |
-| Restore input | `.json` or ZIP containing `data.json` |
+| Restore input | `.json` or ZIP containing `data.json` (validated via `BackupService.validateBackupPayload` before any table deletes) |
 | Restore behavior | Deletes `subtask_completions`, `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; backwards-compatible defaults for missing recurrence/subtasks fields |
 | Excluded | `GetStorage` preferences and PIN (KI-08) |

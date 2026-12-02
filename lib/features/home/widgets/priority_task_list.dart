@@ -157,7 +157,20 @@ class DPriorityTaskList extends StatelessWidget {
                 else ...[
                   ...priorityTasks.map((task) {
                     final cat = getCategory(task.categoryId);
-                    return DTaskTile(task: task, category: cat, showDate: true);
+                    return DTaskTile(
+                      task: task,
+                      category: cat,
+                      showDate: true,
+                      onToggle:
+                          task.id == null
+                              ? null
+                              : () => context.read<TaskBloc>().add(
+                                ToggleTaskCompletion(
+                                  task.id!,
+                                  task.isCompleted,
+                                ),
+                              ),
+                    );
                   }),
                 ],
               ],

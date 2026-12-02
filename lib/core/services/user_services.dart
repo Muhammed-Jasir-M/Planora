@@ -13,6 +13,12 @@ class UserService {
   // Check if a username is already stored
   static bool get hasUsername => _box.hasData('username');
 
+  // Onboarding completion flag
+  static bool get onboardingCompleted =>
+      _box.read<bool>('onboarding_completed') ?? false;
+  static set onboardingCompleted(bool val) =>
+      _box.write('onboarding_completed', val);
+
   // Clear the stored username
   static Future<void> clearUsername() async => await _box.remove('username');
 

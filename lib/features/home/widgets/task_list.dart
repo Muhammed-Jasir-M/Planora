@@ -94,7 +94,18 @@ class DTaskList extends StatelessWidget {
                   child: DTaskTile(
                     task: task,
                     category: _categoryFor(context, task),
-                    date: DateFormat('dd/MM/yyyy').format(selectedDate),
+                    onToggle:
+                        task.id == null
+                            ? null
+                            : () => context.read<TaskBloc>().add(
+                              ToggleTaskCompletion(
+                                task.id!,
+                                task.isCompleted,
+                                date: DateFormat(
+                                  'dd/MM/yyyy',
+                                ).format(selectedDate),
+                              ),
+                            ),
                   ),
                 ),
               ),

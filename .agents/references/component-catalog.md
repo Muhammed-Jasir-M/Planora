@@ -18,7 +18,7 @@ Verified inventory of reusable UI. Open the widget file for its exact constructo
 | `DConfirmDialog` | `confirm_dialog.dart` | Centered confirm/alert dialog (`show` wraps `showDialog`), destructive mode | profile, category list section |
 | `DSectionHeading` | `section_heading.dart` | Section title row with optional action | home, priority task list |
 | `DOptionChip` | `option_chip.dart` | Selectable option chip | tasks screen, task form, task filter/sort sheet |
-| `DTaskTile` | `task_tile.dart` | Task row: completion toggle, category strap, time/meta pills | category detail, home lists, tasks screen. **Imports task BLoC and detail sheet (KI-09)** |
+| `DTaskTile` | `task_tile.dart` | Task row: completion toggle, category strap, time/meta pills, subtask progress | category detail, home lists, tasks screen (uses `onToggle`/`onTap` or `defaultOnTap`) |
 | `DShimmer`, `DSkeletonBox` | `shimmer_skeleton.dart` | Shimmer wrapper and neutral placeholder block for loading skeletons; respects reduce-motion | all skeleton widgets below |
 | `DTaskTileSkeleton`, `DTaskListSkeleton` | `shimmer_skeleton.dart` | Task-row loading placeholder and inline column of them | home task/focus lists, tasks screen, category detail |
 | `DCategoryTileSkeleton`, `DCategoryListSkeleton`, `DCategoryCardSkeleton` | `shimmer_skeleton.dart` | Category loading placeholders (row, inline column, grouped Home card) | home category sections, categories screen |
@@ -27,7 +27,9 @@ Verified inventory of reusable UI. Open the widget file for its exact constructo
 | `showCategoryPickerSheet` | `category_picker_sheet.dart` | Modal bottom sheet category picker | task form, task filter/sort sheet |
 | `DColorPickerModal` | `color_picker_modal.dart` | Full color picker modal | category form sheet, task form |
 | `DColorSwatchPicker` | `color_swatch_picker.dart` | Swatch row using `categoryColorSwatches` | category form sheet, task form |
-| `DFloatingActionButton` | `floating_button.dart` | FAB. **Unused.** Imports add-task screen (KI-09) | none |
+| `DFloatingActionButton` | `floating_button.dart` | FAB (`onPressed` callback). **Unused** | none |
+| `DTodoTrendChart` | `todo_trend_chart.dart` | Weekly task completion trend bar chart | insights (`productivity_trend_card`), profile (`trend_chart_section`) |
+| `showCategoryFormSheet` | `category_form_sheet.dart` | Modal bottom sheet to create/edit category | category screen, task form |
 | `DFilterChip` | `filter_chip.dart` | Filter pill. **Unused** | none |
 | `DDropdown<T>` | `dropdown.dart` | Form dropdown. **Unused** | none |
 | `DToggleListTile` | `toggle_list_tile.dart` | Toggle tile. **Unused** | none |
@@ -43,8 +45,8 @@ Unused widgets are dormant, not deprecated. Do not delete or "clean up" in unrel
 | `LockGate` (`core/services/lock_gate.dart`) | Wraps `MainPage`; hides the child with `Offstage` while locked |
 | `LockScreen` (`features/profile/widgets/lock_screen.dart`) | PIN/biometric UI |
 | Task sheets (`features/task/widgets/`) | `task_detail_sheet` (includes `_CategoryPill` which renders the category-specific FontAwesome icon via `categoryIcons[iconIndex]`, and `_StatusPill`), `task_filter_sort_sheet`, `task_form`, `task_header` |
-| Category sheets (`features/category/widgets/`) | `category_form_sheet`, `all_category_list_section` |
-| Profile widgets | `profile_header`, `settings_section`, `statistics_section`, `stat_card`, `todo_trend_chart`, `trend_chart_section`, `analytics`, `about_section` (renders terracotta `DEBUG` badge in `kDebugMode`), `username_dialog` |
+| Category sheets (`features/category/widgets/`) | `all_category_list_section` |
+| Profile widgets | `profile_header`, `settings_section`, `statistics_section`, `stat_card`, `trend_chart_section`, `analytics`, `about_section` (renders terracotta `DEBUG` badge in `kDebugMode`), `username_dialog` |
 | Insights widgets | `insights_kpi_grid` (uses `LayoutBuilder` for two equal columns), `category_breakdown_card`, `productivity_peak_badge`, `productivity_trend_card`, `insights_skeleton` |
 | Home widgets | `date_timeline` (`easy_date_timeline`), `priority_task_list`, `task_list`, `productivity_card`, `category_list_section`, `category_card_container`, `home_appbar`, `daily_routine_skeleton` |
 | Onboarding | `onboarding_screen`, `onboarding_preview_cards` |

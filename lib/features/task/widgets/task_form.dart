@@ -10,7 +10,7 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
-import 'package:planora/features/category/widgets/category_form_sheet.dart';
+import 'package:planora/shared/widgets/category_form_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/widgets/subtask_editor.dart';
 import 'package:planora/shared/widgets/button.dart';

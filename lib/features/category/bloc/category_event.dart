@@ -45,3 +45,6 @@ class DeleteCategory extends CategoryEvent {
   @override
   List<Object> get props => [categoryId]; // Tracks the specific item to remove
 }
+
+/// Event to delete all categories from the repository.
+class ClearAllCategories extends CategoryEvent {}

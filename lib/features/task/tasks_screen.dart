@@ -419,6 +419,15 @@ class _TasksScreenState extends State<TasksScreen> {
                               task: task,
                               category: _categoryFor(task),
                               showDate: true,
+                              onToggle:
+                                  task.id == null
+                                      ? null
+                                      : () => context.read<TaskBloc>().add(
+                                        ToggleTaskCompletion(
+                                          task.id!,
+                                          task.isCompleted,
+                                        ),
+                                      ),
                             );
                           },
                         ),

@@ -4,33 +4,34 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
-import 'package:planora/features/task/bloc/task_bloc.dart';
-import 'package:planora/features/task/widgets/task_detail_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 /// Editorial task row used across Home, Tasks and Category screens.
 ///
 /// Anatomy: inline completion toggle, title, meta pills (time, category, date)
-/// and a single-line note preview. Tapping the row opens the task detail sheet.
+/// and a single-line note preview.
 class DTaskTile extends StatelessWidget {
+  /// Optional app-wide default tap handler (wired at app/shell root) so
+  /// `shared/` never imports `features/`.
+  static void Function(BuildContext context, TaskModel task)? defaultOnTap;
+
   const DTaskTile({
     super.key,
     required this.task,
     this.category,
     this.onTap,
+    this.onToggle,
     this.showDate = false,
-    this.date,
     this.margin = const EdgeInsets.only(bottom: DSizes.sm),
   });
 
   final TaskModel task;
   final CategoryModel? category;
   final VoidCallback? onTap;
+  final VoidCallback? onToggle;
   final bool showDate;
-  final String? date;
   final EdgeInsetsGeometry margin;
 
   DateTime? _parseDate(String value) {
@@ -69,7 +70,11 @@ class DTaskTile extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap ?? () => showTaskDetailSheet(context, task),
+          onTap:
+              onTap ??
+              (defaultOnTap != null
+                  ? () => defaultOnTap!(context, task)
+                  : null),
           borderRadius: BorderRadius.circular(DSizes.cardRadius),
           child: IntrinsicHeight(
             child: Row(
@@ -88,7 +93,7 @@ class DTaskTile extends StatelessWidget {
                           child: _CompletionToggle(
                             task: task,
                             accent: categoryColor,
-                            date: date,
+                            onToggle: onToggle,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -256,12 +261,12 @@ class _CompletionToggle extends StatelessWidget {
   const _CompletionToggle({
     required this.task,
     required this.accent,
-    this.date,
+    this.onToggle,
   });
 
   final TaskModel task;
   final Color accent;
-  final String? date;
+  final VoidCallback? onToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -270,13 +275,13 @@ class _CompletionToggle extends StatelessWidget {
       label: task.isCompleted ? 'Mark as pending' : 'Mark as completed',
       child: InkResponse(
         radius: 22,
-        onTap: () {
-          if (task.id == null) return;
-          HapticFeedback.selectionClick();
-          context.read<TaskBloc>().add(
-            ToggleTaskCompletion(task.id!, task.isCompleted, date: date),
-          );
-        },
+        onTap:
+            onToggle == null
+                ? null
+                : () {
+                  HapticFeedback.selectionClick();
+                  onToggle!();
+                },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           width: 26,

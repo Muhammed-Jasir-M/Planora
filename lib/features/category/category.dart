@@ -4,7 +4,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/widgets/all_category_list_section.dart';
-import 'package:planora/features/category/widgets/category_form_sheet.dart';
+import 'package:planora/shared/widgets/category_form_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:flutter/material.dart';

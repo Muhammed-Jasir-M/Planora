@@ -175,19 +175,89 @@ class TaskRepository {
     }).toList();
   }
 
-  /// Gets tasks filtered by a date range, ordered by date ascending.
+  /// Parses a stored `dd/MM/yyyy` date string into a local [DateTime].
+  DateTime? _parseStoredDate(String value) {
+    final parts = value.split('/');
+    if (parts.length != 3) return null;
+    final day = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final year = int.tryParse(parts[2]);
+    if (day == null || month == null || year == null) return null;
+    return DateTime(year, month, day);
+  }
+
+  /// Gets tasks filtered by an inclusive date range, ordered by date ascending.
   Future<List<TaskModel>> getTasksByDateRange(
     DateTime startDate,
     DateTime endDate,
   ) async {
+    final start = DateTime(startDate.year, startDate.month, startDate.day);
+    final end = DateTime(endDate.year, endDate.month, endDate.day);
+    final allTasks = await getAllTasks();
+    final filtered =
+        allTasks.where((task) {
+          final parsed = _parseStoredDate(task.date);
+          if (parsed == null) return false;
+          return !parsed.isBefore(start) && !parsed.isAfter(end);
+        }).toList();
+    filtered.sort((a, b) {
+      final da = _parseStoredDate(a.date) ?? DateTime(2100);
+      final db = _parseStoredDate(b.date) ?? DateTime(2100);
+      return da.compareTo(db);
+    });
+    return filtered;
+  }
+
+  /// Exports raw SQLite tables for backup serialization.
+  Future<Map<String, List<Map<String, dynamic>>>> exportBackupSnapshot() async {
     final db = await dbHelper.database;
-    final results = await db.query(
-      'tasks',
-      where: 'date >= ? AND date <= ?',
-      whereArgs: [startDate.toIso8601String(), endDate.toIso8601String()],
-      orderBy: 'date ASC',
-    );
-    return results.map((result) => TaskModel.fromMap(result)).toList();
+    return {
+      'categories': await db.query('categories'),
+      'tasks': await db.query('tasks'),
+      'task_completions': await db.query('task_completions'),
+      'subtasks': await db.query('subtasks'),
+      'subtask_completions': await db.query('subtask_completions'),
+    };
+  }
+
+  /// Replaces all SQLite tables from a validated backup payload inside one transaction.
+  Future<void> restoreBackupSnapshot({
+    required List<Map<String, dynamic>> categories,
+    required List<Map<String, dynamic>> tasks,
+    required List<Map<String, dynamic>> taskCompletions,
+    required List<Map<String, dynamic>> subtasks,
+    required List<Map<String, dynamic>> subtaskCompletions,
+  }) async {
+    final db = await dbHelper.database;
+    await db.transaction((txn) async {
+      await txn.delete('subtask_completions');
+      await txn.delete('subtasks');
+      await txn.delete('task_completions');
+      await txn.delete('tasks');
+      await txn.delete('categories');
+
+      for (final cat in categories) {
+        await txn.insert('categories', cat);
+      }
+
+      for (final task in tasks) {
+        final cleanTask = Map<String, dynamic>.from(task);
+        cleanTask.putIfAbsent('recurrenceType', () => 'none');
+        await txn.insert('tasks', cleanTask);
+      }
+
+      for (final comp in taskCompletions) {
+        await txn.insert('task_completions', comp);
+      }
+
+      for (final sub in subtasks) {
+        await txn.insert('subtasks', sub);
+      }
+
+      for (final subComp in subtaskCompletions) {
+        await txn.insert('subtask_completions', subComp);
+      }
+    });
   }
 
   /// Updates an existing task identified by its ID.

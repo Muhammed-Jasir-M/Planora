@@ -13,15 +13,30 @@ class LockException implements Exception {
 }
 
 class LockService {
-  LockService({
+  static final LockService _instance = LockService._internal(
+    const FlutterSecureStorage(
+      aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    ),
+    LocalAuthentication(),
+  );
+
+  factory LockService({
     FlutterSecureStorage? secureStorage,
     LocalAuthentication? localAuth,
-  }) : _secureStorage =
-           secureStorage ??
-           const FlutterSecureStorage(
-             aOptions: AndroidOptions(encryptedSharedPreferences: true),
-           ),
-       _localAuth = localAuth ?? LocalAuthentication();
+  }) {
+    if (secureStorage == null && localAuth == null) {
+      return _instance;
+    }
+    return LockService._internal(
+      secureStorage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(encryptedSharedPreferences: true),
+          ),
+      localAuth ?? LocalAuthentication(),
+    );
+  }
+
+  LockService._internal(this._secureStorage, this._localAuth);
 
   static const pinLength = 4;
   static const _pinHashKey = 'planora_app_pin_hash';

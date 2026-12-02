@@ -21,6 +21,7 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     on<AddCategory>(_onAddCategory);
     on<UpdateCategory>(_onUpdateCategory);
     on<DeleteCategory>(_onDeleteCategory);
+    on<ClearAllCategories>(_onClearAllCategories);
   }
 
   /// Handles LoadCategories event.
@@ -106,6 +107,26 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       );
     } catch (e) {
       emit(CategoryError(e.toString())); // Emit error on failure
+    }
+  }
+
+  Future<void> _onClearAllCategories(
+    ClearAllCategories event,
+    Emitter<CategoryState> emit,
+  ) async {
+    emit(CategoryLoading());
+    try {
+      await categoryRepo.clearAllCategories();
+      emit(
+        const CategorySuccess(
+          categories: [],
+          message: 'All categories cleared',
+        ),
+      );
+    } catch (_) {
+      emit(
+        const CategoryError('Could not clear categories. Please try again.'),
+      );
     }
   }
 }
