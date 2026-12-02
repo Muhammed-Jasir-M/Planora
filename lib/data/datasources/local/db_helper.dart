@@ -36,7 +36,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -88,7 +88,7 @@ class DBHelper {
       )
     ''');
 
-    // Subtasks / checklist items belonging to one-off tasks.
+    // Subtasks / checklist items belonging to tasks.
     await db.execute('''
       CREATE TABLE subtasks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,6 +97,17 @@ class DBHelper {
         isCompleted INTEGER NOT NULL DEFAULT 0,
         sortOrder INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
+      )
+    ''');
+
+    // Per-date completion log for subtasks belonging to recurring habits.
+    await db.execute('''
+      CREATE TABLE subtask_completions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        subtaskId INTEGER NOT NULL,
+        date TEXT NOT NULL,
+        completedAt TEXT NOT NULL,
+        FOREIGN KEY (subtaskId) REFERENCES subtasks (id) ON DELETE CASCADE
       )
     ''');
   }
@@ -166,6 +177,18 @@ class DBHelper {
           isCompleted INTEGER NOT NULL DEFAULT 0,
           sortOrder INTEGER NOT NULL DEFAULT 0,
           FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
+        )
+      ''');
+    }
+
+    if (oldVersion < 5) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS subtask_completions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          subtaskId INTEGER NOT NULL,
+          date TEXT NOT NULL,
+          completedAt TEXT NOT NULL,
+          FOREIGN KEY (subtaskId) REFERENCES subtasks (id) ON DELETE CASCADE
         )
       ''');
     }

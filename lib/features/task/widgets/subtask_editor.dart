@@ -58,6 +58,17 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
     widget.onChanged(next);
   }
 
+  void _reorderItem(int oldIndex, int newIndex) {
+    HapticFeedback.selectionClick();
+    final next = List<SubtaskModel>.from(widget.subtasks);
+    if (newIndex > oldIndex) newIndex -= 1;
+    final item = next.removeAt(oldIndex);
+    next.insert(newIndex, item);
+    widget.onChanged([
+      for (var i = 0; i < next.length; i++) next[i].copyWith(sortOrder: i),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
@@ -98,20 +109,45 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
           child: Column(
             children: [
               if (widget.subtasks.isNotEmpty) ...[
-                for (var i = 0; i < widget.subtasks.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 0.8,
-                      color: borderColor.withValues(alpha: 0.6),
-                    ),
-                  _SubtaskDraftRow(
-                    subtask: widget.subtasks[i],
-                    isDark: isDark,
-                    onToggle: () => _toggleItem(i),
-                    onRemove: () => _removeItem(i),
-                  ),
-                ],
+                ReorderableListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  buildDefaultDragHandles: false,
+                  itemCount: widget.subtasks.length,
+                  proxyDecorator: (child, index, animation) {
+                    return Material(
+                      color: Colors.transparent,
+                      elevation: 2,
+                      borderRadius: BorderRadius.circular(
+                        DSizes.borderRadiusMd,
+                      ),
+                      child: child,
+                    );
+                  },
+                  onReorder: _reorderItem,
+                  itemBuilder: (context, i) {
+                    final sub = widget.subtasks[i];
+                    return Column(
+                      key: ValueKey(sub.id ?? 'draft_${i}_${sub.title}'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (i > 0)
+                          Divider(
+                            height: 1,
+                            thickness: 0.8,
+                            color: borderColor.withValues(alpha: 0.6),
+                          ),
+                        _SubtaskDraftRow(
+                          index: i,
+                          subtask: sub,
+                          isDark: isDark,
+                          onToggle: () => _toggleItem(i),
+                          onRemove: () => _removeItem(i),
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 Divider(height: 1, thickness: 1, color: borderColor),
               ],
               Padding(
@@ -181,12 +217,14 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
 
 class _SubtaskDraftRow extends StatelessWidget {
   const _SubtaskDraftRow({
+    required this.index,
     required this.subtask,
     required this.isDark,
     required this.onToggle,
     required this.onRemove,
   });
 
+  final int index;
   final SubtaskModel subtask;
   final bool isDark;
   final VoidCallback onToggle;
@@ -201,6 +239,18 @@ class _SubtaskDraftRow extends StatelessWidget {
       ),
       child: Row(
         children: [
+          ReorderableDragStartListener(
+            index: index,
+            child: Padding(
+              padding: const EdgeInsets.only(right: DSizes.xs),
+              child: Icon(
+                Icons.drag_indicator_rounded,
+                size: 16,
+                color:
+                    isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+              ),
+            ),
+          ),
           InkWell(
             onTap: onToggle,
             borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),

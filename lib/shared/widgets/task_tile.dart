@@ -121,7 +121,7 @@ class DTaskTile extends StatelessWidget {
                               if (hasTime ||
                                   category != null ||
                                   task.isRecurring ||
-                                  (!task.isRecurring && task.hasSubtasks) ||
+                                  task.hasSubtasks ||
                                   showDate) ...[
                                 const SizedBox(height: 6),
                                 Wrap(
@@ -137,7 +137,7 @@ class DTaskTile extends StatelessWidget {
                                           alpha: 0.12,
                                         ),
                                       ),
-                                    if (!task.isRecurring && task.hasSubtasks)
+                                    if (task.hasSubtasks)
                                       _MetaPill(
                                         icon: Icons.checklist_rounded,
                                         label:
@@ -187,7 +187,7 @@ class DTaskTile extends StatelessWidget {
                                   ],
                                 ),
                               ],
-                              if (!task.isRecurring && task.hasSubtasks) ...[
+                              if (task.hasSubtasks) ...[
                                 const SizedBox(height: 6),
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(2),

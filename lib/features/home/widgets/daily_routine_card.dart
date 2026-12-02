@@ -538,7 +538,7 @@ class _RoutineItemTile extends StatelessWidget {
                     if (hasTime ||
                         category != null ||
                         task.isRecurring ||
-                        (!task.isRecurring && task.hasSubtasks)) ...[
+                        task.hasSubtasks) ...[
                       const SizedBox(height: 3),
                       Wrap(
                         spacing: 5,
@@ -563,7 +563,7 @@ class _RoutineItemTile extends StatelessWidget {
                               ),
                               isDark: isDark,
                             ),
-                          if (!task.isRecurring && task.hasSubtasks)
+                          if (task.hasSubtasks)
                             _SubtlePill(
                               icon: Icons.checklist_rounded,
                               label:

@@ -235,7 +235,7 @@ class TaskDetailSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (!current.isRecurring && current.id != null) ...[
+                  if (current.id != null) ...[
                     const SizedBox(height: DSizes.md),
                     _SubtasksSection(task: current),
                   ],
@@ -478,18 +478,25 @@ class _DetailDivider extends StatelessWidget {
   }
 }
 
-class _SubtasksSection extends StatelessWidget {
+class _SubtasksSection extends StatefulWidget {
   const _SubtasksSection({required this.task});
 
   final TaskModel task;
+
+  @override
+  State<_SubtasksSection> createState() => _SubtasksSectionState();
+}
+
+class _SubtasksSectionState extends State<_SubtasksSection> {
+  static const int _collapsedLimit = 3;
+  bool _showAll = false;
 
   Future<void> _openSubtaskSheet(
     BuildContext context, {
     SubtaskModel? existing,
   }) async {
-    final taskId = task.id;
+    final taskId = widget.task.id;
     if (taskId == null) return;
-    final controller = TextEditingController(text: existing?.title ?? '');
     final isEditing = existing != null;
 
     final result = await showModalBottomSheet<String>(
@@ -499,46 +506,12 @@ class _SubtasksSection extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (ctx) {
-        final bottomInset = MediaQuery.viewInsetsOf(ctx).bottom;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            DSizes.defaultSpace,
-            DSizes.xs,
-            DSizes.defaultSpace,
-            DSizes.lg + bottomInset,
+      builder:
+          (ctx) => _SubtaskFormSheet(
+            initialTitle: existing?.title ?? '',
+            isEditing: isEditing,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isEditing ? 'Edit Subtask' : 'Add Subtask',
-                style: Theme.of(
-                  ctx,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: DSizes.md),
-              DTextFormField(
-                controller: controller,
-                title: 'Subtask title',
-                hintText: 'e.g. Pack passport',
-                prefixIcon: Icons.checklist_rounded,
-                textInputAction: TextInputAction.done,
-              ),
-              const SizedBox(height: DSizes.lg),
-              DButton(
-                btnTitle: isEditing ? 'Save Changes' : 'Add Subtask',
-                icon: isEditing ? Icons.check_rounded : Icons.add_rounded,
-                width: double.infinity,
-                onTap: () => Navigator.of(ctx).pop(controller.text.trim()),
-              ),
-            ],
-          ),
-        );
-      },
     );
-    controller.dispose();
 
     if (result == null || result.isEmpty || !context.mounted) return;
     HapticFeedback.selectionClick();
@@ -557,15 +530,43 @@ class _SubtasksSection extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDeleteSubtask(
+    BuildContext context,
+    SubtaskModel subtask,
+  ) async {
+    final subId = subtask.id;
+    final taskId = widget.task.id;
+    if (subId == null || taskId == null) return;
+
+    final confirmed = await DHelperFunctions.showConfirmDialog(
+      context: context,
+      title: 'Delete Subtask',
+      message: 'Are you sure you want to delete "${subtask.title}"?',
+      confirmText: 'Delete',
+      isDestructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+
+    HapticFeedback.selectionClick();
+    context.read<TaskBloc>().add(
+      DeleteSubtask(taskId: taskId, subtaskId: subId),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
     final borderColor = isDark ? DColors.darkBorder : DColors.lightBorder;
-    final subtasks = task.subtasks;
-    final completedCount = task.completedSubtasksCount;
+    final subtasks = widget.task.subtasks;
+    final completedCount = widget.task.completedSubtasksCount;
     final totalCount = subtasks.length;
-    final progress = task.subtaskProgress;
+    final progress = widget.task.subtaskProgress;
     final allDone = totalCount > 0 && completedCount == totalCount;
+    final hasOverflow = totalCount > _collapsedLimit;
+    final visibleSubtasks =
+        hasOverflow && !_showAll
+            ? subtasks.take(_collapsedLimit).toList()
+            : subtasks;
 
     return Container(
       padding: const EdgeInsets.all(DSizes.sm + 4),
@@ -656,33 +657,95 @@ class _SubtasksSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: DSizes.sm),
-            for (var i = 0; i < subtasks.length; i++) ...[
-              if (i > 0) const _DetailDivider(),
-              _SubtaskItemRow(
-                subtask: subtasks[i],
-                isDark: isDark,
-                onToggle: () {
-                  final subId = subtasks[i].id;
-                  if (subId == null || task.id == null) return;
-                  HapticFeedback.selectionClick();
-                  context.read<TaskBloc>().add(
-                    ToggleSubtaskCompletion(
-                      taskId: task.id!,
-                      subtaskId: subId,
-                      isCompleted: subtasks[i].isCompleted,
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              buildDefaultDragHandles: false,
+              itemCount: visibleSubtasks.length,
+              proxyDecorator: (child, index, animation) {
+                return Material(
+                  color: Colors.transparent,
+                  elevation: 2,
+                  borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+                  child: child,
+                );
+              },
+              onReorder: (oldIndex, newIndex) {
+                if (widget.task.id == null) return;
+                HapticFeedback.selectionClick();
+                context.read<TaskBloc>().add(
+                  ReorderSubtasks(
+                    taskId: widget.task.id!,
+                    oldIndex: oldIndex,
+                    newIndex: newIndex,
+                  ),
+                );
+              },
+              itemBuilder: (context, i) {
+                final sub = visibleSubtasks[i];
+                return Column(
+                  key: ValueKey(sub.id ?? 'sub_${i}_${sub.title}'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (i > 0) const _DetailDivider(),
+                    _SubtaskItemRow(
+                      index: i,
+                      subtask: sub,
+                      isDark: isDark,
+                      onToggle: () {
+                        final subId = sub.id;
+                        if (subId == null || widget.task.id == null) return;
+                        HapticFeedback.selectionClick();
+                        context.read<TaskBloc>().add(
+                          ToggleSubtaskCompletion(
+                            taskId: widget.task.id!,
+                            subtaskId: subId,
+                            isCompleted: sub.isCompleted,
+                          ),
+                        );
+                      },
+                      onRename: () => _openSubtaskSheet(context, existing: sub),
+                      onDelete: () => _confirmDeleteSubtask(context, sub),
                     ),
-                  );
-                },
-                onRename:
-                    () => _openSubtaskSheet(context, existing: subtasks[i]),
-                onDelete: () {
-                  final subId = subtasks[i].id;
-                  if (subId == null || task.id == null) return;
+                  ],
+                );
+              },
+            ),
+            if (hasOverflow) ...[
+              const _DetailDivider(),
+              InkWell(
+                onTap: () {
                   HapticFeedback.selectionClick();
-                  context.read<TaskBloc>().add(
-                    DeleteSubtask(taskId: task.id!, subtaskId: subId),
-                  );
+                  setState(() => _showAll = !_showAll);
                 },
+                borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: DSizes.xs + 2),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _showAll
+                            ? 'Show less'
+                            : 'Show ${totalCount - _collapsedLimit} more',
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelMedium?.copyWith(
+                          color: DColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: DSizes.xs),
+                      Icon(
+                        _showAll
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        size: 16,
+                        color: DColors.primary,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ] else ...[
@@ -703,8 +766,78 @@ class _SubtasksSection extends StatelessWidget {
   }
 }
 
+class _SubtaskFormSheet extends StatefulWidget {
+  const _SubtaskFormSheet({
+    required this.initialTitle,
+    required this.isEditing,
+  });
+
+  final String initialTitle;
+  final bool isEditing;
+
+  @override
+  State<_SubtaskFormSheet> createState() => _SubtaskFormSheetState();
+}
+
+class _SubtaskFormSheetState extends State<_SubtaskFormSheet> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialTitle,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    Navigator.of(context).pop(_controller.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        DSizes.defaultSpace,
+        DSizes.xs,
+        DSizes.defaultSpace,
+        DSizes.lg + bottomInset,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.isEditing ? 'Edit Subtask' : 'Add Subtask',
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: DSizes.md),
+          DTextFormField(
+            controller: _controller,
+            title: 'Subtask title',
+            hintText: 'e.g. Pack passport',
+            prefixIcon: Icons.checklist_rounded,
+            textInputAction: TextInputAction.done,
+          ),
+          const SizedBox(height: DSizes.lg),
+          DButton(
+            btnTitle: widget.isEditing ? 'Save Changes' : 'Add Subtask',
+            icon: widget.isEditing ? Icons.check_rounded : Icons.add_rounded,
+            width: double.infinity,
+            onTap: _submit,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SubtaskItemRow extends StatelessWidget {
   const _SubtaskItemRow({
+    required this.index,
     required this.subtask,
     required this.isDark,
     required this.onToggle,
@@ -712,6 +845,7 @@ class _SubtaskItemRow extends StatelessWidget {
     required this.onDelete,
   });
 
+  final int index;
   final SubtaskModel subtask;
   final bool isDark;
   final VoidCallback onToggle;
@@ -724,6 +858,18 @@ class _SubtaskItemRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: DSizes.xs),
       child: Row(
         children: [
+          ReorderableDragStartListener(
+            index: index,
+            child: Padding(
+              padding: const EdgeInsets.only(right: DSizes.xs),
+              child: Icon(
+                Icons.drag_indicator_rounded,
+                size: 16,
+                color:
+                    isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+              ),
+            ),
+          ),
           InkWell(
             onTap: onToggle,
             borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),

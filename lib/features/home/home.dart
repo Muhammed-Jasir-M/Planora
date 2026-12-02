@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // 2. Today's Focus Card (Without Progress Bar)
                 BlocBuilder<TaskBloc, TaskState>(
                   builder: (context, state) {
-                    if (state is TaskLoading) {
+                    if (state is TaskInitial || state is TaskLoading) {
                       return const DProductivityCardSkeleton();
                     }
 
@@ -160,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // 3. Today's Schedule Card (Unified today's routines & one-off tasks)
                 BlocBuilder<TaskBloc, TaskState>(
                   builder: (context, taskState) {
-                    if (taskState is TaskLoading) {
+                    if (taskState is TaskInitial || taskState is TaskLoading) {
                       return const DDailyRoutineSkeleton();
                     }
 

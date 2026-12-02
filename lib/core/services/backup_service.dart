@@ -26,6 +26,7 @@ class BackupService {
     final tasks = await db.query('tasks');
     final taskCompletions = await db.query('task_completions');
     final subtasks = await db.query('subtasks');
+    final subtaskCompletions = await db.query('subtask_completions');
 
     final payload = {
       'appName': 'Planora',
@@ -35,6 +36,7 @@ class BackupService {
       'tasks': tasks,
       'task_completions': taskCompletions,
       'subtasks': subtasks,
+      'subtask_completions': subtaskCompletions,
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -157,10 +159,15 @@ class BackupService {
     final subtasks =
         (data['subtasks'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ??
         [];
+    final subtaskCompletions =
+        (data['subtask_completions'] as List<dynamic>?)
+            ?.cast<Map<String, dynamic>>() ??
+        [];
 
     final db = await DBHelper.instance.database;
 
     await db.transaction((txn) async {
+      await txn.delete('subtask_completions');
       await txn.delete('subtasks');
       await txn.delete('task_completions');
       await txn.delete('tasks');
@@ -182,6 +189,10 @@ class BackupService {
 
       for (final sub in subtasks) {
         await txn.insert('subtasks', sub);
+      }
+
+      for (final subComp in subtaskCompletions) {
+        await txn.insert('subtask_completions', subComp);
       }
     });
   }

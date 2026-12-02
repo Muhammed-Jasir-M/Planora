@@ -37,6 +37,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<ToggleSubtaskCompletion>(_onToggleSubtaskCompletion);
     on<DeleteSubtask>(_onDeleteSubtask);
     on<UpdateSubtaskTitle>(_onUpdateSubtaskTitle);
+    on<ReorderSubtasks>(_onReorderSubtasks);
 
     // Load initial data on BLoC creation
     add(RefreshAllData());
@@ -284,9 +285,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     try {
       final newStatus = !event.isCompleted;
       final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      var isRecurring = false;
       if (taskIndex != -1) {
         final nextTasks = List<TaskModel>.from(_currentTasks);
         final parent = nextTasks[taskIndex];
+        isRecurring = parent.isRecurring;
         final nextSubtasks =
             parent.subtasks
                 .map(
@@ -299,8 +302,16 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         nextTasks[taskIndex] = parent.copyWith(subtasks: nextSubtasks);
         _currentTasks = nextTasks;
         emit(_buildCompositeState());
+      } else {
+        final parent = await taskRepo.getTaskById(event.taskId);
+        isRecurring = parent?.isRecurring ?? false;
       }
-      await taskRepo.toggleSubtaskCompletion(event.subtaskId, newStatus);
+      await taskRepo.toggleSubtaskCompletion(
+        event.subtaskId,
+        newStatus,
+        date: event.date,
+        isRecurring: isRecurring,
+      );
     } catch (_) {
       emit(const TaskError('Could not update subtask. Please try again.'));
     }
@@ -355,6 +366,49 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       await taskRepo.updateSubtaskTitle(event.subtaskId, trimmed);
     } catch (_) {
       emit(const TaskError('Could not rename subtask. Please try again.'));
+    }
+  }
+
+  /// Reorders subtasks within a parent task and persists sortOrder.
+  Future<void> _onReorderSubtasks(
+    ReorderSubtasks event,
+    Emitter<TaskState> emit,
+  ) async {
+    try {
+      final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      if (taskIndex == -1) return;
+
+      final nextTasks = List<TaskModel>.from(_currentTasks);
+      final parent = nextTasks[taskIndex];
+      final reordered = List<SubtaskModel>.from(parent.subtasks);
+
+      var newIdx = event.newIndex;
+      if (newIdx > event.oldIndex) newIdx -= 1;
+      if (event.oldIndex < 0 ||
+          event.oldIndex >= reordered.length ||
+          newIdx < 0 ||
+          newIdx >= reordered.length) {
+        return;
+      }
+
+      final item = reordered.removeAt(event.oldIndex);
+      reordered.insert(newIdx, item);
+
+      final updatedSubtasks = [
+        for (var i = 0; i < reordered.length; i++)
+          reordered[i].copyWith(sortOrder: i),
+      ];
+      nextTasks[taskIndex] = parent.copyWith(subtasks: updatedSubtasks);
+      _currentTasks = nextTasks;
+      emit(_buildCompositeState());
+
+      final orderedIds =
+          updatedSubtasks.map((s) => s.id).whereType<int>().toList();
+      if (orderedIds.isNotEmpty) {
+        await taskRepo.reorderSubtasks(orderedIds);
+      }
+    } catch (_) {
+      emit(const TaskError('Could not reorder subtasks. Please try again.'));
     }
   }
 

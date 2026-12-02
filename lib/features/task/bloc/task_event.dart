@@ -92,15 +92,22 @@ class ToggleSubtaskCompletion extends TaskEvent {
   final int taskId;
   final int subtaskId;
   final bool isCompleted;
+  final String? date;
 
   const ToggleSubtaskCompletion({
     required this.taskId,
     required this.subtaskId,
     required this.isCompleted,
+    this.date,
   });
 
   @override
-  List<Object> get props => [taskId, subtaskId, isCompleted];
+  List<Object> get props => [
+    taskId,
+    subtaskId,
+    isCompleted,
+    if (date != null) date!,
+  ];
 }
 
 /// Event to delete a subtask from a parent task.
@@ -128,4 +135,20 @@ class UpdateSubtaskTitle extends TaskEvent {
 
   @override
   List<Object> get props => [taskId, subtaskId, title];
+}
+
+/// Event to reorder subtasks within a parent task.
+class ReorderSubtasks extends TaskEvent {
+  final int taskId;
+  final int oldIndex;
+  final int newIndex;
+
+  const ReorderSubtasks({
+    required this.taskId,
+    required this.oldIndex,
+    required this.newIndex,
+  });
+
+  @override
+  List<Object> get props => [taskId, oldIndex, newIndex];
 }

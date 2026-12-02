@@ -10,7 +10,7 @@ Verified description of persisted data. **This is the only place the schema is w
 
 | Store | Technology | Holds |
 |---|---|---|
-| SQLite `task_manager.db` | `sqflite` via `DBHelper.instance` | `categories`, `tasks`, `task_completions`, `subtasks` |
+| SQLite `task_manager.db` | `sqflite` via `DBHelper.instance` | `categories`, `tasks`, `task_completions`, `subtasks`, `subtask_completions` |
 | Key-value | `get_storage` | username, onboarding flag, theme mode, lock flags (exact keys: read `user_services.dart`, `theme_bloc.dart`, `lock_service.dart`; not enumerated here) |
 | Secure storage | `flutter_secure_storage` | PIN hash (`lock_service.dart`) |
 
@@ -18,7 +18,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 
 ## 2. Connection (VERIFIED)
 
-- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 4**.
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 5**.
 - `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`. No `onDowngrade`.
 - No `PRAGMA foreign_keys = ON` anywhere in `lib/**` (INFERRED: foreign keys are not enforced, KI-05).
 
@@ -67,6 +67,14 @@ CREATE TABLE subtasks (
   sortOrder INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
 );
+
+CREATE TABLE subtask_completions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  subtaskId INTEGER NOT NULL,
+  date TEXT NOT NULL,
+  completedAt TEXT NOT NULL,
+  FOREIGN KEY (subtaskId) REFERENCES subtasks (id) ON DELETE CASCADE
+);
 ```
 
 Notes:
@@ -83,6 +91,7 @@ Notes:
 | 1 → 2 | Add `categories.iconIndex` | `PRAGMA table_info(categories)` check, then `ALTER TABLE`; rethrows non-duplicate-column errors |
 | 2 → 3 | Add `tasks.recurrenceType`, `tasks.recurrenceDays`, create `task_completions` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE` and `CREATE TABLE IF NOT EXISTS task_completions` |
 | 3 → 4 | Create `subtasks` | `CREATE TABLE IF NOT EXISTS subtasks` |
+| 4 → 5 | Create `subtask_completions` | `CREATE TABLE IF NOT EXISTS subtask_completions` for per-date recurring habit subtask check-ins |
 
 ## 5. Models (VERIFIED)
 
@@ -118,8 +127,8 @@ Notes:
 
 | Aspect | Fact |
 |---|---|
-| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + metadata, written to temp dir as `.json`, shared via `share_plus` |
+| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + subtask_completions + metadata, written to temp dir as `.json`, shared via `share_plus` |
 | CSV export | Supported via `csv` package; includes recurrence fields |
 | Restore input | `.json` or ZIP containing `data.json` |
-| Restore behavior | Deletes `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; backwards-compatible defaults for missing recurrence/subtasks fields |
+| Restore behavior | Deletes `subtask_completions`, `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; backwards-compatible defaults for missing recurrence/subtasks fields |
 | Excluded | `GetStorage` preferences and PIN (KI-08) |

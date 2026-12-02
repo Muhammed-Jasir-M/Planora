@@ -340,7 +340,7 @@ class _DTaskFormState extends State<DTaskForm> {
           _selectedRecurrenceType == 'custom'
               ? (_selectedCustomDays.toList()..sort()).join(',')
               : null,
-      subtasks: _selectedRecurrenceType == 'none' ? _subtasks : const [],
+      subtasks: _subtasks,
     );
 
     if (widget.isEditing) {
@@ -781,13 +781,11 @@ class _DTaskFormState extends State<DTaskForm> {
               ],
               const SizedBox(height: DSizes.md),
 
-              if (_selectedRecurrenceType == 'none') ...[
-                SubtaskEditor(
-                  subtasks: _subtasks,
-                  onChanged: (next) => setState(() => _subtasks = next),
-                ),
-                const SizedBox(height: DSizes.md),
-              ],
+              SubtaskEditor(
+                subtasks: _subtasks,
+                onChanged: (next) => setState(() => _subtasks = next),
+              ),
+              const SizedBox(height: DSizes.md),
 
               // Reminder
               Text(
