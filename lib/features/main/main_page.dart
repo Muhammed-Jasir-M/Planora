@@ -103,7 +103,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
         onIndexChange: (index) => setState(() => currentIndex = index),
       ),
 
-      // Display the screen corresponding to the selected tab + live Focus Mini-Bar
+      // Display active tab screen + live Focus Mini-Bar at bottom (cleared above center FAB)
       body: Column(
         children: [
           Expanded(child: _screens[currentIndex]),
@@ -113,61 +113,76 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
               final timer = FocusTimerService.instance;
               if (!timer.hasActiveSession) return const SizedBox.shrink();
               final isDark = DHelperFunctions.isDarkMode(context);
-              return Material(
-                color: isDark ? DColors.cardDark : DColors.cardLight,
-                child: InkWell(
-                  onTap: () => showFocusTimerSheet(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DSizes.defaultSpace,
-                      vertical: DSizes.xs + 2,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(
-                          color:
-                              isDark ? DColors.darkBorder : DColors.lightBorder,
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  DSizes.defaultSpace,
+                  DSizes.xs,
+                  DSizes.defaultSpace,
+                  28,
+                ),
+                child: Material(
+                  color:
+                      isDark
+                          ? DColors.darkSurfaceSubtle
+                          : DColors.lightSurfaceSubtle,
+                  borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
+                    onTap: () => showFocusTimerSheet(context),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DSizes.md,
+                        vertical: DSizes.xs + 2,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(
+                          DSizes.borderRadiusLg,
+                        ),
+                        border: Border.all(
+                          color: DColors.primary.withValues(alpha: 0.4),
                         ),
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.timer_outlined,
-                          size: 18,
-                          color: DColors.primary,
-                        ),
-                        const SizedBox(width: DSizes.xs),
-                        Text(
-                          timer.formattedTime,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                        const SizedBox(width: DSizes.sm),
-                        Expanded(
-                          child: Text(
-                            timer.linkedTaskTitle ?? timer.preset.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: timer.isRunning ? 'Pause' : 'Resume',
-                          icon: Icon(
-                            timer.isRunning
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.timer_outlined,
+                            size: 18,
                             color: DColors.primary,
                           ),
-                          onPressed: timer.toggleStartPause,
-                        ),
-                      ],
+                          const SizedBox(width: DSizes.xs),
+                          Text(
+                            timer.formattedTime,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: DSizes.sm),
+                          Expanded(
+                            child: Text(
+                              timer.linkedTaskTitle ?? timer.preset.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            tooltip: timer.isRunning ? 'Pause' : 'Resume',
+                            icon: Icon(
+                              timer.isRunning
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              color: DColors.primary,
+                            ),
+                            onPressed: timer.toggleStartPause,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

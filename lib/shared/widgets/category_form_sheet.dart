@@ -75,6 +75,29 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final name = _nameController.text.trim();
+    final catState = context.read<CategoryBloc>().state;
+    final existingCategories =
+        catState is CategoryLoaded
+            ? catState.categories
+            : catState is CategorySuccess
+            ? catState.categories
+            : const <CategoryModel>[];
+    final isDuplicate = existingCategories.any(
+      (c) =>
+          c.name.trim().toLowerCase() == name.toLowerCase() &&
+          c.id != widget.category?.id,
+    );
+    if (isDuplicate) {
+      DHelperFunctions.showSnackBar(
+        title: 'Duplicate Category',
+        message: 'A category named "$name" already exists.',
+        icon: Icons.warning_amber_rounded,
+        context: context,
+        bgColor: DColors.warmAmber,
+      );
+      return;
+    }
+
     final color = _selectedColor.toARGB32();
 
     if (_isEditing) {

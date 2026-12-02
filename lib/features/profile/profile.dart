@@ -206,7 +206,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: 'Restore Database Backup?',
         message:
             'This will replace all current tasks and categories with the backup data.',
-        confirmLabel: 'Restore Database',
+        confirmLabel: 'Restore',
         isDestructive: true,
         icon: Icons.restore_page_rounded,
       );
@@ -256,10 +256,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final categoryBloc = context.read<CategoryBloc>();
     final confirm = await DConfirmDialog.show(
       context: context,
-      title: 'Factory Reset All Data?',
+      title: 'Reset All Data?',
       message:
           'This will erase all tasks, categories, app lock PIN, and onboarding settings. The app will return to initial state.',
-      confirmLabel: 'Factory Reset',
+      confirmLabel: 'Reset',
       isDestructive: true,
       icon: Icons.warning_amber_rounded,
     );
@@ -472,7 +472,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       title: 'Load Sample Data?',
       message:
           'This will populate demo tasks and categories into your workspace.',
-      confirmLabel: 'Load Sample Data',
+      confirmLabel: 'Load',
       icon: Icons.science_outlined,
     );
     if (confirm != true || !mounted) return;

@@ -11,7 +11,6 @@ import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/shared/widgets/button.dart';
-import 'package:planora/shared/widgets/option_chip.dart';
 import 'package:planora/shared/widgets/priority_badge.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
@@ -293,48 +292,144 @@ class TaskDetailSheet extends StatelessWidget {
                         );
                       }
 
-                      return Padding(
-                        padding: const EdgeInsets.only(top: DSizes.md),
+                      final isDarkSheet = DHelperFunctions.isDarkMode(context);
+                      return Container(
+                        margin: const EdgeInsets.only(top: DSizes.md),
+                        padding: const EdgeInsets.all(DSizes.md),
+                        decoration: BoxDecoration(
+                          color:
+                              isDarkSheet
+                                  ? DColors.darkSurfaceSubtle
+                                  : DColors.lightSurfaceSubtle,
+                          borderRadius: BorderRadius.circular(
+                            DSizes.cardRadius,
+                          ),
+                          border: Border.all(
+                            color:
+                                isDarkSheet
+                                    ? DColors.darkBorder
+                                    : DColors.lightBorder,
+                          ),
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Quick Reschedule',
-                              style: Theme.of(
-                                context,
-                              ).textTheme.labelMedium?.copyWith(
-                                color: DColors.terracotta,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: DSizes.xs),
-                            Wrap(
-                              spacing: DSizes.xs,
-                              runSpacing: DSizes.xs,
+                            Row(
                               children: [
-                                DOptionChip(
-                                  label: 'Today',
-                                  icon: Icons.today_rounded,
-                                  selected: false,
-                                  onTap: () => rescheduleTo(today),
+                                const Icon(
+                                  Icons.event_repeat_rounded,
+                                  size: 16,
+                                  color: DColors.terracotta,
                                 ),
-                                DOptionChip(
-                                  label: 'Tomorrow',
-                                  icon: Icons.wb_sunny_outlined,
-                                  selected: false,
-                                  onTap:
-                                      () => rescheduleTo(
-                                        today.add(const Duration(days: 1)),
-                                      ),
+                                const SizedBox(width: DSizes.xs),
+                                Text(
+                                  'Quick Reschedule',
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.labelMedium?.copyWith(
+                                    color: DColors.terracotta,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                                DOptionChip(
-                                  label: 'Next Week',
-                                  icon: Icons.date_range_rounded,
-                                  selected: false,
-                                  onTap:
-                                      () => rescheduleTo(
-                                        today.add(const Duration(days: 7)),
+                              ],
+                            ),
+                            const SizedBox(height: DSizes.sm),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () => rescheduleTo(today),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor:
+                                          isDarkSheet
+                                              ? DColors.darkInkPrimary
+                                              : DColors.lightInkPrimary,
+                                      side: BorderSide(
+                                        color:
+                                            isDarkSheet
+                                                ? DColors.darkBorder
+                                                : DColors.lightBorder,
                                       ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          DSizes.borderRadiusMd,
+                                        ),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'Today',
+                                      style: TextStyle(fontSize: 12.5),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: DSizes.xs),
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed:
+                                        () => rescheduleTo(
+                                          today.add(const Duration(days: 1)),
+                                        ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor:
+                                          isDarkSheet
+                                              ? DColors.darkInkPrimary
+                                              : DColors.lightInkPrimary,
+                                      side: BorderSide(
+                                        color:
+                                            isDarkSheet
+                                                ? DColors.darkBorder
+                                                : DColors.lightBorder,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          DSizes.borderRadiusMd,
+                                        ),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'Tomorrow',
+                                      style: TextStyle(fontSize: 12.5),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: DSizes.xs),
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed:
+                                        () => rescheduleTo(
+                                          today.add(const Duration(days: 7)),
+                                        ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor:
+                                          isDarkSheet
+                                              ? DColors.darkInkPrimary
+                                              : DColors.lightInkPrimary,
+                                      side: BorderSide(
+                                        color:
+                                            isDarkSheet
+                                                ? DColors.darkBorder
+                                                : DColors.lightBorder,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          DSizes.borderRadiusMd,
+                                        ),
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'Next Week',
+                                      style: TextStyle(fontSize: 12.5),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),

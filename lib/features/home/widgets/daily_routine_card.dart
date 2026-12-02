@@ -11,6 +11,7 @@ import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/task/add_task.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/widgets/task_detail_sheet.dart';
+import 'package:planora/shared/widgets/priority_badge.dart';
 
 /// Consolidated editorial card that groups all daily activities, habits,
 /// and day-specific recurring routines for the selected calendar date.
@@ -535,66 +536,60 @@ class _RoutineItemTile extends StatelessWidget {
                       ),
                     ),
 
-                    if (hasTime ||
-                        category != null ||
-                        task.isRecurring ||
-                        task.hasSubtasks) ...[
-                      const SizedBox(height: 3),
-                      Wrap(
-                        spacing: 5,
-                        runSpacing: 2,
-                        children: [
-                          if (hasTime)
-                            _SubtlePill(
-                              icon: Icons.schedule_rounded,
-                              label:
-                                  task.endTime.isEmpty
-                                      ? task.startTime
-                                      : '${task.startTime} – ${task.endTime}',
-                              isDark: isDark,
-                            ),
-                          if (task.isRecurring)
-                            _SubtlePill(
-                              icon: Icons.repeat_rounded,
-                              label: task.recurrenceLabel,
-                              color: DColors.primary,
-                              background: DColors.primary.withValues(
-                                alpha: 0.1,
-                              ),
-                              isDark: isDark,
-                            ),
-                          if (task.hasSubtasks)
-                            _SubtlePill(
-                              icon: Icons.checklist_rounded,
-                              label:
-                                  '${task.completedSubtasksCount}/${task.subtasks.length}',
-                              color:
-                                  task.completedSubtasksCount ==
-                                          task.subtasks.length
-                                      ? DColors.forestSage
-                                      : DColors.primary,
-                              background: (task.completedSubtasksCount ==
-                                          task.subtasks.length
-                                      ? DColors.forestSage
-                                      : DColors.primary)
-                                  .withValues(alpha: 0.1),
-                              isDark: isDark,
-                            ),
-                          if (category != null)
-                            _SubtlePill(
-                              icon:
-                                  categoryIcons[category!.iconIndex.clamp(
-                                    0,
-                                    categoryIcons.length - 1,
-                                  )],
-                              label: category!.name,
-                              color: categoryColor,
-                              background: categoryColor.withValues(alpha: 0.1),
-                              isDark: isDark,
-                            ),
-                        ],
-                      ),
-                    ],
+                    const SizedBox(height: 3),
+                    Wrap(
+                      spacing: 5,
+                      runSpacing: 2,
+                      children: [
+                        DPriorityBadge(priority: task.priorityLevel),
+                        if (hasTime)
+                          _SubtlePill(
+                            icon: Icons.schedule_rounded,
+                            label:
+                                task.endTime.isEmpty
+                                    ? task.startTime
+                                    : '${task.startTime} – ${task.endTime}',
+                            isDark: isDark,
+                          ),
+                        if (task.isRecurring)
+                          _SubtlePill(
+                            icon: Icons.repeat_rounded,
+                            label: task.recurrenceLabel,
+                            color: DColors.primary,
+                            background: DColors.primary.withValues(alpha: 0.1),
+                            isDark: isDark,
+                          ),
+                        if (task.hasSubtasks)
+                          _SubtlePill(
+                            icon: Icons.checklist_rounded,
+                            label:
+                                '${task.completedSubtasksCount}/${task.subtasks.length}',
+                            color:
+                                task.completedSubtasksCount ==
+                                        task.subtasks.length
+                                    ? DColors.forestSage
+                                    : DColors.primary,
+                            background: (task.completedSubtasksCount ==
+                                        task.subtasks.length
+                                    ? DColors.forestSage
+                                    : DColors.primary)
+                                .withValues(alpha: 0.1),
+                            isDark: isDark,
+                          ),
+                        if (category != null)
+                          _SubtlePill(
+                            icon:
+                                categoryIcons[category!.iconIndex.clamp(
+                                  0,
+                                  categoryIcons.length - 1,
+                                )],
+                            label: category!.name,
+                            color: categoryColor,
+                            background: categoryColor.withValues(alpha: 0.1),
+                            isDark: isDark,
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),

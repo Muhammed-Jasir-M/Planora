@@ -418,45 +418,29 @@ class _TaskPickerSheet extends StatelessWidget {
             Flexible(
               child: ListView(
                 shrinkWrap: true,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: DSizes.sm,
-                  vertical: DSizes.xs,
+                padding: const EdgeInsets.fromLTRB(
+                  DSizes.defaultSpace,
+                  DSizes.xs,
+                  DSizes.defaultSpace,
+                  DSizes.md,
                 ),
                 children: [
-                  ListTile(
-                    leading: const Icon(Icons.link_off_rounded),
-                    title: const Text('No linked task'),
-                    trailing:
-                        selectedTaskId == null
-                            ? const Icon(
-                              Icons.check_rounded,
-                              color: DColors.primary,
-                            )
-                            : null,
+                  _TaskPickerOptionCard(
+                    label: 'No linked task',
+                    icon: Icons.link_off_rounded,
+                    isSelected: selectedTaskId == null,
+                    isDark: isDark,
                     onTap:
                         () => Navigator.of(
                           context,
                         ).pop(TaskModel(id: -1, title: '', note: '', color: 0)),
                   ),
                   ...tasks.map(
-                    (t) => ListTile(
-                      leading: Icon(
-                        Icons.circle,
-                        size: 12,
-                        color: Color(t.color),
-                      ),
-                      title: Text(
-                        t.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      trailing:
-                          selectedTaskId == t.id
-                              ? const Icon(
-                                Icons.check_rounded,
-                                color: DColors.primary,
-                              )
-                              : null,
+                    (t) => _TaskPickerOptionCard(
+                      label: t.title,
+                      accentColor: Color(t.color),
+                      isSelected: selectedTaskId == t.id,
+                      isDark: isDark,
                       onTap: () => Navigator.of(context).pop(t),
                     ),
                   ),
@@ -464,6 +448,98 @@ class _TaskPickerSheet extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TaskPickerOptionCard extends StatelessWidget {
+  const _TaskPickerOptionCard({
+    required this.label,
+    required this.isSelected,
+    required this.isDark,
+    required this.onTap,
+    this.icon,
+    this.accentColor,
+  });
+
+  final String label;
+  final bool isSelected;
+  final bool isDark;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final Color? accentColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: DSizes.xs),
+      decoration: BoxDecoration(
+        color:
+            isSelected
+                ? DColors.primary.withValues(alpha: isDark ? 0.14 : 0.08)
+                : (isDark
+                    ? DColors.darkSurfaceSubtle
+                    : DColors.lightSurfaceSubtle),
+        borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
+        border: Border.all(
+          color:
+              isSelected
+                  ? DColors.primary
+                  : (isDark ? DColors.darkBorder : DColors.lightBorder),
+          width: isSelected ? 1.3 : 1.0,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: DSizes.md,
+            vertical: DSizes.sm + 4,
+          ),
+          child: Row(
+            children: [
+              if (icon != null)
+                Icon(
+                  icon,
+                  size: 18,
+                  color:
+                      isSelected
+                          ? DColors.primary
+                          : (isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary),
+                )
+              else
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: accentColor ?? DColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              const SizedBox(width: DSizes.sm + 2),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (isSelected)
+                const Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: DColors.primary,
+                ),
+            ],
+          ),
         ),
       ),
     );
