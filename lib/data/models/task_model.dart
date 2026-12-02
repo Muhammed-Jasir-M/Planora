@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:planora/core/constants/enum.dart';
 import 'package:planora/data/models/subtask_model.dart';
 
 /// A data model representing a task item in the to-do application.
@@ -23,6 +24,7 @@ class TaskModel {
   final String
   recurrenceType; // 'none', 'daily', 'weekdays', 'weekends', 'custom'
   final String? recurrenceDays; // e.g. '1,3,5' for Mon, Wed, Fri
+  final int priority; // 0 = Low, 1 = Medium, 2 = High, 3 = Urgent
   final List<SubtaskModel> subtasks;
 
   /// Constructs a [TaskModel] with required and optional task properties.
@@ -43,8 +45,12 @@ class TaskModel {
     this.updatedAt,
     this.recurrenceType = 'none',
     this.recurrenceDays,
+    this.priority = 1,
     this.subtasks = const [],
   });
+
+  /// Strongly-typed priority level for this task.
+  TaskPriority get priorityLevel => TaskPriority.fromValue(priority);
 
   /// Whether this task repeats on a schedule or habit routine.
   bool get isRecurring => recurrenceType != 'none';
@@ -184,6 +190,7 @@ class TaskModel {
     String? updatedAt,
     String? recurrenceType,
     String? recurrenceDays,
+    int? priority,
     List<SubtaskModel>? subtasks,
   }) {
     return TaskModel(
@@ -202,6 +209,7 @@ class TaskModel {
       updatedAt: updatedAt ?? this.updatedAt,
       recurrenceType: recurrenceType ?? this.recurrenceType,
       recurrenceDays: recurrenceDays ?? this.recurrenceDays,
+      priority: priority ?? this.priority,
       subtasks: subtasks ?? this.subtasks,
     );
   }
@@ -225,6 +233,7 @@ class TaskModel {
       'updatedAt': updatedAt,
       'recurrenceType': recurrenceType,
       'recurrenceDays': recurrenceDays,
+      'priority': priority,
     };
   }
 
@@ -247,6 +256,7 @@ class TaskModel {
       updatedAt: map['updatedAt'],
       recurrenceType: map['recurrenceType'] ?? 'none',
       recurrenceDays: map['recurrenceDays'],
+      priority: (map['priority'] as int?) ?? 1,
     );
   }
 
@@ -270,6 +280,7 @@ class TaskModel {
           updatedAt == other.updatedAt &&
           recurrenceType == other.recurrenceType &&
           recurrenceDays == other.recurrenceDays &&
+          priority == other.priority &&
           listEquals(subtasks, other.subtasks);
 
   @override
@@ -289,6 +300,7 @@ class TaskModel {
     updatedAt,
     recurrenceType,
     recurrenceDays,
+    priority,
     Object.hashAll(subtasks),
   );
 }

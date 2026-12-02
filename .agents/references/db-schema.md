@@ -18,7 +18,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 
 ## 2. Connection (VERIFIED)
 
-- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 5**.
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 6**.
 - `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`; `onConfigure` runs `PRAGMA foreign_keys = ON`. No `onDowngrade`.
 
 ## 3. Schema (VERIFIED)
@@ -47,6 +47,7 @@ CREATE TABLE tasks (
   updatedAt TEXT,
   recurrenceType TEXT NOT NULL DEFAULT 'none',
   recurrenceDays TEXT,
+  priority INTEGER NOT NULL DEFAULT 1,
   FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
 );
 
@@ -91,6 +92,7 @@ Notes:
 | 2 → 3 | Add `tasks.recurrenceType`, `tasks.recurrenceDays`, create `task_completions` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE` and `CREATE TABLE IF NOT EXISTS task_completions` |
 | 3 → 4 | Create `subtasks` | `CREATE TABLE IF NOT EXISTS subtasks` |
 | 4 → 5 | Create `subtask_completions` | `CREATE TABLE IF NOT EXISTS subtask_completions` for per-date recurring habit subtask check-ins |
+| 5 → 6 | Add `tasks.priority` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 1` |
 
 ## 5. Models (VERIFIED)
 

@@ -29,6 +29,20 @@ class TaskRepository {
     });
   }
 
+  /// Batch-updates the scheduled [newDate] (`dd/MM/yyyy`) for all [taskIds].
+  Future<void> rescheduleTasks(List<int> taskIds, String newDate) async {
+    if (taskIds.isEmpty) return;
+    final db = await dbHelper.database;
+    final nowIso = DateTime.now().toIso8601String();
+    await db.transaction((txn) async {
+      final placeholders = List.filled(taskIds.length, '?').join(', ');
+      await txn.rawUpdate(
+        'UPDATE tasks SET date = ?, updatedAt = ? WHERE id IN ($placeholders)',
+        [newDate, nowIso, ...taskIds],
+      );
+    });
+  }
+
   Future<Map<int, List<SubtaskModel>>> _loadSubtasksMap(
     Database db, {
     required String targetDate,

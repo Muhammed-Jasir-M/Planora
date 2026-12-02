@@ -44,6 +44,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<ClearTasks>(_onClearTasks);
     on<SeedSampleData>(_onSeedSampleData);
     on<ResyncTaskNotifications>(_onResyncTaskNotifications);
+    on<BulkRescheduleTasks>(_onBulkRescheduleTasks);
 
     // Load initial data on BLoC creation
     add(RefreshAllData());
@@ -108,6 +109,41 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       );
     } catch (e) {
       emit(TaskError('Failed to update task: $e'));
+    }
+  }
+
+  /// Bulk-reschedules multiple tasks to [event.newDate] and resyncs notifications.
+  Future<void> _onBulkRescheduleTasks(
+    BulkRescheduleTasks event,
+    Emitter<TaskState> emit,
+  ) async {
+    if (event.taskIds.isEmpty) return;
+    emit(TaskLoading());
+    try {
+      final idSet = event.taskIds.toSet();
+      for (final task in _currentTasks) {
+        if (task.id != null && idSet.contains(task.id)) {
+          await notificationHelper.cancelTaskNotifications(task);
+        }
+      }
+      await taskRepo.rescheduleTasks(event.taskIds, event.newDate);
+      await _refreshAllData();
+      for (final task in _currentTasks) {
+        if (task.id != null && idSet.contains(task.id)) {
+          await notificationHelper.scheduleTaskNotifications(task);
+        }
+      }
+      emit(
+        TaskSuccess(
+          tasks: _currentTasks,
+          weeklyStats: _currentWeeklyStats,
+          streakDays: _currentStreak,
+          message:
+              '${event.taskIds.length} ${event.taskIds.length == 1 ? 'task' : 'tasks'} rescheduled',
+        ),
+      );
+    } catch (e) {
+      emit(TaskError('Failed to reschedule tasks: $e'));
     }
   }
 

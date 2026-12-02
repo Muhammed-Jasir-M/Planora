@@ -1,9 +1,11 @@
 import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/enum.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
+import 'package:planora/shared/widgets/priority_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -23,7 +25,11 @@ class DTaskTile extends StatelessWidget {
     this.category,
     this.onTap,
     this.onToggle,
+    this.onLongPress,
     this.showDate = false,
+    this.isSelectionMode = false,
+    this.isSelected = false,
+    this.onSelectToggle,
     this.margin = const EdgeInsets.only(bottom: DSizes.sm),
   });
 
@@ -31,7 +37,11 @@ class DTaskTile extends StatelessWidget {
   final CategoryModel? category;
   final VoidCallback? onTap;
   final VoidCallback? onToggle;
+  final VoidCallback? onLongPress;
   final bool showDate;
+  final bool isSelectionMode;
+  final bool isSelected;
+  final VoidCallback? onSelectToggle;
   final EdgeInsetsGeometry margin;
 
   @override
@@ -57,10 +67,13 @@ class DTaskTile extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap:
-              onTap ??
-              (defaultOnTap != null
-                  ? () => defaultOnTap!(context, task)
-                  : null),
+              isSelectionMode
+                  ? onSelectToggle
+                  : (onTap ??
+                      (defaultOnTap != null
+                          ? () => defaultOnTap!(context, task)
+                          : null)),
+          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(DSizes.cardRadius),
           child: Stack(
             children: [
@@ -79,11 +92,29 @@ class DTaskTile extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child: _CompletionToggle(
-                        task: task,
-                        accent: categoryColor,
-                        onToggle: onToggle,
-                      ),
+                      child:
+                          isSelectionMode
+                              ? GestureDetector(
+                                onTap: onSelectToggle,
+                                behavior: HitTestBehavior.opaque,
+                                child: Icon(
+                                  isSelected
+                                      ? Icons.check_circle_rounded
+                                      : Icons.radio_button_unchecked_rounded,
+                                  size: 22,
+                                  color:
+                                      isSelected
+                                          ? DColors.primary
+                                          : (isDark
+                                              ? DColors.darkInkSecondary
+                                              : DColors.lightInkSecondary),
+                                ),
+                              )
+                              : _CompletionToggle(
+                                task: task,
+                                accent: categoryColor,
+                                onToggle: onToggle,
+                              ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -116,12 +147,15 @@ class DTaskTile extends StatelessWidget {
                               category != null ||
                               task.isRecurring ||
                               task.hasSubtasks ||
+                              task.priorityLevel != TaskPriority.medium ||
                               showDate) ...[
                             const SizedBox(height: 6),
                             Wrap(
                               spacing: 6,
                               runSpacing: 4,
                               children: [
+                                if (task.priorityLevel != TaskPriority.medium)
+                                  DPriorityBadge(priority: task.priorityLevel),
                                 if (task.isRecurring)
                                   _MetaPill(
                                     icon: Icons.repeat_rounded,

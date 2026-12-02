@@ -3,9 +3,20 @@ import 'package:planora/features/task/widgets/task_form.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 
 class AddTaskScreen extends StatelessWidget {
-  const AddTaskScreen({super.key, this.initialRecurrenceType});
+  const AddTaskScreen({
+    super.key,
+    this.initialRecurrenceType,
+    this.initialTitle,
+    this.initialDate,
+    this.initialCategoryId,
+    this.initialPriority,
+  });
 
   final String? initialRecurrenceType;
+  final String? initialTitle;
+  final DateTime? initialDate;
+  final String? initialCategoryId;
+  final int? initialPriority;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +32,10 @@ class AddTaskScreen extends StatelessWidget {
       body: DTaskForm(
         isEditing: false,
         initialRecurrenceType: initialRecurrenceType,
+        initialTitle: initialTitle,
+        initialDate: initialDate,
+        initialCategoryId: initialCategoryId,
+        initialPriority: initialPriority,
       ),
     );
   }

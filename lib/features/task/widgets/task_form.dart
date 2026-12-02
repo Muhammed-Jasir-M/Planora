@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/enum.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
@@ -27,11 +28,19 @@ class DTaskForm extends StatefulWidget {
     this.task,
     required this.isEditing,
     this.initialRecurrenceType,
+    this.initialTitle,
+    this.initialDate,
+    this.initialCategoryId,
+    this.initialPriority,
   });
 
   final TaskModel? task;
   final bool isEditing;
   final String? initialRecurrenceType;
+  final String? initialTitle;
+  final DateTime? initialDate;
+  final String? initialCategoryId;
+  final int? initialPriority;
 
   @override
   State<DTaskForm> createState() => _DTaskFormState();
@@ -51,6 +60,7 @@ class _DTaskFormState extends State<DTaskForm> {
   late TimeOfDay _startTime;
   late TimeOfDay _endTime;
   int _selectedRemind = 5;
+  int _selectedPriority = 1;
   late Color _selectedColor;
 
   String _selectedRecurrenceType = 'none';
@@ -69,6 +79,7 @@ class _DTaskFormState extends State<DTaskForm> {
       _titleController.text = task.title;
       _noteController.text = task.note;
       _selectedRemind = task.remind;
+      _selectedPriority = task.priority;
       _selectedColor = Color(task.color);
       _selectedRecurrenceType = task.recurrenceType;
       _subtasks = List<SubtaskModel>.from(task.subtasks);
@@ -120,13 +131,17 @@ class _DTaskFormState extends State<DTaskForm> {
       // Resolve category if it is already available in the bloc state.
       _syncCategoryFromState(context.read<CategoryBloc>().state);
     } else {
-      _taskDate = DateTime.now();
+      if (widget.initialTitle != null) {
+        _titleController.text = widget.initialTitle!;
+      }
+      _taskDate = widget.initialDate ?? DateTime.now();
       _startTime = TimeOfDay.now();
       _endTime = TimeOfDay(
         hour: (_startTime.hour + 1) % 24,
         minute: _startTime.minute,
       );
       _selectedColor = DColors.primary;
+      _selectedPriority = widget.initialPriority ?? 1;
       _selectedRecurrenceType = widget.initialRecurrenceType ?? 'none';
       _selectedCustomDays = {1, 3, 5};
     }
@@ -336,6 +351,7 @@ class _DTaskFormState extends State<DTaskForm> {
       updatedAt: DateTime.now().toIso8601String(),
       completedAt: widget.isEditing ? widget.task?.completedAt : null,
       recurrenceType: _selectedRecurrenceType,
+      priority: _selectedPriority,
       recurrenceDays:
           _selectedRecurrenceType == 'custom'
               ? (_selectedCustomDays.toList()..sort()).join(',')
@@ -808,6 +824,31 @@ class _DTaskFormState extends State<DTaskForm> {
                         onTap: () {
                           HapticFeedback.selectionClick();
                           setState(() => _selectedRemind = minutes);
+                        },
+                      );
+                    }).toList(),
+              ),
+              const SizedBox(height: DSizes.lg),
+
+              // Priority
+              Text(
+                'Priority',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: DSizes.sm),
+              Wrap(
+                spacing: DSizes.sm,
+                runSpacing: DSizes.sm,
+                children:
+                    TaskPriority.values.map((p) {
+                      return DOptionChip(
+                        label: p.label,
+                        selected: _selectedPriority == p.value,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          setState(() => _selectedPriority = p.value);
                         },
                       );
                     }).toList(),

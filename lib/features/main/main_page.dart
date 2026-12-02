@@ -1,10 +1,9 @@
-import 'package:planora/features/task/add_task.dart';
 import 'package:planora/features/home/home.dart';
 import 'package:planora/features/insights/insights.dart';
 import 'package:planora/features/profile/profile.dart';
 import 'package:planora/features/task/tasks_screen.dart';
+import 'package:planora/features/task/widgets/quick_add_sheet.dart';
 import 'package:planora/features/task/widgets/task_detail_sheet.dart';
-import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/main/widgets/bottom_navbar.dart';
 import 'package:planora/shared/widgets/floating_button.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
@@ -60,11 +59,7 @@ class _MainPageState extends State<MainPage> {
           keyboardVisible
               ? null
               : DFloatingActionButton(
-                onPressed:
-                    () => DHelperFunctions.navigateToScreen(
-                      context,
-                      const AddTaskScreen(),
-                    ),
+                onPressed: () => showQuickAddTaskSheet(context),
               ),
 
       // Custom Bottom Navigation Bar widget

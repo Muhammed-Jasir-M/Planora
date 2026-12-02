@@ -17,6 +17,7 @@ import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 /// Redesigned Tasks screen following the Hybrid Modern Editorial design.
 /// - Default filter is Pending tasks.
@@ -36,11 +37,40 @@ class _TasksScreenState extends State<TasksScreen> {
 
   String _searchQuery = '';
   bool _isSearchVisible = true;
+  bool _isSelectionMode = false;
+  final Set<int> _selectedIds = {};
   // Default filter set to Pending tasks, sorted earliest to be done first (ascending)
   TaskFilters _filters = const TaskFilters(
     status: TaskStatusFilter.pending,
     sortOrder: SortOption.oldest,
   );
+
+  void _toggleSelection(int taskId) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_selectedIds.contains(taskId)) {
+        _selectedIds.remove(taskId);
+        if (_selectedIds.isEmpty) {
+          _isSelectionMode = false;
+        }
+      } else {
+        _selectedIds.add(taskId);
+      }
+    });
+  }
+
+  void _rescheduleSelected(DateTime targetDate) {
+    if (_selectedIds.isEmpty) return;
+    final formatted = DateFormat('dd/MM/yyyy').format(targetDate);
+    HapticFeedback.lightImpact();
+    context.read<TaskBloc>().add(
+      BulkRescheduleTasks(taskIds: _selectedIds.toList(), newDate: formatted),
+    );
+    setState(() {
+      _selectedIds.clear();
+      _isSelectionMode = false;
+    });
+  }
 
   @override
   void initState() {
@@ -67,9 +97,16 @@ class _TasksScreenState extends State<TasksScreen> {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   bool _matchesStatus(TaskModel task, TaskStatusFilter status) {
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
     return switch (status) {
       TaskStatusFilter.all => true,
       TaskStatusFilter.pending => !task.isRecurring && !task.isCompleted,
+      TaskStatusFilter.overdue => () {
+        if (task.isRecurring || task.isCompleted) return false;
+        final d = DHelperFunctions.parseDate(task.date);
+        return d != null && d.isBefore(startOfToday);
+      }(),
       TaskStatusFilter.completed => !task.isRecurring && task.isCompleted,
       TaskStatusFilter.habits => task.isRecurring,
     };
@@ -124,6 +161,10 @@ class _TasksScreenState extends State<TasksScreen> {
               task.categoryId != _filters.categoryId) {
             return false;
           }
+          if (_filters.priority != null &&
+              task.priority != _filters.priority!.value) {
+            return false;
+          }
           if (_searchQuery.isNotEmpty) {
             final query = _searchQuery.toLowerCase();
             final matchesTitle = task.title.toLowerCase().contains(query);
@@ -163,6 +204,18 @@ class _TasksScreenState extends State<TasksScreen> {
         filtered.sort(
           (a, b) => b.title.toLowerCase().compareTo(a.title.toLowerCase()),
         );
+        break;
+      case SortOption.priorityHighToLow:
+        filtered.sort((a, b) {
+          final cmp = b.priority.compareTo(a.priority);
+          return cmp != 0 ? cmp : compareByDate(a, b);
+        });
+        break;
+      case SortOption.priorityLowToHigh:
+        filtered.sort((a, b) {
+          final cmp = a.priority.compareTo(b.priority);
+          return cmp != 0 ? cmp : compareByDate(a, b);
+        });
         break;
     }
 
@@ -371,6 +424,74 @@ class _TasksScreenState extends State<TasksScreen> {
               const SizedBox(height: DSizes.xs),
 
               // Task List
+              if (_filters.status == TaskStatusFilter.overdue &&
+                  filteredTasks.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    DSizes.defaultSpace,
+                    0,
+                    DSizes.defaultSpace,
+                    DSizes.xs,
+                  ),
+                  child: Builder(
+                    builder: (context) {
+                      final now = DateTime.now();
+                      final today = DateTime(now.year, now.month, now.day);
+                      final tomorrow = today.add(const Duration(days: 1));
+                      final nextWeek = today.add(const Duration(days: 7));
+                      return Wrap(
+                        spacing: DSizes.xs,
+                        runSpacing: DSizes.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          DOptionChip(
+                            label:
+                                _isSelectionMode
+                                    ? 'Cancel (${_selectedIds.length})'
+                                    : 'Select All',
+                            selected: _isSelectionMode,
+                            onTap: () {
+                              setState(() {
+                                if (_isSelectionMode) {
+                                  _isSelectionMode = false;
+                                  _selectedIds.clear();
+                                } else {
+                                  _isSelectionMode = true;
+                                  _selectedIds.addAll(
+                                    filteredTasks
+                                        .map((t) => t.id)
+                                        .whereType<int>(),
+                                  );
+                                }
+                              });
+                            },
+                          ),
+                          if (_isSelectionMode && _selectedIds.isNotEmpty) ...[
+                            DOptionChip(
+                              label: 'Today',
+                              icon: Icons.today_rounded,
+                              selected: false,
+                              onTap: () => _rescheduleSelected(today),
+                            ),
+                            DOptionChip(
+                              label: 'Tomorrow',
+                              icon: Icons.wb_sunny_outlined,
+                              selected: false,
+                              onTap: () => _rescheduleSelected(tomorrow),
+                            ),
+                            DOptionChip(
+                              label: 'Next Week',
+                              icon: Icons.date_range_rounded,
+                              selected: false,
+                              onTap: () => _rescheduleSelected(nextWeek),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ],
               Expanded(
                 child:
                     filteredTasks.isEmpty
@@ -406,16 +527,34 @@ class _TasksScreenState extends State<TasksScreen> {
                           itemCount: filteredTasks.length,
                           itemBuilder: (context, index) {
                             final task = filteredTasks[index];
+                            final id = task.id;
                             return DTaskTile(
                               task: task,
                               category: _categoryFor(task),
                               showDate: true,
+                              isSelectionMode: _isSelectionMode,
+                              isSelected:
+                                  id != null && _selectedIds.contains(id),
+                              onSelectToggle:
+                                  id == null
+                                      ? null
+                                      : () => _toggleSelection(id),
+                              onLongPress:
+                                  _filters.status == TaskStatusFilter.overdue &&
+                                          id != null
+                                      ? () {
+                                        setState(() {
+                                          _isSelectionMode = true;
+                                          _selectedIds.add(id);
+                                        });
+                                      }
+                                      : null,
                               onToggle:
-                                  task.id == null
+                                  id == null
                                       ? null
                                       : () => context.read<TaskBloc>().add(
                                         ToggleTaskCompletion(
-                                          task.id!,
+                                          id,
                                           task.isCompleted,
                                         ),
                                       ),

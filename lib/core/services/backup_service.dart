@@ -140,6 +140,7 @@ class BackupService {
         'Completed At',
         'Recurrence Type',
         'Recurrence Days',
+        'Priority',
       ],
     ];
 
@@ -157,6 +158,7 @@ class BackupService {
         t['completedAt'] ?? '',
         t['recurrenceType'] ?? 'none',
         t['recurrenceDays'] ?? '',
+        t['priority'] ?? 1,
       ]);
     }
 

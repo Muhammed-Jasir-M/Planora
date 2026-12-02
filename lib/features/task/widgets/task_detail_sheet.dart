@@ -9,6 +9,7 @@ import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/priority_badge.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -152,6 +153,10 @@ class TaskDetailSheet extends StatelessWidget {
                                 categoryIcons.length - 1,
                               )],
                         ),
+                      DPriorityBadge(
+                        priority: current.priorityLevel,
+                        compact: false,
+                      ),
                     ],
                   ),
                   const SizedBox(height: DSizes.md),

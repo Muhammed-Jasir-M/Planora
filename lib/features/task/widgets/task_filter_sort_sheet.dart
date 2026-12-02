@@ -24,6 +24,7 @@ enum TaskPeriodFilter {
 enum TaskStatusFilter {
   all('All'),
   pending('Pending'),
+  overdue('Overdue'),
   completed('Completed'),
   habits('Habits');
 
@@ -37,18 +38,21 @@ class TaskFilters {
     this.period = TaskPeriodFilter.all,
     this.status = TaskStatusFilter.pending,
     this.categoryId,
+    this.priority,
     this.sortOrder = SortOption.oldest,
   });
 
   final TaskPeriodFilter period;
   final TaskStatusFilter status;
   final String? categoryId;
+  final TaskPriority? priority;
   final SortOption sortOrder;
 
   bool get hasActiveFilters =>
       period != TaskPeriodFilter.all ||
       status != TaskStatusFilter.pending ||
       categoryId != null ||
+      priority != null ||
       sortOrder != SortOption.oldest;
 
   TaskFilters copyWith({
@@ -56,12 +60,15 @@ class TaskFilters {
     TaskStatusFilter? status,
     String? categoryId,
     bool clearCategory = false,
+    TaskPriority? priority,
+    bool clearPriority = false,
     SortOption? sortOrder,
   }) {
     return TaskFilters(
       period: period ?? this.period,
       status: status ?? this.status,
       categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
+      priority: clearPriority ? null : (priority ?? this.priority),
       sortOrder: sortOrder ?? this.sortOrder,
     );
   }
@@ -207,6 +214,33 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
                     }).toList(),
               ),
               const SizedBox(height: DSizes.md),
+              const _SectionLabel('Priority'),
+              const SizedBox(height: DSizes.sm),
+              Wrap(
+                spacing: DSizes.sm,
+                runSpacing: DSizes.sm,
+                children: [
+                  DOptionChip(
+                    label: 'All',
+                    selected: _filters.priority == null,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      _update(_filters.copyWith(clearPriority: true));
+                    },
+                  ),
+                  ...TaskPriority.values.reversed.map((priority) {
+                    return DOptionChip(
+                      label: priority.label,
+                      selected: _filters.priority == priority,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        _update(_filters.copyWith(priority: priority));
+                      },
+                    );
+                  }),
+                ],
+              ),
+              const SizedBox(height: DSizes.md),
               DTextFormField(
                 title: 'Category',
                 hintText: 'All categories',
@@ -270,6 +304,28 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
                           _filters.copyWith(sortOrder: SortOption.titleDesc),
                         ),
                   ),
+                  DOptionChip(
+                    label: 'Priority: High → Low',
+                    selected:
+                        _filters.sortOrder == SortOption.priorityHighToLow,
+                    onTap:
+                        () => _update(
+                          _filters.copyWith(
+                            sortOrder: SortOption.priorityHighToLow,
+                          ),
+                        ),
+                  ),
+                  DOptionChip(
+                    label: 'Priority: Low → High',
+                    selected:
+                        _filters.sortOrder == SortOption.priorityLowToHigh,
+                    onTap:
+                        () => _update(
+                          _filters.copyWith(
+                            sortOrder: SortOption.priorityLowToHigh,
+                          ),
+                        ),
+                  ),
                 ],
               ),
             ],
@@ -283,6 +339,7 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
     return switch (status) {
       TaskStatusFilter.all => DColors.primary,
       TaskStatusFilter.pending => DColors.warmAmber,
+      TaskStatusFilter.overdue => DColors.terracotta,
       TaskStatusFilter.completed => DColors.forestSage,
       TaskStatusFilter.habits => DColors.primary,
     };

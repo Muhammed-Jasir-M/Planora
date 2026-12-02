@@ -76,6 +76,17 @@ class LoadStreak extends TaskEvent {}
 /// Useful for forcing a full data reload, such as after sync or app restart.
 class RefreshAllData extends TaskEvent {}
 
+/// Event to bulk-reschedule multiple one-off tasks to a new [newDate] (`dd/MM/yyyy`).
+class BulkRescheduleTasks extends TaskEvent {
+  final List<int> taskIds;
+  final String newDate;
+
+  const BulkRescheduleTasks({required this.taskIds, required this.newDate});
+
+  @override
+  List<Object> get props => [taskIds, newDate];
+}
+
 /// Event to add a subtask to an existing parent task.
 class AddSubtask extends TaskEvent {
   final int taskId;
