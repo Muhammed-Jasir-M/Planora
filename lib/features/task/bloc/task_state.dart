@@ -17,17 +17,6 @@ class TaskInitial extends TaskState {}
 /// Useful to show loading indicators in the UI.
 class TaskLoading extends TaskState {}
 
-/// State representing successful loading of tasks.
-/// Carries the list of [TaskModel] instances to be displayed or processed.
-class TaskLoaded extends TaskState {
-  final List<TaskModel> tasks;
-
-  const TaskLoaded({required this.tasks});
-
-  @override
-  List<Object> get props => [tasks];
-}
-
 /// Represents a success state with rich data including tasks, weekly stats, streak, and a message.
 /// This state supports communicating additional context (e.g., operation success message).
 /// Optional [taskId] can be used to highlight or focus on a specific task after an operation.
@@ -84,26 +73,4 @@ class TaskDataLoaded extends TaskState {
 
   @override
   List<Object> get props => [tasks, weeklyStats, streakDays];
-}
-
-/// State specifically for when weekly statistics have been loaded.
-/// Allows focused UI updates when only stats change.
-class WeeklyStatsLoaded extends TaskState {
-  final List<double> weeklyStats;
-
-  const WeeklyStatsLoaded(this.weeklyStats);
-
-  @override
-  List<Object> get props => [weeklyStats];
-}
-
-/// State specifically for when the user's streak data has been loaded.
-/// Useful to isolate updates related to streak progress.
-class StreakLoaded extends TaskState {
-  final int streakDays;
-
-  const StreakLoaded(this.streakDays);
-
-  @override
-  List<Object> get props => [streakDays];
 }

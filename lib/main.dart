@@ -45,12 +45,14 @@ void main() async {
   // Seed default categories if database has no categories yet
   await SampleDataSeeder.seedDefaultCategoriesIfEmpty(categoryRepo);
 
-  // Initialize notification service
+  // Initialize notification service safely so startup never aborts on plugin/tz errors
   final notificationService = NotificationService();
-  await notificationService.init();
-
-  // Request user permissions for notifications
-  await AppPermissions.requestNotificationPermissions();
+  try {
+    await notificationService.init();
+    await AppPermissions.requestNotificationPermissions();
+  } catch (e) {
+    debugPrint('Notification initialization failed: $e');
+  }
 
   // Create helper to manage task notifications using the notification service
   final taskNotificationHelper = TaskNotificationHelper(notificationService);

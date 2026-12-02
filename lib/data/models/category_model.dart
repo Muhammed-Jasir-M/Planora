@@ -30,13 +30,30 @@ class CategoryModel {
     );
   }
 
+  CategoryModel copyWith({
+    String? id,
+    String? name,
+    int? color,
+    int? iconIndex,
+  }) {
+    return CategoryModel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      iconIndex: iconIndex ?? this.iconIndex,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is CategoryModel &&
           runtimeType == other.runtimeType &&
-          id == other.id;
+          id == other.id &&
+          name == other.name &&
+          color == other.color &&
+          iconIndex == other.iconIndex;
 
   @override
-  int get hashCode => id.hashCode;
+  int get hashCode => Object.hash(id, name, color, iconIndex);
 }

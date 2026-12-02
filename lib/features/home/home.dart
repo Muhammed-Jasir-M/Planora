@@ -36,9 +36,14 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<TaskBloc>().add(LoadTasks());
-    context.read<TaskBloc>().add(LoadStreak());
-    context.read<CategoryBloc>().add(LoadCategories());
+    final taskBloc = context.read<TaskBloc>();
+    if (taskBloc.state is TaskInitial) {
+      taskBloc.add(RefreshAllData());
+    }
+    final categoryBloc = context.read<CategoryBloc>();
+    if (categoryBloc.state is CategoryLoading) {
+      categoryBloc.add(LoadCategories());
+    }
   }
 
   Future<void> _refresh() async {
@@ -134,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // 2. Today's Focus Card (Without Progress Bar)
                 BlocBuilder<TaskBloc, TaskState>(
+                  buildWhen: (previous, current) => previous != current,
                   builder: (context, state) {
                     if (state is TaskInitial || state is TaskLoading) {
                       return const DProductivityCardSkeleton();
@@ -159,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // 3. Today's Schedule Card (Unified today's routines & one-off tasks)
                 BlocBuilder<TaskBloc, TaskState>(
+                  buildWhen: (previous, current) => previous != current,
                   builder: (context, taskState) {
                     if (taskState is TaskInitial || taskState is TaskLoading) {
                       return const DDailyRoutineSkeleton();

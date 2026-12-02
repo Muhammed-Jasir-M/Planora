@@ -1,15 +1,20 @@
 part of 'theme_bloc.dart';
 
 /// Base class for all theme-related events.
-/// Marked as immutable to enforce state consistency and prevent accidental changes.
 @immutable
-abstract class ThemeEvent {}
+abstract class ThemeEvent extends Equatable {
+  const ThemeEvent();
+
+  @override
+  List<Object> get props => [];
+}
 
 /// Event representing a user-triggered theme change.
-/// Carries a boolean indicating whether dark mode is enabled.
-/// This event drives the theme update logic in [ThemeBloc].
 class ThemeChangedEvent extends ThemeEvent {
   final ThemeMode themeMode;
 
-  ThemeChangedEvent(this.themeMode);
+  const ThemeChangedEvent(this.themeMode);
+
+  @override
+  List<Object> get props => [themeMode];
 }

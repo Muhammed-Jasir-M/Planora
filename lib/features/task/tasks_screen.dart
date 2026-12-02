@@ -45,8 +45,12 @@ class _TasksScreenState extends State<TasksScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<TaskBloc>().add(LoadTasks());
-    context.read<CategoryBloc>().add(LoadCategories());
+    if (context.read<TaskBloc>().state is TaskInitial) {
+      context.read<TaskBloc>().add(RefreshAllData());
+    }
+    if (context.read<CategoryBloc>().state is CategoryLoading) {
+      context.read<CategoryBloc>().add(LoadCategories());
+    }
   }
 
   @override
@@ -274,6 +278,7 @@ class _TasksScreenState extends State<TasksScreen> {
         ],
       ),
       body: BlocBuilder<TaskBloc, TaskState>(
+        buildWhen: (previous, current) => previous != current,
         builder: (context, taskState) {
           if (taskState is TaskLoading) {
             return DShimmer(

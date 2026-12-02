@@ -65,11 +65,16 @@ class NotificationService {
   // Set up timezone configuration using device's current timezone
   Future<void> _setupTimeZone() async {
     tz_data.initializeTimeZones(); // Load timezone data
-    final timeZone =
-        await FlutterTimezone.getLocalTimezone(); // Get current timezone
-    debugPrint('Local timezone detected: $timeZone');
-    tz.setLocalLocation(tz.getLocation(timeZone)); // Set local timezone
-    debugPrint('Timezone set to: ${tz.local.name}');
+    try {
+      final timeZone =
+          await FlutterTimezone.getLocalTimezone(); // Get current timezone
+      debugPrint('Local timezone detected: $timeZone');
+      tz.setLocalLocation(tz.getLocation(timeZone)); // Set local timezone
+      debugPrint('Timezone set to: ${tz.local.name}');
+    } catch (e) {
+      debugPrint('Timezone detection failed, falling back to UTC: $e');
+      tz.setLocalLocation(tz.UTC);
+    }
   }
 
   // Define notification appearance and behavior

@@ -40,10 +40,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   void _loadInsightsData() {
     final taskBloc = context.read<TaskBloc>();
-    taskBloc.add(LoadTasks());
-    taskBloc.add(LoadWeeklyStats());
-    taskBloc.add(LoadStreak());
-    context.read<CategoryBloc>().add(LoadCategories());
+    if (taskBloc.state is TaskInitial) {
+      taskBloc.add(RefreshAllData());
+    }
+    if (context.read<CategoryBloc>().state is CategoryLoading) {
+      context.read<CategoryBloc>().add(LoadCategories());
+    }
   }
 
   DateTime? _parseDate(String value) {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:planora/data/models/subtask_model.dart';
 
 /// A data model representing a task item in the to-do application.
@@ -248,4 +249,46 @@ class TaskModel {
       recurrenceDays: map['recurrenceDays'],
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TaskModel &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          note == other.note &&
+          date == other.date &&
+          startTime == other.startTime &&
+          endTime == other.endTime &&
+          color == other.color &&
+          remind == other.remind &&
+          isCompleted == other.isCompleted &&
+          categoryId == other.categoryId &&
+          completedAt == other.completedAt &&
+          createdAt == other.createdAt &&
+          updatedAt == other.updatedAt &&
+          recurrenceType == other.recurrenceType &&
+          recurrenceDays == other.recurrenceDays &&
+          listEquals(subtasks, other.subtasks);
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    note,
+    date,
+    startTime,
+    endTime,
+    color,
+    remind,
+    isCompleted,
+    categoryId,
+    completedAt,
+    createdAt,
+    updatedAt,
+    recurrenceType,
+    recurrenceDays,
+    Object.hashAll(subtasks),
+  );
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -50,18 +51,33 @@ class LockService {
     return hash != null && hash.isNotEmpty;
   }
 
-  /// Sets a new PIN passcode in secure storage.
+  /// Sets a new PIN passcode in secure storage using a per-PIN random salt.
   Future<void> setPin(String pin) async {
     _validatePinFormat(pin);
-    await _writePinHash(_hashPin(pin));
+    await _writePinHash(_hashPinSalted(pin));
   }
 
   /// Verifies if a given PIN matches the stored passcode.
+  /// Legacy unsalted SHA-256 hashes are verified and transparently upgraded to salted `v2` format.
   Future<bool> verifyPin(String pin) async {
     _validatePinFormat(pin);
     final stored = await _readPinHash();
     if (stored == null || stored.isEmpty) return false;
-    return stored == _hashPin(pin);
+
+    if (stored.startsWith('v2:')) {
+      final parts = stored.split(':');
+      if (parts.length != 3) return false;
+      final salt = parts[1];
+      final expectedHash = parts[2];
+      return _sha256WithSalt(salt, pin) == expectedHash;
+    }
+
+    // Legacy unsalted SHA-256 verification + transparent upgrade
+    if (stored == _hashPinLegacy(pin)) {
+      await _writePinHash(_hashPinSalted(pin));
+      return true;
+    }
+    return false;
   }
 
   /// Deletes the stored passcode PIN.
@@ -146,7 +162,20 @@ class LockService {
     }
   }
 
-  String _hashPin(String pin) {
+  String _hashPinSalted(String pin) {
+    final rng = Random.secure();
+    final saltBytes = List<int>.generate(16, (_) => rng.nextInt(256));
+    final saltHex =
+        saltBytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    final digest = _sha256WithSalt(saltHex, pin);
+    return 'v2:$saltHex:$digest';
+  }
+
+  String _sha256WithSalt(String saltHex, String pin) {
+    return sha256.convert(utf8.encode('$saltHex:$pin')).toString();
+  }
+
+  String _hashPinLegacy(String pin) {
     return sha256.convert(utf8.encode(pin)).toString();
   }
 }

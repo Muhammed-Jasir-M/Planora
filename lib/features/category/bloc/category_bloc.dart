@@ -37,8 +37,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       emit(
         CategoryLoaded(categories),
       ); // Emit loaded state with fetched categories
-    } catch (e) {
-      emit(CategoryError(e.toString())); // Emit error state on failure
+    } catch (_) {
+      emit(const CategoryError('Could not load categories. Please try again.'));
     }
   }
 
@@ -59,8 +59,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
           message: 'Category added successfully', // Helpful user message
         ),
       );
-    } catch (e) {
-      emit(CategoryError(e.toString())); // Emit error with exception details
+    } catch (_) {
+      emit(const CategoryError('Could not add category. Please try again.'));
     }
   }
 
@@ -81,8 +81,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
           message: 'Category updated successfully',
         ),
       );
-    } catch (e) {
-      emit(CategoryError(e.toString())); // Handle and emit error
+    } catch (_) {
+      emit(const CategoryError('Could not update category. Please try again.'));
     }
   }
 
@@ -105,8 +105,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
           message: 'Category deleted successfully',
         ),
       );
-    } catch (e) {
-      emit(CategoryError(e.toString())); // Emit error on failure
+    } catch (_) {
+      emit(const CategoryError('Could not delete category. Please try again.'));
     }
   }
 

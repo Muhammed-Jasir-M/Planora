@@ -159,9 +159,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         completedAt: newStatus ? DateTime.now().toIso8601String() : null,
       );
 
-      // Optimistic update so UI reflects immediately without flickering
+      // Optimistic update so UI reflects immediately without mutating state-held list
       if (taskIndex != -1) {
-        _currentTasks[taskIndex] = updatedTask;
+        final nextTasks = List<TaskModel>.from(_currentTasks);
+        nextTasks[taskIndex] = updatedTask;
+        _currentTasks = nextTasks;
       }
       emit(_buildCompositeState());
 
@@ -189,8 +191,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       _currentStreak = streak;
       _currentWeeklyStats = stats;
       emit(_buildCompositeState());
-    } catch (e) {
-      emit(TaskError('Failed to toggle completion: $e'));
+    } catch (_) {
+      emit(
+        const TaskError('Could not update task completion. Please try again.'),
+      );
     }
   }
 
@@ -203,8 +207,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final weeklyStats = await taskRepo.getCurrentWeekCompletionStats();
       _currentWeeklyStats = weeklyStats;
       emit(_buildCompositeState());
-    } catch (e) {
-      emit(TaskError('Failed to load weekly stats: $e'));
+    } catch (_) {
+      emit(const TaskError('Could not load weekly stats. Please try again.'));
     }
   }
 
@@ -214,8 +218,8 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final streak = await taskRepo.getCurrentStreak();
       _currentStreak = streak;
       emit(_buildCompositeState());
-    } catch (e) {
-      emit(TaskError('Failed to load streak: $e'));
+    } catch (_) {
+      emit(const TaskError('Could not load streak. Please try again.'));
     }
   }
 
@@ -228,22 +232,20 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     try {
       await _refreshAllData();
       emit(_buildCompositeState());
-    } catch (e) {
-      emit(TaskError('Failed to refresh data: $e'));
+    } catch (_) {
+      emit(const TaskError('Could not refresh tasks. Please try again.'));
     }
   }
 
-  /// Helper method to load all data sources concurrently and update internal state.
+  /// Helper method to load all data sources concurrently with typed futures.
   Future<void> _refreshAllData() async {
-    final futures = await Future.wait([
-      taskRepo.getAllTasks(),
-      taskRepo.getCurrentWeekCompletionStats(),
-      taskRepo.getCurrentStreak(),
-    ]);
+    final tasksFuture = taskRepo.getAllTasks();
+    final statsFuture = taskRepo.getCurrentWeekCompletionStats();
+    final streakFuture = taskRepo.getCurrentStreak();
 
-    _currentTasks = futures[0] as List<TaskModel>;
-    _currentWeeklyStats = futures[1] as List<double>;
-    _currentStreak = futures[2] as int;
+    _currentTasks = await tasksFuture;
+    _currentWeeklyStats = await statsFuture;
+    _currentStreak = await streakFuture;
   }
 
   /// Adds a subtask to an existing parent task and refreshes state.

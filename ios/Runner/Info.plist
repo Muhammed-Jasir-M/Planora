@@ -47,6 +47,8 @@
 		<true/>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSFaceIDUsageDescription</key>
+		<string>Use Face ID to unlock Planora and protect your tasks.</string>
 		<key>UIBackgroundModes</key>
 		<array>
 			<string>fetch</string>

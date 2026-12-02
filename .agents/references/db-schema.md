@@ -96,9 +96,9 @@ Notes:
 
 | Model | Shape | Notes |
 |---|---|---|
-| `TaskModel` | Fields: `id`, `title`, `note`, `date`, `startTime`, `endTime`, `color`, `remind`, `isCompleted`, `categoryId`, `completedAt`, `createdAt`, `updatedAt`, `recurrenceType`, `recurrenceDays`, `subtasks`. Has `copyWith`, `toMap`, `fromMap`, `isRecurring`, `hasSubtasks`, `completedSubtasksCount`, `subtaskProgress`, `matchesDate()`, `recurrenceLabel` | Date format is `dd/MM/yyyy`. Recurrence helper `matchesDate(DateTime targetDate)`. `toMap()` excludes `subtasks` (persisted in `subtasks` table) |
+| `TaskModel` | Fields: `id`, `title`, `note`, `date`, `startTime`, `endTime`, `color`, `remind`, `isCompleted`, `categoryId`, `completedAt`, `createdAt`, `updatedAt`, `recurrenceType`, `recurrenceDays`, `subtasks`. Has `copyWith`, `toMap`, `fromMap`, `==`/`hashCode`, `isRecurring`, `hasSubtasks`, `completedSubtasksCount`, `subtaskProgress`, `matchesDate()`, `recurrenceLabel` | Date format is `dd/MM/yyyy`. Recurrence helper `matchesDate(DateTime targetDate)`. `toMap()` excludes `subtasks` (persisted in `subtasks` table) |
 | `SubtaskModel` | Immutable, const constructor, `id`, `taskId`, `title`, `isCompleted`, `sortOrder`, `copyWith`, `toMap`, `fromMap`, `==`/`hashCode` | Persisted in `subtasks` table |
-| `CategoryModel` | Immutable, const constructor, `toMap`/`fromMap` | `==`/`hashCode` compare **only `id`**. No `copyWith` (KI-16) |
+| `CategoryModel` | Immutable, const constructor, `copyWith`, `toMap`/`fromMap` | `==`/`hashCode` compare `id`, `name`, `color`, `iconIndex` |
 
 ## 6. Repositories (VERIFIED)
 
