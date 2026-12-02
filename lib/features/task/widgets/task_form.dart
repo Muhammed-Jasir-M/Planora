@@ -65,6 +65,7 @@ class _DTaskFormState extends State<DTaskForm> {
 
   String _selectedRecurrenceType = 'none';
   Set<int> _selectedCustomDays = {1, 3, 5};
+  DateTime? _recurrenceEndDate;
   List<SubtaskModel> _subtasks = [];
 
   final List<int> _remindOptions = [0, 5, 10, 15, 30, 60];
@@ -82,6 +83,7 @@ class _DTaskFormState extends State<DTaskForm> {
       _selectedPriority = task.priority;
       _selectedColor = Color(task.color);
       _selectedRecurrenceType = task.recurrenceType;
+      _recurrenceEndDate = DHelperFunctions.parseDate(task.recurrenceEndDate);
       _subtasks = List<SubtaskModel>.from(task.subtasks);
       if (task.recurrenceDays != null && task.recurrenceDays!.isNotEmpty) {
         _selectedCustomDays =
@@ -351,6 +353,10 @@ class _DTaskFormState extends State<DTaskForm> {
       updatedAt: DateTime.now().toIso8601String(),
       completedAt: widget.isEditing ? widget.task?.completedAt : null,
       recurrenceType: _selectedRecurrenceType,
+      recurrenceEndDate:
+          _selectedRecurrenceType != 'none' && _recurrenceEndDate != null
+              ? _formatDate(_recurrenceEndDate!)
+              : null,
       priority: _selectedPriority,
       recurrenceDays:
           _selectedRecurrenceType == 'custom'
@@ -793,6 +799,46 @@ class _DTaskFormState extends State<DTaskForm> {
                       context,
                     ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
                   ),
+                ),
+              ],
+              if (_selectedRecurrenceType != 'none') ...[
+                const SizedBox(height: DSizes.sm),
+                Wrap(
+                  spacing: DSizes.sm,
+                  runSpacing: DSizes.sm,
+                  children: [
+                    DOptionChip(
+                      label: 'No end date',
+                      selected: _recurrenceEndDate == null,
+                      accentColor: _selectedColor,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _recurrenceEndDate = null);
+                      },
+                    ),
+                    DOptionChip(
+                      label:
+                          _recurrenceEndDate == null
+                              ? 'Set end date'
+                              : 'Ends ${DateFormat('d MMM yyyy').format(_recurrenceEndDate!)}',
+                      icon: Icons.event_rounded,
+                      selected: _recurrenceEndDate != null,
+                      accentColor: _selectedColor,
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate:
+                              _recurrenceEndDate ??
+                              _taskDate.add(const Duration(days: 30)),
+                          firstDate: _taskDate,
+                          lastDate: DateTime(2100),
+                        );
+                        if (picked != null && mounted) {
+                          setState(() => _recurrenceEndDate = picked);
+                        }
+                      },
+                    ),
+                  ],
                 ),
               ],
               const SizedBox(height: DSizes.md),

@@ -36,7 +36,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 7,
+      version: 8,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -76,6 +76,7 @@ class DBHelper {
         updatedAt TEXT,
         recurrenceType TEXT NOT NULL DEFAULT 'none',
         recurrenceDays TEXT,
+        recurrenceEndDate TEXT,
         priority INTEGER NOT NULL DEFAULT 1,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
       )
@@ -240,6 +241,26 @@ class DBHelper {
           FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE SET NULL
         )
       ''');
+    }
+
+    if (oldVersion < 8) {
+      try {
+        final taskColumns = await db.rawQuery('PRAGMA table_info(tasks)');
+        final taskColumnNames =
+            taskColumns
+                .map((col) => col['name']?.toString())
+                .whereType<String>()
+                .toSet();
+        if (!taskColumnNames.contains('recurrenceEndDate')) {
+          await db.execute(
+            'ALTER TABLE tasks ADD COLUMN recurrenceEndDate TEXT',
+          );
+        }
+      } catch (e) {
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
     }
   }
 

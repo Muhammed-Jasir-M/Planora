@@ -121,7 +121,7 @@ class DProductivityCard extends StatelessWidget {
             children: [
               _buildStatItem(
                 context,
-                label: "Today's Tasks",
+                label: 'Tasks',
                 value: '$total',
                 color: isDark ? DColors.white : DColors.black,
               ),

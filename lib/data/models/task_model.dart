@@ -24,6 +24,7 @@ class TaskModel {
   final String
   recurrenceType; // 'none', 'daily', 'weekdays', 'weekends', 'custom'
   final String? recurrenceDays; // e.g. '1,3,5' for Mon, Wed, Fri
+  final String? recurrenceEndDate; // Optional dd/MM/yyyy end date
   final int priority; // 0 = Low, 1 = Medium, 2 = High, 3 = Urgent
   final List<SubtaskModel> subtasks;
 
@@ -45,6 +46,7 @@ class TaskModel {
     this.updatedAt,
     this.recurrenceType = 'none',
     this.recurrenceDays,
+    this.recurrenceEndDate,
     this.priority = 1,
     this.subtasks = const [],
   });
@@ -108,6 +110,33 @@ class TaskModel {
             startDate.day,
           );
           if (dayStart.isBefore(taskDayStart)) {
+            return false;
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Ensure targetDate is not after the optional recurrence end date
+    if (recurrenceEndDate != null && recurrenceEndDate!.isNotEmpty) {
+      try {
+        final parts = recurrenceEndDate!.split('/');
+        if (parts.length == 3) {
+          final endDate = DateTime(
+            int.parse(parts[2]),
+            int.parse(parts[1]),
+            int.parse(parts[0]),
+          );
+          final dayStart = DateTime(
+            targetDate.year,
+            targetDate.month,
+            targetDate.day,
+          );
+          final endDayStart = DateTime(
+            endDate.year,
+            endDate.month,
+            endDate.day,
+          );
+          if (dayStart.isAfter(endDayStart)) {
             return false;
           }
         }
@@ -190,6 +219,8 @@ class TaskModel {
     String? updatedAt,
     String? recurrenceType,
     String? recurrenceDays,
+    String? recurrenceEndDate,
+    bool clearRecurrenceEndDate = false,
     int? priority,
     List<SubtaskModel>? subtasks,
   }) {
@@ -209,6 +240,10 @@ class TaskModel {
       updatedAt: updatedAt ?? this.updatedAt,
       recurrenceType: recurrenceType ?? this.recurrenceType,
       recurrenceDays: recurrenceDays ?? this.recurrenceDays,
+      recurrenceEndDate:
+          clearRecurrenceEndDate
+              ? null
+              : (recurrenceEndDate ?? this.recurrenceEndDate),
       priority: priority ?? this.priority,
       subtasks: subtasks ?? this.subtasks,
     );
@@ -233,6 +268,7 @@ class TaskModel {
       'updatedAt': updatedAt,
       'recurrenceType': recurrenceType,
       'recurrenceDays': recurrenceDays,
+      'recurrenceEndDate': recurrenceEndDate,
       'priority': priority,
     };
   }
@@ -256,6 +292,7 @@ class TaskModel {
       updatedAt: map['updatedAt'],
       recurrenceType: map['recurrenceType'] ?? 'none',
       recurrenceDays: map['recurrenceDays'],
+      recurrenceEndDate: map['recurrenceEndDate'],
       priority: (map['priority'] as int?) ?? 1,
     );
   }
@@ -280,6 +317,7 @@ class TaskModel {
           updatedAt == other.updatedAt &&
           recurrenceType == other.recurrenceType &&
           recurrenceDays == other.recurrenceDays &&
+          recurrenceEndDate == other.recurrenceEndDate &&
           priority == other.priority &&
           listEquals(subtasks, other.subtasks);
 
@@ -300,6 +338,7 @@ class TaskModel {
     updatedAt,
     recurrenceType,
     recurrenceDays,
+    recurrenceEndDate,
     priority,
     Object.hashAll(subtasks),
   );

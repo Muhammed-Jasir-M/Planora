@@ -154,6 +154,20 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: DSizes.sm),
+                    decoration: BoxDecoration(
+                      color:
+                          DHelperFunctions.isDarkMode(context)
+                              ? DColors.darkBorder
+                              : DColors.lightBorder,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -163,10 +177,29 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    TextButton.icon(
+                    OutlinedButton.icon(
                       onPressed: _openFullForm,
-                      icon: const Icon(Icons.open_in_full_rounded, size: 16),
+                      icon: const Icon(Icons.open_in_full_rounded, size: 15),
                       label: const Text('Full form'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: DColors.primary,
+                        backgroundColor: DColors.primary.withValues(
+                          alpha: 0.08,
+                        ),
+                        side: BorderSide(
+                          color: DColors.primary.withValues(alpha: 0.45),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DSizes.sm + 2,
+                          vertical: DSizes.xs,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            DSizes.borderRadiusMd,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),

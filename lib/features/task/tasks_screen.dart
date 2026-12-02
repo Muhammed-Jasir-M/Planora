@@ -5,8 +5,10 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/task/add_task.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
+import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/features/task/widgets/task_filter_sort_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
@@ -17,7 +19,6 @@ import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 /// Redesigned Tasks screen following the Hybrid Modern Editorial design.
 /// - Default filter is Pending tasks.
@@ -36,41 +37,12 @@ class _TasksScreenState extends State<TasksScreen> {
   final _searchFocusNode = FocusNode();
 
   String _searchQuery = '';
-  bool _isSearchVisible = true;
-  bool _isSelectionMode = false;
-  final Set<int> _selectedIds = {};
+  bool _isSearchVisible = false;
   // Default filter set to Pending tasks, sorted earliest to be done first (ascending)
   TaskFilters _filters = const TaskFilters(
     status: TaskStatusFilter.pending,
     sortOrder: SortOption.oldest,
   );
-
-  void _toggleSelection(int taskId) {
-    HapticFeedback.selectionClick();
-    setState(() {
-      if (_selectedIds.contains(taskId)) {
-        _selectedIds.remove(taskId);
-        if (_selectedIds.isEmpty) {
-          _isSelectionMode = false;
-        }
-      } else {
-        _selectedIds.add(taskId);
-      }
-    });
-  }
-
-  void _rescheduleSelected(DateTime targetDate) {
-    if (_selectedIds.isEmpty) return;
-    final formatted = DateFormat('dd/MM/yyyy').format(targetDate);
-    HapticFeedback.lightImpact();
-    context.read<TaskBloc>().add(
-      BulkRescheduleTasks(taskIds: _selectedIds.toList(), newDate: formatted),
-    );
-    setState(() {
-      _selectedIds.clear();
-      _isSelectionMode = false;
-    });
-  }
 
   @override
   void initState() {
@@ -298,6 +270,11 @@ class _TasksScreenState extends State<TasksScreen> {
         title: 'Tasks',
         actions: [
           IconButton(
+            onPressed: () => showFocusTimerSheet(context),
+            tooltip: 'Focus Timer',
+            icon: const Icon(Icons.timer_outlined),
+          ),
+          IconButton(
             onPressed: _toggleSearch,
             tooltip: _isSearchVisible ? 'Hide search' : 'Search tasks',
             icon: Icon(
@@ -424,74 +401,6 @@ class _TasksScreenState extends State<TasksScreen> {
               const SizedBox(height: DSizes.xs),
 
               // Task List
-              if (_filters.status == TaskStatusFilter.overdue &&
-                  filteredTasks.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DSizes.defaultSpace,
-                    0,
-                    DSizes.defaultSpace,
-                    DSizes.xs,
-                  ),
-                  child: Builder(
-                    builder: (context) {
-                      final now = DateTime.now();
-                      final today = DateTime(now.year, now.month, now.day);
-                      final tomorrow = today.add(const Duration(days: 1));
-                      final nextWeek = today.add(const Duration(days: 7));
-                      return Wrap(
-                        spacing: DSizes.xs,
-                        runSpacing: DSizes.xs,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          DOptionChip(
-                            label:
-                                _isSelectionMode
-                                    ? 'Cancel (${_selectedIds.length})'
-                                    : 'Select All',
-                            selected: _isSelectionMode,
-                            onTap: () {
-                              setState(() {
-                                if (_isSelectionMode) {
-                                  _isSelectionMode = false;
-                                  _selectedIds.clear();
-                                } else {
-                                  _isSelectionMode = true;
-                                  _selectedIds.addAll(
-                                    filteredTasks
-                                        .map((t) => t.id)
-                                        .whereType<int>(),
-                                  );
-                                }
-                              });
-                            },
-                          ),
-                          if (_isSelectionMode && _selectedIds.isNotEmpty) ...[
-                            DOptionChip(
-                              label: 'Today',
-                              icon: Icons.today_rounded,
-                              selected: false,
-                              onTap: () => _rescheduleSelected(today),
-                            ),
-                            DOptionChip(
-                              label: 'Tomorrow',
-                              icon: Icons.wb_sunny_outlined,
-                              selected: false,
-                              onTap: () => _rescheduleSelected(tomorrow),
-                            ),
-                            DOptionChip(
-                              label: 'Next Week',
-                              icon: Icons.date_range_rounded,
-                              selected: false,
-                              onTap: () => _rescheduleSelected(nextWeek),
-                            ),
-                          ],
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              ],
               Expanded(
                 child:
                     filteredTasks.isEmpty
@@ -532,23 +441,17 @@ class _TasksScreenState extends State<TasksScreen> {
                               task: task,
                               category: _categoryFor(task),
                               showDate: true,
-                              isSelectionMode: _isSelectionMode,
-                              isSelected:
-                                  id != null && _selectedIds.contains(id),
-                              onSelectToggle:
+                              onEdit:
+                                  () => DHelperFunctions.navigateToScreen(
+                                    context,
+                                    EditTaskScreen(task: task),
+                                  ),
+                              onDelete:
                                   id == null
                                       ? null
-                                      : () => _toggleSelection(id),
-                              onLongPress:
-                                  _filters.status == TaskStatusFilter.overdue &&
-                                          id != null
-                                      ? () {
-                                        setState(() {
-                                          _isSelectionMode = true;
-                                          _selectedIds.add(id);
-                                        });
-                                      }
-                                      : null,
+                                      : () => context.read<TaskBloc>().add(
+                                        DeleteTask(taskId: id),
+                                      ),
                               onToggle:
                                   id == null
                                       ? null

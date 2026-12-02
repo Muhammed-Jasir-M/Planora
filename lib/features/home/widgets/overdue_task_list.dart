@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -10,50 +8,14 @@ import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/main/main_page.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
-import 'package:planora/shared/widgets/option_chip.dart';
+import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 
 /// Contextual list of overdue tasks for the Home screen.
-/// Supports multi-select mode to bulk-reschedule overdue tasks.
 /// Renders nothing (SizedBox.shrink) when there are no overdue tasks.
-class DOverdueTaskList extends StatefulWidget {
+class DOverdueTaskList extends StatelessWidget {
   const DOverdueTaskList({super.key});
-
-  @override
-  State<DOverdueTaskList> createState() => _DOverdueTaskListState();
-}
-
-class _DOverdueTaskListState extends State<DOverdueTaskList> {
-  bool _isSelectionMode = false;
-  final Set<int> _selectedIds = {};
-
-  void _toggleSelection(int taskId) {
-    HapticFeedback.selectionClick();
-    setState(() {
-      if (_selectedIds.contains(taskId)) {
-        _selectedIds.remove(taskId);
-        if (_selectedIds.isEmpty) {
-          _isSelectionMode = false;
-        }
-      } else {
-        _selectedIds.add(taskId);
-      }
-    });
-  }
-
-  void _rescheduleSelected(DateTime targetDate) {
-    if (_selectedIds.isEmpty) return;
-    final formatted = DateFormat('dd/MM/yyyy').format(targetDate);
-    HapticFeedback.lightImpact();
-    context.read<TaskBloc>().add(
-      BulkRescheduleTasks(taskIds: _selectedIds.toList(), newDate: formatted),
-    );
-    setState(() {
-      _selectedIds.clear();
-      _isSelectionMode = false;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,95 +70,39 @@ class _DOverdueTaskListState extends State<DOverdueTaskList> {
               return match.isEmpty ? null : match.first;
             }
 
-            final tomorrow = startOfToday.add(const Duration(days: 1));
-            final nextWeek = startOfToday.add(const Duration(days: 7));
-
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 DSectionHeading(
-                  title:
-                      _isSelectionMode
-                          ? '${_selectedIds.length} selected'
-                          : 'Overdue (${overdueTasks.length})',
+                  title: 'Overdue (${overdueTasks.length})',
                   textColor: DColors.terracotta,
-                  buttontitle: _isSelectionMode ? 'Cancel' : 'Select',
+                  buttontitle: 'View All',
                   showActionbutton: true,
-                  onPressed: () {
-                    setState(() {
-                      if (_isSelectionMode) {
-                        _isSelectionMode = false;
-                        _selectedIds.clear();
-                      } else {
-                        _isSelectionMode = true;
-                        _selectedIds.addAll(
-                          overdueTasks
-                              .take(5)
-                              .map((t) => t.id)
-                              .whereType<int>(),
-                        );
-                      }
-                    });
-                  },
+                  onPressed: () => MainPage.switchTab(context, 1),
                 ),
-                if (_isSelectionMode) ...[
-                  const SizedBox(height: DSizes.xs),
-                  Wrap(
-                    spacing: DSizes.xs,
-                    runSpacing: DSizes.xs,
-                    children: [
-                      DOptionChip(
-                        label: 'Today',
-                        icon: Icons.today_rounded,
-                        selected: false,
-                        onTap: () => _rescheduleSelected(startOfToday),
-                      ),
-                      DOptionChip(
-                        label: 'Tomorrow',
-                        icon: Icons.wb_sunny_outlined,
-                        selected: false,
-                        onTap: () => _rescheduleSelected(tomorrow),
-                      ),
-                      DOptionChip(
-                        label: 'Next Week',
-                        icon: Icons.date_range_rounded,
-                        selected: false,
-                        onTap: () => _rescheduleSelected(nextWeek),
-                      ),
-                      DOptionChip(
-                        label: 'View All',
-                        selected: false,
-                        onTap: () => MainPage.switchTab(context, 1),
-                      ),
-                    ],
-                  ),
-                ],
                 const SizedBox(height: DSizes.xs),
                 ...overdueTasks.take(5).map((task) {
                   final cat = getCategory(task.categoryId);
-                  final id = task.id;
                   return DTaskTile(
                     task: task,
                     category: cat,
                     showDate: true,
-                    isSelectionMode: _isSelectionMode,
-                    isSelected: id != null && _selectedIds.contains(id),
-                    onSelectToggle:
-                        id == null ? null : () => _toggleSelection(id),
-                    onLongPress:
-                        id == null
-                            ? null
-                            : () {
-                              setState(() {
-                                _isSelectionMode = true;
-                                _selectedIds.add(id);
-                              });
-                            },
-                    onToggle:
-                        id == null
+                    onEdit:
+                        () => DHelperFunctions.navigateToScreen(
+                          context,
+                          EditTaskScreen(task: task),
+                        ),
+                    onDelete:
+                        task.id == null
                             ? null
                             : () => context.read<TaskBloc>().add(
-                              ToggleTaskCompletion(id, task.isCompleted),
+                              DeleteTask(taskId: task.id!),
+                            ),
+                    onToggle:
+                        task.id == null
+                            ? null
+                            : () => context.read<TaskBloc>().add(
+                              ToggleTaskCompletion(task.id!, task.isCompleted),
                             ),
                   );
                 }),

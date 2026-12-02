@@ -1,10 +1,10 @@
 import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
-import 'package:planora/core/constants/enum.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
+import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/priority_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,11 +25,9 @@ class DTaskTile extends StatelessWidget {
     this.category,
     this.onTap,
     this.onToggle,
-    this.onLongPress,
+    this.onEdit,
+    this.onDelete,
     this.showDate = false,
-    this.isSelectionMode = false,
-    this.isSelected = false,
-    this.onSelectToggle,
     this.margin = const EdgeInsets.only(bottom: DSizes.sm),
   });
 
@@ -37,11 +35,9 @@ class DTaskTile extends StatelessWidget {
   final CategoryModel? category;
   final VoidCallback? onTap;
   final VoidCallback? onToggle;
-  final VoidCallback? onLongPress;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
   final bool showDate;
-  final bool isSelectionMode;
-  final bool isSelected;
-  final VoidCallback? onSelectToggle;
   final EdgeInsetsGeometry margin;
 
   @override
@@ -52,7 +48,7 @@ class DTaskTile extends StatelessWidget {
     final taskDate = DHelperFunctions.parseDate(task.date);
     final hasTime = task.startTime.isNotEmpty;
 
-    return Container(
+    final card = Container(
       margin: margin,
       decoration: BoxDecoration(
         color: isDark ? DColors.cardDark : DColors.cardLight,
@@ -67,13 +63,10 @@ class DTaskTile extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap:
-              isSelectionMode
-                  ? onSelectToggle
-                  : (onTap ??
-                      (defaultOnTap != null
-                          ? () => defaultOnTap!(context, task)
-                          : null)),
-          onLongPress: onLongPress,
+              onTap ??
+              (defaultOnTap != null
+                  ? () => defaultOnTap!(context, task)
+                  : null),
           borderRadius: BorderRadius.circular(DSizes.cardRadius),
           child: Stack(
             children: [
@@ -92,29 +85,11 @@ class DTaskTile extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: 1),
-                      child:
-                          isSelectionMode
-                              ? GestureDetector(
-                                onTap: onSelectToggle,
-                                behavior: HitTestBehavior.opaque,
-                                child: Icon(
-                                  isSelected
-                                      ? Icons.check_circle_rounded
-                                      : Icons.radio_button_unchecked_rounded,
-                                  size: 22,
-                                  color:
-                                      isSelected
-                                          ? DColors.primary
-                                          : (isDark
-                                              ? DColors.darkInkSecondary
-                                              : DColors.lightInkSecondary),
-                                ),
-                              )
-                              : _CompletionToggle(
-                                task: task,
-                                accent: categoryColor,
-                                onToggle: onToggle,
-                              ),
+                      child: _CompletionToggle(
+                        task: task,
+                        accent: categoryColor,
+                        onToggle: onToggle,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -143,94 +118,66 @@ class DTaskTile extends StatelessWidget {
                                           : DColors.lightInkPrimary),
                             ),
                           ),
-                          if (hasTime ||
-                              category != null ||
-                              task.isRecurring ||
-                              task.hasSubtasks ||
-                              task.priorityLevel != TaskPriority.medium ||
-                              showDate) ...[
-                            const SizedBox(height: 6),
-                            Wrap(
-                              spacing: 6,
-                              runSpacing: 4,
-                              children: [
-                                if (task.priorityLevel != TaskPriority.medium)
-                                  DPriorityBadge(priority: task.priorityLevel),
-                                if (task.isRecurring)
-                                  _MetaPill(
-                                    icon: Icons.repeat_rounded,
-                                    label: task.recurrenceLabel,
-                                    color: DColors.primary,
-                                    background: DColors.primary.withValues(
-                                      alpha: 0.12,
-                                    ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              DPriorityBadge(priority: task.priorityLevel),
+                              if (task.isRecurring)
+                                _MetaPill(
+                                  icon: Icons.repeat_rounded,
+                                  label: task.recurrenceLabel,
+                                  color: DColors.primary,
+                                  background: DColors.primary.withValues(
+                                    alpha: 0.12,
                                   ),
-                                if (task.hasSubtasks)
-                                  _MetaPill(
-                                    icon: Icons.checklist_rounded,
-                                    label:
-                                        '${task.completedSubtasksCount}/${task.subtasks.length}',
-                                    color:
-                                        task.completedSubtasksCount ==
-                                                task.subtasks.length
-                                            ? DColors.forestSage
-                                            : DColors.primary,
-                                    background: (task.completedSubtasksCount ==
-                                                task.subtasks.length
-                                            ? DColors.forestSage
-                                            : DColors.primary)
-                                        .withValues(alpha: 0.12),
-                                  ),
-                                if (hasTime)
-                                  _MetaPill(
-                                    icon: Icons.schedule_rounded,
-                                    label:
-                                        task.endTime.isEmpty
-                                            ? task.startTime
-                                            : '${task.startTime} – ${task.endTime}',
-                                  ),
-                                if (category != null)
-                                  _MetaPill(
-                                    icon:
-                                        categoryIcons[category!.iconIndex.clamp(
-                                          0,
-                                          categoryIcons.length - 1,
-                                        )],
-                                    iconSize: 9,
-                                    label: category!.name,
-                                    color: categoryColor,
-                                    background: categoryColor.withValues(
-                                      alpha: 0.12,
-                                    ),
-                                  ),
-                                if (showDate && taskDate != null)
-                                  _MetaPill(
-                                    icon: Icons.calendar_today_rounded,
-                                    label: DateFormat('d MMM').format(taskDate),
-                                  ),
-                              ],
-                            ),
-                          ],
-                          if (task.hasSubtasks) ...[
-                            const SizedBox(height: 6),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(2),
-                              child: LinearProgressIndicator(
-                                value: task.subtaskProgress,
-                                minHeight: 2.5,
-                                backgroundColor:
-                                    isDark
-                                        ? DColors.darkSurfaceSubtle
-                                        : DColors.lightSurfaceSubtle,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  task.completedSubtasksCount ==
-                                          task.subtasks.length
-                                      ? DColors.forestSage
-                                      : DColors.primary,
                                 ),
-                              ),
-                            ),
-                          ],
+                              if (task.hasSubtasks)
+                                _MetaPill(
+                                  icon: Icons.checklist_rounded,
+                                  label:
+                                      '${task.completedSubtasksCount}/${task.subtasks.length}',
+                                  color:
+                                      task.completedSubtasksCount ==
+                                              task.subtasks.length
+                                          ? DColors.forestSage
+                                          : DColors.primary,
+                                  background: (task.completedSubtasksCount ==
+                                              task.subtasks.length
+                                          ? DColors.forestSage
+                                          : DColors.primary)
+                                      .withValues(alpha: 0.12),
+                                ),
+                              if (hasTime)
+                                _MetaPill(
+                                  icon: Icons.schedule_rounded,
+                                  label:
+                                      task.endTime.isEmpty
+                                          ? task.startTime
+                                          : '${task.startTime} – ${task.endTime}',
+                                ),
+                              if (category != null)
+                                _MetaPill(
+                                  icon:
+                                      categoryIcons[category!.iconIndex.clamp(
+                                        0,
+                                        categoryIcons.length - 1,
+                                      )],
+                                  iconSize: 9,
+                                  label: category!.name,
+                                  color: categoryColor,
+                                  background: categoryColor.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                ),
+                              if (showDate && taskDate != null)
+                                _MetaPill(
+                                  icon: Icons.calendar_today_rounded,
+                                  label: DateFormat('d MMM').format(taskDate),
+                                ),
+                            ],
+                          ),
                           if (task.note.isNotEmpty) ...[
                             const SizedBox(height: 5),
                             Text(
@@ -269,6 +216,94 @@ class DTaskTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+
+    if (onEdit == null && onDelete == null) {
+      return card;
+    }
+
+    final direction =
+        onEdit != null && onDelete != null
+            ? DismissDirection.horizontal
+            : (onEdit != null
+                ? DismissDirection.startToEnd
+                : DismissDirection.endToStart);
+
+    return Dismissible(
+      key: ValueKey('task_swipe_${task.id ?? task.title}_${task.date}'),
+      direction: direction,
+      background: Container(
+        margin: margin,
+        padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+        decoration: BoxDecoration(
+          color: DColors.primary.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        ),
+        alignment: Alignment.centerLeft,
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.edit_outlined, color: DColors.primary, size: 20),
+            SizedBox(width: 6),
+            Text(
+              'Edit',
+              style: TextStyle(
+                color: DColors.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+      secondaryBackground: Container(
+        margin: margin,
+        padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+        decoration: BoxDecoration(
+          color: DColors.terracotta.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        ),
+        alignment: Alignment.centerRight,
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Delete',
+              style: TextStyle(
+                color: DColors.terracotta,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SizedBox(width: 6),
+            Icon(
+              Icons.delete_outline_rounded,
+              color: DColors.terracotta,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+      confirmDismiss: (dir) async {
+        if (dir == DismissDirection.startToEnd) {
+          onEdit?.call();
+          return false;
+        }
+        if (dir == DismissDirection.endToStart && onDelete != null) {
+          final confirmed = await DConfirmDialog.show(
+            context: context,
+            title: 'Delete Task?',
+            message: 'Are you sure you want to delete "${task.title}"?',
+            confirmLabel: 'Delete',
+            isDestructive: true,
+            icon: Icons.delete_outline_rounded,
+          );
+          if (confirmed == true) {
+            onDelete?.call();
+          }
+          return false;
+        }
+        return false;
+      },
+      child: card,
     );
   }
 }

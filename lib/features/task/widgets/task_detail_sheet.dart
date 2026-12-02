@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -10,6 +11,7 @@ import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/option_chip.dart';
 import 'package:planora/shared/widgets/priority_badge.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:flutter/material.dart';
@@ -261,6 +263,85 @@ class TaskDetailSheet extends StatelessWidget {
                             ? DColors.warmAmber
                             : DColors.forestSage,
                     onTap: () => _toggleCompletion(context, current),
+                  ),
+                  Builder(
+                    builder: (context) {
+                      final now = DateTime.now();
+                      final today = DateTime(now.year, now.month, now.day);
+                      final parsedDate = DHelperFunctions.parseDate(
+                        current.date,
+                      );
+                      final isOverdue =
+                          !current.isCompleted &&
+                          !current.isRecurring &&
+                          parsedDate != null &&
+                          parsedDate.isBefore(today);
+                      if (!isOverdue) return const SizedBox.shrink();
+
+                      void rescheduleTo(DateTime target) {
+                        HapticFeedback.lightImpact();
+                        final formatted = DateFormat(
+                          'dd/MM/yyyy',
+                        ).format(target);
+                        context.read<TaskBloc>().add(
+                          UpdateTask(
+                            current.copyWith(
+                              date: formatted,
+                              updatedAt: DateTime.now().toIso8601String(),
+                            ),
+                          ),
+                        );
+                      }
+
+                      return Padding(
+                        padding: const EdgeInsets.only(top: DSizes.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Quick Reschedule',
+                              style: Theme.of(
+                                context,
+                              ).textTheme.labelMedium?.copyWith(
+                                color: DColors.terracotta,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: DSizes.xs),
+                            Wrap(
+                              spacing: DSizes.xs,
+                              runSpacing: DSizes.xs,
+                              children: [
+                                DOptionChip(
+                                  label: 'Today',
+                                  icon: Icons.today_rounded,
+                                  selected: false,
+                                  onTap: () => rescheduleTo(today),
+                                ),
+                                DOptionChip(
+                                  label: 'Tomorrow',
+                                  icon: Icons.wb_sunny_outlined,
+                                  selected: false,
+                                  onTap:
+                                      () => rescheduleTo(
+                                        today.add(const Duration(days: 1)),
+                                      ),
+                                ),
+                                DOptionChip(
+                                  label: 'Next Week',
+                                  icon: Icons.date_range_rounded,
+                                  selected: false,
+                                  onTap:
+                                      () => rescheduleTo(
+                                        today.add(const Duration(days: 7)),
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: DSizes.sm + 2),
                   Row(
@@ -631,33 +712,23 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
                   ],
                 ),
               ),
-              InkWell(
-                onTap: () => _openSubtaskSheet(context),
-                borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
-                child: Padding(
+              OutlinedButton.icon(
+                onPressed: () => _openSubtaskSheet(context),
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: const Text('Add subtask'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: DColors.primary,
+                  backgroundColor: DColors.primary.withValues(alpha: 0.08),
+                  side: BorderSide(
+                    color: DColors.primary.withValues(alpha: 0.45),
+                  ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: DSizes.xs + 2,
+                    horizontal: DSizes.sm + 2,
                     vertical: DSizes.xs,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.add_rounded,
-                        size: 16,
-                        color: DColors.primary,
-                      ),
-                      const SizedBox(width: 2),
-                      Text(
-                        'Add subtask',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelMedium?.copyWith(
-                          color: DColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                  visualDensity: VisualDensity.compact,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
                   ),
                 ),
               ),

@@ -467,6 +467,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _loadSampleData() async {
+    final confirm = await DConfirmDialog.show(
+      context: context,
+      title: 'Load Sample Data?',
+      message:
+          'This will populate demo tasks and categories into your workspace.',
+      confirmLabel: 'Load Sample Data',
+      icon: Icons.science_outlined,
+    );
+    if (confirm != true || !mounted) return;
+
     try {
       final taskBloc = context.read<TaskBloc>();
       final categoryBloc = context.read<CategoryBloc>();

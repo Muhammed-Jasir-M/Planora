@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/features/focus/focus_timer_service.dart';
+import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/home/home.dart';
 import 'package:planora/features/insights/insights.dart';
 import 'package:planora/features/profile/profile.dart';
@@ -98,8 +103,79 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
         onIndexChange: (index) => setState(() => currentIndex = index),
       ),
 
-      // Display the screen corresponding to the selected tab
-      body: _screens[currentIndex],
+      // Display the screen corresponding to the selected tab + live Focus Mini-Bar
+      body: Column(
+        children: [
+          Expanded(child: _screens[currentIndex]),
+          ListenableBuilder(
+            listenable: FocusTimerService.instance,
+            builder: (context, _) {
+              final timer = FocusTimerService.instance;
+              if (!timer.hasActiveSession) return const SizedBox.shrink();
+              final isDark = DHelperFunctions.isDarkMode(context);
+              return Material(
+                color: isDark ? DColors.cardDark : DColors.cardLight,
+                child: InkWell(
+                  onTap: () => showFocusTimerSheet(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: DSizes.defaultSpace,
+                      vertical: DSizes.xs + 2,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(
+                          color:
+                              isDark ? DColors.darkBorder : DColors.lightBorder,
+                        ),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.timer_outlined,
+                          size: 18,
+                          color: DColors.primary,
+                        ),
+                        const SizedBox(width: DSizes.xs),
+                        Text(
+                          timer.formattedTime,
+                          style: Theme.of(
+                            context,
+                          ).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        const SizedBox(width: DSizes.sm),
+                        Expanded(
+                          child: Text(
+                            timer.linkedTaskTitle ?? timer.preset.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: timer.isRunning ? 'Pause' : 'Resume',
+                          icon: Icon(
+                            timer.isRunning
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: DColors.primary,
+                          ),
+                          onPressed: timer.toggleStartPause,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
