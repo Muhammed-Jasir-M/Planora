@@ -7,6 +7,7 @@ import 'package:planora/features/category/category_detail.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,10 +23,7 @@ class DCategoryListSection extends StatelessWidget {
     return BlocBuilder<CategoryBloc, CategoryState>(
       builder: (context, state) {
         if (state is CategoryLoading) {
-          return const SizedBox(
-            height: 72,
-            child: Center(child: CircularProgressIndicator()),
-          );
+          return const DCategoryListSkeleton(itemCount: 3);
         }
 
         if (state is CategoryError) {

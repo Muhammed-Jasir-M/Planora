@@ -4,6 +4,7 @@ import 'package:planora/data/models/task_model.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -26,7 +27,18 @@ class CategoryDetailScreen extends StatelessWidget {
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
           if (state is TaskLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return DShimmer(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(
+                  DSizes.defaultSpace,
+                  DSizes.sm,
+                  DSizes.defaultSpace,
+                  DSizes.lg,
+                ),
+                itemCount: 5,
+                itemBuilder: (context, index) => const DTaskTileSkeleton(),
+              ),
+            );
           }
 
           if (state is TaskError) {

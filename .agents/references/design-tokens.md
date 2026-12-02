@@ -115,7 +115,7 @@ From `lib/core/constants/sizes.dart`.
 | Borders and dividers | `dividerHeight` 1, `hairlineBorder` 1 |
 | Other | `appBarHeight` 60 (no consistent use), `formLabelSize` 15, `loadingIndicatorSize` 36 |
 
-Unused at audit time: `fontSize*`, `buttonHeight`, `buttonWidth`, `borderRadiusXl`, `loadingIndicatorSize`, `gridViewSpacing`.
+Unused at audit time: `fontSize*`, `buttonWidth`, `borderRadiusXl`, `loadingIndicatorSize`, `gridViewSpacing`.
 `spaceBtwSections` is 24, not 30. Any document saying 30 is wrong.
 
 ## 8. Component dimensions and theme configuration (VERIFIED)

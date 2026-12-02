@@ -7,6 +7,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -31,9 +32,9 @@ class DTaskList extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<TaskBloc, TaskState>(
       builder: (context, state) {
-        // Show loading spinner while tasks are loading
+        // Show content-shaped skeletons while tasks are loading
         if (state is TaskLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return const DTaskListSkeleton(itemCount: 4);
         }
 
         // Show error message if tasks failed to load

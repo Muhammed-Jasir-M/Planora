@@ -10,6 +10,7 @@ import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/widgets/task_filter_sort_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:planora/shared/widgets/option_chip.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
@@ -275,7 +276,18 @@ class _TasksScreenState extends State<TasksScreen> {
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, taskState) {
           if (taskState is TaskLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return DShimmer(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(
+                  DSizes.defaultSpace,
+                  DSizes.sm,
+                  DSizes.defaultSpace,
+                  DSizes.xl,
+                ),
+                itemCount: 6,
+                itemBuilder: (context, index) => const DTaskTileSkeleton(),
+              ),
+            );
           }
 
           if (taskState is TaskError) {

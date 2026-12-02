@@ -5,6 +5,7 @@ import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/insights/widgets/category_breakdown_card.dart';
 import 'package:planora/features/insights/widgets/insights_kpi_grid.dart';
+import 'package:planora/features/insights/widgets/insights_skeleton.dart';
 import 'package:planora/features/insights/widgets/productivity_peak_badge.dart';
 import 'package:planora/features/insights/widgets/productivity_trend_card.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
@@ -108,7 +109,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, taskState) {
           if (taskState is TaskLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const DInsightsSkeleton();
           }
 
           if (taskState is TaskError) {

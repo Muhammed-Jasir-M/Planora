@@ -8,6 +8,7 @@ import 'package:planora/features/main/main_page.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -38,15 +39,16 @@ class DPriorityTaskList extends StatelessWidget {
     return BlocBuilder<TaskBloc, TaskState>(
       builder: (context, taskState) {
         if (taskState is TaskLoading) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 24),
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const DSectionHeading(
+                title: 'Focus Tasks',
+                showActionbutton: false,
               ),
-            ),
+              const SizedBox(height: DSizes.sm),
+              const DTaskListSkeleton(itemCount: 3),
+            ],
           );
         }
 

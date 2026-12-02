@@ -19,6 +19,9 @@ Verified inventory of reusable UI. Open the widget file for its exact constructo
 | `DSectionHeading` | `section_heading.dart` | Section title row with optional action | home, priority task list |
 | `DOptionChip` | `option_chip.dart` | Selectable option chip | tasks screen, task form, task filter/sort sheet |
 | `DTaskTile` | `task_tile.dart` | Task row: completion toggle, category strap, time/meta pills | category detail, home lists, tasks screen. **Imports task BLoC and detail sheet (KI-09)** |
+| `DShimmer`, `DSkeletonBox` | `shimmer_skeleton.dart` | Shimmer wrapper and neutral placeholder block for loading skeletons; respects reduce-motion | all skeleton widgets below |
+| `DTaskTileSkeleton`, `DTaskListSkeleton` | `shimmer_skeleton.dart` | Task-row loading placeholder and inline column of them | home task/focus lists, tasks screen, category detail |
+| `DCategoryTileSkeleton`, `DCategoryListSkeleton`, `DCategoryCardSkeleton` | `shimmer_skeleton.dart` | Category loading placeholders (row, inline column, grouped Home card) | home category sections, categories screen |
 | `DCategoryTile`, `DCategoryGridTile` | `category_tile.dart` | Category list and grid tiles | category list sections, category form sheet |
 | `DSettingsSectionCard`, `DSettingsTile`, `DSettingsSwitchTile`, `DSettingsDivider` | `settings_section_card.dart` | Grouped settings UI | profile (mainly `settings_section.dart`) |
 | `showCategoryPickerSheet` | `category_picker_sheet.dart` | Modal bottom sheet category picker | task form, task filter/sort sheet |
@@ -42,13 +45,13 @@ Unused widgets are dormant, not deprecated. Do not delete or "clean up" in unrel
 | Task sheets (`features/task/widgets/`) | `task_detail_sheet` (includes `_CategoryPill` which renders the category-specific FontAwesome icon via `categoryIcons[iconIndex]`, and `_StatusPill`), `task_filter_sort_sheet`, `task_form`, `task_header` |
 | Category sheets (`features/category/widgets/`) | `category_form_sheet`, `all_category_list_section` |
 | Profile widgets | `profile_header`, `settings_section`, `statistics_section`, `stat_card`, `todo_trend_chart`, `trend_chart_section`, `analytics`, `about_section` (renders terracotta `DEBUG` badge in `kDebugMode`), `username_dialog` |
-| Insights widgets | `insights_kpi_grid` (uses `LayoutBuilder` for two equal columns), `category_breakdown_card`, `productivity_peak_badge`, `productivity_trend_card` |
-| Home widgets | `date_timeline` (`easy_date_timeline`), `priority_task_list`, `task_list`, `productivity_card`, `category_list_section`, `category_card_container`, `home_appbar` |
+| Insights widgets | `insights_kpi_grid` (uses `LayoutBuilder` for two equal columns), `category_breakdown_card`, `productivity_peak_badge`, `productivity_trend_card`, `insights_skeleton` |
+| Home widgets | `date_timeline` (`easy_date_timeline`), `priority_task_list`, `task_list`, `productivity_card`, `category_list_section`, `category_card_container`, `home_appbar`, `daily_routine_skeleton` |
 | Onboarding | `onboarding_screen`, `onboarding_preview_cards` |
 
 ## 3. Loading, empty, and error patterns (VERIFIED)
 
-- Loading: `CircularProgressIndicator` in category, insights, home, and task screens; `LinearProgressIndicator` in `category_breakdown_card.dart`. `shimmer` is a dependency but unused.
+- Loading: content-shaped shimmer skeletons for dynamic task/category/insights data (`DShimmer` + `DTaskTileSkeleton`, `DCategoryTileSkeleton`, `DInsightsSkeleton`, `DDailyRoutineSkeleton`). `CircularProgressIndicator` remains for action-busy states (PIN entry). `LinearProgressIndicator` in `category_breakdown_card.dart`. Skeleton primitives honor the platform reduce-motion setting.
 - Empty: use `DEmptyState`. One custom empty view exists in `category_picker_sheet.dart`.
 - Error: BLoCs emit `TaskError` / `CategoryError`. UI uses `DEmptyState`, SnackBars, or a custom red error view in `home/widgets/task_list.dart`. Prefer `DEmptyState` for new work.
 

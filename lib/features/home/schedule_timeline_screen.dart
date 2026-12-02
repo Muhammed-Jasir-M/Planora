@@ -8,6 +8,7 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/home/widgets/daily_routine_card.dart';
+import 'package:planora/features/home/widgets/daily_routine_skeleton.dart';
 import 'package:planora/features/home/widgets/date_timeline.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
@@ -133,12 +134,7 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
               BlocBuilder<TaskBloc, TaskState>(
                 builder: (context, taskState) {
                   if (_isLoadingDate) {
-                    return const Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 40),
-                        child: CircularProgressIndicator(),
-                      ),
-                    );
+                    return const DDailyRoutineSkeleton();
                   }
 
                   List<TaskModel> allTasks = [];

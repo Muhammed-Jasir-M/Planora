@@ -10,6 +10,7 @@ import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,7 +26,13 @@ class DAllCategoryListSection extends StatelessWidget {
     return BlocBuilder<CategoryBloc, CategoryState>(
       builder: (context, state) {
         if (state is CategoryLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return DShimmer(
+            child: ListView.builder(
+              padding: const EdgeInsets.only(bottom: DSizes.sm),
+              itemCount: 6,
+              itemBuilder: (context, index) => const DCategoryTileSkeleton(),
+            ),
+          );
         }
 
         if (state is CategoryError) {

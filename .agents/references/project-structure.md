@@ -61,8 +61,8 @@ lib/
 ├── features/
 │   ├── category/    category, category_detail, bloc/*, widgets/{all_category_list_section, category_form_sheet}
 │   ├── home/        home, schedule_timeline_screen, widgets/{category_card_container, category_list_section, daily_routine_card,
-│   │                date_timeline, home_appbar, overdue_task_list, priority_task_list, productivity_card, task_list}
-│   ├── insights/    insights, widgets/{category_breakdown_card, insights_kpi_grid,
+│   │                daily_routine_skeleton, date_timeline, home_appbar, overdue_task_list, priority_task_list, productivity_card, task_list}
+│   ├── insights/    insights, widgets/{category_breakdown_card, insights_kpi_grid, insights_skeleton,
 │   │                productivity_peak_badge, productivity_trend_card}
 │   ├── main/        main_page, widgets/bottom_navbar
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
@@ -75,7 +75,7 @@ lib/
 └── shared/widgets/  appbar, button, category_picker_sheet, category_tile, color_picker_modal,
                      color_swatch_picker, confirm_dialog, container, dropdown, empty_state,
                      filter_chip, floating_button, option_chip, section_heading,
-                     settings_section_card, task_tile, text_form_field, toggle_list_tile
+                     settings_section_card, shimmer_skeleton, task_tile, text_form_field, toggle_list_tile
 ```
 
 Only `task` and `category` have `bloc/` folders; other features use the global BLoCs. `bloc/` folders hold `*_bloc.dart`, `*_event.dart`, `*_state.dart` (events/states via `part`).
@@ -98,9 +98,9 @@ Only `task` and `category` have `bloc/` folders; other features use the global B
 
 ## 7. Dependencies (VERIFIED)
 
-Used runtime packages: `flutter_bloc ^9.1.0`, `equatable ^2.0.7`, `sqflite ^2.4.2`, `get_storage ^2.1.1`, `flutter_local_notifications ^19.1.0`, `timezone ^0.10.1`, `flutter_timezone ^4.1.0`, `permission_handler ^12.0.0`, `local_auth ^2.3.0`, `flutter_secure_storage ^9.2.4`, `crypto ^3.0.6`, `fl_chart ^0.71.0`, `font_awesome_flutter ^10.8.0`, `google_fonts ^6.2.1`, `easy_date_timeline ^2.0.9`, `flutter_staggered_animations ^1.1.1`, `intl`, `path`, `path_provider ^2.1.6`, `share_plus ^10.1.4`, `file_picker ^8.1.7`, `csv ^6.0.0`, `archive ^4.0.9` (restore only), `url_launcher ^6.3.3` (version 6.3.3 requires Dart SDK `^3.11.0` / Flutter 3.41+, compatible with CI's Flutter 3.41.9; local development on Flutter 3.29.x / Dart 3.7.0 requires `url_launcher: ">=6.3.1 <6.3.3"` which resolves 6.3.2), `cupertino_icons ^1.0.8`, `flutter_native_splash ^2.4.6` (build-time tool in runtime deps).
+Used runtime packages: `flutter_bloc ^9.1.0`, `equatable ^2.0.7`, `sqflite ^2.4.2`, `get_storage ^2.1.1`, `flutter_local_notifications ^19.1.0`, `timezone ^0.10.1`, `flutter_timezone ^4.1.0`, `permission_handler ^12.0.0`, `local_auth ^2.3.0`, `flutter_secure_storage ^9.2.4`, `crypto ^3.0.6`, `fl_chart ^0.71.0`, `font_awesome_flutter ^10.8.0`, `google_fonts ^6.2.1`, `easy_date_timeline ^2.0.9`, `flutter_staggered_animations ^1.1.1`, `shimmer ^3.0.0` (loading skeletons), `intl`, `path`, `path_provider ^2.1.6`, `share_plus ^10.1.4`, `file_picker ^8.1.7`, `csv ^6.0.0`, `archive ^4.0.9` (restore only), `url_launcher ^6.3.3` (version 6.3.3 requires Dart SDK `^3.11.0` / Flutter 3.41+, compatible with CI's Flutter 3.41.9; local development on Flutter 3.29.x / Dart 3.7.0 requires `url_launcher: ">=6.3.1 <6.3.3"` which resolves 6.3.2), `cupertino_icons ^1.0.8`, `flutter_native_splash ^2.4.6` (build-time tool in runtime deps).
 
-Declared but unused: `shimmer`, `hive`, `hive_flutter`; dev: `hive_generator`, `build_runner` (INFERRED). `bloc` is **not** a direct dependency (transitive via `flutter_bloc`). Dev tools: `flutter_lints ^5.0.0`, `flutter_test`, `flutter_launcher_icons`. `pubspec.yaml` is authoritative for versions; this list can go stale.
+Declared but unused: `hive`, `hive_flutter`; dev: `hive_generator`, `build_runner` (INFERRED). `bloc` is **not** a direct dependency (transitive via `flutter_bloc`). Dev tools: `flutter_lints ^5.0.0`, `flutter_test`, `flutter_launcher_icons`. `pubspec.yaml` is authoritative for versions; this list can go stale.
 
 ## 8. Platform configuration highlights (VERIFIED)
 

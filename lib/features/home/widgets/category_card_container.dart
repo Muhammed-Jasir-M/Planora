@@ -8,6 +8,7 @@ import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category_detail.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -31,24 +32,7 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
     return BlocBuilder<CategoryBloc, CategoryState>(
       builder: (context, catState) {
         if (catState is CategoryLoading) {
-          return Container(
-            height: 90,
-            decoration: BoxDecoration(
-              color: isDark ? DColors.cardDark : DColors.cardLight,
-              borderRadius: BorderRadius.circular(DSizes.cardRadius),
-              border: Border.all(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                width: 1.0,
-              ),
-            ),
-            child: const Center(
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          );
+          return const DCategoryCardSkeleton();
         }
 
         List<CategoryModel> categories = [];

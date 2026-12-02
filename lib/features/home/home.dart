@@ -10,11 +10,13 @@ import 'package:planora/features/category/category.dart';
 import 'package:planora/features/home/schedule_timeline_screen.dart';
 import 'package:planora/features/home/widgets/category_card_container.dart';
 import 'package:planora/features/home/widgets/daily_routine_card.dart';
+import 'package:planora/features/home/widgets/daily_routine_skeleton.dart';
 import 'package:planora/features/home/widgets/overdue_task_list.dart';
 import 'package:planora/features/home/widgets/productivity_card.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
+import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -133,6 +135,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 // 2. Today's Focus Card (Without Progress Bar)
                 BlocBuilder<TaskBloc, TaskState>(
                   builder: (context, state) {
+                    if (state is TaskLoading) {
+                      return const DProductivityCardSkeleton();
+                    }
+
                     List<TaskModel> tasks = [];
                     int streakDays = 0;
 
@@ -154,6 +160,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 // 3. Today's Schedule Card (Unified today's routines & one-off tasks)
                 BlocBuilder<TaskBloc, TaskState>(
                   builder: (context, taskState) {
+                    if (taskState is TaskLoading) {
+                      return const DDailyRoutineSkeleton();
+                    }
+
                     List<TaskModel> tasks = [];
                     if (taskState is TaskDataLoaded) {
                       tasks = taskState.tasks;
