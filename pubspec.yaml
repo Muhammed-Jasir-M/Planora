@@ -20,12 +20,10 @@ dependencies:
     sdk: flutter
   flutter_bloc: ^9.1.0
   flutter_local_notifications: ^19.1.0
-  flutter_native_splash: ^2.4.6
   flutter_staggered_animations: ^1.1.1
   flutter_timezone: ^4.1.0
   font_awesome_flutter: ^10.8.0
   get_storage: ^2.1.1
-  google_fonts: ^6.2.1
   intl: ">=0.19.0 <0.21.0"
   path: ^1.9.0
   permission_handler: ^12.0.0
@@ -38,8 +36,6 @@ dependencies:
   share_plus: ^10.1.4
   csv: ^6.0.0
   archive: ^4.0.9
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
   file_picker: ^8.1.7
   crypto: ^3.0.6
   url_launcher: ^6.3.3
@@ -50,8 +46,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter # Flutter testing framework
   flutter_launcher_icons: ^0.14.4
-  build_runner: ^2.4.13
-  hive_generator: ^2.0.1
+  flutter_native_splash: ^2.4.6
 
 flutter_launcher_icons:
   android: true # Generate icons for Android
@@ -84,4 +79,4 @@ flutter:
         - asset: assets/fonts/poppins/Poppins-SemiBold.ttf
           weight: 600 # SemiBold weight
         - asset: assets/fonts/poppins/Poppins-Bold.ttf
-          weight: 800 # Bold weight
+          weight: 700 # Bold weight

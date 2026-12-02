@@ -1,81 +1,82 @@
 import 'package:flutter/material.dart';
 import 'package:planora/core/constants/colors.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class DTextTheme {
-  // Private constructor to prevent instantiation
   DTextTheme._();
+
+  static const _fontFamily = 'Poppins';
+
+  static TextStyle _style({
+    required double fontSize,
+    required FontWeight fontWeight,
+    required Color color,
+  }) {
+    return TextStyle(
+      fontFamily: _fontFamily,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+    );
+  }
 
   // Light Theme For Text
   static TextTheme lightTextTheme = TextTheme(
-    // Large headline style, bold Poppins font, size 32
-    headlineLarge: GoogleFonts.poppins(
+    headlineLarge: _style(
       fontSize: 32.0,
       fontWeight: FontWeight.bold,
       color: DColors.dark,
     ),
-    // Medium headline style, semi-bold Poppins font, size 24
-    headlineMedium: GoogleFonts.poppins(
+    headlineMedium: _style(
       fontSize: 24.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    // Small headline style, semi-bold Poppins font, size 20
-    headlineSmall: GoogleFonts.poppins(
+    headlineSmall: _style(
       fontSize: 20.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    // Large title style, semi-bold Poppins font, size 18
-    titleLarge: GoogleFonts.poppins(
+    titleLarge: _style(
       fontSize: 18.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    // Medium title style, semi-bold Poppins font, size 16
-    titleMedium: GoogleFonts.poppins(
+    titleMedium: _style(
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    // Small title style, medium weight Lato font, size 16
-    titleSmall: GoogleFonts.lato(
+    titleSmall: _style(
       fontSize: 16.0,
       fontWeight: FontWeight.w500,
       color: DColors.dark,
     ),
-    // Large body text, semi-bold Lato font, size 14
-    bodyLarge: GoogleFonts.lato(
+    bodyLarge: _style(
       fontSize: 14.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    // Medium body text, medium weight Lato font, size 14
-    bodyMedium: GoogleFonts.lato(
+    bodyMedium: _style(
       fontSize: 14.0,
       fontWeight: FontWeight.w500,
       color: DColors.dark,
     ),
-    // Small body text, normal weight Lato font, size 14
-    bodySmall: GoogleFonts.lato(
+    bodySmall: _style(
       fontSize: 14.0,
       fontWeight: FontWeight.normal,
       color: DColors.dark,
     ),
-    // Large label text, semi-bold Lato font, size 12
-    labelLarge: GoogleFonts.lato(
+    labelLarge: _style(
       fontSize: 12.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    // Medium label text, normal weight Lato font, size 12
-    labelMedium: GoogleFonts.lato(
+    labelMedium: _style(
       fontSize: 12.0,
       fontWeight: FontWeight.normal,
       color: DColors.dark,
     ),
-    // Small label text, normal weight Lato font, size 10
-    labelSmall: GoogleFonts.lato(
+    labelSmall: _style(
       fontSize: 10.0,
       fontWeight: FontWeight.normal,
       color: DColors.dark,
@@ -84,74 +85,62 @@ class DTextTheme {
 
   // Dark Theme For Text
   static TextTheme darkTextTheme = TextTheme(
-    // Large headline style, bold Poppins font, size 32
-    headlineLarge: GoogleFonts.poppins(
+    headlineLarge: _style(
       fontSize: 32.0,
       fontWeight: FontWeight.bold,
       color: DColors.light,
     ),
-    // Medium headline style, semi-bold Poppins font, size 24
-    headlineMedium: GoogleFonts.poppins(
+    headlineMedium: _style(
       fontSize: 24.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    // Small headline style, semi-bold Poppins font, size 20
-    headlineSmall: GoogleFonts.poppins(
+    headlineSmall: _style(
       fontSize: 20.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    // Large title style, semi-bold Poppins font, size 18
-    titleLarge: GoogleFonts.poppins(
+    titleLarge: _style(
       fontSize: 18.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    // Medium title style, semi-bold Poppins font, size 16
-    titleMedium: GoogleFonts.poppins(
+    titleMedium: _style(
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    // Small title style, medium weight Lato font, size 16
-    titleSmall: GoogleFonts.lato(
+    titleSmall: _style(
       fontSize: 16.0,
       fontWeight: FontWeight.w500,
       color: DColors.light,
     ),
-    // Large body text, semi-bold Lato font, size 14
-    bodyLarge: GoogleFonts.lato(
+    bodyLarge: _style(
       fontSize: 14.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    // Medium body text, medium weight Lato font, size 14
-    bodyMedium: GoogleFonts.lato(
+    bodyMedium: _style(
       fontSize: 14.0,
       fontWeight: FontWeight.w500,
       color: DColors.light,
     ),
-    // Small body text, normal weight Lato font, size 14
-    bodySmall: GoogleFonts.lato(
+    bodySmall: _style(
       fontSize: 14.0,
       fontWeight: FontWeight.normal,
       color: DColors.light,
     ),
-    // Large label text, semi-bold Lato font, size 12
-    labelLarge: GoogleFonts.lato(
+    labelLarge: _style(
       fontSize: 12.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    // Medium label text, normal weight Lato font, size 12
-    labelMedium: GoogleFonts.lato(
+    labelMedium: _style(
       fontSize: 12.0,
       fontWeight: FontWeight.normal,
       color: DColors.light,
     ),
-    // Small label text, normal weight Lato font, size 10
-    labelSmall: GoogleFonts.lato(
+    labelSmall: _style(
       fontSize: 10.0,
       fontWeight: FontWeight.normal,
       color: DColors.light,

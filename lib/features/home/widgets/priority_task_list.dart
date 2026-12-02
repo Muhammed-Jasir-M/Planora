@@ -18,20 +18,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class DPriorityTaskList extends StatelessWidget {
   const DPriorityTaskList({super.key});
 
-  DateTime? _parseDate(String value) {
-    try {
-      final parts = value.split('/');
-      if (parts.length == 3) {
-        return DateTime(
-          int.parse(parts[2]),
-          int.parse(parts[1]),
-          int.parse(parts[0]),
-        );
-      }
-    } catch (_) {}
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
@@ -73,7 +59,7 @@ class DPriorityTaskList extends StatelessWidget {
         final upcomingTasks = <TaskModel>[];
 
         for (final task in pendingTasks) {
-          final date = _parseDate(task.date);
+          final date = DHelperFunctions.parseDate(task.date);
           if (date == null) {
             upcomingTasks.add(task);
           } else if (date.isBefore(startOfToday)) {
@@ -87,8 +73,8 @@ class DPriorityTaskList extends StatelessWidget {
 
         // Sort overdue tasks oldest first
         overdueTasks.sort((a, b) {
-          final da = _parseDate(a.date) ?? DateTime(2000);
-          final db = _parseDate(b.date) ?? DateTime(2000);
+          final da = DHelperFunctions.parseDate(a.date) ?? DateTime(2000);
+          final db = DHelperFunctions.parseDate(b.date) ?? DateTime(2000);
           return da.compareTo(db);
         });
 
@@ -97,8 +83,8 @@ class DPriorityTaskList extends StatelessWidget {
 
         // Sort upcoming tasks ascending by date then start time
         upcomingTasks.sort((a, b) {
-          final da = _parseDate(a.date) ?? DateTime(2100);
-          final db = _parseDate(b.date) ?? DateTime(2100);
+          final da = DHelperFunctions.parseDate(a.date) ?? DateTime(2100);
+          final db = DHelperFunctions.parseDate(b.date) ?? DateTime(2100);
           final cmp = da.compareTo(db);
           if (cmp != 0) return cmp;
           return a.startTime.compareTo(b.startTime);

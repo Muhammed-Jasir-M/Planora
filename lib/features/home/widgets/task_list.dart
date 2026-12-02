@@ -41,20 +41,11 @@ class DTaskList extends StatelessWidget {
         if (state is TaskError) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: DSizes.md),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error, color: Colors.red),
-                  const SizedBox(height: DSizes.sm),
-                  Text(
-                    state.message,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.red),
-                  ),
-                ],
-              ),
+            child: DEmptyState(
+              icon: Icons.error_outline_rounded,
+              title: 'Could not load tasks',
+              subtitle: state.message,
+              compact: true,
             ),
           );
         }

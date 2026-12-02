@@ -16,20 +16,6 @@ class DProductivityCard extends StatelessWidget {
   final List<TaskModel> tasks;
   final int streakDays;
 
-  DateTime? _parseDate(String value) {
-    try {
-      final parts = value.split('/');
-      if (parts.length == 3) {
-        return DateTime(
-          int.parse(parts[2]),
-          int.parse(parts[1]),
-          int.parse(parts[0]),
-        );
-      }
-    } catch (_) {}
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
@@ -46,7 +32,7 @@ class DProductivityCard extends StatelessWidget {
         tasks.where((task) {
           if (task.isCompleted) return false;
           if (task.isRecurring) return false;
-          final date = _parseDate(task.date);
+          final date = DHelperFunctions.parseDate(task.date);
           return date != null && date.isBefore(startOfToday);
         }).length;
 

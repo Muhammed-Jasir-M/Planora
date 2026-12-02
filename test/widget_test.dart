@@ -1,29 +1,46 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:planora/app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:planora/core/theme/theme.dart';
+import 'package:planora/data/models/task_model.dart';
+import 'package:planora/features/home/widgets/productivity_card.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Planora theme and Today Focus smoke test', (
+    WidgetTester tester,
+  ) async {
+    final today = DateFormat('dd/MM/yyyy').format(DateTime.now());
+    final sampleTasks = [
+      TaskModel(
+        id: 1,
+        title: 'Write tests',
+        note: '',
+        date: today,
+        color: 0xFF00B2E7,
+        isCompleted: true,
+      ),
+      TaskModel(
+        id: 2,
+        title: 'Ship release',
+        note: '',
+        date: today,
+        color: 0xFF00B2E7,
+        isCompleted: false,
+      ),
+    ];
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: DAppTheme.lightTheme,
+        darkTheme: DAppTheme.darkTheme,
+        home: Scaffold(
+          body: DProductivityCard(tasks: sampleTasks, streakDays: 3),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text("Today's Focus"), findsOneWidget);
+    expect(find.text('3 day streak'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
   });
 }

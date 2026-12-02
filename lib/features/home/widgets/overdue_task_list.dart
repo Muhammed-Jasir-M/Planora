@@ -16,20 +16,6 @@ import 'package:planora/shared/widgets/task_tile.dart';
 class DOverdueTaskList extends StatelessWidget {
   const DOverdueTaskList({super.key});
 
-  DateTime? _parseDate(String value) {
-    try {
-      final parts = value.split('/');
-      if (parts.length == 3) {
-        return DateTime(
-          int.parse(parts[2]),
-          int.parse(parts[1]),
-          int.parse(parts[0]),
-        );
-      }
-    } catch (_) {}
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<TaskBloc, TaskState>(
@@ -48,7 +34,7 @@ class DOverdueTaskList extends StatelessWidget {
         final overdueTasks =
             allTasks.where((task) {
               if (task.isCompleted || task.isRecurring) return false;
-              final date = _parseDate(task.date);
+              final date = DHelperFunctions.parseDate(task.date);
               return date != null && date.isBefore(startOfToday);
             }).toList();
 
@@ -59,8 +45,8 @@ class DOverdueTaskList extends StatelessWidget {
 
         // Sort overdue tasks oldest first (most urgently overdue at the top)
         overdueTasks.sort((a, b) {
-          final da = _parseDate(a.date) ?? DateTime(2000);
-          final db = _parseDate(b.date) ?? DateTime(2000);
+          final da = DHelperFunctions.parseDate(a.date) ?? DateTime(2000);
+          final db = DHelperFunctions.parseDate(b.date) ?? DateTime(2000);
           final cmp = da.compareTo(db);
           if (cmp != 0) return cmp;
           return DHelperFunctions.parseTimeToMinutes(

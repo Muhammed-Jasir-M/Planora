@@ -120,7 +120,7 @@ class DSettingsSection extends StatelessWidget {
             DSettingsSwitchTile(
               icon: Icons.lock_outline_rounded,
               title: 'App lock',
-              iconColor: const Color(0xFF6366F1),
+              iconColor: DColors.indigoAccent,
               subtitle:
                   lockEnabled
                       ? 'Require PIN when opening the app'
@@ -134,7 +134,7 @@ class DSettingsSection extends StatelessWidget {
                 DSettingsSwitchTile(
                   icon: Icons.fingerprint_rounded,
                   title: 'Biometric unlock',
-                  iconColor: const Color(0xFF6366F1),
+                  iconColor: DColors.indigoAccent,
                   subtitle: 'Use fingerprint or face unlock',
                   value: biometricEnabled,
                   onChanged: onBiometricChanged,
@@ -143,7 +143,7 @@ class DSettingsSection extends StatelessWidget {
               DSettingsTile(
                 icon: Icons.pin_outlined,
                 title: 'Change PIN',
-                iconColor: const Color(0xFF6366F1),
+                iconColor: DColors.indigoAccent,
                 subtitle: 'Update your 4-digit unlock PIN',
                 onTap: onChangePin,
               ),

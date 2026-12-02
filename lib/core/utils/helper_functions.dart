@@ -38,6 +38,19 @@ class DHelperFunctions {
     return DateFormat('dd-MMM-yyyy').format(date);
   }
 
+  /// Parses a stored `dd/MM/yyyy` date string into a local [DateTime].
+  /// Returns `null` if [value] is empty or malformed.
+  static DateTime? parseDate(String? value) {
+    if (value == null || value.isEmpty) return null;
+    final parts = value.split('/');
+    if (parts.length != 3) return null;
+    final day = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final year = int.tryParse(parts[2]);
+    if (day == null || month == null || year == null) return null;
+    return DateTime(year, month, day);
+  }
+
   /// Parses a time string like "07:30 AM", "10:15 PM", or "14:30" into total minutes from midnight (0..1439).
   /// If empty or invalid (all-day task), returns -1 so it sorts to the very top.
   static int parseTimeToMinutes(String? timeStr) {

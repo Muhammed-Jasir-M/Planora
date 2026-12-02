@@ -1,5 +1,6 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
@@ -48,20 +49,6 @@ class _InsightsScreenState extends State<InsightsScreen> {
     }
   }
 
-  DateTime? _parseDate(String value) {
-    try {
-      final parts = value.split('/');
-      if (parts.length == 3) {
-        return DateTime(
-          int.parse(parts[2]),
-          int.parse(parts[1]),
-          int.parse(parts[0]),
-        );
-      }
-    } catch (_) {}
-    return null;
-  }
-
   List<TaskModel> _filterTasksByTimeFrame(List<TaskModel> tasks) {
     if (_selectedTimeFrame == InsightsTimeFrame.all) return tasks;
 
@@ -74,7 +61,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         const Duration(days: 6, hours: 23, minutes: 59),
       );
       return tasks.where((t) {
-        final d = _parseDate(t.date);
+        final d = DHelperFunctions.parseDate(t.date);
         if (d == null) return false;
         return !d.isBefore(startOfWeek) && !d.isAfter(endOfWeek);
       }).toList();
@@ -83,7 +70,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       final startOfMonth = DateTime(today.year, today.month, 1);
       final endOfMonth = DateTime(today.year, today.month + 1, 0, 23, 59);
       return tasks.where((t) {
-        final d = _parseDate(t.date);
+        final d = DHelperFunctions.parseDate(t.date);
         if (d == null) return false;
         return !d.isBefore(startOfMonth) && !d.isAfter(endOfMonth);
       }).toList();
@@ -151,7 +138,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             }
             try {
               final compDate = DateTime.parse(t.completedAt!);
-              final taskDate = _parseDate(t.date);
+              final taskDate = DHelperFunctions.parseDate(t.date);
               if (taskDate != null) {
                 final endOfTaskDay = DateTime(
                   taskDate.year,
@@ -184,8 +171,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
               return RefreshIndicator(
                 color: DColors.primary,
                 onRefresh: () async {
-                  _loadInsightsData();
-                  await Future<void>.delayed(const Duration(milliseconds: 400));
+                  context.read<TaskBloc>().add(RefreshAllData());
+                  context.read<CategoryBloc>().add(LoadCategories());
                 },
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(

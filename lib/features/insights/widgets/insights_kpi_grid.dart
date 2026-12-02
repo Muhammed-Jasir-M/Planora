@@ -70,7 +70,7 @@ class DInsightsKpiGrid extends StatelessWidget {
               value: '$onTimeRate%',
               subtext: 'Before or on due date',
               icon: Icons.verified_outlined,
-              accentColor: const Color(0xFF6366F1),
+              accentColor: DColors.indigoAccent,
             ),
           ],
         );

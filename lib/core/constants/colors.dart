@@ -12,6 +12,7 @@ class DColors {
     0xFFD97706,
   ); // Warm Amber - harmonious opposing complement
   static const Color tertiary = Color(0xFFFF8D6C);
+  static const Color indigoAccent = Color(0xFF6366F1);
   static const Color accent = primary;
   static const Color primaryColor = primary;
 
@@ -109,14 +110,4 @@ class DColors {
   static const Gradient barChartGradient = LinearGradient(
     colors: [primary, Color(0xFF48CAE4)],
   );
-
-  // Category colors
-  static List<Color> categoryColors = [
-    Color(0xFFFFCDD2),
-    Color(0xFFBBDEFB),
-    Color(0xFFC8E6C9),
-    Color(0xFFFFF9C4),
-    Color(0xFFE1BEE7),
-    Color(0xFFF8BBD0),
-  ];
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
@@ -175,17 +176,6 @@ class TaskRepository {
     }).toList();
   }
 
-  /// Parses a stored `dd/MM/yyyy` date string into a local [DateTime].
-  DateTime? _parseStoredDate(String value) {
-    final parts = value.split('/');
-    if (parts.length != 3) return null;
-    final day = int.tryParse(parts[0]);
-    final month = int.tryParse(parts[1]);
-    final year = int.tryParse(parts[2]);
-    if (day == null || month == null || year == null) return null;
-    return DateTime(year, month, day);
-  }
-
   /// Gets tasks filtered by an inclusive date range, ordered by date ascending.
   Future<List<TaskModel>> getTasksByDateRange(
     DateTime startDate,
@@ -196,13 +186,13 @@ class TaskRepository {
     final allTasks = await getAllTasks();
     final filtered =
         allTasks.where((task) {
-          final parsed = _parseStoredDate(task.date);
+          final parsed = DHelperFunctions.parseDate(task.date);
           if (parsed == null) return false;
           return !parsed.isBefore(start) && !parsed.isAfter(end);
         }).toList();
     filtered.sort((a, b) {
-      final da = _parseStoredDate(a.date) ?? DateTime(2100);
-      final db = _parseStoredDate(b.date) ?? DateTime(2100);
+      final da = DHelperFunctions.parseDate(a.date) ?? DateTime(2100);
+      final db = DHelperFunctions.parseDate(b.date) ?? DateTime(2100);
       return da.compareTo(db);
     });
     return filtered;
@@ -712,188 +702,5 @@ class TaskRepository {
 
     debugPrint('Current streak: $streak days');
     return streak;
-  }
-
-  /// Provides a summary of task counts: completed, pending, overdue, total.
-  Future<Map<String, int>> getTaskCompletionSummary({String? forDate}) async {
-    final tasks = await getAllTasks(forDate: forDate);
-
-    int completed = 0;
-    int pending = 0;
-    int overdue = 0;
-    final now = DateTime.now();
-
-    for (var task in tasks) {
-      if (task.isCompleted) {
-        completed++;
-      } else {
-        pending++;
-        if (!task.isRecurring && task.date.isNotEmpty) {
-          try {
-            final parts = task.date.split('/');
-            if (parts.length == 3) {
-              final dueDate = DateTime(
-                int.parse(parts[2]),
-                int.parse(parts[1]),
-                int.parse(parts[0]),
-              );
-              if (dueDate.isBefore(DateTime(now.year, now.month, now.day))) {
-                overdue++;
-              }
-            }
-          } catch (e) {
-            debugPrint('Error parsing due date: $e');
-          }
-        }
-      }
-    }
-
-    return {
-      'completed': completed,
-      'pending': pending,
-      'overdue': overdue,
-      'total': tasks.length,
-    };
-  }
-
-  /// Returns daily counts of completed tasks for the current month.
-  Future<List<double>> getMonthlyCompletionStats() async {
-    final db = await dbHelper.database;
-    final now = DateTime.now();
-    final startOfMonth = DateTime(now.year, now.month, 1);
-    final endOfMonth = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
-
-    final results = await db.query(
-      'tasks',
-      where: 'isCompleted = 1 AND completedAt >= ? AND completedAt <= ?',
-      whereArgs: [startOfMonth.toIso8601String(), endOfMonth.toIso8601String()],
-    );
-
-    final habitResults = await db.query(
-      'task_completions',
-      where: 'completedAt >= ? AND completedAt <= ?',
-      whereArgs: [startOfMonth.toIso8601String(), endOfMonth.toIso8601String()],
-    );
-
-    final daysInMonth = endOfMonth.day;
-    List<double> dailyCounts = List.filled(daysInMonth, 0);
-
-    void countMonthlyRow(dynamic row) {
-      final completedAtStr = row['completedAt'] as String?;
-      if (completedAtStr != null) {
-        try {
-          final completedAt = DateTime.parse(completedAtStr);
-          if (completedAt.month == now.month && completedAt.year == now.year) {
-            final dayOfMonth = completedAt.day - 1;
-            if (dayOfMonth >= 0 && dayOfMonth < dailyCounts.length) {
-              dailyCounts[dayOfMonth] += 1;
-            }
-          }
-        } catch (e) {
-          debugPrint('Error parsing date for monthly stats: $e');
-        }
-      }
-    }
-
-    for (var row in results) {
-      countMonthlyRow(row);
-    }
-    for (var row in habitResults) {
-      countMonthlyRow(row);
-    }
-
-    return dailyCounts;
-  }
-
-  /// Returns completion rates (%) per category.
-  Future<Map<String, double>> getCategoryCompletionStats() async {
-    final tasks = await getAllTasks();
-    final categoryStats = <String, Map<String, int>>{};
-
-    for (var task in tasks) {
-      final categoryId = task.categoryId ?? 'Uncategorized';
-      categoryStats.putIfAbsent(categoryId, () => {'completed': 0, 'total': 0});
-      categoryStats[categoryId]!['total'] =
-          categoryStats[categoryId]!['total']! + 1;
-
-      if (task.isCompleted) {
-        categoryStats[categoryId]!['completed'] =
-            categoryStats[categoryId]!['completed']! + 1;
-      }
-    }
-
-    final completionRates = <String, double>{};
-    categoryStats.forEach((category, stats) {
-      final total = stats['total']!;
-      final completed = stats['completed']!;
-      completionRates[category] = total > 0 ? (completed / total) * 100 : 0.0;
-    });
-
-    return completionRates;
-  }
-
-  /// Calculates the longest consecutive day streak of completed tasks.
-  Future<int> getLongestStreak() async {
-    final db = await dbHelper.database;
-
-    final results = await db.query(
-      'tasks',
-      where: 'isCompleted = 1 AND completedAt IS NOT NULL',
-      orderBy: 'completedAt ASC',
-    );
-
-    final habitResults = await db.query(
-      'task_completions',
-      where: 'completedAt IS NOT NULL',
-      orderBy: 'completedAt ASC',
-    );
-
-    if (results.isEmpty && habitResults.isEmpty) return 0;
-
-    final completionDates = <DateTime>{};
-
-    void addDate(dynamic row) {
-      final completedAtStr = row['completedAt'] as String?;
-      if (completedAtStr != null) {
-        try {
-          final completedAt = DateTime.parse(completedAtStr);
-          final dateOnly = DateTime(
-            completedAt.year,
-            completedAt.month,
-            completedAt.day,
-          );
-          completionDates.add(dateOnly);
-        } catch (e) {
-          debugPrint('Error parsing date for longest streak: $e');
-        }
-      }
-    }
-
-    for (var row in results) {
-      addDate(row);
-    }
-    for (var row in habitResults) {
-      addDate(row);
-    }
-
-    final sortedDates = completionDates.toList()..sort();
-
-    int longestStreak = 0;
-    int currentStreak = 1;
-
-    for (int i = 1; i < sortedDates.length; i++) {
-      final currentDate = sortedDates[i];
-      final previousDate = sortedDates[i - 1];
-
-      if (currentDate.difference(previousDate).inDays == 1) {
-        currentStreak++;
-      } else {
-        longestStreak =
-            longestStreak > currentStreak ? longestStreak : currentStreak;
-        currentStreak = 1;
-      }
-    }
-
-    return longestStreak > currentStreak ? longestStreak : currentStreak;
   }
 }

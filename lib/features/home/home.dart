@@ -50,7 +50,6 @@ class _HomeScreenState extends State<HomeScreen> {
     HapticFeedback.lightImpact();
     context.read<TaskBloc>().add(RefreshAllData());
     context.read<CategoryBloc>().add(LoadCategories());
-    await Future<void>.delayed(const Duration(milliseconds: 350));
   }
 
   @override

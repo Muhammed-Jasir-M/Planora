@@ -1,4 +1,5 @@
 import 'package:planora/core/constants/colors.dart';
+import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/container.dart';
 import 'package:easy_date_timeline/easy_date_timeline.dart';
@@ -54,8 +55,8 @@ class DDateTimeline extends StatelessWidget {
               color:
                   isDark
                       ? DColors.darkerGrey
-                      : const Color.fromARGB(255, 230, 233, 255),
-              borderRadius: BorderRadius.circular(48.0),
+                      : DColors.primary.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(DSizes.borderRadiusLg * 3),
             ),
           ),
 
@@ -67,10 +68,10 @@ class DDateTimeline extends StatelessWidget {
           activeDayStyle: DayStyle(
             dayNumStyle: Theme.of(
               context,
-            ).textTheme.titleLarge!.copyWith(color: Colors.black),
+            ).textTheme.titleLarge!.copyWith(color: DColors.black),
             dayStrStyle: Theme.of(
               context,
-            ).textTheme.bodySmall!.copyWith(color: Colors.black),
+            ).textTheme.bodySmall!.copyWith(color: DColors.black),
           ),
 
           // Highlight color for today with opacity

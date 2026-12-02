@@ -63,20 +63,6 @@ class _TasksScreenState extends State<TasksScreen> {
   bool get _hasActiveFiltersOrSort =>
       _filters.hasActiveFilters || _searchQuery.isNotEmpty;
 
-  DateTime? _parseTaskDate(String value) {
-    try {
-      final parts = value.split('/');
-      if (parts.length == 3) {
-        return DateTime(
-          int.parse(parts[2]),
-          int.parse(parts[1]),
-          int.parse(parts[0]),
-        );
-      }
-    } catch (_) {}
-    return null;
-  }
-
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -112,7 +98,7 @@ class _TasksScreenState extends State<TasksScreen> {
       };
     }
 
-    final taskDate = _parseTaskDate(task.date);
+    final taskDate = DHelperFunctions.parseDate(task.date);
     if (taskDate == null) return true;
 
     final taskDay = DateTime(taskDate.year, taskDate.month, taskDate.day);
@@ -148,8 +134,8 @@ class _TasksScreenState extends State<TasksScreen> {
         }).toList();
 
     int compareByDate(TaskModel a, TaskModel b) {
-      final dateA = _parseTaskDate(a.date);
-      final dateB = _parseTaskDate(b.date);
+      final dateA = DHelperFunctions.parseDate(a.date);
+      final dateB = DHelperFunctions.parseDate(b.date);
       if (dateA != null && dateB != null) {
         final byDate = dateA.compareTo(dateB);
         if (byDate != 0) return byDate;

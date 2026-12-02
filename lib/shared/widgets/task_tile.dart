@@ -34,26 +34,12 @@ class DTaskTile extends StatelessWidget {
   final bool showDate;
   final EdgeInsetsGeometry margin;
 
-  DateTime? _parseDate(String value) {
-    try {
-      final parts = value.split('/');
-      if (parts.length == 3) {
-        return DateTime(
-          int.parse(parts[2]),
-          int.parse(parts[1]),
-          int.parse(parts[0]),
-        );
-      }
-    } catch (_) {}
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
     final categoryColor =
         category == null ? DColors.primary : Color(category!.color);
-    final taskDate = _parseDate(task.date);
+    final taskDate = DHelperFunctions.parseDate(task.date);
     final hasTime = task.startTime.isNotEmpty;
 
     return Container(
@@ -76,179 +62,176 @@ class DTaskTile extends StatelessWidget {
                   ? () => defaultOnTap!(context, task)
                   : null),
           borderRadius: BorderRadius.circular(DSizes.cardRadius),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 3.5dp left color accent strap
-                Container(width: 3.5, color: categoryColor),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 1),
-                          child: _CompletionToggle(
-                            task: task,
-                            accent: categoryColor,
-                            onToggle: onToggle,
+          child: Stack(
+            children: [
+              // 3.5dp left color accent strap
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 3.5,
+                child: ColoredBox(color: categoryColor),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15.5, 12, 10, 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1),
+                      child: _CompletionToggle(
+                        task: task,
+                        accent: categoryColor,
+                        onToggle: onToggle,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            task.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(
+                              context,
+                            ).textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              decoration:
+                                  task.isCompleted
+                                      ? TextDecoration.lineThrough
+                                      : TextDecoration.none,
+                              color:
+                                  task.isCompleted
+                                      ? (isDark
+                                          ? DColors.darkInkSecondary
+                                          : DColors.lightInkSecondary)
+                                      : (isDark
+                                          ? DColors.darkInkPrimary
+                                          : DColors.lightInkPrimary),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                task.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  decoration:
-                                      task.isCompleted
-                                          ? TextDecoration.lineThrough
-                                          : TextDecoration.none,
-                                  color:
-                                      task.isCompleted
-                                          ? (isDark
-                                              ? DColors.darkInkSecondary
-                                              : DColors.lightInkSecondary)
-                                          : (isDark
-                                              ? DColors.darkInkPrimary
-                                              : DColors.lightInkPrimary),
-                                ),
-                              ),
-                              if (hasTime ||
-                                  category != null ||
-                                  task.isRecurring ||
-                                  task.hasSubtasks ||
-                                  showDate) ...[
-                                const SizedBox(height: 6),
-                                Wrap(
-                                  spacing: 6,
-                                  runSpacing: 4,
-                                  children: [
-                                    if (task.isRecurring)
-                                      _MetaPill(
-                                        icon: Icons.repeat_rounded,
-                                        label: task.recurrenceLabel,
-                                        color: DColors.primary,
-                                        background: DColors.primary.withValues(
-                                          alpha: 0.12,
-                                        ),
-                                      ),
-                                    if (task.hasSubtasks)
-                                      _MetaPill(
-                                        icon: Icons.checklist_rounded,
-                                        label:
-                                            '${task.completedSubtasksCount}/${task.subtasks.length}',
-                                        color:
-                                            task.completedSubtasksCount ==
-                                                    task.subtasks.length
-                                                ? DColors.forestSage
-                                                : DColors.primary,
-                                        background:
-                                            (task.completedSubtasksCount ==
-                                                        task.subtasks.length
-                                                    ? DColors.forestSage
-                                                    : DColors.primary)
-                                                .withValues(alpha: 0.12),
-                                      ),
-                                    if (hasTime)
-                                      _MetaPill(
-                                        icon: Icons.schedule_rounded,
-                                        label:
-                                            task.endTime.isEmpty
-                                                ? task.startTime
-                                                : '${task.startTime} – ${task.endTime}',
-                                      ),
-                                    if (category != null)
-                                      _MetaPill(
-                                        icon:
-                                            categoryIcons[category!.iconIndex
-                                                .clamp(
-                                                  0,
-                                                  categoryIcons.length - 1,
-                                                )],
-                                        iconSize: 9,
-                                        label: category!.name,
-                                        color: categoryColor,
-                                        background: categoryColor.withValues(
-                                          alpha: 0.12,
-                                        ),
-                                      ),
-                                    if (showDate && taskDate != null)
-                                      _MetaPill(
-                                        icon: Icons.calendar_today_rounded,
-                                        label: DateFormat(
-                                          'd MMM',
-                                        ).format(taskDate),
-                                      ),
-                                  ],
-                                ),
-                              ],
-                              if (task.hasSubtasks) ...[
-                                const SizedBox(height: 6),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(2),
-                                  child: LinearProgressIndicator(
-                                    value: task.subtaskProgress,
-                                    minHeight: 2.5,
-                                    backgroundColor:
-                                        isDark
-                                            ? DColors.darkSurfaceSubtle
-                                            : DColors.lightSurfaceSubtle,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      task.completedSubtasksCount ==
-                                              task.subtasks.length
-                                          ? DColors.forestSage
-                                          : DColors.primary,
+                          if (hasTime ||
+                              category != null ||
+                              task.isRecurring ||
+                              task.hasSubtasks ||
+                              showDate) ...[
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 4,
+                              children: [
+                                if (task.isRecurring)
+                                  _MetaPill(
+                                    icon: Icons.repeat_rounded,
+                                    label: task.recurrenceLabel,
+                                    color: DColors.primary,
+                                    background: DColors.primary.withValues(
+                                      alpha: 0.12,
                                     ),
                                   ),
-                                ),
-                              ],
-                              if (task.note.isNotEmpty) ...[
-                                const SizedBox(height: 5),
-                                Text(
-                                  task.note,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.bodySmall?.copyWith(
+                                if (task.hasSubtasks)
+                                  _MetaPill(
+                                    icon: Icons.checklist_rounded,
+                                    label:
+                                        '${task.completedSubtasksCount}/${task.subtasks.length}',
                                     color:
-                                        isDark
-                                            ? DColors.darkInkSecondary
-                                            : DColors.lightInkSecondary,
+                                        task.completedSubtasksCount ==
+                                                task.subtasks.length
+                                            ? DColors.forestSage
+                                            : DColors.primary,
+                                    background: (task.completedSubtasksCount ==
+                                                task.subtasks.length
+                                            ? DColors.forestSage
+                                            : DColors.primary)
+                                        .withValues(alpha: 0.12),
                                   ),
-                                ),
+                                if (hasTime)
+                                  _MetaPill(
+                                    icon: Icons.schedule_rounded,
+                                    label:
+                                        task.endTime.isEmpty
+                                            ? task.startTime
+                                            : '${task.startTime} – ${task.endTime}',
+                                  ),
+                                if (category != null)
+                                  _MetaPill(
+                                    icon:
+                                        categoryIcons[category!.iconIndex.clamp(
+                                          0,
+                                          categoryIcons.length - 1,
+                                        )],
+                                    iconSize: 9,
+                                    label: category!.name,
+                                    color: categoryColor,
+                                    background: categoryColor.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                  ),
+                                if (showDate && taskDate != null)
+                                  _MetaPill(
+                                    icon: Icons.calendar_today_rounded,
+                                    label: DateFormat('d MMM').format(taskDate),
+                                  ),
                               ],
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2),
-                          child: Icon(
-                            Icons.chevron_right_rounded,
-                            size: 20,
-                            color:
-                                isDark
-                                    ? DColors.darkInkTertiary
-                                    : DColors.lightInkTertiary,
-                          ),
-                        ),
-                      ],
+                            ),
+                          ],
+                          if (task.hasSubtasks) ...[
+                            const SizedBox(height: 6),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(2),
+                              child: LinearProgressIndicator(
+                                value: task.subtaskProgress,
+                                minHeight: 2.5,
+                                backgroundColor:
+                                    isDark
+                                        ? DColors.darkSurfaceSubtle
+                                        : DColors.lightSurfaceSubtle,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  task.completedSubtasksCount ==
+                                          task.subtasks.length
+                                      ? DColors.forestSage
+                                      : DColors.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (task.note.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              task.note,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(
+                                context,
+                              ).textTheme.bodySmall?.copyWith(
+                                color:
+                                    isDark
+                                        ? DColors.darkInkSecondary
+                                        : DColors.lightInkSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color:
+                            isDark
+                                ? DColors.darkInkTertiary
+                                : DColors.lightInkTertiary,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
