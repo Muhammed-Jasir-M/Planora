@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/constants/colors.dart';
@@ -39,8 +39,8 @@ class DMonthlyCalendarGrid extends StatelessWidget {
       if (!task.matchesDate(day)) continue;
       final dotColor =
           task.categoryId != null && categoryMap.containsKey(task.categoryId)
-              ? categoryMap[task.categoryId]!
-              : Color(task.color);
+          ? categoryMap[task.categoryId]!
+          : Color(task.color);
       if (!colors.any((c) => c.toARGB32() == dotColor.toARGB32())) {
         colors.add(dotColor);
         if (colors.length == 3) break;
@@ -56,8 +56,11 @@ class DMonthlyCalendarGrid extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
 
     final firstOfMonth = DateTime(focusedMonth.year, focusedMonth.month, 1);
-    final daysInMonth =
-        DateTime(focusedMonth.year, focusedMonth.month + 1, 0).day;
+    final daysInMonth = DateTime(
+      focusedMonth.year,
+      focusedMonth.month + 1,
+      0,
+    ).day;
     final leadingEmpty = firstOfMonth.weekday - 1; // 0 for Mon .. 6 for Sun
     final totalCells = ((leadingEmpty + daysInMonth + 6) ~/ 7) * 7;
 
@@ -89,9 +92,8 @@ class DMonthlyCalendarGrid extends StatelessWidget {
               ),
               Text(
                 DateFormat('MMMM yyyy').format(focusedMonth),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               IconButton(
                 tooltip: 'Next month',
@@ -107,27 +109,23 @@ class DMonthlyCalendarGrid extends StatelessWidget {
           ),
           const SizedBox(height: DSizes.xs),
           Row(
-            children:
-                _weekdays
-                    .map(
-                      (day) => Expanded(
-                        child: Center(
-                          child: Text(
-                            day,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.labelSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color:
-                                  isDark
-                                      ? DColors.darkInkSecondary
-                                      : DColors.lightInkSecondary,
-                            ),
-                          ),
+            children: _weekdays
+                .map(
+                  (day) => Expanded(
+                    child: Center(
+                      child: Text(
+                        day,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary,
                         ),
                       ),
-                    )
-                    .toList(),
+                    ),
+                  ),
+                )
+                .toList(),
           ),
           const SizedBox(height: DSizes.xs),
           GridView.builder(
@@ -165,10 +163,9 @@ class DMonthlyCalendarGrid extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isSelected ? DColors.primary : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
-                    border:
-                        !isSelected && isToday
-                            ? Border.all(color: DColors.primary, width: 1.2)
-                            : null,
+                    border: !isSelected && isToday
+                        ? Border.all(color: DColors.primary, width: 1.2)
+                        : null,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -176,47 +173,39 @@ class DMonthlyCalendarGrid extends StatelessWidget {
                       Text(
                         '$dayNumber',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight:
-                              isSelected || isToday
-                                  ? FontWeight.bold
-                                  : FontWeight.w500,
-                          color:
-                              isSelected
-                                  ? Colors.black
-                                  : (isDark
-                                      ? DColors.darkInkPrimary
-                                      : DColors.lightInkPrimary),
+                          fontWeight: isSelected || isToday
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? Colors.black
+                              : (isDark
+                                    ? DColors.darkInkPrimary
+                                    : DColors.lightInkPrimary),
                         ),
                       ),
                       const SizedBox(height: 3),
                       SizedBox(
                         height: 5,
-                        child:
-                            dots.isEmpty
-                                ? null
-                                : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children:
-                                      dots
-                                          .map(
-                                            (c) => Container(
-                                              width: 4.5,
-                                              height: 4.5,
-                                              margin:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 1,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color:
-                                                    isSelected
-                                                        ? Colors.black
-                                                        : c,
-                                                shape: BoxShape.circle,
-                                              ),
-                                            ),
-                                          )
-                                          .toList(),
-                                ),
+                        child: dots.isEmpty
+                            ? null
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: dots
+                                    .map(
+                                      (c) => Container(
+                                        width: 4.5,
+                                        height: 4.5,
+                                        margin: const EdgeInsets.symmetric(
+                                          horizontal: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: isSelected ? Colors.black : c,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(),
+                              ),
                       ),
                     ],
                   ),

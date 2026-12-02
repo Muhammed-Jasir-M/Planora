@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tactile editorial option chip used for filters, reminders and pickers.
 ///
@@ -31,8 +31,9 @@ class DOptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
     final accent = accentColor ?? DColors.primary;
-    final baseColor =
-        isDark ? DColors.darkSurfaceSubtle : DColors.lightSurfaceSubtle;
+    final baseColor = isDark
+        ? DColors.darkSurfaceSubtle
+        : DColors.lightSurfaceSubtle;
     final borderColor = isDark ? DColors.darkBorder : DColors.lightBorder;
     final idleInk = isDark ? DColors.darkInkPrimary : DColors.lightInkPrimary;
 
@@ -62,12 +63,11 @@ class DOptionChip extends StatelessWidget {
                 Icon(
                   icon,
                   size: 15,
-                  color:
-                      selected
-                          ? accent
-                          : (isDark
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary),
+                  color: selected
+                      ? accent
+                      : (isDark
+                            ? DColors.darkInkSecondary
+                            : DColors.lightInkSecondary),
                 ),
                 const SizedBox(width: 5),
               ],

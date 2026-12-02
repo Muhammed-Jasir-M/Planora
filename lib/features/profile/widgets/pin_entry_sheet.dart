@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -52,14 +52,13 @@ class DPinEntrySheet extends StatefulWidget {
           top: Radius.circular(DSizes.borderRadiusLg),
         ),
       ),
-      builder:
-          (ctx) => DPinEntrySheet(
-            mode: mode,
-            onCompleted: onCompleted,
-            verifyPin: verifyPin,
-            verifyTitle: verifyTitle,
-            verifySubtitle: verifySubtitle,
-          ),
+      builder: (ctx) => DPinEntrySheet(
+        mode: mode,
+        onCompleted: onCompleted,
+        verifyPin: verifyPin,
+        verifyTitle: verifyTitle,
+        verifySubtitle: verifySubtitle,
+      ),
     );
   }
 
@@ -92,8 +91,9 @@ class _DPinEntrySheetState extends State<DPinEntrySheet> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final borderColor = isDark ? DColors.darkBorder : DColors.lightBorder;
-    final secondaryColor =
-        isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary;
+    final secondaryColor = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return SafeArea(
@@ -126,17 +126,15 @@ class _DPinEntrySheetState extends State<DPinEntrySheet> {
               const SizedBox(height: DSizes.lg),
               Text(
                 _title,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: DSizes.xs),
               Text(
                 _subtitle,
                 textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: secondaryColor),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: secondaryColor),
               ),
               const SizedBox(height: DSizes.lg),
               DPinDots(

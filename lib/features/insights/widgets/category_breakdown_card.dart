@@ -4,7 +4,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// Tactile card displaying task completion progress broken down by category.
@@ -26,8 +26,9 @@ class DCategoryBreakdownCard extends StatelessWidget {
     final breakdown =
         categories
             .map((cat) {
-              final catTasks =
-                  tasks.where((t) => t.categoryId == cat.id).toList();
+              final catTasks = tasks
+                  .where((t) => t.categoryId == cat.id)
+                  .toList();
               final total = catTasks.length;
               final completed = catTasks.where((t) => t.isCompleted).length;
               final pending = total - completed;
@@ -75,10 +76,9 @@ class DCategoryBreakdownCard extends StatelessWidget {
               Text(
                 '${breakdown.length} active',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color:
-                      isDark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
+                  color: isDark
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
                 ),
               ),
             ],
@@ -92,10 +92,9 @@ class DCategoryBreakdownCard extends StatelessWidget {
                 child: Text(
                   'No category tasks recorded in this period',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color:
-                        isDark
-                            ? DColors.darkInkTertiary
-                            : DColors.lightInkTertiary,
+                    color: isDark
+                        ? DColors.darkInkTertiary
+                        : DColors.lightInkTertiary,
                   ),
                 ),
               ),
@@ -110,10 +109,9 @@ class DCategoryBreakdownCard extends StatelessWidget {
                 final item = breakdown[index];
                 final cat = item.category;
                 final catColor = Color(cat.color);
-                final icon =
-                    cat.iconIndex < categoryIcons.length
-                        ? categoryIcons[cat.iconIndex]
-                        : FontAwesomeIcons.folder;
+                final icon = cat.iconIndex < categoryIcons.length
+                    ? categoryIcons[cat.iconIndex]
+                    : FontAwesomeIcons.folder;
                 final pct = (item.ratio * 100).round();
 
                 return Column(
@@ -147,10 +145,9 @@ class DCategoryBreakdownCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color:
-                                isDark
-                                    ? DColors.darkInkSecondary
-                                    : DColors.lightInkSecondary,
+                            color: isDark
+                                ? DColors.darkInkSecondary
+                                : DColors.lightInkSecondary,
                           ),
                         ),
                       ],
@@ -161,10 +158,9 @@ class DCategoryBreakdownCard extends StatelessWidget {
                       child: LinearProgressIndicator(
                         value: item.ratio,
                         minHeight: 6,
-                        backgroundColor:
-                            isDark
-                                ? DColors.darkBorder.withValues(alpha: 0.5)
-                                : DColors.lightBorder.withValues(alpha: 0.5),
+                        backgroundColor: isDark
+                            ? DColors.darkBorder.withValues(alpha: 0.5)
+                            : DColors.lightBorder.withValues(alpha: 0.5),
                         valueColor: AlwaysStoppedAnimation<Color>(catColor),
                       ),
                     ),

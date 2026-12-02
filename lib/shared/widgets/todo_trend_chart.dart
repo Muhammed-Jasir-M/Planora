@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DTodoTrendChart extends StatefulWidget {
   final List<double> weeklyData; // Data points for each day of the week
@@ -84,10 +84,12 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   // Widget shown when there is no data to display
   Widget _buildEmptyState(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    final iconColor =
-        isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary;
-    final textColor =
-        isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary;
+    final iconColor = isDark
+        ? DColors.darkInkTertiary
+        : DColors.lightInkTertiary;
+    final textColor = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
 
     return SizedBox(
       height: 200,
@@ -134,8 +136,9 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
   LineChartData _buildChartData(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
     final dividerColor = isDark ? DColors.darkDivider : DColors.lightDivider;
-    final labelColor =
-        isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary;
+    final labelColor = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
     // Determine max y-value from weekly data
     final maxY = widget.weeklyData.reduce((a, b) => a > b ? a : b);
     // Add 20% padding above max for better visual spacing
@@ -179,19 +182,19 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                       horizontal: 6,
                       vertical: 2,
                     ),
-                    decoration:
-                        isToday
-                            ? BoxDecoration(
-                              color: widget.lineColor ?? DColors.primary,
-                              borderRadius: BorderRadius.circular(12),
-                            )
-                            : null,
+                    decoration: isToday
+                        ? BoxDecoration(
+                            color: widget.lineColor ?? DColors.primary,
+                            borderRadius: BorderRadius.circular(12),
+                          )
+                        : null,
                     child: Text(
                       days[index],
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight:
-                            isToday ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: isToday
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                         color: isToday ? Colors.white : labelColor,
                       ),
                     ),
@@ -246,36 +249,33 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
             }
           });
         },
-        getTouchedSpotIndicator: (
-          LineChartBarData barData,
-          List<int> spotIndexes,
-        ) {
-          // Customize touched spot appearance: dashed vertical line + circle dot
-          return spotIndexes.map((spotIndex) {
-            return TouchedSpotIndicatorData(
-              FlLine(
-                color: widget.lineColor ?? DColors.primary,
-                strokeWidth: 2,
-                dashArray: [4, 4],
-              ),
-              FlDotData(
-                getDotPainter: (spot, percent, barData, index) {
-                  return FlDotCirclePainter(
-                    radius: 6,
-                    color: Colors.white,
-                    strokeWidth: 3,
-                    strokeColor: widget.lineColor ?? DColors.primary,
-                  );
-                },
-              ),
-            );
-          }).toList();
-        },
+        getTouchedSpotIndicator:
+            (LineChartBarData barData, List<int> spotIndexes) {
+              // Customize touched spot appearance: dashed vertical line + circle dot
+              return spotIndexes.map((spotIndex) {
+                return TouchedSpotIndicatorData(
+                  FlLine(
+                    color: widget.lineColor ?? DColors.primary,
+                    strokeWidth: 2,
+                    dashArray: [4, 4],
+                  ),
+                  FlDotData(
+                    getDotPainter: (spot, percent, barData, index) {
+                      return FlDotCirclePainter(
+                        radius: 6,
+                        color: Colors.white,
+                        strokeWidth: 3,
+                        strokeColor: widget.lineColor ?? DColors.primary,
+                      );
+                    },
+                  ),
+                );
+              }).toList();
+            },
         touchTooltipData: LineTouchTooltipData(
-          getTooltipColor:
-              (touchedSpot) =>
-                  (widget.lineColor ?? DColors.primary).withValues(alpha: 0.9),
-          tooltipRoundedRadius: 8,
+          getTooltipColor: (touchedSpot) =>
+              (widget.lineColor ?? DColors.primary).withValues(alpha: 0.9),
+          tooltipBorderRadius: BorderRadius.circular(8),
           getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
             // Tooltip content for touched spots
             return touchedBarSpots.map((barSpot) {
@@ -289,10 +289,9 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
                 'Sunday',
               ];
               final dayIndex = barSpot.x.toInt() - 1;
-              final dayName =
-                  dayIndex >= 0 && dayIndex < dayNames.length
-                      ? dayNames[dayIndex]
-                      : 'Day ${dayIndex + 1}';
+              final dayName = dayIndex >= 0 && dayIndex < dayNames.length
+                  ? dayNames[dayIndex]
+                  : 'Day ${dayIndex + 1}';
 
               return LineTooltipItem(
                 '$dayName\n${barSpot.y.toInt()} tasks',
@@ -309,11 +308,10 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
       lineBarsData: [
         LineChartBarData(
           // Data points animated by current animation value (smooth grow)
-          spots:
-              widget.weeklyData.asMap().entries.map((e) {
-                final animatedValue = e.value * _animation.value;
-                return FlSpot(e.key.toDouble() + 1, animatedValue);
-              }).toList(),
+          spots: widget.weeklyData.asMap().entries.map((e) {
+            final animatedValue = e.value * _animation.value;
+            return FlSpot(e.key.toDouble() + 1, animatedValue);
+          }).toList(),
           isCurved: true,
           preventCurveOverShooting: true,
           curveSmoothness: 0.35,
@@ -341,10 +339,9 @@ class _DTodoTrendChartState extends State<DTodoTrendChart>
               // Bigger white dot with border for highlighted, smaller for others
               return FlDotCirclePainter(
                 radius: isHighlighted ? 5 : 3,
-                color:
-                    isHighlighted
-                        ? Colors.white
-                        : widget.lineColor ?? DColors.primary,
+                color: isHighlighted
+                    ? Colors.white
+                    : widget.lineColor ?? DColors.primary,
                 strokeWidth: isHighlighted ? 2 : 0,
                 strokeColor: widget.lineColor ?? DColors.primary,
               );

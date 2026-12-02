@@ -17,7 +17,7 @@ import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -65,20 +65,18 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: const Icon(Icons.calendar_today_outlined),
             tooltip: 'Schedule Timeline',
-            onPressed:
-                () => DHelperFunctions.navigateToScreen(
-                  context,
-                  const ScheduleTimelineScreen(),
-                ),
+            onPressed: () => DHelperFunctions.navigateToScreen(
+              context,
+              const ScheduleTimelineScreen(),
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.category_outlined),
             tooltip: 'Manage Categories',
-            onPressed:
-                () => DHelperFunctions.navigateToScreen(
-                  context,
-                  const CategoryScreen(),
-                ),
+            onPressed: () => DHelperFunctions.navigateToScreen(
+              context,
+              const CategoryScreen(),
+            ),
           ),
         ],
       ),
@@ -114,21 +112,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       'Welcome back, $username',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                      ),
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: -0.5,
+                          ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       DateFormat('EEEE, d MMMM').format(DateTime.now()),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color:
-                            isDark
-                                ? DColors.darkInkSecondary
-                                : DColors.lightInkSecondary,
+                        color: isDark
+                            ? DColors.darkInkSecondary
+                            : DColors.lightInkSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -201,11 +197,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 DSectionHeading(
                   title: 'Categories',
                   buttontitle: 'Manage',
-                  onPressed:
-                      () => DHelperFunctions.navigateToScreen(
-                        context,
-                        const CategoryScreen(),
-                      ),
+                  onPressed: () => DHelperFunctions.navigateToScreen(
+                    context,
+                    const CategoryScreen(),
+                  ),
                 ),
                 const SizedBox(height: DSizes.xs),
                 const DCategoryCardContainer(),

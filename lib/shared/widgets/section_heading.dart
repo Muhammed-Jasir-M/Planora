@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 
 /// Standardized editorial section header with title and optional trailing action.
@@ -25,10 +25,8 @@ class DSectionHeading extends StatelessWidget {
         // Heading Text
         Text(
           title,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: textColor,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold, color: textColor),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -39,9 +37,8 @@ class DSectionHeading extends StatelessWidget {
             onPressed: onPressed,
             style: TextButton.styleFrom(
               foregroundColor: DColors.primary,
-              textStyle: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              textStyle: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
             child: Text(buttontitle),
           ),

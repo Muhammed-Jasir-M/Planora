@@ -13,7 +13,7 @@ Planora (repository `Dedo-Todo-App`) is an offline-first Flutter task, daily rou
 - **Offline Backup & Export**: Plain-text JSON backup/restore (`.json` and legacy `.zip`) and CSV task export (`GetStorage` preferences and the app PIN are excluded from backups).
 
 ## Tech Stack
-- **Flutter / Dart**: Dart SDK `^3.7.0`
+- **Flutter / Dart**: Flutter `3.50.1` / Dart SDK `^3.14.0`
 - **State Management**: `flutter_bloc`, `equatable`
 - **Local Storage**: `sqflite` (SQLite schema v5), `get_storage`, `flutter_secure_storage`
 - **UI & Charts**: Bundled `Poppins` font family (100% offline), `fl_chart`, `easy_date_timeline`, `shimmer`, `font_awesome_flutter`

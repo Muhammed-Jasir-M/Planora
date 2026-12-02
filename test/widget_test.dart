@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/theme/theme.dart';
@@ -63,8 +63,7 @@ void main() {
       );
       final longTask = TaskModel(
         id: 1,
-        title:
-            'Review quarterly architecture RFC and finalize database migration checklist',
+        title: 'Review quarterly architecture RFC and finalize database migration checklist',
         note: 'Long note for layout wrapping verification',
         date: today,
         startTime: '09:00 AM',

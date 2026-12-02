@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:planora/core/constants/category_icons.dart' as app_icons;
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -7,14 +8,14 @@ import 'package:planora/features/category/widgets/all_category_list_section.dart
 import 'package:planora/shared/widgets/category_form_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CategoryScreen extends StatefulWidget {
   const CategoryScreen({super.key});
 
   /// Backward-compatible accessor for all screens that reference CategoryScreen.categoryIcons
-  static List<IconData> get categoryIcons => app_icons.categoryIcons;
+  static List<FaIconData> get categoryIcons => app_icons.categoryIcons;
 
   @override
   State<CategoryScreen> createState() => _CategoryScreenState();

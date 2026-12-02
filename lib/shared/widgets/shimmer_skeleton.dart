@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -24,15 +24,15 @@ class DShimmer extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    final content =
-        reduceMotion
-            ? child
-            : Shimmer.fromColors(
-              baseColor:
-                  isDark ? DColors.darkSurfaceSubtle : DColors.lightDivider,
-              highlightColor: isDark ? DColors.darkBorder : DColors.cardLight,
-              child: child,
-            );
+    final content = reduceMotion
+        ? child
+        : Shimmer.fromColors(
+            baseColor: isDark
+                ? DColors.darkSurfaceSubtle
+                : DColors.lightDivider,
+            highlightColor: isDark ? DColors.darkBorder : DColors.cardLight,
+            child: child,
+          );
 
     return Semantics(
       label: semanticLabel,
@@ -67,8 +67,9 @@ class DSkeletonBox extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? DColors.darkSurfaceSubtle : DColors.lightDivider,
         shape: shape,
-        borderRadius:
-            shape == BoxShape.circle ? null : BorderRadius.circular(radius),
+        borderRadius: shape == BoxShape.circle
+            ? null
+            : BorderRadius.circular(radius),
       ),
     );
   }
@@ -231,10 +232,9 @@ class DCategoryCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    final dividerColor =
-        isDark
-            ? DColors.darkBorder.withValues(alpha: 0.5)
-            : DColors.lightBorder.withValues(alpha: 0.6);
+    final dividerColor = isDark
+        ? DColors.darkBorder.withValues(alpha: 0.5)
+        : DColors.lightBorder.withValues(alpha: 0.6);
     final iconSize = DSizes.iconLg + DSizes.sm - 2;
 
     return Container(

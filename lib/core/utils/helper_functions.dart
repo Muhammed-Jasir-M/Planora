@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/constants/colors.dart';
 
@@ -17,17 +17,17 @@ class DHelperFunctions {
   }
 
   /// Returns full screen size
-  static Size screenSize(context) {
+  static Size screenSize(BuildContext context) {
     return MediaQuery.of(context).size;
   }
 
   /// Returns screen height
-  static double screenHeight(context) {
+  static double screenHeight(BuildContext context) {
     return MediaQuery.of(context).size.height;
   }
 
   /// Returns screen width
-  static double screenWidth(context) {
+  static double screenWidth(BuildContext context) {
     return MediaQuery.of(context).size.width;
   }
 
@@ -113,10 +113,9 @@ class DHelperFunctions {
         content: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color:
-                Theme.of(context).brightness == Brightness.dark
-                    ? DColors.darkContainer
-                    : Colors.white,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? DColors.darkContainer
+                : Colors.white,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: bgColor.withValues(alpha: 0.2), width: 1),
             boxShadow: [
@@ -146,9 +145,8 @@ class DHelperFunctions {
                   children: [
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -156,9 +154,8 @@ class DHelperFunctions {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                        color: Theme.of(context).textTheme.bodySmall?.color
+                            ?.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -196,20 +193,18 @@ class DHelperFunctions {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color:
-                  isDark
-                      ? Colors.white.withValues(alpha: 0.05)
-                      : Colors.black.withValues(alpha: 0.05),
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.05)
+                  : Colors.black.withValues(alpha: 0.05),
             ),
           ),
           title: Text(
             title,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
-              color:
-                  isDestructive
-                      ? Colors.red
-                      : (isDark ? Colors.white : DColors.dark),
+              color: isDestructive
+                  ? Colors.red
+                  : (isDark ? Colors.white : DColors.dark),
             ),
           ),
           content: Text(

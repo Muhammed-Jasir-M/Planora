@@ -2,7 +2,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/todo_trend_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DTrendChartSection extends StatelessWidget {
   const DTrendChartSection({super.key, required this.weeklyStats});
@@ -33,9 +33,8 @@ class DTrendChartSection extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Weekly progress',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
               Container(
@@ -59,8 +58,9 @@ class DTrendChartSection extends StatelessWidget {
           Text(
             'Daily average ${averageDaily.toStringAsFixed(1)} tasks',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+              color: isDark
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
             ),
           ),
           const SizedBox(height: DSizes.md),

@@ -4,7 +4,7 @@ import 'package:planora/core/services/lock_gate.dart';
 import 'package:planora/features/main/main_page.dart';
 import 'package:planora/core/constants/text.dart';
 import 'package:planora/core/theme/theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MyApp extends StatelessWidget {

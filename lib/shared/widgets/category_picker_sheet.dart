@@ -5,7 +5,7 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Non-category results returned by [showCategoryPickerSheet].
 enum CategoryPickerAction { all, manage }
@@ -49,17 +49,15 @@ Future<Object?> showCategoryPickerSheet(
             children: [
               Text(
                 title,
-                style: Theme.of(
-                  sheetContext,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(sheetContext).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: DSizes.sm),
               if (allowAllOption) ...[
                 _AllCategoriesTile(
                   isSelected: selectedCategory == null,
-                  onTap:
-                      () =>
-                          Navigator.pop(sheetContext, CategoryPickerAction.all),
+                  onTap: () =>
+                      Navigator.pop(sheetContext, CategoryPickerAction.all),
                 ),
                 const SizedBox(height: DSizes.sm),
               ],
@@ -92,19 +90,16 @@ Future<Object?> showCategoryPickerSheet(
                   btnTitle: 'Add Category',
                   icon: Icons.add_rounded,
                   width: double.infinity,
-                  btnColor:
-                      isDark
-                          ? DColors.darkSurfaceSubtle
-                          : DColors.lightSurfaceSubtle,
-                  textColor:
-                      isDark ? DColors.darkInkPrimary : DColors.lightInkPrimary,
+                  btnColor: isDark
+                      ? DColors.darkSurfaceSubtle
+                      : DColors.lightSurfaceSubtle,
+                  textColor: isDark
+                      ? DColors.darkInkPrimary
+                      : DColors.lightInkPrimary,
                   iconColor: DColors.primary,
                   showBorder: true,
-                  onTap:
-                      () => Navigator.pop(
-                        sheetContext,
-                        CategoryPickerAction.manage,
-                      ),
+                  onTap: () =>
+                      Navigator.pop(sheetContext, CategoryPickerAction.manage),
                 ),
               ],
             ],
@@ -136,18 +131,16 @@ class _AllCategoriesTile extends StatelessWidget {
             vertical: 12,
           ),
           decoration: BoxDecoration(
-            color:
-                isSelected
-                    ? DColors.primary.withValues(alpha: 0.12)
-                    : (isDark
-                        ? DColors.darkSurfaceSubtle
-                        : DColors.lightSurfaceSubtle),
+            color: isSelected
+                ? DColors.primary.withValues(alpha: 0.12)
+                : (isDark
+                      ? DColors.darkSurfaceSubtle
+                      : DColors.lightSurfaceSubtle),
             borderRadius: BorderRadius.circular(DSizes.cardRadius),
             border: Border.all(
-              color:
-                  isSelected
-                      ? DColors.primary
-                      : (isDark ? DColors.darkBorder : DColors.lightBorder),
+              color: isSelected
+                  ? DColors.primary
+                  : (isDark ? DColors.darkBorder : DColors.lightBorder),
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
@@ -162,9 +155,8 @@ class _AllCategoriesTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   'All categories',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
               if (isSelected)
@@ -193,24 +185,24 @@ class _EmptyCategories extends StatelessWidget {
       child: Column(
         children: [
           Icon(
-            categoryIcons.first,
+            categoryIcons.first.data,
             size: 26,
             color: isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
           ),
           const SizedBox(height: DSizes.sm),
           Text(
             'No categories yet',
-            style: Theme.of(
-              context,
-            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
             'Create a category first, then assign it to a task.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+              color: isDark
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
             ),
           ),
         ],

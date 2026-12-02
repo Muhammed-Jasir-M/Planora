@@ -16,8 +16,7 @@ class TaskModel {
   final int color; // Color code to visually represent or categorize the task.
   final int remind; // Reminder time in minutes before task start.
   bool isCompleted; // Whether the task has been marked as completed.
-  final String?
-  categoryId; // Optional reference to a category ID (if the task is categorized).
+  final String? categoryId; // Optional reference to a category ID (if the task is categorized).
   String? completedAt; // Timestamp when task was marked completed.
   String? updatedAt; // Timestamp of the last update.
   String? createdAt; // Timestamp when the task was created.
@@ -153,12 +152,11 @@ class TaskModel {
         return weekday == DateTime.saturday || weekday == DateTime.sunday;
       case 'custom':
         if (recurrenceDays == null || recurrenceDays!.isEmpty) return false;
-        final days =
-            recurrenceDays!
-                .split(',')
-                .map((s) => int.tryParse(s.trim()))
-                .whereType<int>()
-                .toSet();
+        final days = recurrenceDays!
+            .split(',')
+            .map((s) => int.tryParse(s.trim()))
+            .whereType<int>()
+            .toSet();
         return days.contains(weekday);
       default:
         return false;
@@ -240,10 +238,9 @@ class TaskModel {
       updatedAt: updatedAt ?? this.updatedAt,
       recurrenceType: recurrenceType ?? this.recurrenceType,
       recurrenceDays: recurrenceDays ?? this.recurrenceDays,
-      recurrenceEndDate:
-          clearRecurrenceEndDate
-              ? null
-              : (recurrenceEndDate ?? this.recurrenceEndDate),
+      recurrenceEndDate: clearRecurrenceEndDate
+          ? null
+          : (recurrenceEndDate ?? this.recurrenceEndDate),
       priority: priority ?? this.priority,
       subtasks: subtasks ?? this.subtasks,
     );

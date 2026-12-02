@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/shared/widgets/settings_section_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Settings sections following grouped editorial cards.
 /// Includes Appearance, Security, Backup & Restore, and a unified Data Management tile.
@@ -60,10 +60,9 @@ class DSettingsSection extends StatelessWidget {
                 'Theme',
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
-                  color:
-                      Theme.of(context).brightness == Brightness.dark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
                 ),
               ),
             ),
@@ -121,10 +120,9 @@ class DSettingsSection extends StatelessWidget {
               icon: Icons.lock_outline_rounded,
               title: 'App lock',
               iconColor: DColors.indigoAccent,
-              subtitle:
-                  lockEnabled
-                      ? 'Require PIN when opening the app'
-                      : 'Protect the app with a 4-digit PIN',
+              subtitle: lockEnabled
+                  ? 'Require PIN when opening the app'
+                  : 'Protect the app with a 4-digit PIN',
               value: lockEnabled,
               onChanged: onLockChanged,
             ),

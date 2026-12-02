@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:planora/core/constants/colors.dart';
@@ -89,8 +89,9 @@ class _UsernameScreenState extends State<UsernameScreen> {
                         color: isDark ? DColors.cardDark : DColors.cardLight,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color:
-                              isDark ? DColors.darkBorder : DColors.lightBorder,
+                          color: isDark
+                              ? DColors.darkBorder
+                              : DColors.lightBorder,
                           width: 1.0,
                         ),
                       ),
@@ -107,12 +108,11 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     // Welcoming Headline
                     Text(
                       'Welcome to Planora',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: -0.5,
-                      ),
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: -0.5,
+                          ),
                     ),
                     const SizedBox(height: DSizes.xs),
 
@@ -120,10 +120,9 @@ class _UsernameScreenState extends State<UsernameScreen> {
                     Text(
                       'Personalize your workspace to begin.',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color:
-                            isDark
-                                ? DColors.darkInkSecondary
-                                : DColors.lightInkSecondary,
+                        color: isDark
+                            ? DColors.darkInkSecondary
+                            : DColors.lightInkSecondary,
                       ),
                     ),
                     const SizedBox(height: DSizes.lg),
@@ -136,8 +135,9 @@ class _UsernameScreenState extends State<UsernameScreen> {
                         color: isDark ? DColors.cardDark : DColors.cardLight,
                         borderRadius: BorderRadius.circular(DSizes.cardRadius),
                         border: Border.all(
-                          color:
-                              isDark ? DColors.darkBorder : DColors.lightBorder,
+                          color: isDark
+                              ? DColors.darkBorder
+                              : DColors.lightBorder,
                           width: 1.0,
                         ),
                       ),
@@ -152,14 +152,12 @@ class _UsernameScreenState extends State<UsernameScreen> {
                           const SizedBox(height: DSizes.xs),
                           Text(
                             'This name will appear on your daily dashboard.',
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(
-                              color:
-                                  isDark
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: isDark
                                       ? DColors.darkInkTertiary
                                       : DColors.lightInkTertiary,
-                            ),
+                                ),
                           ),
                           const SizedBox(height: DSizes.md),
 

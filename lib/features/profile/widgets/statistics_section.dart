@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/features/profile/widgets/stat_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DStatisticsSection extends StatelessWidget {
   const DStatisticsSection({
@@ -27,10 +27,9 @@ class DStatisticsSection extends StatelessWidget {
             value: completed,
             icon: Icons.check_circle_rounded,
             color: DColors.forestSage,
-            subtitle:
-                total > 0
-                    ? '${((completed / total) * 100).toStringAsFixed(0)}%'
-                    : '0%',
+            subtitle: total > 0
+                ? '${((completed / total) * 100).toStringAsFixed(0)}%'
+                : '0%',
           ),
         ),
         const SizedBox(width: DSizes.sm),
@@ -40,10 +39,9 @@ class DStatisticsSection extends StatelessWidget {
             value: pending,
             icon: Icons.schedule_rounded,
             color: DColors.warmAmber,
-            subtitle:
-                total > 0
-                    ? '${((pending / total) * 100).toStringAsFixed(0)}%'
-                    : '0%',
+            subtitle: total > 0
+                ? '${((pending / total) * 100).toStringAsFixed(0)}%'
+                : '0%',
           ),
         ),
         const SizedBox(width: DSizes.sm),

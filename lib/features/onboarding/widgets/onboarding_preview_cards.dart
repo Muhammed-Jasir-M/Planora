@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -65,16 +65,16 @@ class TaskPreviewCard extends StatelessWidget {
           const SizedBox(height: DSizes.sm),
           Text(
             'Morning Run & Core Workout',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: DSizes.xs),
           Text(
             'Cardio routine followed by 20m stretching.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+              color: isDark
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
             ),
           ),
           const SizedBox(height: DSizes.md),
@@ -83,27 +83,26 @@ class TaskPreviewCard extends StatelessWidget {
               Icon(
                 Icons.schedule_rounded,
                 size: 14,
-                color:
-                    isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+                color: isDark
+                    ? DColors.darkInkTertiary
+                    : DColors.lightInkTertiary,
               ),
               const SizedBox(width: 4),
               Text(
                 '07:00 AM – 08:00 AM',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color:
-                      isDark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
+                  color: isDark
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
                 ),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color:
-                      isDark
-                          ? DColors.darkSurfaceSubtle
-                          : DColors.lightSurfaceSubtle,
+                  color: isDark
+                      ? DColors.darkSurfaceSubtle
+                      : DColors.lightSurfaceSubtle,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
@@ -120,9 +119,8 @@ class TaskPreviewCard extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       'Health',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -177,62 +175,57 @@ class CategoryPreviewCard extends StatelessWidget {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children:
-            categories.map((cat) {
-              final isDone = cat.count == 'All done';
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6.0),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: cat.color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(cat.icon, size: 18, color: cat.color),
-                    ),
-                    const SizedBox(width: DSizes.sm),
-                    Text(
-                      cat.name,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            isDone
-                                ? DColors.forestSage.withValues(alpha: 0.12)
-                                : (isDark
-                                    ? DColors.darkSurfaceSubtle
-                                    : DColors.lightSurfaceSubtle),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        cat.count,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color:
-                              isDone
-                                  ? DColors.forestSage
-                                  : (isDark
-                                      ? DColors.darkInkSecondary
-                                      : DColors.lightInkSecondary),
-                          fontWeight:
-                              isDone ? FontWeight.bold : FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
+        children: categories.map((cat) {
+          final isDone = cat.count == 'All done';
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6.0),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: cat.color.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(cat.icon, size: 18, color: cat.color),
                 ),
-              );
-            }).toList(),
+                const SizedBox(width: DSizes.sm),
+                Text(
+                  cat.name,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDone
+                        ? DColors.forestSage.withValues(alpha: 0.12)
+                        : (isDark
+                              ? DColors.darkSurfaceSubtle
+                              : DColors.lightSurfaceSubtle),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    cat.count,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: isDone
+                          ? DColors.forestSage
+                          : (isDark
+                                ? DColors.darkInkSecondary
+                                : DColors.lightInkSecondary),
+                      fontWeight: isDone ? FontWeight.bold : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
       ),
     );
   }
@@ -266,10 +259,9 @@ class InsightsPreviewCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color:
-                        isDark
-                            ? DColors.darkSurfaceSubtle
-                            : DColors.lightSurfaceSubtle,
+                    color: isDark
+                        ? DColors.darkSurfaceSubtle
+                        : DColors.lightSurfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -278,10 +270,9 @@ class InsightsPreviewCard extends StatelessWidget {
                       Text(
                         'Completion',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color:
-                              isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
+                          color: isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -301,10 +292,9 @@ class InsightsPreviewCard extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color:
-                        isDark
-                            ? DColors.darkSurfaceSubtle
-                            : DColors.lightSurfaceSubtle,
+                    color: isDark
+                        ? DColors.darkSurfaceSubtle
+                        : DColors.lightSurfaceSubtle,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -313,10 +303,9 @@ class InsightsPreviewCard extends StatelessWidget {
                       Text(
                         'Current Streak',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color:
-                              isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
+                          color: isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary,
                         ),
                       ),
                       const SizedBox(height: 4),

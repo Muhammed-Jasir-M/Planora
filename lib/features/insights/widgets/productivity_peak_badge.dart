@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Editorial callout card highlighting peak productivity trends and insights.
 class DProductivityPeakBadge extends StatelessWidget {
@@ -75,9 +75,8 @@ class DProductivityPeakBadge extends StatelessWidget {
                   hasData
                       ? 'Peak Focus Day: $bestDayName'
                       : 'Build Your Momentum',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -85,10 +84,9 @@ class DProductivityPeakBadge extends StatelessWidget {
                       ? 'You achieved your highest completion velocity on $bestDayName (${maxCount.toInt()} tasks done). Maintain this momentum!'
                       : 'Complete scheduled tasks this week to unlock detailed peak productivity patterns and trends.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color:
-                        isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary,
+                    color: isDark
+                        ? DColors.darkInkSecondary
+                        : DColors.lightInkSecondary,
                     height: 1.4,
                   ),
                 ),

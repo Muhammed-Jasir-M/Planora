@@ -11,7 +11,7 @@ import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Section to display all categories as unified editorial tiles.
@@ -74,22 +74,21 @@ class DAllCategoryListSection extends StatelessWidget {
               itemCount: categories.length,
               itemBuilder: (context, index) {
                 final category = categories[index];
-                final categoryTasks =
-                    tasks
-                        .where((task) => task.categoryId == category.id)
-                        .toList();
-                final completed =
-                    categoryTasks.where((task) => task.isCompleted).length;
+                final categoryTasks = tasks
+                    .where((task) => task.categoryId == category.id)
+                    .toList();
+                final completed = categoryTasks
+                    .where((task) => task.isCompleted)
+                    .length;
 
                 return DCategoryTile(
                   category: category,
                   taskCount: categoryTasks.length,
                   completedCount: completed,
-                  onTap:
-                      () => DHelperFunctions.navigateToScreen(
-                        context,
-                        CategoryDetailScreen(category: category),
-                      ),
+                  onTap: () => DHelperFunctions.navigateToScreen(
+                    context,
+                    CategoryDetailScreen(category: category),
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -104,16 +103,12 @@ class DAllCategoryListSection extends StatelessWidget {
                         ),
                         icon: Icon(
                           Icons.edit_outlined,
-                          color:
-                              isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
+                          color: isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary,
                         ),
-                        onPressed:
-                            () => showCategoryFormSheet(
-                              context,
-                              category: category,
-                            ),
+                        onPressed: () =>
+                            showCategoryFormSheet(context, category: category),
                       ),
                       const SizedBox(width: 4),
                       IconButton(
@@ -129,12 +124,8 @@ class DAllCategoryListSection extends StatelessWidget {
                           Icons.delete_outline_rounded,
                           color: DColors.terracotta,
                         ),
-                        onPressed:
-                            () => _confirmDelete(
-                              context,
-                              category,
-                              categoryTasks,
-                            ),
+                        onPressed: () =>
+                            _confirmDelete(context, category, categoryTasks),
                       ),
                     ],
                   ),
@@ -156,10 +147,9 @@ class DAllCategoryListSection extends StatelessWidget {
     final confirmed = await DConfirmDialog.show(
       context: context,
       title: 'Delete "${category.name}"?',
-      message:
-          hasTasks
-              ? 'This category has ${categoryTasks.length} assigned task(s). Deleting it will unassign them.'
-              : 'Are you sure you want to delete this category?',
+      message: hasTasks
+          ? 'This category has ${categoryTasks.length} assigned task(s). Deleting it will unassign them.'
+          : 'Are you sure you want to delete this category?',
       confirmLabel: 'Delete Category',
       isDestructive: true,
       icon: Icons.delete_forever_rounded,

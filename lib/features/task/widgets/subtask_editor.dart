@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -61,7 +61,6 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
   void _reorderItem(int oldIndex, int newIndex) {
     HapticFeedback.selectionClick();
     final next = List<SubtaskModel>.from(widget.subtasks);
-    if (newIndex > oldIndex) newIndex -= 1;
     final item = next.removeAt(oldIndex);
     next.insert(newIndex, item);
     widget.onChanged([
@@ -73,8 +72,9 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
     final borderColor = isDark ? DColors.darkBorder : DColors.lightBorder;
-    final cardBg =
-        isDark ? DColors.darkSurfaceSubtle : DColors.lightSurfaceSubtle;
+    final cardBg = isDark
+        ? DColors.darkSurfaceSubtle
+        : DColors.lightSurfaceSubtle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,7 +124,7 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
                       child: child,
                     );
                   },
-                  onReorder: _reorderItem,
+                  onReorderItem: _reorderItem,
                   itemBuilder: (context, i) {
                     final sub = widget.subtasks[i];
                     return Column(
@@ -160,10 +160,9 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
                     Icon(
                       Icons.add_task_rounded,
                       size: 18,
-                      color:
-                          isDark
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary,
+                      color: isDark
+                          ? DColors.darkInkSecondary
+                          : DColors.lightInkSecondary,
                     ),
                     const SizedBox(width: DSizes.sm),
                     Expanded(
@@ -176,14 +175,12 @@ class _SubtaskEditorState extends State<SubtaskEditor> {
                           filled: false,
                           fillColor: Colors.transparent,
                           hintText: 'Add a checklist item...',
-                          hintStyle: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.copyWith(
-                            color:
-                                isDark
+                          hintStyle: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: isDark
                                     ? DColors.darkInkTertiary
                                     : DColors.lightInkTertiary,
-                          ),
+                              ),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
@@ -246,8 +243,9 @@ class _SubtaskDraftRow extends StatelessWidget {
               child: Icon(
                 Icons.drag_indicator_rounded,
                 size: 16,
-                color:
-                    isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+                color: isDark
+                    ? DColors.darkInkTertiary
+                    : DColors.lightInkTertiary,
               ),
             ),
           ),
@@ -261,12 +259,11 @@ class _SubtaskDraftRow extends StatelessWidget {
                     ? Icons.check_box_rounded
                     : Icons.check_box_outline_blank_rounded,
                 size: 20,
-                color:
-                    subtask.isCompleted
-                        ? DColors.forestSage
-                        : (isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary),
+                color: subtask.isCompleted
+                    ? DColors.forestSage
+                    : (isDark
+                          ? DColors.darkInkSecondary
+                          : DColors.lightInkSecondary),
               ),
             ),
           ),
@@ -275,16 +272,14 @@ class _SubtaskDraftRow extends StatelessWidget {
             child: Text(
               subtask.title,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                decoration:
-                    subtask.isCompleted
-                        ? TextDecoration.lineThrough
-                        : TextDecoration.none,
-                color:
-                    subtask.isCompleted
-                        ? (isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary)
-                        : null,
+                decoration: subtask.isCompleted
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
+                color: subtask.isCompleted
+                    ? (isDark
+                          ? DColors.darkInkSecondary
+                          : DColors.lightInkSecondary)
+                    : null,
               ),
             ),
           ),
@@ -295,8 +290,9 @@ class _SubtaskDraftRow extends StatelessWidget {
             icon: Icon(
               Icons.close_rounded,
               size: 18,
-              color:
-                  isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+              color: isDark
+                  ? DColors.darkInkTertiary
+                  : DColors.lightInkTertiary,
             ),
           ),
         ],

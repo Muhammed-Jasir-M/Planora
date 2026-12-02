@@ -4,7 +4,7 @@ General coding conventions. Token values are in `.agents/references/design-token
 
 ## 1. Language and style
 
-- Dart `^3.7.0` (`pubspec.yaml`), sound null safety by default. The analyzer uses plain `flutter_lints` with no strict flags, so do not claim "strict mode".
+- Dart `^3.14.0` (`pubspec.yaml`), sound null safety by default. The analyzer uses plain `flutter_lints` with no strict flags, so do not claim "strict mode".
 - Naming: `UpperCamelCase` types, `lowerCamelCase` members, `snake_case.dart` files, `_` prefix for private members. Design-system classes use the `D` prefix (`DColors`, `DSizes`, `DButton`).
 - Specify generic types explicitly. Avoid `dynamic` except at JSON boundaries and convert there.
 - Avoid `!`. Use `?.`, `??`, or an explicit guard unless an immediately preceding check makes it safe.
@@ -12,7 +12,7 @@ General coding conventions. Token values are in `.agents/references/design-token
 
 ## 2. Modern API usage
 
-Use `CardThemeData` (not the `CardTheme` widget) in `ThemeData`, `WidgetStateProperty` (not `MaterialStateProperty`), and `Color.withValues(...)`. Follow the deprecations of the Flutter version that CI uses (3.41.9); the local version is unknown, so never assume SDK behavior from memory.
+Use `CardThemeData` (not the `CardTheme` widget) in `ThemeData`, `WidgetStateProperty` (not `MaterialStateProperty`), and `Color.withValues(...)`. Follow the deprecations of the Flutter version that CI uses (3.50.1). Since Flutter 3.47, `package:flutter/material.dart` and `package:flutter/cupertino.dart` are deprecated in favor of `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart`; import the new packages in app code. Check the installed SDK before assuming SDK behavior from memory.
 
 ## 3. Widgets
 

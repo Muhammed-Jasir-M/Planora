@@ -1,7 +1,7 @@
 import 'package:planora/core/services/lock_service.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/features/profile/widgets/lock_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LockGate extends StatefulWidget {
   const LockGate({super.key, required this.child, this.lockService});

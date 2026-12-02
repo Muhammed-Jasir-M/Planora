@@ -4,7 +4,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/settings_section_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -95,10 +95,9 @@ class AboutSection extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color:
-                                isDark
-                                    ? DColors.darkInkPrimary
-                                    : DColors.lightInkPrimary,
+                            color: isDark
+                                ? DColors.darkInkPrimary
+                                : DColors.lightInkPrimary,
                           ),
                         ),
                         const SizedBox(width: DSizes.sm),
@@ -152,10 +151,9 @@ class AboutSection extends StatelessWidget {
                       'Tasks, habits & focus — offline & private.',
                       style: TextStyle(
                         fontSize: 11.5,
-                        color:
-                            isDark
-                                ? DColors.darkInkSecondary
-                                : DColors.lightInkSecondary,
+                        color: isDark
+                            ? DColors.darkInkSecondary
+                            : DColors.lightInkSecondary,
                       ),
                     ),
                   ],
@@ -169,10 +167,10 @@ class AboutSection extends StatelessWidget {
         DSettingsTile(
           icon: Icons.offline_bolt_outlined,
           title: 'Offline & private',
-          subtitle:
-              'All data stays strictly on your device. Zero trackers, no cloud sync.',
-          iconColor:
-              isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+          subtitle: 'All data stays strictly on your device. Zero trackers, no cloud sync.',
+          iconColor: isDark
+              ? DColors.darkInkSecondary
+              : DColors.lightInkSecondary,
           showChevron: false,
         ),
         const DSettingsDivider(),
@@ -181,8 +179,9 @@ class AboutSection extends StatelessWidget {
           title: 'Send feedback',
           subtitle:
               'Report bugs or share feature ideas directly with the developer',
-          iconColor:
-              isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+          iconColor: isDark
+              ? DColors.darkInkSecondary
+              : DColors.lightInkSecondary,
           onTap: () => _sendFeedback(context),
         ),
       ],

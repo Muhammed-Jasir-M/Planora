@@ -13,7 +13,7 @@ import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/priority_badge.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -41,10 +41,9 @@ class TaskDetailSheet extends StatelessWidget {
 
   CategoryModel? _findCategory(BuildContext context) {
     final state = context.read<CategoryBloc>().state;
-    final List<CategoryModel> categories =
-        state is CategoryLoaded
-            ? state.categories
-            : (state is CategorySuccess ? state.categories : const []);
+    final List<CategoryModel> categories = state is CategoryLoaded
+        ? state.categories
+        : (state is CategorySuccess ? state.categories : const []);
     if (categories.isEmpty) return null;
     for (final category in categories) {
       if (category.id == task.categoryId) return category;
@@ -76,10 +75,9 @@ class TaskDetailSheet extends StatelessWidget {
     final confirm = await DHelperFunctions.showConfirmDialog(
       context: context,
       title: current.isCompleted ? 'Mark as Pending?' : 'Mark as Completed?',
-      message:
-          current.isCompleted
-              ? 'Do you want to change this task status back to pending?'
-              : 'Do you want to mark this task as completed?',
+      message: current.isCompleted
+          ? 'Do you want to change this task status back to pending?'
+          : 'Do you want to mark this task as completed?',
       confirmText: current.isCompleted ? 'Mark Pending' : 'Mark Completed',
     );
     if (!confirm || !context.mounted) return;
@@ -120,8 +118,9 @@ class TaskDetailSheet extends StatelessWidget {
       builder: (context, state) {
         final current = _latestTask(state);
         final isDark = DHelperFunctions.isDarkMode(context);
-        final categoryColor =
-            category == null ? DColors.primary : Color(category.color);
+        final categoryColor = category == null
+            ? DColors.primary
+            : Color(category.color);
 
         return SafeArea(
           child: ConstrainedBox(
@@ -151,9 +150,10 @@ class TaskDetailSheet extends StatelessWidget {
                           color: categoryColor,
                           icon:
                               categoryIcons[category.iconIndex.clamp(
-                                0,
-                                categoryIcons.length - 1,
-                              )],
+                                    0,
+                                    categoryIcons.length - 1,
+                                  )]
+                                  .data,
                         ),
                       DPriorityBadge(
                         priority: current.priorityLevel,
@@ -166,10 +166,9 @@ class TaskDetailSheet extends StatelessWidget {
                     current.title,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
-                      decoration:
-                          current.isCompleted
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
+                      decoration: current.isCompleted
+                          ? TextDecoration.lineThrough
+                          : TextDecoration.none,
                     ),
                   ),
                   if (current.note.isNotEmpty) ...[
@@ -178,10 +177,9 @@ class TaskDetailSheet extends StatelessWidget {
                       current.note,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         height: 1.45,
-                        color:
-                            isDark
-                                ? DColors.darkInkSecondary
-                                : DColors.lightInkSecondary,
+                        color: isDark
+                            ? DColors.darkInkSecondary
+                            : DColors.lightInkSecondary,
                       ),
                     ),
                   ],
@@ -192,14 +190,14 @@ class TaskDetailSheet extends StatelessWidget {
                       vertical: DSizes.xs,
                     ),
                     decoration: BoxDecoration(
-                      color:
-                          isDark
-                              ? DColors.darkSurfaceSubtle
-                              : DColors.lightSurfaceSubtle,
+                      color: isDark
+                          ? DColors.darkSurfaceSubtle
+                          : DColors.lightSurfaceSubtle,
                       borderRadius: BorderRadius.circular(DSizes.cardRadius),
                       border: Border.all(
-                        color:
-                            isDark ? DColors.darkBorder : DColors.lightBorder,
+                        color: isDark
+                            ? DColors.darkBorder
+                            : DColors.lightBorder,
                         width: 0.8,
                       ),
                     ),
@@ -208,28 +206,27 @@ class TaskDetailSheet extends StatelessWidget {
                         _DetailRow(
                           icon: Icons.calendar_today_rounded,
                           label: 'Date',
-                          value:
-                              current.date.isEmpty ? 'Not set' : current.date,
+                          value: current.date.isEmpty
+                              ? 'Not set'
+                              : current.date,
                         ),
                         const _DetailDivider(),
                         _DetailRow(
                           icon: Icons.schedule_rounded,
                           label: 'Time',
-                          value:
-                              current.startTime.isEmpty
-                                  ? 'Not set'
-                                  : current.endTime.isEmpty
-                                  ? current.startTime
-                                  : '${current.startTime} – ${current.endTime}',
+                          value: current.startTime.isEmpty
+                              ? 'Not set'
+                              : current.endTime.isEmpty
+                              ? current.startTime
+                              : '${current.startTime} – ${current.endTime}',
                         ),
                         const _DetailDivider(),
                         _DetailRow(
                           icon: Icons.notifications_none_rounded,
                           label: 'Reminder',
-                          value:
-                              current.remind == 0
-                                  ? 'None'
-                                  : '${current.remind} minutes before',
+                          value: current.remind == 0
+                              ? 'None'
+                              : '${current.remind} minutes before',
                         ),
                         if (current.isRecurring) ...[
                           const _DetailDivider(),
@@ -248,19 +245,16 @@ class TaskDetailSheet extends StatelessWidget {
                   ],
                   const SizedBox(height: DSizes.lg),
                   DButton(
-                    btnTitle:
-                        current.isCompleted
-                            ? 'Mark as Pending'
-                            : 'Mark as Completed',
-                    icon:
-                        current.isCompleted
-                            ? Icons.pending_actions_rounded
-                            : Icons.check_circle_outline_rounded,
+                    btnTitle: current.isCompleted
+                        ? 'Mark as Pending'
+                        : 'Mark as Completed',
+                    icon: current.isCompleted
+                        ? Icons.pending_actions_rounded
+                        : Icons.check_circle_outline_rounded,
                     width: double.infinity,
-                    btnColor:
-                        current.isCompleted
-                            ? DColors.warmAmber
-                            : DColors.forestSage,
+                    btnColor: current.isCompleted
+                        ? DColors.warmAmber
+                        : DColors.forestSage,
                     onTap: () => _toggleCompletion(context, current),
                   ),
                   Builder(
@@ -279,9 +273,8 @@ class TaskDetailSheet extends StatelessWidget {
 
                       void rescheduleTo(DateTime target) {
                         HapticFeedback.lightImpact();
-                        final formatted = DateFormat(
-                          'dd/MM/yyyy',
-                        ).format(target);
+                        final formatted = DateFormat('dd/MM/yyyy')
+                            .format(target);
                         context.read<TaskBloc>().add(
                           UpdateTask(
                             current.copyWith(
@@ -297,18 +290,16 @@ class TaskDetailSheet extends StatelessWidget {
                         margin: const EdgeInsets.only(top: DSizes.md),
                         padding: const EdgeInsets.all(DSizes.md),
                         decoration: BoxDecoration(
-                          color:
-                              isDarkSheet
-                                  ? DColors.darkSurfaceSubtle
-                                  : DColors.lightSurfaceSubtle,
+                          color: isDarkSheet
+                              ? DColors.darkSurfaceSubtle
+                              : DColors.lightSurfaceSubtle,
                           borderRadius: BorderRadius.circular(
                             DSizes.cardRadius,
                           ),
                           border: Border.all(
-                            color:
-                                isDarkSheet
-                                    ? DColors.darkBorder
-                                    : DColors.lightBorder,
+                            color: isDarkSheet
+                                ? DColors.darkBorder
+                                : DColors.lightBorder,
                           ),
                         ),
                         child: Column(
@@ -324,12 +315,11 @@ class TaskDetailSheet extends StatelessWidget {
                                 const SizedBox(width: DSizes.xs),
                                 Text(
                                   'Quick Reschedule',
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.labelMedium?.copyWith(
-                                    color: DColors.terracotta,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: DColors.terracotta,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                 ),
                               ],
                             ),
@@ -340,15 +330,13 @@ class TaskDetailSheet extends StatelessWidget {
                                   child: OutlinedButton(
                                     onPressed: () => rescheduleTo(today),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor:
-                                          isDarkSheet
-                                              ? DColors.darkInkPrimary
-                                              : DColors.lightInkPrimary,
+                                      foregroundColor: isDarkSheet
+                                          ? DColors.darkInkPrimary
+                                          : DColors.lightInkPrimary,
                                       side: BorderSide(
-                                        color:
-                                            isDarkSheet
-                                                ? DColors.darkBorder
-                                                : DColors.lightBorder,
+                                        color: isDarkSheet
+                                            ? DColors.darkBorder
+                                            : DColors.lightBorder,
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 10,
@@ -368,20 +356,17 @@ class TaskDetailSheet extends StatelessWidget {
                                 const SizedBox(width: DSizes.xs),
                                 Expanded(
                                   child: OutlinedButton(
-                                    onPressed:
-                                        () => rescheduleTo(
-                                          today.add(const Duration(days: 1)),
-                                        ),
+                                    onPressed: () => rescheduleTo(
+                                      today.add(const Duration(days: 1)),
+                                    ),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor:
-                                          isDarkSheet
-                                              ? DColors.darkInkPrimary
-                                              : DColors.lightInkPrimary,
+                                      foregroundColor: isDarkSheet
+                                          ? DColors.darkInkPrimary
+                                          : DColors.lightInkPrimary,
                                       side: BorderSide(
-                                        color:
-                                            isDarkSheet
-                                                ? DColors.darkBorder
-                                                : DColors.lightBorder,
+                                        color: isDarkSheet
+                                            ? DColors.darkBorder
+                                            : DColors.lightBorder,
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 10,
@@ -401,20 +386,17 @@ class TaskDetailSheet extends StatelessWidget {
                                 const SizedBox(width: DSizes.xs),
                                 Expanded(
                                   child: OutlinedButton(
-                                    onPressed:
-                                        () => rescheduleTo(
-                                          today.add(const Duration(days: 7)),
-                                        ),
+                                    onPressed: () => rescheduleTo(
+                                      today.add(const Duration(days: 7)),
+                                    ),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor:
-                                          isDarkSheet
-                                              ? DColors.darkInkPrimary
-                                              : DColors.lightInkPrimary,
+                                      foregroundColor: isDarkSheet
+                                          ? DColors.darkInkPrimary
+                                          : DColors.lightInkPrimary,
                                       side: BorderSide(
-                                        color:
-                                            isDarkSheet
-                                                ? DColors.darkBorder
-                                                : DColors.lightBorder,
+                                        color: isDarkSheet
+                                            ? DColors.darkBorder
+                                            : DColors.lightBorder,
                                       ),
                                       padding: const EdgeInsets.symmetric(
                                         vertical: 10,
@@ -446,18 +428,15 @@ class TaskDetailSheet extends StatelessWidget {
                           btnTitle: 'Edit',
                           icon: Icons.edit_outlined,
                           width: double.infinity,
-                          btnColor:
-                              isDark
-                                  ? DColors.darkSurfaceSubtle
-                                  : DColors.lightSurfaceSubtle,
-                          textColor:
-                              isDark
-                                  ? DColors.darkInkPrimary
-                                  : DColors.lightInkPrimary,
-                          iconColor:
-                              isDark
-                                  ? DColors.darkInkPrimary
-                                  : DColors.lightInkPrimary,
+                          btnColor: isDark
+                              ? DColors.darkSurfaceSubtle
+                              : DColors.lightSurfaceSubtle,
+                          textColor: isDark
+                              ? DColors.darkInkPrimary
+                              : DColors.lightInkPrimary,
+                          iconColor: isDark
+                              ? DColors.darkInkPrimary
+                              : DColors.lightInkPrimary,
                           showBorder: true,
                           onTap: () => _editTask(context),
                         ),
@@ -638,10 +617,9 @@ class _DetailRow extends StatelessWidget {
                 Text(
                   label,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color:
-                        isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary,
+                    color: isDark
+                        ? DColors.darkInkSecondary
+                        : DColors.lightInkSecondary,
                   ),
                 ),
                 const SizedBox(height: 1),
@@ -649,9 +627,8 @@ class _DetailRow extends StatelessWidget {
                   value,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -703,11 +680,10 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder:
-          (ctx) => _SubtaskFormSheet(
-            initialTitle: existing?.title ?? '',
-            isEditing: isEditing,
-          ),
+      builder: (ctx) => _SubtaskFormSheet(
+        initialTitle: existing?.title ?? '',
+        isEditing: isEditing,
+      ),
     );
 
     if (result == null || result.isEmpty || !context.mounted) return;
@@ -760,10 +736,9 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
     final progress = widget.task.subtaskProgress;
     final allDone = totalCount > 0 && completedCount == totalCount;
     final hasOverflow = totalCount > _collapsedLimit;
-    final visibleSubtasks =
-        hasOverflow && !_showAll
-            ? subtasks.take(_collapsedLimit).toList()
-            : subtasks;
+    final visibleSubtasks = hasOverflow && !_showAll
+        ? subtasks.take(_collapsedLimit).toList()
+        : subtasks;
 
     return Container(
       padding: const EdgeInsets.all(DSizes.sm + 4),
@@ -788,20 +763,20 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
                   children: [
                     Text(
                       'Checklist',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     if (totalCount > 0) ...[
                       const SizedBox(width: DSizes.sm),
                       Text(
                         '$completedCount/$totalCount',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelMedium?.copyWith(
-                          color: allDone ? DColors.forestSage : DColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: allDone
+                                  ? DColors.forestSage
+                                  : DColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     ],
                   ],
@@ -836,8 +811,9 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
               child: LinearProgressIndicator(
                 value: progress,
                 minHeight: 4,
-                backgroundColor:
-                    isDark ? DColors.darkBorder : DColors.lightBorder,
+                backgroundColor: isDark
+                    ? DColors.darkBorder
+                    : DColors.lightBorder,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   allDone ? DColors.forestSage : DColors.primary,
                 ),
@@ -857,7 +833,7 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
                   child: child,
                 );
               },
-              onReorder: (oldIndex, newIndex) {
+              onReorderItem: (oldIndex, newIndex) {
                 if (widget.task.id == null) return;
                 HapticFeedback.selectionClick();
                 context.read<TaskBloc>().add(
@@ -915,12 +891,11 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
                         _showAll
                             ? 'Show less'
                             : 'Show ${totalCount - _collapsedLimit} more',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelMedium?.copyWith(
-                          color: DColors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: DColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                       const SizedBox(width: DSizes.xs),
                       Icon(
@@ -940,10 +915,9 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
             Text(
               'Break this task down into smaller checklist steps.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color:
-                    isDark
-                        ? DColors.darkInkSecondary
-                        : DColors.lightInkSecondary,
+                color: isDark
+                    ? DColors.darkInkSecondary
+                    : DColors.lightInkSecondary,
               ),
             ),
           ],
@@ -997,9 +971,8 @@ class _SubtaskFormSheetState extends State<_SubtaskFormSheet> {
         children: [
           Text(
             widget.isEditing ? 'Edit Subtask' : 'Add Subtask',
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: DSizes.md),
           DTextFormField(
@@ -1052,8 +1025,9 @@ class _SubtaskItemRow extends StatelessWidget {
               child: Icon(
                 Icons.drag_indicator_rounded,
                 size: 16,
-                color:
-                    isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+                color: isDark
+                    ? DColors.darkInkTertiary
+                    : DColors.lightInkTertiary,
               ),
             ),
           ),
@@ -1067,12 +1041,11 @@ class _SubtaskItemRow extends StatelessWidget {
                     ? Icons.check_box_rounded
                     : Icons.check_box_outline_blank_rounded,
                 size: 20,
-                color:
-                    subtask.isCompleted
-                        ? DColors.forestSage
-                        : (isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary),
+                color: subtask.isCompleted
+                    ? DColors.forestSage
+                    : (isDark
+                          ? DColors.darkInkSecondary
+                          : DColors.lightInkSecondary),
               ),
             ),
           ),
@@ -1086,16 +1059,14 @@ class _SubtaskItemRow extends StatelessWidget {
                 child: Text(
                   subtask.title,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    decoration:
-                        subtask.isCompleted
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                    color:
-                        subtask.isCompleted
-                            ? (isDark
-                                ? DColors.darkInkSecondary
-                                : DColors.lightInkSecondary)
-                            : null,
+                    decoration: subtask.isCompleted
+                        ? TextDecoration.lineThrough
+                        : TextDecoration.none,
+                    color: subtask.isCompleted
+                        ? (isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary)
+                        : null,
                   ),
                 ),
               ),
@@ -1108,8 +1079,9 @@ class _SubtaskItemRow extends StatelessWidget {
             icon: Icon(
               Icons.edit_outlined,
               size: 16,
-              color:
-                  isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+              color: isDark
+                  ? DColors.darkInkTertiary
+                  : DColors.lightInkTertiary,
             ),
           ),
           IconButton(
@@ -1119,8 +1091,9 @@ class _SubtaskItemRow extends StatelessWidget {
             icon: Icon(
               Icons.close_rounded,
               size: 17,
-              color:
-                  isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+              color: isDark
+                  ? DColors.darkInkTertiary
+                  : DColors.lightInkTertiary,
             ),
           ),
         ],

@@ -1,11 +1,6 @@
 name: 'Android Build & Release'
 on:
-  pull_request:
-    branches:
-      - master
   push:
-    branches:
-      - master
     tags:
       - 'v*'
 
@@ -25,13 +20,13 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
           cache: 'gradle'
 
       - name: Set Up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.9'
+          flutter-version: '3.50.1'
           channel: 'stable'
           cache: true
 
@@ -47,23 +42,27 @@ jobs:
       - name: Run Tests
         run: flutter test
 
-      - name: Build Release APK
+      - name: Build Universal Release APK
         run: flutter build apk --release
 
-      - name: Rename APK
+      - name: Build Split-per-ABI Release APKs
+        run: flutter build apk --release --split-per-abi
+
+      - name: Rename APKs
         run: |
           TAG_NAME="${{ github.ref_name }}"
           if [ -z "$TAG_NAME" ] || [[ ! "$TAG_NAME" =~ ^v ]]; then
             TAG_NAME="v1.0.0"
           fi
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/Planora-${TAG_NAME}.apk
-          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/Planora.apk
+          mkdir -p build/release-apks
+          cp build/app/outputs/flutter-apk/app-release.apk "build/release-apks/Planora-${TAG_NAME}-universal.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "build/release-apks/Planora-${TAG_NAME}-arm64-v8a.apk"
 
-      - name: Upload Release APK Artifact
+      - name: Upload Release APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Planora-Release-APK
-          path: build/app/outputs/flutter-apk/Planora.apk
+          name: Planora-Release-APKs
+          path: build/release-apks/*.apk
           overwrite: true
 
       - name: Create GitHub Release
@@ -72,8 +71,8 @@ jobs:
         with:
           name: Planora ${{ github.ref_name }}
           files: |
-            build/app/outputs/flutter-apk/Planora-${{ github.ref_name }}.apk
-            build/app/outputs/flutter-apk/Planora.apk
+            build/release-apks/Planora-${{ github.ref_name }}-universal.apk
+            build/release-apks/Planora-${{ github.ref_name }}-arm64-v8a.apk
           generate_release_notes: true
           draft: false
           prerelease: false

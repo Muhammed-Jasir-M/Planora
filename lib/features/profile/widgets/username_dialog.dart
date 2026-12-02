@@ -3,7 +3,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/services/user_services.dart';
 
 /// A dialog widget that allows users to edit and save their username.

@@ -2,7 +2,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/task_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Clean tactile 'Today\'s Focus' summary card for the Home screen.
 /// Displays today's task counts, pending, completed, overdue, and streak badge without progress bar.
@@ -28,13 +28,12 @@ class DProductivityCard extends StatelessWidget {
     final total = todayTasks.length;
     final pending = total - completed;
 
-    final overdueCount =
-        tasks.where((task) {
-          if (task.isCompleted) return false;
-          if (task.isRecurring) return false;
-          final date = DHelperFunctions.parseDate(task.date);
-          return date != null && date.isBefore(startOfToday);
-        }).length;
+    final overdueCount = tasks.where((task) {
+      if (task.isCompleted) return false;
+      if (task.isRecurring) return false;
+      final date = DHelperFunctions.parseDate(task.date);
+      return date != null && date.isBefore(startOfToday);
+    }).length;
 
     return Container(
       width: double.infinity,
@@ -160,10 +159,9 @@ class DProductivityCard extends StatelessWidget {
       height: 32,
       width: 1,
       margin: const EdgeInsets.symmetric(horizontal: 8),
-      color:
-          isDark
-              ? DColors.darkBorder.withValues(alpha: 0.7)
-              : DColors.lightBorder.withValues(alpha: 0.8),
+      color: isDark
+          ? DColors.darkBorder.withValues(alpha: 0.7)
+          : DColors.lightBorder.withValues(alpha: 0.8),
     );
   }
 
@@ -193,10 +191,9 @@ class DProductivityCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color:
-                  DHelperFunctions.isDarkMode(context)
-                      ? DColors.darkInkSecondary
-                      : DColors.lightInkSecondary,
+              color: DHelperFunctions.isDarkMode(context)
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
               fontSize: 10,
               fontWeight: FontWeight.w500,
             ),

@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// Grouped settings card matching the app's editorial settings sections.
@@ -41,8 +41,9 @@ class DSettingsSectionCard extends StatelessWidget {
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
-                color:
-                    isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+                color: isDark
+                    ? DColors.darkInkTertiary
+                    : DColors.lightInkTertiary,
               ),
             ),
           ),
@@ -79,19 +80,19 @@ class DSettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    final accent =
-        destructive ? DColors.terracotta : (iconColor ?? DColors.primary);
+    final accent = destructive
+        ? DColors.terracotta
+        : (iconColor ?? DColors.primary);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap:
-            onTap == null
-                ? null
-                : () {
-                  HapticFeedback.selectionClick();
-                  onTap!();
-                },
+        onTap: onTap == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
         borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
@@ -116,12 +117,11 @@ class DSettingsTile extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color:
-                            destructive
-                                ? DColors.terracotta
-                                : (isDark
-                                    ? DColors.darkInkPrimary
-                                    : DColors.lightInkPrimary),
+                        color: destructive
+                            ? DColors.terracotta
+                            : (isDark
+                                  ? DColors.darkInkPrimary
+                                  : DColors.lightInkPrimary),
                       ),
                     ),
                     if (subtitle != null) ...[
@@ -131,10 +131,9 @@ class DSettingsTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           height: 1.25,
-                          color:
-                              isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
+                          color: isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary,
                         ),
                       ),
                     ],
@@ -147,10 +146,9 @@ class DSettingsTile extends StatelessWidget {
                 Icon(
                   Icons.chevron_right_rounded,
                   size: 20,
-                  color:
-                      isDark
-                          ? DColors.darkInkTertiary
-                          : DColors.lightInkTertiary,
+                  color: isDark
+                      ? DColors.darkInkTertiary
+                      : DColors.lightInkTertiary,
                 ),
             ],
           ),
@@ -207,10 +205,9 @@ class DSettingsSwitchTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color:
-                        isDark
-                            ? DColors.darkInkPrimary
-                            : DColors.lightInkPrimary,
+                    color: isDark
+                        ? DColors.darkInkPrimary
+                        : DColors.lightInkPrimary,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -220,10 +217,9 @@ class DSettingsSwitchTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.25,
-                      color:
-                          isDark
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary,
+                      color: isDark
+                          ? DColors.darkInkSecondary
+                          : DColors.lightInkSecondary,
                     ),
                   ),
                 ],

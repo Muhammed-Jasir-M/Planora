@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -32,12 +32,11 @@ class DOverdueTaskList extends StatelessWidget {
         final startOfToday = DateTime(now.year, now.month, now.day);
 
         // Find overdue one-off tasks (recurring habits do not accumulate overdue state)
-        final overdueTasks =
-            allTasks.where((task) {
-              if (task.isCompleted || task.isRecurring) return false;
-              final date = DHelperFunctions.parseDate(task.date);
-              return date != null && date.isBefore(startOfToday);
-            }).toList();
+        final overdueTasks = allTasks.where((task) {
+          if (task.isCompleted || task.isRecurring) return false;
+          final date = DHelperFunctions.parseDate(task.date);
+          return date != null && date.isBefore(startOfToday);
+        }).toList();
 
         // If no overdue tasks, return zero-height shrink widget
         if (overdueTasks.isEmpty) {
@@ -50,9 +49,8 @@ class DOverdueTaskList extends StatelessWidget {
           final db = DHelperFunctions.parseDate(b.date) ?? DateTime(2000);
           final cmp = da.compareTo(db);
           if (cmp != 0) return cmp;
-          return DHelperFunctions.parseTimeToMinutes(
-            a.startTime,
-          ).compareTo(DHelperFunctions.parseTimeToMinutes(b.startTime));
+          return DHelperFunctions.parseTimeToMinutes(a.startTime)
+              .compareTo(DHelperFunctions.parseTimeToMinutes(b.startTime));
         });
 
         return BlocBuilder<CategoryBloc, CategoryState>(
@@ -87,23 +85,20 @@ class DOverdueTaskList extends StatelessWidget {
                     task: task,
                     category: cat,
                     showDate: true,
-                    onEdit:
-                        () => DHelperFunctions.navigateToScreen(
-                          context,
-                          EditTaskScreen(task: task),
-                        ),
-                    onDelete:
-                        task.id == null
-                            ? null
-                            : () => context.read<TaskBloc>().add(
-                              DeleteTask(taskId: task.id!),
-                            ),
-                    onToggle:
-                        task.id == null
-                            ? null
-                            : () => context.read<TaskBloc>().add(
-                              ToggleTaskCompletion(task.id!, task.isCompleted),
-                            ),
+                    onEdit: () => DHelperFunctions.navigateToScreen(
+                      context,
+                      EditTaskScreen(task: task),
+                    ),
+                    onDelete: task.id == null
+                        ? null
+                        : () => context.read<TaskBloc>().add(
+                            DeleteTask(taskId: task.id!),
+                          ),
+                    onToggle: task.id == null
+                        ? null
+                        : () => context.read<TaskBloc>().add(
+                            ToggleTaskCompletion(task.id!, task.isCompleted),
+                          ),
                   );
                 }),
               ],

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Curated editorial color swatches for Planora categories and tasks.
 const List<Color> categoryColorSwatches = [

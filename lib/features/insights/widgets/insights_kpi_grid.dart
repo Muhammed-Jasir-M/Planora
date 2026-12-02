@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 4-card tactile KPI grid for Planora Insights dashboard.
 /// Displays Completed Tasks, Current Streak, Completion Rate, and On-Time Rate.
@@ -21,12 +21,12 @@ class DInsightsKpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final completionRate =
-        totalCount == 0 ? 0 : ((completedCount / totalCount) * 100).round();
-    final onTimeRate =
-        completedCount == 0
-            ? 0
-            : ((onTimeCount / completedCount) * 100).round();
+    final completionRate = totalCount == 0
+        ? 0
+        : ((completedCount / totalCount) * 100).round();
+    final onTimeRate = completedCount == 0
+        ? 0
+        : ((onTimeCount / completedCount) * 100).round();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -109,10 +109,9 @@ class DInsightsKpiGrid extends StatelessWidget {
               Text(
                 title,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color:
-                      isDark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
+                  color: isDark
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
                   fontWeight: FontWeight.w600,
                 ),
                 maxLines: 1,
@@ -143,8 +142,9 @@ class DInsightsKpiGrid extends StatelessWidget {
           Text(
             subtext,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color:
-                  isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+              color: isDark
+                  ? DColors.darkInkTertiary
+                  : DColors.lightInkTertiary,
               fontSize: 11,
             ),
             maxLines: 1,

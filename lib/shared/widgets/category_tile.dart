@@ -3,7 +3,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// Standard editorial category row used across Home, Categories and pickers.
@@ -50,13 +50,12 @@ class DCategoryTile extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap:
-              onTap == null
-                  ? null
-                  : () {
-                    HapticFeedback.selectionClick();
-                    onTap!();
-                  },
+          onTap: onTap == null
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  onTap!();
+                },
           borderRadius: BorderRadius.circular(DSizes.cardRadius),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -74,7 +73,11 @@ class DCategoryTile extends StatelessWidget {
                     color: color.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
                   ),
-                  child: Icon(categoryIcons[iconIndex], color: color, size: 20),
+                  child: Icon(
+                    categoryIcons[iconIndex].data,
+                    color: color,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: DSizes.sm + 2),
                 Expanded(
@@ -85,9 +88,8 @@ class DCategoryTile extends StatelessWidget {
                         category.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       if (showSubtitle) ...[
                         const SizedBox(height: 2),
@@ -98,14 +100,12 @@ class DCategoryTile extends StatelessWidget {
                                   : '$completedCount of $taskCount tasks done'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.labelMedium?.copyWith(
-                            color:
-                                isDark
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: isDark
                                     ? DColors.darkInkSecondary
                                     : DColors.lightInkSecondary,
-                          ),
+                              ),
                         ),
                       ],
                     ],
@@ -117,10 +117,9 @@ class DCategoryTile extends StatelessWidget {
                   Icon(
                     Icons.chevron_right_rounded,
                     size: 20,
-                    color:
-                        isDark
-                            ? DColors.darkInkTertiary
-                            : DColors.lightInkTertiary,
+                    color: isDark
+                        ? DColors.darkInkTertiary
+                        : DColors.lightInkTertiary,
                   ),
               ],
             ),
@@ -174,17 +173,15 @@ class DCategoryGridTile extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(categoryIcons[iconIndex], color: color, size: 22),
+              Icon(categoryIcons[iconIndex].data, color: color, size: 22),
               const SizedBox(height: DSizes.xs + 2),
               Text(
                 category.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                ),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(fontWeight: FontWeight.w600, color: color),
               ),
             ],
           ),

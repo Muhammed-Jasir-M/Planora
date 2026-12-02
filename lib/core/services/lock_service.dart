@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -15,9 +16,7 @@ class LockException implements Exception {
 
 class LockService {
   static final LockService _instance = LockService._internal(
-    const FlutterSecureStorage(
-      aOptions: AndroidOptions(encryptedSharedPreferences: true),
-    ),
+    const FlutterSecureStorage(),
     LocalAuthentication(),
   );
 
@@ -29,10 +28,7 @@ class LockService {
       return _instance;
     }
     return LockService._internal(
-      secureStorage ??
-          const FlutterSecureStorage(
-            aOptions: AndroidOptions(encryptedSharedPreferences: true),
-          ),
+      secureStorage ?? const FlutterSecureStorage(),
       localAuth ?? LocalAuthentication(),
     );
   }
@@ -109,10 +105,8 @@ class LockService {
     try {
       return await _localAuth.authenticate(
         localizedReason: reason ?? 'Unlock Planora',
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: true,
-        ),
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
       );
     } on MissingPluginException {
       throw LockException(
@@ -165,8 +159,9 @@ class LockService {
   String _hashPinSalted(String pin) {
     final rng = Random.secure();
     final saltBytes = List<int>.generate(16, (_) => rng.nextInt(256));
-    final saltHex =
-        saltBytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    final saltHex = saltBytes
+        .map((b) => b.toRadixString(16).padLeft(2, '0'))
+        .join();
     final digest = _sha256WithSalt(saltHex, pin);
     return 'v2:$saltHex:$digest';
   }

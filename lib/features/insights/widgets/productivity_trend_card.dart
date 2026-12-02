@@ -2,7 +2,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/todo_trend_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tactile card displaying the weekly completion trend line chart.
 class DProductivityTrendCard extends StatelessWidget {

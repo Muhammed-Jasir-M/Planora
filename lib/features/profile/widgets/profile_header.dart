@@ -4,7 +4,7 @@ import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/profile/widgets/username_dialog.dart';
 import 'package:planora/shared/widgets/settings_section_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Profile section card with the current user name and an edit action.
 class DProfileHeader extends StatefulWidget {
@@ -63,9 +63,8 @@ class _DProfileHeaderState extends State<DProfileHeader> {
                       UserService.username,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                   Icon(

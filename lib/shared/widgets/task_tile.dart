@@ -6,7 +6,7 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/priority_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -43,8 +43,9 @@ class DTaskTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    final categoryColor =
-        category == null ? DColors.primary : Color(category!.color);
+    final categoryColor = category == null
+        ? DColors.primary
+        : Color(category!.color);
     final taskDate = DHelperFunctions.parseDate(task.date);
     final hasTime = task.startTime.isNotEmpty;
 
@@ -100,23 +101,20 @@ class DTaskTile extends StatelessWidget {
                             task.title,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              decoration:
-                                  task.isCompleted
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  decoration: task.isCompleted
                                       ? TextDecoration.lineThrough
                                       : TextDecoration.none,
-                              color:
-                                  task.isCompleted
+                                  color: task.isCompleted
                                       ? (isDark
-                                          ? DColors.darkInkSecondary
-                                          : DColors.lightInkSecondary)
+                                            ? DColors.darkInkSecondary
+                                            : DColors.lightInkSecondary)
                                       : (isDark
-                                          ? DColors.darkInkPrimary
-                                          : DColors.lightInkPrimary),
-                            ),
+                                            ? DColors.darkInkPrimary
+                                            : DColors.lightInkPrimary),
+                                ),
                           ),
                           const SizedBox(height: 6),
                           Wrap(
@@ -140,30 +138,31 @@ class DTaskTile extends StatelessWidget {
                                       '${task.completedSubtasksCount}/${task.subtasks.length}',
                                   color:
                                       task.completedSubtasksCount ==
-                                              task.subtasks.length
-                                          ? DColors.forestSage
-                                          : DColors.primary,
-                                  background: (task.completedSubtasksCount ==
-                                              task.subtasks.length
-                                          ? DColors.forestSage
-                                          : DColors.primary)
-                                      .withValues(alpha: 0.12),
+                                          task.subtasks.length
+                                      ? DColors.forestSage
+                                      : DColors.primary,
+                                  background:
+                                      (task.completedSubtasksCount ==
+                                                  task.subtasks.length
+                                              ? DColors.forestSage
+                                              : DColors.primary)
+                                          .withValues(alpha: 0.12),
                                 ),
                               if (hasTime)
                                 _MetaPill(
                                   icon: Icons.schedule_rounded,
-                                  label:
-                                      task.endTime.isEmpty
-                                          ? task.startTime
-                                          : '${task.startTime} – ${task.endTime}',
+                                  label: task.endTime.isEmpty
+                                      ? task.startTime
+                                      : '${task.startTime} – ${task.endTime}',
                                 ),
                               if (category != null)
                                 _MetaPill(
                                   icon:
                                       categoryIcons[category!.iconIndex.clamp(
-                                        0,
-                                        categoryIcons.length - 1,
-                                      )],
+                                            0,
+                                            categoryIcons.length - 1,
+                                          )]
+                                          .data,
                                   iconSize: 9,
                                   label: category!.name,
                                   color: categoryColor,
@@ -184,14 +183,12 @@ class DTaskTile extends StatelessWidget {
                               task.note,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.bodySmall?.copyWith(
-                                color:
-                                    isDark
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: isDark
                                         ? DColors.darkInkSecondary
                                         : DColors.lightInkSecondary,
-                              ),
+                                  ),
                             ),
                           ],
                         ],
@@ -203,10 +200,9 @@ class DTaskTile extends StatelessWidget {
                       child: Icon(
                         Icons.chevron_right_rounded,
                         size: 20,
-                        color:
-                            isDark
-                                ? DColors.darkInkTertiary
-                                : DColors.lightInkTertiary,
+                        color: isDark
+                            ? DColors.darkInkTertiary
+                            : DColors.lightInkTertiary,
                       ),
                     ),
                   ],
@@ -222,12 +218,11 @@ class DTaskTile extends StatelessWidget {
       return card;
     }
 
-    final direction =
-        onEdit != null && onDelete != null
-            ? DismissDirection.horizontal
-            : (onEdit != null
-                ? DismissDirection.startToEnd
-                : DismissDirection.endToStart);
+    final direction = onEdit != null && onDelete != null
+        ? DismissDirection.horizontal
+        : (onEdit != null
+              ? DismissDirection.startToEnd
+              : DismissDirection.endToStart);
 
     return Dismissible(
       key: ValueKey('task_swipe_${task.id ?? task.title}_${task.date}'),
@@ -327,13 +322,12 @@ class _CompletionToggle extends StatelessWidget {
       label: task.isCompleted ? 'Mark as pending' : 'Mark as completed',
       child: InkResponse(
         radius: 22,
-        onTap:
-            onToggle == null
-                ? null
-                : () {
-                  HapticFeedback.selectionClick();
-                  onToggle!();
-                },
+        onTap: onToggle == null
+            ? null
+            : () {
+                HapticFeedback.selectionClick();
+                onToggle!();
+              },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           width: 26,
@@ -342,21 +336,15 @@ class _CompletionToggle extends StatelessWidget {
             shape: BoxShape.circle,
             color: task.isCompleted ? DColors.forestSage : Colors.transparent,
             border: Border.all(
-              color:
-                  task.isCompleted
-                      ? DColors.forestSage
-                      : accent.withValues(alpha: 0.55),
+              color: task.isCompleted
+                  ? DColors.forestSage
+                  : accent.withValues(alpha: 0.55),
               width: 1.6,
             ),
           ),
-          child:
-              task.isCompleted
-                  ? const Icon(
-                    Icons.check_rounded,
-                    size: 16,
-                    color: Colors.white,
-                  )
-                  : null,
+          child: task.isCompleted
+              ? const Icon(Icons.check_rounded, size: 16, color: Colors.white)
+              : null,
         ),
       ),
     );

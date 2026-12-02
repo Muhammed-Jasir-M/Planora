@@ -190,20 +190,19 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
 
       final newStatus = !task.isCompleted;
-      final completedTimestamp =
-          newStatus ? DateTime.now().toIso8601String() : null;
+      final completedTimestamp = newStatus
+          ? DateTime.now().toIso8601String()
+          : null;
       // Rule 2 & 3: Completing parent completes non-empty subtasks; reopening leaves subtasks intact.
-      final nextSubtasks =
-          newStatus
-              ? task.subtasks
-                  .map(
-                    (s) =>
-                        s.title.trim().isNotEmpty
-                            ? s.copyWith(isCompleted: true)
-                            : s,
-                  )
-                  .toList()
-              : task.subtasks;
+      final nextSubtasks = newStatus
+          ? task.subtasks
+                .map(
+                  (s) => s.title.trim().isNotEmpty
+                      ? s.copyWith(isCompleted: true)
+                      : s,
+                )
+                .toList()
+          : task.subtasks;
       final updatedTask = task.copyWith(
         isCompleted: newStatus,
         completedAt: completedTimestamp,
@@ -306,10 +305,9 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       if (trimmed.isEmpty) return;
 
       final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
-      final currentSubtasks =
-          taskIndex != -1
-              ? _currentTasks[taskIndex].subtasks
-              : const <SubtaskModel>[];
+      final currentSubtasks = taskIndex != -1
+          ? _currentTasks[taskIndex].subtasks
+          : const <SubtaskModel>[];
       final newSubtask = SubtaskModel(
         taskId: event.taskId,
         title: trimmed,
@@ -360,25 +358,22 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         final nextTasks = List<TaskModel>.from(_currentTasks);
         final parent = nextTasks[taskIndex];
         isRecurring = parent.isRecurring;
-        final nextSubtasks =
-            parent.subtasks
-                .map(
-                  (s) =>
-                      s.id == event.subtaskId
-                          ? s.copyWith(isCompleted: newStatus)
-                          : s,
-                )
-                .toList();
+        final nextSubtasks = parent.subtasks
+            .map(
+              (s) => s.id == event.subtaskId
+                  ? s.copyWith(isCompleted: newStatus)
+                  : s,
+            )
+            .toList();
         autoCompletedParent =
             !parent.isCompleted && shouldAutoCompleteParent(nextSubtasks);
-        final updatedParent =
-            autoCompletedParent
-                ? parent.copyWith(
-                  subtasks: nextSubtasks,
-                  isCompleted: true,
-                  completedAt: DateTime.now().toIso8601String(),
-                )
-                : parent.copyWith(subtasks: nextSubtasks);
+        final updatedParent = autoCompletedParent
+            ? parent.copyWith(
+                subtasks: nextSubtasks,
+                isCompleted: true,
+                completedAt: DateTime.now().toIso8601String(),
+              )
+            : parent.copyWith(subtasks: nextSubtasks);
         if (autoCompletedParent) {
           completedParent = updatedParent;
         }
@@ -442,18 +437,18 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       if (taskIndex != -1) {
         final nextTasks = List<TaskModel>.from(_currentTasks);
         final parent = nextTasks[taskIndex];
-        final nextSubtasks =
-            parent.subtasks.where((s) => s.id != event.subtaskId).toList();
+        final nextSubtasks = parent.subtasks
+            .where((s) => s.id != event.subtaskId)
+            .toList();
         autoCompletedParent =
             !parent.isCompleted && shouldAutoCompleteParent(nextSubtasks);
-        final updatedParent =
-            autoCompletedParent
-                ? parent.copyWith(
-                  subtasks: nextSubtasks,
-                  isCompleted: true,
-                  completedAt: DateTime.now().toIso8601String(),
-                )
-                : parent.copyWith(subtasks: nextSubtasks);
+        final updatedParent = autoCompletedParent
+            ? parent.copyWith(
+                subtasks: nextSubtasks,
+                isCompleted: true,
+                completedAt: DateTime.now().toIso8601String(),
+              )
+            : parent.copyWith(subtasks: nextSubtasks);
         if (autoCompletedParent) {
           completedParent = updatedParent;
         }
@@ -493,13 +488,11 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       if (taskIndex != -1) {
         final nextTasks = List<TaskModel>.from(_currentTasks);
         final parent = nextTasks[taskIndex];
-        final nextSubtasks =
-            parent.subtasks
-                .map(
-                  (s) =>
-                      s.id == event.subtaskId ? s.copyWith(title: trimmed) : s,
-                )
-                .toList();
+        final nextSubtasks = parent.subtasks
+            .map(
+              (s) => s.id == event.subtaskId ? s.copyWith(title: trimmed) : s,
+            )
+            .toList();
         nextTasks[taskIndex] = parent.copyWith(subtasks: nextSubtasks);
         _currentTasks = nextTasks;
         emit(_buildCompositeState());
@@ -523,17 +516,15 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final parent = nextTasks[taskIndex];
       final reordered = List<SubtaskModel>.from(parent.subtasks);
 
-      var newIdx = event.newIndex;
-      if (newIdx > event.oldIndex) newIdx -= 1;
-      if (event.oldIndex < 0 ||
-          event.oldIndex >= reordered.length ||
-          newIdx < 0 ||
-          newIdx >= reordered.length) {
+      final oldIdx = event.oldIndex;
+      final newIdx = event.newIndex;
+      if (oldIdx < 0 || oldIdx >= reordered.length) {
         return;
       }
 
-      final item = reordered.removeAt(event.oldIndex);
-      reordered.insert(newIdx, item);
+      final item = reordered.removeAt(oldIdx);
+      final clampedNewIdx = newIdx.clamp(0, reordered.length);
+      reordered.insert(clampedNewIdx, item);
 
       final updatedSubtasks = [
         for (var i = 0; i < reordered.length; i++)
@@ -543,8 +534,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       _currentTasks = nextTasks;
       emit(_buildCompositeState());
 
-      final orderedIds =
-          updatedSubtasks.map((s) => s.id).whereType<int>().toList();
+      final orderedIds = updatedSubtasks
+          .map((s) => s.id)
+          .whereType<int>()
+          .toList();
       if (orderedIds.isNotEmpty) {
         await taskRepo.reorderSubtasks(orderedIds);
       }
@@ -558,8 +551,9 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     emit(TaskLoading());
     try {
       if (event.completedOnly) {
-        final completedTasks =
-            _currentTasks.where((t) => t.isCompleted).toList();
+        final completedTasks = _currentTasks
+            .where((t) => t.isCompleted)
+            .toList();
         for (final t in completedTasks) {
           await notificationHelper.cancelTaskNotifications(t);
         }
@@ -574,10 +568,9 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
           tasks: List<TaskModel>.unmodifiable(_currentTasks),
           weeklyStats: _currentWeeklyStats,
           streakDays: _currentStreak,
-          message:
-              event.completedOnly
-                  ? 'Completed tasks cleared'
-                  : 'All tasks cleared',
+          message: event.completedOnly
+              ? 'Completed tasks cleared'
+              : 'All tasks cleared',
         ),
       );
     } catch (_) {

@@ -1,6 +1,6 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A custom filter chip widget that supports dark mode and custom colors.
 class DFilterChip extends StatelessWidget {
@@ -30,12 +30,11 @@ class DFilterChip extends StatelessWidget {
     return FilterChip(
       label: Text(label),
       labelStyle: TextStyle(
-        color:
-            isSelected
-                ? selectedTextColor // Use selected text color if selected
-                : (isDark
-                    ? DColors.light
-                    : DColors.dark), // Otherwise adjust for dark/light mode
+        color: isSelected
+            ? selectedTextColor // Use selected text color if selected
+            : (isDark
+                  ? DColors.light
+                  : DColors.dark), // Otherwise adjust for dark/light mode
       ),
       selected: isSelected, // Whether chip is selected
       onSelected: onSelected, // Selection toggle callback

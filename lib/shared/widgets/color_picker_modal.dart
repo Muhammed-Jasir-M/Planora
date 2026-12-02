@@ -3,7 +3,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bespoke Editorial Color Picker Modal with 24 curated swatches,
 /// interactive Hue/Lightness slider, and live preview.
@@ -26,11 +26,10 @@ class DColorPickerModal extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder:
-          (ctx) => DColorPickerModal(
-            initialColor: initialColor,
-            onColorSelected: (c) => selected = c,
-          ),
+      builder: (ctx) => DColorPickerModal(
+        initialColor: initialColor,
+        onColorSelected: (c) => selected = c,
+      ),
     );
     return result ?? selected;
   }
@@ -57,8 +56,12 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
 
   void _updateFromHSV() {
     setState(() {
-      _currentColor =
-          HSVColor.fromAHSV(1.0, _hue, _saturation, _value).toColor();
+      _currentColor = HSVColor.fromAHSV(
+        1.0,
+        _hue,
+        _saturation,
+        _value,
+      ).toColor();
     });
     widget.onColorSelected(_currentColor);
   }
@@ -109,9 +112,8 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
             children: [
               Text(
                 'Choose Color',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
@@ -131,10 +133,9 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color:
-                        _currentColor.computeLuminance() > 0.5
-                            ? Colors.black
-                            : Colors.white,
+                    color: _currentColor.computeLuminance() > 0.5
+                        ? Colors.black
+                        : Colors.white,
                   ),
                 ),
               ),
@@ -147,8 +148,9 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
             'Curated Palette',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w600,
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+              color: isDark
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
             ),
           ),
           const SizedBox(height: DSizes.sm),
@@ -182,10 +184,9 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
                       color: color,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color:
-                            isSelected
-                                ? (isDark ? Colors.white : Colors.black)
-                                : Colors.transparent,
+                        color: isSelected
+                            ? (isDark ? Colors.white : Colors.black)
+                            : Colors.transparent,
                         width: isSelected ? 2.5 : 0,
                       ),
                       boxShadow: [
@@ -196,17 +197,15 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
                         ),
                       ],
                     ),
-                    child:
-                        isSelected
-                            ? Icon(
-                              Icons.check,
-                              size: 16,
-                              color:
-                                  color.computeLuminance() > 0.5
-                                      ? Colors.black
-                                      : Colors.white,
-                            )
-                            : null,
+                    child: isSelected
+                        ? Icon(
+                            Icons.check,
+                            size: 16,
+                            color: color.computeLuminance() > 0.5
+                                ? Colors.black
+                                : Colors.white,
+                          )
+                        : null,
                   ),
                 );
               },
@@ -219,8 +218,9 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
             'Custom Hue',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w600,
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+              color: isDark
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
             ),
           ),
           SliderTheme(
@@ -245,8 +245,9 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
             'Saturation & Intensity',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w600,
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+              color: isDark
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
             ),
           ),
           SliderTheme(
@@ -273,10 +274,9 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
             width: double.infinity,
             height: 48,
             btnColor: _currentColor,
-            textColor:
-                _currentColor.computeLuminance() > 0.5
-                    ? Colors.black
-                    : Colors.white,
+            textColor: _currentColor.computeLuminance() > 0.5
+                ? Colors.black
+                : Colors.white,
             onTap: () => Navigator.of(context).pop(_currentColor),
           ),
         ],

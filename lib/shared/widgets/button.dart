@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// A tactile button widget adhering to the Hybrid Modern Editorial design system.
@@ -61,14 +61,12 @@ class DButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(
                 borderRadius ?? DSizes.buttonRadius,
               ),
-              border:
-                  showBorder
-                      ? Border.all(
-                        color:
-                            isDark ? DColors.darkBorder : DColors.lightBorder,
-                        width: 1.0,
-                      )
-                      : null,
+              border: showBorder
+                  ? Border.all(
+                      color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                      width: 1.0,
+                    )
+                  : null,
             ),
             padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
             child: Row(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -38,16 +38,15 @@ class DConfirmDialog extends StatelessWidget {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder:
-          (context) => DConfirmDialog(
-            title: title,
-            message: message,
-            cancelLabel: cancelLabel,
-            confirmLabel: confirmLabel,
-            isDestructive: isDestructive,
-            icon: icon,
-            showCancel: showCancel,
-          ),
+      builder: (context) => DConfirmDialog(
+        title: title,
+        message: message,
+        cancelLabel: cancelLabel,
+        confirmLabel: confirmLabel,
+        isDestructive: isDestructive,
+        icon: icon,
+        showCancel: showCancel,
+      ),
     );
     return result == true;
   }
@@ -90,18 +89,16 @@ class DConfirmDialog extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: DSizes.sm),
             Text(
               message,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(
-                  context,
-                ).colorScheme.onSurface.withValues(alpha: 0.7),
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: DSizes.lg),
@@ -111,11 +108,13 @@ class DConfirmDialog extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor:
-                            isDark ? DColors.white : DColors.lightInkPrimary,
+                        foregroundColor: isDark
+                            ? DColors.white
+                            : DColors.lightInkPrimary,
                         side: BorderSide(
-                          color:
-                              isDark ? DColors.darkBorder : DColors.lightBorder,
+                          color: isDark
+                              ? DColors.darkBorder
+                              : DColors.lightBorder,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(

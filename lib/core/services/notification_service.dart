@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
@@ -111,17 +111,16 @@ class NotificationService {
 
     // Initialize plugin with settings and action handlers
     await _notifications.initialize(
-      settings,
+      settings: settings,
       onDidReceiveNotificationResponse: handleNotificationActionResponse,
       onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     // Explicitly create notification channel for Android
-    final androidPlugin =
-        _notifications
-            .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin
-            >();
+    final androidPlugin = _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     await androidPlugin?.createNotificationChannel(
       const AndroidNotificationChannel(
         'task_channel',
@@ -142,8 +141,9 @@ class NotificationService {
     try {
       final timeZone =
           await FlutterTimezone.getLocalTimezone(); // Get current timezone
-      debugPrint('Local timezone detected: $timeZone');
-      tz.setLocalLocation(tz.getLocation(timeZone)); // Set local timezone
+      final timeZoneId = timeZone.identifier;
+      debugPrint('Local timezone detected: $timeZoneId');
+      tz.setLocalLocation(tz.getLocation(timeZoneId)); // Set local timezone
       debugPrint('Timezone set to: ${tz.local.name}');
     } catch (e) {
       debugPrint('Timezone detection failed, falling back to UTC: $e');
@@ -163,29 +163,28 @@ class NotificationService {
         icon: '@mipmap/ic_launcher',
         playSound: true,
         enableVibration: true,
-        actions:
-            includeTaskActions
-                ? const <AndroidNotificationAction>[
-                  AndroidNotificationAction(
-                    NotificationActionIds.markDone,
-                    'Mark Done',
-                    showsUserInterface: false,
-                    cancelNotification: true,
-                  ),
-                  AndroidNotificationAction(
-                    NotificationActionIds.snooze15,
-                    'Snooze 15m',
-                    showsUserInterface: false,
-                    cancelNotification: true,
-                  ),
-                  AndroidNotificationAction(
-                    NotificationActionIds.snooze60,
-                    'Snooze 1h',
-                    showsUserInterface: false,
-                    cancelNotification: true,
-                  ),
-                ]
-                : null,
+        actions: includeTaskActions
+            ? const <AndroidNotificationAction>[
+                AndroidNotificationAction(
+                  NotificationActionIds.markDone,
+                  'Mark Done',
+                  showsUserInterface: false,
+                  cancelNotification: true,
+                ),
+                AndroidNotificationAction(
+                  NotificationActionIds.snooze15,
+                  'Snooze 15m',
+                  showsUserInterface: false,
+                  cancelNotification: true,
+                ),
+                AndroidNotificationAction(
+                  NotificationActionIds.snooze60,
+                  'Snooze 1h',
+                  showsUserInterface: false,
+                  cancelNotification: true,
+                ),
+              ]
+            : null,
       ),
       iOS: const DarwinNotificationDetails(
         presentAlert: true,
@@ -202,7 +201,12 @@ class NotificationService {
     required String body,
   }) async {
     await init();
-    await _notifications.show(id, title, body, _notificationDetails());
+    await _notifications.show(
+      id: id,
+      title: title,
+      body: body,
+      notificationDetails: _notificationDetails(),
+    );
   }
 
   // Schedule a notification for a specific DateTime
@@ -225,22 +229,22 @@ class NotificationService {
 
     try {
       await _notifications.zonedSchedule(
-        id,
-        title,
-        body,
-        tzTime,
-        details,
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tzTime,
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: payload,
       );
     } catch (e) {
       debugPrint('Exact alarm scheduling failed, falling back to inexact: $e');
       await _notifications.zonedSchedule(
-        id,
-        title,
-        body,
-        tzTime,
-        details,
+        id: id,
+        title: title,
+        body: body,
+        scheduledDate: tzTime,
+        notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
       );
@@ -249,7 +253,7 @@ class NotificationService {
 
   // Cancel a single notification using its ID
   Future<void> cancelNotification(int id) async {
-    await _notifications.cancel(id);
+    await _notifications.cancel(id: id);
   }
 
   // Cancel all notifications at once

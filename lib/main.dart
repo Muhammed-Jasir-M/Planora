@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -28,12 +28,11 @@ void main() async {
   final hasUsername = UserService.hasUsername;
   final onboardingCompleted = UserService.onboardingCompleted;
 
-  final Widget? initialScreen =
-      hasUsername
-          ? null
-          : (!onboardingCompleted
-              ? const OnboardingScreen()
-              : const UsernameScreen());
+  final Widget? initialScreen = hasUsername
+      ? null
+      : (!onboardingCompleted
+            ? const OnboardingScreen()
+            : const UsernameScreen());
 
   // Initialize database helper singleton instance
   final dbHelper = DBHelper.instance;

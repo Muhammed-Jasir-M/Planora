@@ -11,9 +11,9 @@ Verified map of the repository as audited. Update this file in the same change t
 |---|---|
 | Package / app | `planora` (formerly `dedo`; repo `Dedo-Todo-App`) |
 | Version | `1.0.0+1` |
-| Dart SDK | `^3.7.0` |
+| Dart SDK | `^3.14.0` |
 | Flutter SDK constraint | Not declared in `pubspec.yaml` |
-| CI Flutter version | 3.41.9 (`.github/workflows/android-build.yaml`) |
+| CI Flutter version | 3.50.1 (`.github/workflows/android-build.yaml`) |
 | Local Flutter version | UNKNOWN |
 | Lints | `flutter_lints` default set via `analysis_options.yaml`; no custom or strict rules |
 | UI | Material 3, light and dark |
@@ -99,18 +99,18 @@ Only `task` and `category` have `bloc/` folders; other features use the global B
 
 ## 7. Dependencies (VERIFIED)
 
-Used runtime packages: `flutter_bloc ^9.1.0`, `equatable ^2.0.7`, `sqflite ^2.4.2`, `get_storage ^2.1.1`, `flutter_local_notifications ^19.1.0`, `timezone ^0.10.1`, `flutter_timezone ^4.1.0`, `permission_handler ^12.0.0`, `local_auth ^2.3.0`, `flutter_secure_storage ^9.2.4`, `crypto ^3.0.6`, `fl_chart ^0.71.0`, `font_awesome_flutter ^10.8.0`, `google_fonts ^6.2.1`, `easy_date_timeline ^2.0.9`, `flutter_staggered_animations ^1.1.1`, `shimmer ^3.0.0` (loading skeletons), `intl`, `path`, `path_provider ^2.1.6`, `share_plus ^10.1.4`, `file_picker ^8.1.7`, `csv ^6.0.0`, `archive ^4.0.9` (restore only), `url_launcher ^6.3.3` (version 6.3.3 requires Dart SDK `^3.11.0` / Flutter 3.41+, compatible with CI's Flutter 3.41.9; local development on Flutter 3.29.x / Dart 3.7.0 requires `url_launcher: ">=6.3.1 <6.3.3"` which resolves 6.3.2), `cupertino_icons ^1.0.8`, `flutter_native_splash ^2.4.6` (build-time tool in runtime deps).
+Used runtime packages: `flutter_bloc ^9.1.0`, `equatable ^3.0.0`, `sqflite ^2.4.2`, `get_storage ^2.1.1`, `flutter_local_notifications ^23.0.4`, `timezone ^0.11.2`, `flutter_timezone ^5.1.1`, `permission_handler ^13.0.2`, `local_auth ^3.0.2`, `flutter_secure_storage ^11.2.0`, `crypto ^3.0.6`, `fl_chart ^1.3.2`, `font_awesome_flutter ^11.0.0`, `easy_date_timeline ^2.0.9`, `flutter_staggered_animations ^1.1.1`, `shimmer ^4.0.0` (loading skeletons), `intl`, `path`, `path_provider ^2.1.6`, `share_plus ^13.3.1`, `file_picker ^13.4.1`, `csv ^8.0.0`, `archive ^4.0.9` (restore only), `url_launcher ^6.3.3`, `cupertino_icons ^2.0.0`, `material_ui ^1.12.0`, `cupertino_ui ^1.1.7`.
 
-Declared but unused: `hive`, `hive_flutter`; dev: `hive_generator`, `build_runner` (INFERRED). `bloc` is **not** a direct dependency (transitive via `flutter_bloc`). Dev tools: `flutter_lints ^5.0.0`, `flutter_test`, `flutter_launcher_icons`. `pubspec.yaml` is authoritative for versions; this list can go stale.
+`bloc` is **not** a direct dependency (transitive via `flutter_bloc`). Dev tools: `flutter_lints ^6.0.0`, `flutter_test`, `flutter_launcher_icons ^0.14.4`, `flutter_native_splash ^2.4.6` (build-time tool). `pubspec.yaml` is authoritative for versions; this list can go stale.
 
 ## 8. Platform configuration highlights (VERIFIED)
 
-- Android: permissions for notifications, exact alarms, boot completion, vibration, biometrics; scheduled-notification receivers; `applicationId` `com.example.planora` (KI-29); release uses debug signing (KI-28).
+- Android: permissions for notifications, exact alarms, boot completion, vibration, biometrics; scheduled-notification receivers; `applicationId` `com.example.planora` (KI-29); release uses debug signing (KI-28). Build uses Gradle 9.5.0, AGP 9.3.1, built-in Kotlin, Java 17 bytecode target, and `compileSdk = 37` (required by `flutter_local_notifications` and `permission_handler`).
 - Build types & launcher branding: `build.gradle.kts` configures `applicationIdSuffix = ".debug"` for debug (`com.example.planora.debug`), allowing side-by-side installation with release (`com.example.planora`). Launcher app label is driven by `manifestPlaceholders["appName"]` (`Planora (Debug)` for debug, `Planora` for release), consumed by `src/main/AndroidManifest.xml` via `android:label="${appName}"`.
 - Debug UI differentiation: `lib/app.dart` configures `debugShowCheckedModeBanner: kDebugMode` to display the Flutter debug watermark banner exclusively in debug builds; `lib/features/profile/widgets/about_section.dart` renders a terracotta `DEBUG` badge beside `v1.0.0` when running in `kDebugMode`.
 - iOS: background modes and usage descriptions in `Info.plist`; no `NSFaceIDUsageDescription` (KI-27).
 - Web: scaffold exists, default/`dedo` text remains (KI-30).
-- CI: Android build/release workflow only, no analyze/format/test (KI-46).
+- CI: Android build/release workflow triggered by `v*` tags only; runs `dart format`, `flutter analyze`, `flutter test`, and `flutter build apk --release` (KI-46 resolved).
 
 ## 9. Core services (VERIFIED)
 

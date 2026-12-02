@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TaskHeader extends StatelessWidget {
   const TaskHeader({super.key, required this.isEditing});
@@ -28,9 +28,8 @@ class TaskHeader extends StatelessWidget {
             // Title text changes based on whether editing or creating new task
             Text(
               isEditing ? 'Edit Task' : 'Create New Task',
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -44,14 +43,13 @@ class TaskHeader extends StatelessWidget {
               ? 'Update the task details below'
               : "Fill in the details below to add a new task to your list",
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color:
-                DHelperFunctions.isDarkMode(context)
-                    ? DColors.light.withValues(
-                      alpha: 0.7,
-                    ) // light color with transparency in dark mode
-                    : DColors.dark.withValues(
-                      alpha: 0.7,
-                    ), // dark color with transparency in light mode
+            color: DHelperFunctions.isDarkMode(context)
+                ? DColors.light.withValues(
+                    alpha: 0.7,
+                  ) // light color with transparency in dark mode
+                : DColors.dark.withValues(
+                    alpha: 0.7,
+                  ), // dark color with transparency in light mode
           ),
           textAlign: TextAlign.center,
         ),

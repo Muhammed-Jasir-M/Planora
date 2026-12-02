@@ -15,7 +15,7 @@ import 'package:planora/features/insights/widgets/productivity_trend_card.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -56,8 +56,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
 
   Future<void> _loadFocusSessions() async {
     try {
-      final sessions =
-          await FocusRepository(DBHelper.instance).getFocusSessions();
+      final sessions = await FocusRepository(DBHelper.instance)
+          .getFocusSessions();
       if (mounted) {
         setState(() => _focusSessions = sessions);
       }
@@ -68,10 +68,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
     if (_selectedTimeFrame == InsightsTimeFrame.all) return _focusSessions;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final since =
-        _selectedTimeFrame == InsightsTimeFrame.week
-            ? today.subtract(Duration(days: today.weekday - 1))
-            : DateTime(today.year, today.month, 1);
+    final since = _selectedTimeFrame == InsightsTimeFrame.week
+        ? today.subtract(Duration(days: today.weekday - 1))
+        : DateTime(today.year, today.month, 1);
     return _focusSessions.where((s) {
       final dt = DateTime.tryParse(s.completedAt);
       return dt != null && !dt.isBefore(since);
@@ -153,8 +152,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
           }
 
           final filteredTasks = _filterTasksByTimeFrame(allTasks);
-          final completedCount =
-              filteredTasks.where((t) => t.isCompleted).length;
+          final completedCount = filteredTasks
+              .where((t) => t.isCompleted)
+              .length;
           final totalCount = filteredTasks.length;
 
           // Compute on-time completions
@@ -259,23 +259,24 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         );
                         final hours = totalMinutes ~/ 60;
                         final mins = totalMinutes % 60;
-                        final formatted =
-                            hours > 0 ? '${hours}h ${mins}m' : '${mins}m';
+                        final formatted = hours > 0
+                            ? '${hours}h ${mins}m'
+                            : '${mins}m';
                         final isDark = DHelperFunctions.isDarkMode(context);
 
                         return Container(
                           padding: const EdgeInsets.all(DSizes.md),
                           decoration: BoxDecoration(
-                            color:
-                                isDark ? DColors.cardDark : DColors.cardLight,
+                            color: isDark
+                                ? DColors.cardDark
+                                : DColors.cardLight,
                             borderRadius: BorderRadius.circular(
                               DSizes.cardRadius,
                             ),
                             border: Border.all(
-                              color:
-                                  isDark
-                                      ? DColors.darkBorder
-                                      : DColors.lightBorder,
+                              color: isDark
+                                  ? DColors.darkBorder
+                                  : DColors.lightBorder,
                             ),
                           ),
                           child: Row(
@@ -301,23 +302,24 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                   children: [
                                     Text(
                                       'Focus Time',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelMedium?.copyWith(
-                                        color:
-                                            isDark
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(
+                                            color: isDark
                                                 ? DColors.darkInkSecondary
                                                 : DColors.lightInkSecondary,
-                                      ),
+                                          ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '$formatted • ${focusList.length} ${focusList.length == 1 ? 'session' : 'sessions'}',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                     ),
                                   ],
                                 ),

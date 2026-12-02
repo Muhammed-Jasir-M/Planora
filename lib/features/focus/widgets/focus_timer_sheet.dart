@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:planora/core/constants/colors.dart';
@@ -71,11 +71,10 @@ class _FocusTimerSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder:
-          (ctx) => _TaskPickerSheet(
-            tasks: pendingTasks,
-            selectedTaskId: service.linkedTaskId,
-          ),
+      builder: (ctx) => _TaskPickerSheet(
+        tasks: pendingTasks,
+        selectedTaskId: service.linkedTaskId,
+      ),
     );
     if (selected != null) {
       service.setLinkedTask(
@@ -97,23 +96,20 @@ class _FocusTimerSheet extends StatelessWidget {
           builder: (context, taskState) {
             List<TaskModel> pendingTasks = [];
             if (taskState is TaskDataLoaded) {
-              pendingTasks =
-                  taskState.tasks
-                      .where((t) => !t.isCompleted && t.id != null)
-                      .toList();
+              pendingTasks = taskState.tasks
+                  .where((t) => !t.isCompleted && t.id != null)
+                  .toList();
             } else if (taskState is TaskSuccess) {
-              pendingTasks =
-                  taskState.tasks
-                      .where((t) => !t.isCompleted && t.id != null)
-                      .toList();
+              pendingTasks = taskState.tasks
+                  .where((t) => !t.isCompleted && t.id != null)
+                  .toList();
             }
 
-            final linkedTask =
-                service.linkedTaskId == null
-                    ? null
-                    : pendingTasks
-                        .where((t) => t.id == service.linkedTaskId)
-                        .firstOrNull;
+            final linkedTask = service.linkedTaskId == null
+                ? null
+                : pendingTasks
+                      .where((t) => t.id == service.linkedTaskId)
+                      .firstOrNull;
             final linkedLabel =
                 linkedTask?.title ??
                 service.linkedTaskTitle ??
@@ -136,8 +132,9 @@ class _FocusTimerSheet extends StatelessWidget {
                         height: 4,
                         margin: const EdgeInsets.only(bottom: DSizes.sm),
                         decoration: BoxDecoration(
-                          color:
-                              isDark ? DColors.darkBorder : DColors.lightBorder,
+                          color: isDark
+                              ? DColors.darkBorder
+                              : DColors.lightBorder,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -157,8 +154,9 @@ class _FocusTimerSheet extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color:
-                                  isDark ? DColors.sageDark : DColors.sageLight,
+                              color: isDark
+                                  ? DColors.sageDark
+                                  : DColors.sageLight,
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(
@@ -176,14 +174,13 @@ class _FocusTimerSheet extends StatelessWidget {
                     Wrap(
                       spacing: DSizes.xs,
                       runSpacing: DSizes.xs,
-                      children:
-                          FocusTimerPreset.values.map((p) {
-                            return DOptionChip(
-                              label: p.label,
-                              selected: service.preset == p,
-                              onTap: () => _onPresetTap(context, service, p),
-                            );
-                          }).toList(),
+                      children: FocusTimerPreset.values.map((p) {
+                        return DOptionChip(
+                          label: p.label,
+                          selected: service.preset == p,
+                          onTap: () => _onPresetTap(context, service, p),
+                        );
+                      }).toList(),
                     ),
                     const SizedBox(height: DSizes.lg),
                     SizedBox(
@@ -198,10 +195,9 @@ class _FocusTimerSheet extends StatelessWidget {
                             child: CircularProgressIndicator(
                               value: service.progress,
                               strokeWidth: 8,
-                              backgroundColor:
-                                  isDark
-                                      ? DColors.darkSurfaceSubtle
-                                      : DColors.lightSurfaceSubtle,
+                              backgroundColor: isDark
+                                  ? DColors.darkSurfaceSubtle
+                                  : DColors.lightSurfaceSubtle,
                               valueColor: const AlwaysStoppedAnimation<Color>(
                                 DColors.primary,
                               ),
@@ -212,26 +208,23 @@ class _FocusTimerSheet extends StatelessWidget {
                             children: [
                               Text(
                                 service.formattedTime,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.headlineLarge?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
+                                style: Theme.of(context).textTheme.headlineLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 service.preset.label,
-                                style: Theme.of(
-                                  context,
-                                ).textTheme.bodySmall?.copyWith(
-                                  color:
-                                      isDark
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: isDark
                                           ? DColors.darkInkSecondary
                                           : DColors.lightInkSecondary,
-                                ),
+                                    ),
                               ),
                             ],
                           ),
@@ -241,9 +234,8 @@ class _FocusTimerSheet extends StatelessWidget {
                     const SizedBox(height: DSizes.lg),
                     if (pendingTasks.isNotEmpty) ...[
                       InkWell(
-                        onTap:
-                            () =>
-                                _openTaskPicker(context, service, pendingTasks),
+                        onTap: () =>
+                            _openTaskPicker(context, service, pendingTasks),
                         borderRadius: BorderRadius.circular(
                           DSizes.borderRadiusLg,
                         ),
@@ -254,18 +246,16 @@ class _FocusTimerSheet extends StatelessWidget {
                             vertical: DSizes.sm + 4,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                                isDark
-                                    ? DColors.darkSurfaceSubtle
-                                    : DColors.lightSurfaceSubtle,
+                            color: isDark
+                                ? DColors.darkSurfaceSubtle
+                                : DColors.lightSurfaceSubtle,
                             borderRadius: BorderRadius.circular(
                               DSizes.borderRadiusLg,
                             ),
                             border: Border.all(
-                              color:
-                                  isDark
-                                      ? DColors.darkBorder
-                                      : DColors.lightBorder,
+                              color: isDark
+                                  ? DColors.darkBorder
+                                  : DColors.lightBorder,
                             ),
                           ),
                           child: Row(
@@ -282,25 +272,26 @@ class _FocusTimerSheet extends StatelessWidget {
                                   children: [
                                     Text(
                                       'Linked task (optional)',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelSmall?.copyWith(
-                                        color:
-                                            isDark
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            color: isDark
                                                 ? DColors.darkInkSecondary
                                                 : DColors.lightInkSecondary,
-                                      ),
+                                          ),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       linkedLabel,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodyMedium?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -324,15 +315,13 @@ class _FocusTimerSheet extends StatelessWidget {
                             icon: const Icon(Icons.refresh_rounded, size: 18),
                             label: const Text('Reset'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor:
-                                  isDark
-                                      ? DColors.darkInkPrimary
-                                      : DColors.lightInkPrimary,
+                              foregroundColor: isDark
+                                  ? DColors.darkInkPrimary
+                                  : DColors.lightInkPrimary,
                               side: BorderSide(
-                                color:
-                                    isDark
-                                        ? DColors.darkBorder
-                                        : DColors.lightBorder,
+                                color: isDark
+                                    ? DColors.darkBorder
+                                    : DColors.lightBorder,
                               ),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(
@@ -349,10 +338,9 @@ class _FocusTimerSheet extends StatelessWidget {
                           child: DButton(
                             btnTitle: service.isRunning ? 'Pause' : 'Start',
                             width: double.infinity,
-                            icon:
-                                service.isRunning
-                                    ? Icons.pause_rounded
-                                    : Icons.play_arrow_rounded,
+                            icon: service.isRunning
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
                             onTap: () {
                               HapticFeedback.lightImpact();
                               service.toggleStartPause();
@@ -409,9 +397,8 @@ class _TaskPickerSheet extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Link a Task',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -430,10 +417,8 @@ class _TaskPickerSheet extends StatelessWidget {
                     icon: Icons.link_off_rounded,
                     isSelected: selectedTaskId == null,
                     isDark: isDark,
-                    onTap:
-                        () => Navigator.of(
-                          context,
-                        ).pop(TaskModel(id: -1, title: '', note: '', color: 0)),
+                    onTap: () => Navigator.of(context)
+                        .pop(TaskModel(id: -1, title: '', note: '', color: 0)),
                   ),
                   ...tasks.map(
                     (t) => _TaskPickerOptionCard(
@@ -476,18 +461,14 @@ class _TaskPickerOptionCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: DSizes.xs),
       decoration: BoxDecoration(
-        color:
-            isSelected
-                ? DColors.primary.withValues(alpha: isDark ? 0.14 : 0.08)
-                : (isDark
-                    ? DColors.darkSurfaceSubtle
-                    : DColors.lightSurfaceSubtle),
+        color: isSelected
+            ? DColors.primary.withValues(alpha: isDark ? 0.14 : 0.08)
+            : (isDark ? DColors.darkSurfaceSubtle : DColors.lightSurfaceSubtle),
         borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
         border: Border.all(
-          color:
-              isSelected
-                  ? DColors.primary
-                  : (isDark ? DColors.darkBorder : DColors.lightBorder),
+          color: isSelected
+              ? DColors.primary
+              : (isDark ? DColors.darkBorder : DColors.lightBorder),
           width: isSelected ? 1.3 : 1.0,
         ),
       ),
@@ -505,12 +486,11 @@ class _TaskPickerOptionCard extends StatelessWidget {
                 Icon(
                   icon,
                   size: 18,
-                  color:
-                      isSelected
-                          ? DColors.primary
-                          : (isDark
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary),
+                  color: isSelected
+                      ? DColors.primary
+                      : (isDark
+                            ? DColors.darkInkSecondary
+                            : DColors.lightInkSecondary),
                 )
               else
                 Container(

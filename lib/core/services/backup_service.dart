@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:archive/archive.dart';
 import 'package:csv/csv.dart';
 import 'package:get_storage/get_storage.dart';
@@ -113,10 +114,12 @@ class BackupService {
     final file = File(p.join(tempDir.path, 'planora_backup_$timestamp.json'));
     await file.writeAsString(jsonString, flush: true);
 
-    await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'application/json')],
-      subject: 'Planora Offline Backup (JSON)',
-      text: 'Planora offline backup JSON file',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'application/json')],
+        subject: 'Planora Offline Backup (JSON)',
+        text: 'Planora offline backup JSON file',
+      ),
     );
   }
 
@@ -166,7 +169,7 @@ class BackupService {
       ]);
     }
 
-    final csvString = const ListToCsvConverter().convert(rows);
+    final csvString = Csv().encode(rows);
     final tempDir = await getTemporaryDirectory();
     final timestamp = DateTime.now()
         .toIso8601String()
@@ -175,10 +178,12 @@ class BackupService {
     final file = File(p.join(tempDir.path, 'planora_tasks_$timestamp.csv'));
     await file.writeAsString(csvString, flush: true);
 
-    await Share.shareXFiles(
-      [XFile(file.path, mimeType: 'text/csv')],
-      subject: 'Planora Tasks Export',
-      text: 'Planora tasks CSV export file',
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(file.path, mimeType: 'text/csv')],
+        subject: 'Planora Tasks Export',
+        text: 'Planora tasks CSV export file',
+      ),
     );
   }
 

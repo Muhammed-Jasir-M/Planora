@@ -100,7 +100,7 @@ Stable IDs for every tracked defect, inconsistency, and piece of technical debt.
 ## G. Unknowns that must not be assumed
 
 - **Analyzer status**: Verified `0 errors` via `analyze_files` on `lib/` and `test/` in this session; always re-run after edits.
-- **Dependency SDK compatibility**: `url_launcher ^6.3.3` requires Dart `^3.11.0` (Flutter 3.41+); `intl` is pinned to `0.20.2` by `flutter_localizations` from the Flutter SDK (`easy_date_timeline ^2.0.9`). Local development on older Flutter 3.29.x would require capping `url_launcher` to `<6.3.3`.
+- **Toolchain**: Dart `^3.14.0` / Flutter `3.50.1` (matches `.github/workflows/android-build.yaml`). All direct and dev dependencies are at their latest resolvable versions; a few transitive packages (`cross_file`, `material_color_utilities`, `cli_util`, `test_api`) trail because their parents pin them. `intl` is pinned to `0.20.2` by the Flutter SDK.
 - **Legacy DB upgrades**: `DBHelper._upgradeDatabase` guards `v1 → v5` steps with `PRAGMA table_info` and `CREATE TABLE IF NOT EXISTS`, but an end-to-end upgrade from a real v1 install has not been executed on a device.
 - **Device-only runtime behavior**: Notification delivery and biometric prompts (`local_auth`) require physical/emulator device testing (`google_fonts` has been removed).
 - **`tasks.remind` semantics**: Stores integer minutes before `startTime` (`0` = no reminder), consumed by `TaskNotificationHelper` (see `db-schema.md`).

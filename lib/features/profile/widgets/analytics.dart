@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact analytics card showing completion rate and best day.
 class DAnalytics extends StatelessWidget {
@@ -23,10 +23,9 @@ class DAnalytics extends StatelessWidget {
 
     final hasWeeklyData =
         weeklyStats.isNotEmpty && weeklyStats.any((value) => value > 0);
-    final bestDay =
-        hasWeeklyData
-            ? weeklyStats.indexOf(weeklyStats.reduce((a, b) => a > b ? a : b))
-            : -1;
+    final bestDay = hasWeeklyData
+        ? weeklyStats.indexOf(weeklyStats.reduce((a, b) => a > b ? a : b))
+        : -1;
     final dayNames = [
       'Monday',
       'Tuesday',
@@ -36,12 +35,11 @@ class DAnalytics extends StatelessWidget {
       'Saturday',
       'Sunday',
     ];
-    final rateColor =
-        completionRate > 70
-            ? DColors.forestSage
-            : completionRate > 40
-            ? DColors.warmAmber
-            : DColors.terracotta;
+    final rateColor = completionRate > 70
+        ? DColors.forestSage
+        : completionRate > 40
+        ? DColors.warmAmber
+        : DColors.terracotta;
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -122,19 +120,17 @@ class _AnalyticMetric extends StatelessWidget {
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
               ),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color:
-                      isDark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
+                  color: isDark
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
                 ),
               ),
             ],

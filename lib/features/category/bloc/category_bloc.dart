@@ -32,8 +32,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   ) async {
     emit(CategoryLoading()); // Emit loading state to show progress
     try {
-      final categories =
-          await categoryRepo.getAllCategories(); // Fetch categories
+      final categories = await categoryRepo
+          .getAllCategories(); // Fetch categories
       emit(
         CategoryLoaded(categories),
       ); // Emit loaded state with fetched categories
@@ -51,8 +51,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     emit(CategoryLoading()); // Start with loading state
     try {
       await categoryRepo.insertCategory(event.category); // Insert new category
-      final categories =
-          await categoryRepo.getAllCategories(); // Re-fetch updated list
+      final categories = await categoryRepo
+          .getAllCategories(); // Re-fetch updated list
       emit(
         CategorySuccess(
           categories: categories,
@@ -73,8 +73,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
     emit(CategoryLoading()); // Indicate loading
     try {
       await categoryRepo.updateCategory(event.category); // Update the category
-      final categories =
-          await categoryRepo.getAllCategories(); // Fetch updated categories
+      final categories = await categoryRepo
+          .getAllCategories(); // Fetch updated categories
       emit(
         CategorySuccess(
           categories: categories,
@@ -97,8 +97,8 @@ class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
       await categoryRepo.deleteCategory(
         event.categoryId,
       ); // Delete category by ID
-      final categories =
-          await categoryRepo.getAllCategories(); // Re-fetch updated list
+      final categories = await categoryRepo
+          .getAllCategories(); // Re-fetch updated list
       emit(
         CategorySuccess(
           categories: categories,

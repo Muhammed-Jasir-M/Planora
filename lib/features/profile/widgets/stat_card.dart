@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact editorial stat card with tinted icon, value and caption.
 class StatCard extends StatelessWidget {
@@ -62,8 +62,9 @@ class StatCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontWeight: FontWeight.w500,
-              color:
-                  isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+              color: isDark
+                  ? DColors.darkInkSecondary
+                  : DColors.lightInkSecondary,
             ),
           ),
           if (subtitle != null) ...[

@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class DBottomNavbar extends StatelessWidget {
@@ -100,8 +100,9 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final selected = currentIndex == index;
     final isDark = DHelperFunctions.isDarkMode(context);
-    final inactiveColor =
-        isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary;
+    final inactiveColor = isDark
+        ? DColors.darkInkTertiary
+        : DColors.lightInkTertiary;
 
     return Expanded(
       child: Material(
@@ -118,13 +119,12 @@ class _NavItem extends StatelessWidget {
                 width: 36,
                 height: 28,
                 alignment: Alignment.center,
-                decoration:
-                    selected
-                        ? BoxDecoration(
-                          color: DColors.primary.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(8),
-                        )
-                        : null,
+                decoration: selected
+                    ? BoxDecoration(
+                        color: DColors.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                      )
+                    : null,
                 child: Icon(
                   icon,
                   size: 22,

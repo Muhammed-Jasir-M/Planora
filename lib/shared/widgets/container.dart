@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A customizable tactile container widget adhering to the Modern Editorial design system.
 /// Surfaces default to archival cards with crisp 1.0dp hairline borders.
@@ -37,10 +37,9 @@ class DContainer extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context);
     final effectiveShape = shape ?? BoxShape.rectangle;
 
-    final effectiveBorderRadius =
-        effectiveShape == BoxShape.circle
-            ? null
-            : (borderRadius ?? BorderRadius.circular(DSizes.cardRadius));
+    final effectiveBorderRadius = effectiveShape == BoxShape.circle
+        ? null
+        : (borderRadius ?? BorderRadius.circular(DSizes.cardRadius));
 
     return Container(
       height: height,

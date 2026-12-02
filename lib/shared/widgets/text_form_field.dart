@@ -1,7 +1,7 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Standard editorial input field with a label above, hairline border,
 /// and a primary focus ring — matching the app's form language.
@@ -102,27 +102,27 @@ class DTextFormField extends StatelessWidget {
           child: Icon(
             prefixIcon,
             size: DSizes.iconSm,
-            color:
-                isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+            color: isDark
+                ? DColors.darkInkSecondary
+                : DColors.lightInkSecondary,
           ),
         ),
         suffixIcon:
             suffixWidget ??
             (suffixIcon != null
                 ? Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
-                  child: IconButton(
-                    onPressed: onIconPressed,
-                    icon: Icon(
-                      suffixIcon,
-                      size: DSizes.iconSm,
-                      color:
-                          isDark
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary,
+                    padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
+                    child: IconButton(
+                      onPressed: onIconPressed,
+                      icon: Icon(
+                        suffixIcon,
+                        size: DSizes.iconSm,
+                        color: isDark
+                            ? DColors.darkInkSecondary
+                            : DColors.lightInkSecondary,
+                      ),
                     ),
-                  ),
-                )
+                  )
                 : null),
         border: OutlineInputBorder(
           borderRadius: radius,

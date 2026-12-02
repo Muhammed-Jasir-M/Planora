@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:planora/core/constants/colors.dart';
@@ -25,24 +25,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingItem(
       badge: 'FOCUS',
       title: 'Intentional Planning',
-      subtitle:
-          'Focus on what matters most today. Schedule tasks with priority tiers and time blocks.',
+      subtitle: 'Focus on what matters most today. Schedule tasks with priority tiers and time blocks.',
       accentColor: DColors.primary,
       preview: TaskPreviewCard(),
     ),
     _OnboardingItem(
       badge: 'ORGANIZATION',
       title: 'Tactile Structure',
-      subtitle:
-          'Categorize and organize your routine with custom colors, distinct icons, and clean separation.',
+      subtitle: 'Categorize and organize your routine with custom colors, distinct icons, and clean separation.',
       accentColor: DColors.warmAmber,
       preview: CategoryPreviewCard(),
     ),
     _OnboardingItem(
       badge: 'MOMENTUM',
       title: 'Productivity Insights',
-      subtitle:
-          'Track completion rates, maintain daily streaks, and discover your peak focus windows.',
+      subtitle: 'Track completion rates, maintain daily streaks, and discover your peak focus windows.',
       accentColor: DColors.forestSage,
       preview: InsightsPreviewCard(),
     ),
@@ -130,10 +127,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       child: Text(
                         'Skip',
                         style: TextStyle(
-                          color:
-                              isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
+                          color: isDark
+                              ? DColors.darkInkSecondary
+                              : DColors.lightInkSecondary,
                           fontWeight: FontWeight.w600,
                           fontSize: 14,
                         ),
@@ -188,27 +184,24 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         // Slide Title
                         Text(
                           item.title,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
-                          ),
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.5,
+                              ),
                         ),
                         const SizedBox(height: DSizes.xs),
 
                         // Slide Subtitle
                         Text(
                           item.subtitle,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.copyWith(
-                            color:
-                                isDark
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: isDark
                                     ? DColors.darkInkSecondary
                                     : DColors.lightInkSecondary,
-                            height: 1.4,
-                          ),
+                                height: 1.4,
+                              ),
                         ),
                         const SizedBox(height: DSizes.lg),
 
@@ -242,12 +235,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: isSelected ? 24 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color:
-                              isSelected
-                                  ? DColors.primary
-                                  : (isDark
-                                      ? DColors.darkBorder
-                                      : DColors.lightBorder),
+                          color: isSelected
+                              ? DColors.primary
+                              : (isDark
+                                    ? DColors.darkBorder
+                                    : DColors.lightBorder),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       );

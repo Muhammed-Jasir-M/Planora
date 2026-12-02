@@ -8,7 +8,7 @@ import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Vertical editorial category list used on the Home screen.
@@ -69,26 +69,24 @@ class DCategoryListSection extends StatelessWidget {
             }
 
             return Column(
-              children:
-                  visibleCategories.map((category) {
-                    final categoryTasks =
-                        tasks
-                            .where((task) => task.categoryId == category.id)
-                            .toList();
-                    final completed =
-                        categoryTasks.where((task) => task.isCompleted).length;
+              children: visibleCategories.map((category) {
+                final categoryTasks = tasks
+                    .where((task) => task.categoryId == category.id)
+                    .toList();
+                final completed = categoryTasks
+                    .where((task) => task.isCompleted)
+                    .length;
 
-                    return DCategoryTile(
-                      category: category,
-                      taskCount: categoryTasks.length,
-                      completedCount: completed,
-                      onTap:
-                          () => DHelperFunctions.navigateToScreen(
-                            context,
-                            CategoryDetailScreen(category: category),
-                          ),
-                    );
-                  }).toList(),
+                return DCategoryTile(
+                  category: category,
+                  taskCount: categoryTasks.length,
+                  completedCount: completed,
+                  onTap: () => DHelperFunctions.navigateToScreen(
+                    context,
+                    CategoryDetailScreen(category: category),
+                  ),
+                );
+              }).toList(),
             );
           },
         );

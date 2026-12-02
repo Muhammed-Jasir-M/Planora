@@ -61,7 +61,7 @@ class ToggleTaskCompletion extends TaskEvent {
   const ToggleTaskCompletion(this.taskId, this.isCompleted, {this.date});
 
   @override
-  List<Object> get props => [taskId, isCompleted, if (date != null) date!];
+  List<Object> get props => [taskId, isCompleted, ?date];
 }
 
 /// Event to load statistics for the current week.
@@ -113,12 +113,7 @@ class ToggleSubtaskCompletion extends TaskEvent {
   });
 
   @override
-  List<Object> get props => [
-    taskId,
-    subtaskId,
-    isCompleted,
-    if (date != null) date!,
-  ];
+  List<Object> get props => [taskId, subtaskId, isCompleted, ?date];
 }
 
 /// Event to delete a subtask from a parent task.

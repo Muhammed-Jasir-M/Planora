@@ -1,5 +1,5 @@
 import 'package:planora/core/constants/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A generic dropdown widget with customizable styling and behavior.
 class DDropdown<T> extends StatelessWidget {
@@ -43,8 +43,8 @@ class DDropdown<T> extends StatelessWidget {
           borderRadius: BorderRadius.circular(
             8,
           ), // Rounded corners for dropdown menu
-          dropdownColor:
-              Theme.of(context).cardColor, // Background color of dropdown menu
+          dropdownColor: Theme.of(context)
+              .cardColor, // Background color of dropdown menu
         ),
       ),
     );

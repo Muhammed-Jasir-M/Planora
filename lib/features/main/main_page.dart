@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:planora/core/constants/colors.dart';
@@ -90,12 +90,11 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     return Scaffold(
       // Floating Action Button to add a new task (center docked and hidden on keyboard open)
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton:
-          keyboardVisible
-              ? null
-              : DFloatingActionButton(
-                onPressed: () => showQuickAddTaskSheet(context),
-              ),
+      floatingActionButton: keyboardVisible
+          ? null
+          : DFloatingActionButton(
+              onPressed: () => showQuickAddTaskSheet(context),
+            ),
 
       // Custom Bottom Navigation Bar widget
       bottomNavigationBar: DBottomNavbar(
@@ -121,10 +120,9 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
                   28,
                 ),
                 child: Material(
-                  color:
-                      isDark
-                          ? DColors.darkSurfaceSubtle
-                          : DColors.lightSurfaceSubtle,
+                  color: isDark
+                      ? DColors.darkSurfaceSubtle
+                      : DColors.lightSurfaceSubtle,
                   borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
@@ -152,14 +150,13 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
                           const SizedBox(width: DSizes.xs),
                           Text(
                             timer.formattedTime,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                           ),
                           const SizedBox(width: DSizes.sm),
                           Expanded(

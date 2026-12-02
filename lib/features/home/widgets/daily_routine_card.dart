@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -79,8 +79,9 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
     final dateStr = DateFormat('dd/MM/yyyy').format(widget.selectedDate);
 
     final totalTasksInApp = widget.tasks;
-    final dayTasks =
-        widget.tasks.where((t) => t.matchesDate(widget.selectedDate)).toList();
+    final dayTasks = widget.tasks
+        .where((t) => t.matchesDate(widget.selectedDate))
+        .toList();
 
     // Sort chronologically ascending by start time (06:30 AM -> 07:00 AM -> ... -> 10:30 PM), all-day at top (-1)
     dayTasks.sort((a, b) {
@@ -125,8 +126,9 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
         color: cardBg,
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
         border: Border.all(
-          color:
-              allDone ? DColors.forestSage.withValues(alpha: 0.4) : borderColor,
+          color: allDone
+              ? DColors.forestSage.withValues(alpha: 0.4)
+              : borderColor,
           width: 1.0,
         ),
       ),
@@ -157,10 +159,9 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          color: (allDone
-                                  ? DColors.forestSage
-                                  : DColors.primary)
-                              .withValues(alpha: 0.12),
+                          color:
+                              (allDone ? DColors.forestSage : DColors.primary)
+                                  .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(
                             DSizes.borderRadiusMd,
                           ),
@@ -180,32 +181,28 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
                           children: [
                             Text(
                               _dayHeading(widget.selectedDate),
-                              style: Theme.of(
-                                context,
-                              ).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14.5,
-                              ),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.5,
+                                  ),
                             ),
                             const SizedBox(height: 1),
                             Text(
                               allDone
                                   ? 'All completed! Fantastic consistency.'
                                   : '$completedCount of $totalCount completed • ${(ratio * 100).toInt()}%',
-                              style: Theme.of(
-                                context,
-                              ).textTheme.bodySmall?.copyWith(
-                                color:
-                                    allDone
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: allDone
                                         ? DColors.forestSage
                                         : (isDark
-                                            ? DColors.darkInkSecondary
-                                            : DColors.lightInkSecondary),
-                                fontWeight:
-                                    allDone
+                                              ? DColors.darkInkSecondary
+                                              : DColors.lightInkSecondary),
+                                    fontWeight: allDone
                                         ? FontWeight.w600
                                         : FontWeight.normal,
-                              ),
+                                  ),
                             ),
                           ],
                         ),
@@ -217,10 +214,9 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
                         size: 22,
-                        color:
-                            isDark
-                                ? DColors.darkInkTertiary
-                                : DColors.lightInkTertiary,
+                        color: isDark
+                            ? DColors.darkInkTertiary
+                            : DColors.lightInkTertiary,
                       ),
                     ],
                   ),
@@ -233,10 +229,9 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
                     child: LinearProgressIndicator(
                       value: ratio,
                       minHeight: 5,
-                      backgroundColor:
-                          isDark
-                              ? DColors.darkSurfaceSubtle
-                              : DColors.lightSurfaceSubtle,
+                      backgroundColor: isDark
+                          ? DColors.darkSurfaceSubtle
+                          : DColors.lightSurfaceSubtle,
                       valueColor: AlwaysStoppedAnimation<Color>(
                         allDone ? DColors.forestSage : DColors.primary,
                       ),
@@ -254,18 +249,18 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: dayTasks.length,
-              separatorBuilder:
-                  (context, index) => Divider(
-                    height: 1,
-                    thickness: 0.8,
-                    indent: 48,
-                    color: borderColor.withValues(alpha: 0.6),
-                  ),
+              separatorBuilder: (context, index) => Divider(
+                height: 1,
+                thickness: 0.8,
+                indent: 48,
+                color: borderColor.withValues(alpha: 0.6),
+              ),
               itemBuilder: (context, index) {
                 final task = dayTasks[index];
                 final category = _categoryFor(task);
-                final categoryColor =
-                    category == null ? DColors.primary : Color(category.color);
+                final categoryColor = category == null
+                    ? DColors.primary
+                    : Color(category.color);
 
                 return _RoutineItemTile(
                   task: task,
@@ -333,18 +328,16 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
               children: [
                 Text(
                   'Set Up Today\'s Schedule',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   'Track workouts, tasks, habits, and meetings in one unified schedule.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color:
-                        isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary,
+                    color: isDark
+                        ? DColors.darkInkSecondary
+                        : DColors.lightInkSecondary,
                   ),
                 ),
               ],
@@ -396,18 +389,18 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
           Icon(
             Icons.spa_outlined,
             size: 18,
-            color:
-                isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+            color: isDark
+                ? DColors.darkInkSecondary
+                : DColors.lightInkSecondary,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'No tasks scheduled for this day • Rest day 🌿',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color:
-                    isDark
-                        ? DColors.darkInkSecondary
-                        : DColors.lightInkSecondary,
+                color: isDark
+                    ? DColors.darkInkSecondary
+                    : DColors.lightInkSecondary,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -469,8 +462,9 @@ class _RoutineItemTile extends StatelessWidget {
               // Circular completion toggle
               Semantics(
                 button: true,
-                label:
-                    task.isCompleted ? 'Mark as pending' : 'Mark as completed',
+                label: task.isCompleted
+                    ? 'Mark as pending'
+                    : 'Mark as completed',
                 child: InkResponse(
                   radius: 20,
                   onTap: onToggle,
@@ -480,28 +474,25 @@ class _RoutineItemTile extends StatelessWidget {
                     height: 22,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color:
-                          task.isCompleted
-                              ? DColors.forestSage
-                              : Colors.transparent,
+                      color: task.isCompleted
+                          ? DColors.forestSage
+                          : Colors.transparent,
                       border: Border.all(
-                        color:
-                            task.isCompleted
-                                ? DColors.forestSage
-                                : (isDark
-                                    ? DColors.darkBorder
-                                    : DColors.lightBorder),
+                        color: task.isCompleted
+                            ? DColors.forestSage
+                            : (isDark
+                                  ? DColors.darkBorder
+                                  : DColors.lightBorder),
                         width: 1.6,
                       ),
                     ),
-                    child:
-                        task.isCompleted
-                            ? const Icon(
-                              Icons.check_rounded,
-                              size: 14,
-                              color: Colors.white,
-                            )
-                            : null,
+                    child: task.isCompleted
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 14,
+                            color: Colors.white,
+                          )
+                        : null,
                   ),
                 ),
               ),
@@ -521,18 +512,16 @@ class _RoutineItemTile extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         fontWeight: FontWeight.w600,
                         fontSize: 13.5,
-                        decoration:
-                            task.isCompleted
-                                ? TextDecoration.lineThrough
-                                : TextDecoration.none,
-                        color:
-                            task.isCompleted
-                                ? (isDark
-                                    ? DColors.darkInkSecondary
-                                    : DColors.lightInkSecondary)
-                                : (isDark
-                                    ? DColors.darkInkPrimary
-                                    : DColors.lightInkPrimary),
+                        decoration: task.isCompleted
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none,
+                        color: task.isCompleted
+                            ? (isDark
+                                  ? DColors.darkInkSecondary
+                                  : DColors.lightInkSecondary)
+                            : (isDark
+                                  ? DColors.darkInkPrimary
+                                  : DColors.lightInkPrimary),
                       ),
                     ),
 
@@ -545,10 +534,9 @@ class _RoutineItemTile extends StatelessWidget {
                         if (hasTime)
                           _SubtlePill(
                             icon: Icons.schedule_rounded,
-                            label:
-                                task.endTime.isEmpty
-                                    ? task.startTime
-                                    : '${task.startTime} – ${task.endTime}',
+                            label: task.endTime.isEmpty
+                                ? task.startTime
+                                : '${task.startTime} – ${task.endTime}',
                             isDark: isDark,
                           ),
                         if (task.isRecurring)
@@ -566,23 +554,25 @@ class _RoutineItemTile extends StatelessWidget {
                                 '${task.completedSubtasksCount}/${task.subtasks.length}',
                             color:
                                 task.completedSubtasksCount ==
-                                        task.subtasks.length
-                                    ? DColors.forestSage
-                                    : DColors.primary,
-                            background: (task.completedSubtasksCount ==
-                                        task.subtasks.length
-                                    ? DColors.forestSage
-                                    : DColors.primary)
-                                .withValues(alpha: 0.1),
+                                    task.subtasks.length
+                                ? DColors.forestSage
+                                : DColors.primary,
+                            background:
+                                (task.completedSubtasksCount ==
+                                            task.subtasks.length
+                                        ? DColors.forestSage
+                                        : DColors.primary)
+                                    .withValues(alpha: 0.1),
                             isDark: isDark,
                           ),
                         if (category != null)
                           _SubtlePill(
                             icon:
                                 categoryIcons[category!.iconIndex.clamp(
-                                  0,
-                                  categoryIcons.length - 1,
-                                )],
+                                      0,
+                                      categoryIcons.length - 1,
+                                    )]
+                                    .data,
                             label: category!.name,
                             color: categoryColor,
                             background: categoryColor.withValues(alpha: 0.1),
@@ -599,8 +589,9 @@ class _RoutineItemTile extends StatelessWidget {
               Icon(
                 Icons.chevron_right_rounded,
                 size: 18,
-                color:
-                    isDark ? DColors.darkInkTertiary : DColors.lightInkTertiary,
+                color: isDark
+                    ? DColors.darkInkTertiary
+                    : DColors.lightInkTertiary,
               ),
             ],
           ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -86,12 +86,11 @@ class _DTaskFormState extends State<DTaskForm> {
       _recurrenceEndDate = DHelperFunctions.parseDate(task.recurrenceEndDate);
       _subtasks = List<SubtaskModel>.from(task.subtasks);
       if (task.recurrenceDays != null && task.recurrenceDays!.isNotEmpty) {
-        _selectedCustomDays =
-            task.recurrenceDays!
-                .split(',')
-                .map(int.tryParse)
-                .whereType<int>()
-                .toSet();
+        _selectedCustomDays = task.recurrenceDays!
+            .split(',')
+            .map(int.tryParse)
+            .whereType<int>()
+            .toSet();
         if (_selectedCustomDays.isEmpty) {
           _selectedCustomDays = {1, 3, 5};
         }
@@ -237,10 +236,9 @@ class _DTaskFormState extends State<DTaskForm> {
     final now = DateTime.now();
     // New tasks may use past dates in the current month, but not previous months.
     // Editing keeps the wider range so an existing task's date is not silently moved.
-    final firstDate =
-        widget.isEditing
-            ? now.subtract(const Duration(days: 365))
-            : DateTime(now.year, now.month, 1);
+    final firstDate = widget.isEditing
+        ? now.subtract(const Duration(days: 365))
+        : DateTime(now.year, now.month, 1);
     final initial = _taskDate.isBefore(firstDate) ? firstDate : _taskDate;
 
     final picked = await showDatePicker(
@@ -344,24 +342,23 @@ class _DTaskFormState extends State<DTaskForm> {
       remind: _selectedRemind,
       color: _selectedColor.toARGB32(),
       categoryId: _selectedCategory!.id,
-      isCompleted:
-          widget.isEditing ? (widget.task?.isCompleted ?? false) : false,
-      createdAt:
-          widget.isEditing
-              ? widget.task?.createdAt
-              : DateTime.now().toIso8601String(),
+      isCompleted: widget.isEditing
+          ? (widget.task?.isCompleted ?? false)
+          : false,
+      createdAt: widget.isEditing
+          ? widget.task?.createdAt
+          : DateTime.now().toIso8601String(),
       updatedAt: DateTime.now().toIso8601String(),
       completedAt: widget.isEditing ? widget.task?.completedAt : null,
       recurrenceType: _selectedRecurrenceType,
       recurrenceEndDate:
           _selectedRecurrenceType != 'none' && _recurrenceEndDate != null
-              ? _formatDate(_recurrenceEndDate!)
-              : null,
+          ? _formatDate(_recurrenceEndDate!)
+          : null,
       priority: _selectedPriority,
-      recurrenceDays:
-          _selectedRecurrenceType == 'custom'
-              ? (_selectedCustomDays.toList()..sort()).join(',')
-              : null,
+      recurrenceDays: _selectedRecurrenceType == 'custom'
+          ? (_selectedCustomDays.toList()..sort()).join(',')
+          : null,
       subtasks: _subtasks,
     );
 
@@ -436,165 +433,147 @@ class _DTaskFormState extends State<DTaskForm> {
                         label: '🪥 Brushing',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Brush Teeth',
-                              note: 'Morning oral care routine',
-                              recurrence: 'daily',
-                              start: const TimeOfDay(hour: 7, minute: 0),
-                              end: const TimeOfDay(hour: 7, minute: 15),
-                              candidateCategories: [
-                                'Health',
-                                'Routine',
-                                'Personal',
-                              ],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Brush Teeth',
+                          note: 'Morning oral care routine',
+                          recurrence: 'daily',
+                          start: const TimeOfDay(hour: 7, minute: 0),
+                          end: const TimeOfDay(hour: 7, minute: 15),
+                          candidateCategories: [
+                            'Health',
+                            'Routine',
+                            'Personal',
+                          ],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '🏃 Workout',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Workout',
-                              note: 'Physical exercise & stretching',
-                              recurrence: 'weekdays',
-                              start: const TimeOfDay(hour: 6, minute: 30),
-                              end: const TimeOfDay(hour: 7, minute: 30),
-                              candidateCategories: [
-                                'Fitness',
-                                'Health',
-                                'Personal',
-                              ],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Workout',
+                          note: 'Physical exercise & stretching',
+                          recurrence: 'weekdays',
+                          start: const TimeOfDay(hour: 6, minute: 30),
+                          end: const TimeOfDay(hour: 7, minute: 30),
+                          candidateCategories: [
+                            'Fitness',
+                            'Health',
+                            'Personal',
+                          ],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '💧 Drink Water',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Drink Water',
-                              note:
-                                  'Morning glass of water & hydration tracking',
-                              recurrence: 'daily',
-                              start: const TimeOfDay(hour: 8, minute: 0),
-                              end: const TimeOfDay(hour: 8, minute: 15),
-                              candidateCategories: [
-                                'Health',
-                                'Routine',
-                                'Personal',
-                              ],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Drink Water',
+                          note: 'Morning glass of water & hydration tracking',
+                          recurrence: 'daily',
+                          start: const TimeOfDay(hour: 8, minute: 0),
+                          end: const TimeOfDay(hour: 8, minute: 15),
+                          candidateCategories: [
+                            'Health',
+                            'Routine',
+                            'Personal',
+                          ],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '🧘 Meditation',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Meditation',
-                              note: '10-minute mindfulness & breathing break',
-                              recurrence: 'daily',
-                              start: const TimeOfDay(hour: 7, minute: 30),
-                              end: const TimeOfDay(hour: 7, minute: 45),
-                              candidateCategories: [
-                                'Personal',
-                                'Health',
-                                'Routine',
-                              ],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Meditation',
+                          note: '10-minute mindfulness & breathing break',
+                          recurrence: 'daily',
+                          start: const TimeOfDay(hour: 7, minute: 30),
+                          end: const TimeOfDay(hour: 7, minute: 45),
+                          candidateCategories: [
+                            'Personal',
+                            'Health',
+                            'Routine',
+                          ],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '💻 Deep Work',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Deep Work Block',
-                              note:
-                                  'Focused, distraction-free work or study session',
-                              recurrence: 'weekdays',
-                              start: const TimeOfDay(hour: 9, minute: 30),
-                              end: const TimeOfDay(hour: 11, minute: 0),
-                              candidateCategories: [
-                                'Work',
-                                'Study',
-                                'Personal',
-                              ],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Deep Work Block',
+                          note:
+                              'Focused, distraction-free work or study session',
+                          recurrence: 'weekdays',
+                          start: const TimeOfDay(hour: 9, minute: 30),
+                          end: const TimeOfDay(hour: 11, minute: 0),
+                          candidateCategories: ['Work', 'Study', 'Personal'],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '📖 Reading',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Daily Reading',
-                              note: 'Read 15-20 pages of a book',
-                              recurrence: 'daily',
-                              start: const TimeOfDay(hour: 21, minute: 0),
-                              end: const TimeOfDay(hour: 21, minute: 30),
-                              candidateCategories: [
-                                'Study',
-                                'Personal',
-                                'Work',
-                              ],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Daily Reading',
+                          note: 'Read 15-20 pages of a book',
+                          recurrence: 'daily',
+                          start: const TimeOfDay(hour: 21, minute: 0),
+                          end: const TimeOfDay(hour: 21, minute: 30),
+                          candidateCategories: ['Study', 'Personal', 'Work'],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '🚶 Evening Walk',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Evening Walk',
-                              note: '30-minute walk and fresh air',
-                              recurrence: 'daily',
-                              start: const TimeOfDay(hour: 18, minute: 0),
-                              end: const TimeOfDay(hour: 18, minute: 30),
-                              candidateCategories: [
-                                'Fitness',
-                                'Health',
-                                'Personal',
-                              ],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Evening Walk',
+                          note: '30-minute walk and fresh air',
+                          recurrence: 'daily',
+                          start: const TimeOfDay(hour: 18, minute: 0),
+                          end: const TimeOfDay(hour: 18, minute: 30),
+                          candidateCategories: [
+                            'Fitness',
+                            'Health',
+                            'Personal',
+                          ],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '📝 Journaling',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Daily Journaling',
-                              note: 'Evening reflection, gratitude & notes',
-                              recurrence: 'daily',
-                              start: const TimeOfDay(hour: 21, minute: 45),
-                              end: const TimeOfDay(hour: 22, minute: 0),
-                              candidateCategories: ['Personal', 'Routine'],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Daily Journaling',
+                          note: 'Evening reflection, gratitude & notes',
+                          recurrence: 'daily',
+                          start: const TimeOfDay(hour: 21, minute: 45),
+                          end: const TimeOfDay(hour: 22, minute: 0),
+                          candidateCategories: ['Personal', 'Routine'],
+                        ),
                       ),
                       const SizedBox(width: DSizes.xs + 2),
                       DOptionChip(
                         label: '😴 Sleep Routine',
                         selected: false,
                         compact: true,
-                        onTap:
-                            () => _applyPreset(
-                              title: 'Wind Down & Sleep',
-                              note: 'Evening wind-down & 8hr restorative sleep',
-                              recurrence: 'daily',
-                              start: const TimeOfDay(hour: 22, minute: 30),
-                              end: const TimeOfDay(hour: 6, minute: 30),
-                              candidateCategories: ['Health', 'Personal'],
-                            ),
+                        onTap: () => _applyPreset(
+                          title: 'Wind Down & Sleep',
+                          note: 'Evening wind-down & 8hr restorative sleep',
+                          recurrence: 'daily',
+                          start: const TimeOfDay(hour: 22, minute: 30),
+                          end: const TimeOfDay(hour: 6, minute: 30),
+                          candidateCategories: ['Health', 'Personal'],
+                        ),
                       ),
                     ],
                   ),
@@ -633,10 +612,9 @@ class _DTaskFormState extends State<DTaskForm> {
               DTextFormField(
                 title: 'Category',
                 hintText: 'Tap to select a category',
-                prefixIcon:
-                    _selectedCategory == null
-                        ? Icons.category_outlined
-                        : categoryIcons[categoryIconIndex],
+                prefixIcon: _selectedCategory == null
+                    ? Icons.category_outlined
+                    : categoryIcons[categoryIconIndex].data,
                 controller: _categoryController,
                 isRequired: true,
                 readOnly: true,
@@ -655,8 +633,9 @@ class _DTaskFormState extends State<DTaskForm> {
 
               // Date
               DTextFormField(
-                title:
-                    _selectedRecurrenceType == 'none' ? 'Date' : 'Start Date',
+                title: _selectedRecurrenceType == 'none'
+                    ? 'Date'
+                    : 'Start Date',
                 hintText: 'Pick a date',
                 prefixIcon: Icons.calendar_today_rounded,
                 controller: _dateController,
@@ -795,9 +774,8 @@ class _DTaskFormState extends State<DTaskForm> {
                 Text(
                   'Repeats on: ${_formatCustomDays(_selectedCustomDays)}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.color?.withValues(alpha: 0.7),
+                    color: Theme.of(context).textTheme.bodySmall?.color
+                        ?.withValues(alpha: 0.7),
                   ),
                 ),
               ],
@@ -817,10 +795,9 @@ class _DTaskFormState extends State<DTaskForm> {
                       },
                     ),
                     DOptionChip(
-                      label:
-                          _recurrenceEndDate == null
-                              ? 'Set end date'
-                              : 'Ends ${DateFormat('d MMM yyyy').format(_recurrenceEndDate!)}',
+                      label: _recurrenceEndDate == null
+                          ? 'Set end date'
+                          : 'Ends ${DateFormat('d MMM yyyy').format(_recurrenceEndDate!)}',
                       icon: Icons.event_rounded,
                       selected: _recurrenceEndDate != null,
                       accentColor: _selectedColor,
@@ -861,43 +838,40 @@ class _DTaskFormState extends State<DTaskForm> {
               Wrap(
                 spacing: DSizes.sm,
                 runSpacing: DSizes.sm,
-                children:
-                    _remindOptions.map((minutes) {
-                      return DOptionChip(
-                        label: _remindLabel(minutes),
-                        selected: _selectedRemind == minutes,
-                        accentColor: DColors.warmAmber,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _selectedRemind = minutes);
-                        },
-                      );
-                    }).toList(),
+                children: _remindOptions.map((minutes) {
+                  return DOptionChip(
+                    label: _remindLabel(minutes),
+                    selected: _selectedRemind == minutes,
+                    accentColor: DColors.warmAmber,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedRemind = minutes);
+                    },
+                  );
+                }).toList(),
               ),
               const SizedBox(height: DSizes.lg),
 
               // Priority
               Text(
                 'Priority',
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: DSizes.sm),
               Wrap(
                 spacing: DSizes.sm,
                 runSpacing: DSizes.sm,
-                children:
-                    TaskPriority.values.map((p) {
-                      return DOptionChip(
-                        label: p.label,
-                        selected: _selectedPriority == p.value,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _selectedPriority = p.value);
-                        },
-                      );
-                    }).toList(),
+                children: TaskPriority.values.map((p) {
+                  return DOptionChip(
+                    label: p.label,
+                    selected: _selectedPriority == p.value,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedPriority = p.value);
+                    },
+                  );
+                }).toList(),
               ),
               const SizedBox(height: DSizes.lg),
 
@@ -918,29 +892,23 @@ class _DTaskFormState extends State<DTaskForm> {
                   final isLoading = state is TaskLoading;
 
                   return DButton(
-                    btnTitle:
-                        isLoading
-                            ? 'Saving…'
-                            : (widget.isEditing
-                                ? 'Update Task'
-                                : 'Create Task'),
-                    icon:
-                        isLoading
-                            ? null
-                            : (widget.isEditing
-                                ? Icons.check_rounded
-                                : Icons.add_task_rounded),
+                    btnTitle: isLoading
+                        ? 'Saving…'
+                        : (widget.isEditing ? 'Update Task' : 'Create Task'),
+                    icon: isLoading
+                        ? null
+                        : (widget.isEditing
+                              ? Icons.check_rounded
+                              : Icons.add_task_rounded),
                     width: double.infinity,
                     height: 50,
                     btnColor: _selectedColor,
-                    textColor:
-                        _selectedColor.computeLuminance() > 0.5
-                            ? DColors.black
-                            : DColors.white,
-                    iconColor:
-                        _selectedColor.computeLuminance() > 0.5
-                            ? DColors.black
-                            : DColors.white,
+                    textColor: _selectedColor.computeLuminance() > 0.5
+                        ? DColors.black
+                        : DColors.white,
+                    iconColor: _selectedColor.computeLuminance() > 0.5
+                        ? DColors.black
+                        : DColors.white,
                     onTap: isLoading ? null : _submit,
                   );
                 },

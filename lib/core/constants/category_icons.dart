@@ -1,9 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// Curated FontAwesome icons for Planora task categories.
 /// Preserves initial indices for backward compatibility with existing categories.
-final List<IconData> categoryIcons = [
+final List<FaIconData> categoryIcons = [
   // 0 - 9: Core Productive & Daily
   FontAwesomeIcons.listCheck,
   FontAwesomeIcons.briefcase,

@@ -10,7 +10,7 @@ import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/color_swatch_picker.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -55,10 +55,9 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.category?.name ?? '');
-    _selectedColor =
-        widget.category == null
-            ? categoryColorSwatches.first
-            : Color(widget.category!.color);
+    _selectedColor = widget.category == null
+        ? categoryColorSwatches.first
+        : Color(widget.category!.color);
     _selectedIconIndex = (widget.category?.iconIndex ?? 0).clamp(
       0,
       categoryIcons.length - 1,
@@ -76,12 +75,11 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
 
     final name = _nameController.text.trim();
     final catState = context.read<CategoryBloc>().state;
-    final existingCategories =
-        catState is CategoryLoaded
-            ? catState.categories
-            : catState is CategorySuccess
-            ? catState.categories
-            : const <CategoryModel>[];
+    final existingCategories = catState is CategoryLoaded
+        ? catState.categories
+        : catState is CategorySuccess
+        ? catState.categories
+        : const <CategoryModel>[];
     final isDuplicate = existingCategories.any(
       (c) =>
           c.name.trim().toLowerCase() == name.toLowerCase() &&
@@ -142,10 +140,9 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
     final isDark = DHelperFunctions.isDarkMode(context);
     final preview = CategoryModel(
       id: widget.category?.id ?? 'preview',
-      name:
-          _nameController.text.trim().isEmpty
-              ? 'Category preview'
-              : _nameController.text.trim(),
+      name: _nameController.text.trim().isEmpty
+          ? 'Category preview'
+          : _nameController.text.trim(),
       color: _selectedColor.toARGB32(),
       iconIndex: _selectedIconIndex,
     );
@@ -170,9 +167,8 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
                 Center(
                   child: Text(
                     _isEditing ? 'Edit Category' : 'New Category',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: DSizes.md),
@@ -246,34 +242,31 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 160),
                           decoration: BoxDecoration(
-                            color:
-                                isSelected
-                                    ? _selectedColor.withValues(alpha: 0.16)
-                                    : (isDark
-                                        ? DColors.darkSurfaceSubtle
-                                        : DColors.lightSurfaceSubtle),
+                            color: isSelected
+                                ? _selectedColor.withValues(alpha: 0.16)
+                                : (isDark
+                                      ? DColors.darkSurfaceSubtle
+                                      : DColors.lightSurfaceSubtle),
                             borderRadius: BorderRadius.circular(
                               DSizes.borderRadiusMd,
                             ),
                             border: Border.all(
-                              color:
-                                  isSelected
-                                      ? _selectedColor
-                                      : (isDark
-                                          ? DColors.darkBorder
-                                          : DColors.lightBorder),
+                              color: isSelected
+                                  ? _selectedColor
+                                  : (isDark
+                                        ? DColors.darkBorder
+                                        : DColors.lightBorder),
                               width: isSelected ? 1.5 : 1.0,
                             ),
                           ),
                           child: Icon(
-                            icon,
+                            icon.data,
                             size: 18,
-                            color:
-                                isSelected
-                                    ? _selectedColor
-                                    : (isDark
-                                        ? DColors.darkInkPrimary
-                                        : DColors.lightInkPrimary),
+                            color: isSelected
+                                ? _selectedColor
+                                : (isDark
+                                      ? DColors.darkInkPrimary
+                                      : DColors.lightInkPrimary),
                           ),
                         ),
                       );

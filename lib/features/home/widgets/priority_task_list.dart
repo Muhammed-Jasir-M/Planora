@@ -10,7 +10,7 @@ import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Priority Action List for Home screen.
@@ -51,8 +51,9 @@ class DPriorityTaskList extends StatelessWidget {
 
         // Separate pending one-off tasks into overdue, today, and upcoming
         // Recurring habits are shown in the DailyRoutineCard, not here.
-        final pendingTasks =
-            allTasks.where((t) => !t.isCompleted && !t.isRecurring).toList();
+        final pendingTasks = allTasks
+            .where((t) => !t.isCompleted && !t.isRecurring)
+            .toList();
 
         final overdueTasks = <TaskModel>[];
         final todayTasks = <TaskModel>[];
@@ -91,8 +92,11 @@ class DPriorityTaskList extends StatelessWidget {
         });
 
         // Combine prioritized tasks: overdue -> today -> upcoming
-        final priorityTasks =
-            [...overdueTasks, ...todayTasks, ...upcomingTasks].take(5).toList();
+        final priorityTasks = [
+          ...overdueTasks,
+          ...todayTasks,
+          ...upcomingTasks,
+        ].take(5).toList();
 
         return BlocBuilder<CategoryBloc, CategoryState>(
           builder: (context, catState) {
@@ -128,8 +132,9 @@ class DPriorityTaskList extends StatelessWidget {
                       color: isDark ? DColors.cardDark : DColors.cardLight,
                       borderRadius: BorderRadius.circular(DSizes.cardRadius),
                       border: Border.all(
-                        color:
-                            isDark ? DColors.darkBorder : DColors.lightBorder,
+                        color: isDark
+                            ? DColors.darkBorder
+                            : DColors.lightBorder,
                         width: 1.0,
                       ),
                     ),
@@ -147,15 +152,11 @@ class DPriorityTaskList extends StatelessWidget {
                       task: task,
                       category: cat,
                       showDate: true,
-                      onToggle:
-                          task.id == null
-                              ? null
-                              : () => context.read<TaskBloc>().add(
-                                ToggleTaskCompletion(
-                                  task.id!,
-                                  task.isCompleted,
-                                ),
-                              ),
+                      onToggle: task.id == null
+                          ? null
+                          : () => context.read<TaskBloc>().add(
+                              ToggleTaskCompletion(task.id!, task.isCompleted),
+                            ),
                     );
                   }),
                 ],

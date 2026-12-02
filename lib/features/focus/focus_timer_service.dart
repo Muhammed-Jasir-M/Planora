@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:planora/core/services/notification_service.dart';
@@ -129,14 +130,12 @@ class FocusTimerService extends ChangeNotifier {
       );
       await NotificationService().showImmediateNotification(
         id: 900001,
-        title:
-            _preset == FocusTimerPreset.focus
-                ? 'Focus session complete!'
-                : 'Break complete!',
-        body:
-            _preset == FocusTimerPreset.focus
-                ? 'Great work! Take a short break or start another session.'
-                : 'Ready to jump back into focus?',
+        title: _preset == FocusTimerPreset.focus
+            ? 'Focus session complete!'
+            : 'Break complete!',
+        body: _preset == FocusTimerPreset.focus
+            ? 'Great work! Take a short break or start another session.'
+            : 'Ready to jump back into focus?',
       );
     } catch (_) {}
   }

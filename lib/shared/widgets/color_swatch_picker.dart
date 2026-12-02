@@ -2,7 +2,7 @@ import 'package:planora/core/constants/category_colors.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// Horizontal curated color palette with an optional custom-color action.
@@ -59,7 +59,7 @@ class DColorSwatchPicker extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: categoryColorSwatches.length,
-            separatorBuilder: (_, __) => const SizedBox(width: DSizes.sm),
+            separatorBuilder: (_, _) => const SizedBox(width: DSizes.sm),
             itemBuilder: (context, index) {
               final color = categoryColorSwatches[index];
               final isSelected = selectedColor.toARGB32() == color.toARGB32();
@@ -76,24 +76,21 @@ class DColorSwatchPicker extends StatelessWidget {
                     color: color,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color:
-                          isSelected
-                              ? (isDark ? DColors.white : DColors.black)
-                              : Colors.transparent,
+                      color: isSelected
+                          ? (isDark ? DColors.white : DColors.black)
+                          : Colors.transparent,
                       width: 2.0,
                     ),
                   ),
-                  child:
-                      isSelected
-                          ? Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color:
-                                color.computeLuminance() > 0.5
-                                    ? Colors.black
-                                    : Colors.white,
-                          )
-                          : null,
+                  child: isSelected
+                      ? Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: color.computeLuminance() > 0.5
+                              ? Colors.black
+                              : Colors.white,
+                        )
+                      : null,
                 ),
               );
             },

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -103,10 +103,9 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
       return;
     }
 
-    final selectedCategory =
-        _selectedCategoryId == null
-            ? null
-            : categories.where((c) => c.id == _selectedCategoryId).firstOrNull;
+    final selectedCategory = _selectedCategoryId == null
+        ? null
+        : categories.where((c) => c.id == _selectedCategoryId).firstOrNull;
     final colorValue = selectedCategory?.color ?? DColors.primary.toARGB32();
     final nowIso = DateTime.now().toIso8601String();
 
@@ -165,10 +164,9 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: DSizes.sm),
                       decoration: BoxDecoration(
-                        color:
-                            DHelperFunctions.isDarkMode(context)
-                                ? DColors.darkBorder
-                                : DColors.lightBorder,
+                        color: DHelperFunctions.isDarkMode(context)
+                            ? DColors.darkBorder
+                            : DColors.lightBorder,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -178,9 +176,8 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                     children: [
                       Text(
                         'Quick Add',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       OutlinedButton.icon(
                         onPressed: _openFullForm,
@@ -228,17 +225,15 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                     const SizedBox(height: 4),
                     Text(
                       _titleError!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: DColors.terracotta,
-                      ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: DColors.terracotta),
                     ),
                   ],
                   const SizedBox(height: DSizes.md),
                   Text(
                     'When',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: DSizes.xs),
                   Wrap(
@@ -268,10 +263,9 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                         },
                       ),
                       DOptionChip(
-                        label:
-                            _datePreset == 2
-                                ? DateFormat('d MMM').format(_selectedDate)
-                                : 'Pick date',
+                        label: _datePreset == 2
+                            ? DateFormat('d MMM').format(_selectedDate)
+                            : 'Pick date',
                         icon: Icons.calendar_month_rounded,
                         selected: _datePreset == 2,
                         onTap: _pickCustomDate,
@@ -281,30 +275,27 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                   const SizedBox(height: DSizes.md),
                   Text(
                     'Priority',
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: DSizes.xs),
                   Wrap(
                     spacing: DSizes.xs,
                     runSpacing: DSizes.xs,
-                    children:
-                        TaskPriority.values.map((p) {
-                          return DOptionChip(
-                            label: p.label,
-                            selected: _selectedPriority == p,
-                            onTap: () => setState(() => _selectedPriority = p),
-                          );
-                        }).toList(),
+                    children: TaskPriority.values.map((p) {
+                      return DOptionChip(
+                        label: p.label,
+                        selected: _selectedPriority == p,
+                        onTap: () => setState(() => _selectedPriority = p),
+                      );
+                    }).toList(),
                   ),
                   if (categories.isNotEmpty) ...[
                     const SizedBox(height: DSizes.md),
                     Text(
                       'Category',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     const SizedBox(height: DSizes.xs),
                     SizedBox(
@@ -312,16 +303,14 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: categories.length + 1,
-                        separatorBuilder: (_, __) => const SizedBox(width: 8),
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
                         itemBuilder: (context, index) {
                           if (index == 0) {
                             return DOptionChip(
                               label: 'None',
                               selected: _selectedCategoryId == null,
-                              onTap:
-                                  () => setState(
-                                    () => _selectedCategoryId = null,
-                                  ),
+                              onTap: () =>
+                                  setState(() => _selectedCategoryId = null),
                             );
                           }
                           final cat = categories[index - 1];
@@ -329,14 +318,13 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                             label: cat.name,
                             icon:
                                 categoryIcons[cat.iconIndex.clamp(
-                                  0,
-                                  categoryIcons.length - 1,
-                                )],
+                                      0,
+                                      categoryIcons.length - 1,
+                                    )]
+                                    .data,
                             selected: _selectedCategoryId == cat.id,
-                            onTap:
-                                () => setState(
-                                  () => _selectedCategoryId = cat.id,
-                                ),
+                            onTap: () =>
+                                setState(() => _selectedCategoryId = cat.id),
                           );
                         },
                       ),

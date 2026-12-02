@@ -1,7 +1,7 @@
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/task/widgets/task_form.dart';
 import 'package:planora/shared/widgets/appbar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class EditTaskScreen extends StatelessWidget {
   // The task object to be edited, passed in from the previous screen

@@ -9,7 +9,7 @@ import 'package:planora/features/category/category_detail.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -74,14 +74,12 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
             // Calculate pending tasks per category and sort by pending tasks descending
             final categoryWithPending =
                 categories.map((cat) {
-                    final pendingCount =
-                        tasks
-                            .where(
-                              (t) => t.categoryId == cat.id && !t.isCompleted,
-                            )
-                            .length;
-                    final totalCount =
-                        tasks.where((t) => t.categoryId == cat.id).length;
+                    final pendingCount = tasks
+                        .where((t) => t.categoryId == cat.id && !t.isCompleted)
+                        .length;
+                    final totalCount = tasks
+                        .where((t) => t.categoryId == cat.id)
+                        .length;
                     return (
                       category: cat,
                       pendingCount: pendingCount,
@@ -92,10 +90,9 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
 
             final initialCount = 3;
             final hasMore = categoryWithPending.length > initialCount;
-            final displayedCategories =
-                _isExpanded
-                    ? categoryWithPending
-                    : categoryWithPending.take(initialCount).toList();
+            final displayedCategories = _isExpanded
+                ? categoryWithPending
+                : categoryWithPending.take(initialCount).toList();
 
             return Container(
               decoration: BoxDecoration(
@@ -112,42 +109,37 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: displayedCategories.length,
-                    separatorBuilder:
-                        (context, index) => Divider(
-                          height: 1,
-                          thickness: 0.8,
-                          color:
-                              isDark
-                                  ? DColors.darkBorder.withValues(alpha: 0.5)
-                                  : DColors.lightBorder.withValues(alpha: 0.6),
-                        ),
+                    separatorBuilder: (context, index) => Divider(
+                      height: 1,
+                      thickness: 0.8,
+                      color: isDark
+                          ? DColors.darkBorder.withValues(alpha: 0.5)
+                          : DColors.lightBorder.withValues(alpha: 0.6),
+                    ),
                     itemBuilder: (context, index) {
                       final item = displayedCategories[index];
                       final cat = item.category;
                       final pending = item.pendingCount;
                       final total = item.totalCount;
 
-                      final icon =
-                          cat.iconIndex < categoryIcons.length
-                              ? categoryIcons[cat.iconIndex]
-                              : FontAwesomeIcons.folder;
+                      final icon = cat.iconIndex < categoryIcons.length
+                          ? categoryIcons[cat.iconIndex]
+                          : FontAwesomeIcons.folder;
 
                       return InkWell(
-                        onTap:
-                            () => DHelperFunctions.navigateToScreen(
-                              context,
-                              CategoryDetailScreen(category: cat),
-                            ),
+                        onTap: () => DHelperFunctions.navigateToScreen(
+                          context,
+                          CategoryDetailScreen(category: cat),
+                        ),
                         borderRadius: BorderRadius.vertical(
-                          top:
-                              index == 0
-                                  ? Radius.circular(DSizes.cardRadius)
-                                  : Radius.zero,
+                          top: index == 0
+                              ? Radius.circular(DSizes.cardRadius)
+                              : Radius.zero,
                           bottom:
                               (index == displayedCategories.length - 1 &&
-                                      !hasMore)
-                                  ? Radius.circular(DSizes.cardRadius)
-                                  : Radius.zero,
+                                  !hasMore)
+                              ? Radius.circular(DSizes.cardRadius)
+                              : Radius.zero,
                         ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -161,9 +153,8 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                                 width: 38,
                                 height: 38,
                                 decoration: BoxDecoration(
-                                  color: Color(
-                                    cat.color,
-                                  ).withValues(alpha: 0.14),
+                                  color: Color(cat.color)
+                                      .withValues(alpha: 0.14),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Center(
@@ -183,25 +174,26 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                                   children: [
                                     Text(
                                       cat.name,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodyMedium?.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '$total tasks total',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelSmall?.copyWith(
-                                        color:
-                                            isDark
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            color: isDark
                                                 ? DColors.darkInkSecondary
                                                 : DColors.lightInkSecondary,
-                                      ),
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -214,20 +206,19 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color:
-                                      pending > 0
-                                          ? (isDark
-                                              ? DColors.warmAmber.withValues(
+                                  color: pending > 0
+                                      ? (isDark
+                                            ? DColors.warmAmber.withValues(
                                                 alpha: 0.16,
                                               )
-                                              : DColors.warmAmber.withValues(
+                                            : DColors.warmAmber.withValues(
                                                 alpha: 0.12,
                                               ))
-                                          : (isDark
-                                              ? DColors.forestSage.withValues(
+                                      : (isDark
+                                            ? DColors.forestSage.withValues(
                                                 alpha: 0.16,
                                               )
-                                              : DColors.forestSage.withValues(
+                                            : DColors.forestSage.withValues(
                                                 alpha: 0.12,
                                               )),
                                   borderRadius: BorderRadius.circular(12),
@@ -237,10 +228,9 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color:
-                                        pending > 0
-                                            ? DColors.warmAmber
-                                            : DColors.forestSage,
+                                    color: pending > 0
+                                        ? DColors.warmAmber
+                                        : DColors.forestSage,
                                   ),
                                 ),
                               ),
@@ -248,10 +238,9 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                               Icon(
                                 Icons.chevron_right_rounded,
                                 size: 18,
-                                color:
-                                    isDark
-                                        ? DColors.darkInkSecondary
-                                        : DColors.lightInkSecondary,
+                                color: isDark
+                                    ? DColors.darkInkSecondary
+                                    : DColors.lightInkSecondary,
                               ),
                             ],
                           ),
@@ -265,10 +254,9 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                     Divider(
                       height: 1,
                       thickness: 0.8,
-                      color:
-                          isDark
-                              ? DColors.darkBorder.withValues(alpha: 0.5)
-                              : DColors.lightBorder.withValues(alpha: 0.6),
+                      color: isDark
+                          ? DColors.darkBorder.withValues(alpha: 0.5)
+                          : DColors.lightBorder.withValues(alpha: 0.6),
                     ),
                     InkWell(
                       onTap: () => setState(() => _isExpanded = !_isExpanded),
@@ -284,12 +272,11 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
                               _isExpanded
                                   ? 'Show less'
                                   : 'Show more (${categoryWithPending.length - initialCount})',
-                              style: Theme.of(
-                                context,
-                              ).textTheme.labelMedium?.copyWith(
-                                color: DColors.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: DColors.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
                             const SizedBox(width: 4),
                             Icon(

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Planora Design System Tokens — Hybrid Modern Editorial.
 /// Combines signature brand primary (#00B2E7 Cyan) with tactile archival

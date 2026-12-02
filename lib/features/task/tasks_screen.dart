@@ -16,7 +16,7 @@ import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:planora/shared/widgets/option_chip.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -125,26 +125,25 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   List<TaskModel> _filterAndSort(List<TaskModel> allTasks) {
-    final filtered =
-        allTasks.where((task) {
-          if (!_matchesPeriod(task, _filters.period)) return false;
-          if (!_matchesStatus(task, _filters.status)) return false;
-          if (_filters.categoryId != null &&
-              task.categoryId != _filters.categoryId) {
-            return false;
-          }
-          if (_filters.priority != null &&
-              task.priority != _filters.priority!.value) {
-            return false;
-          }
-          if (_searchQuery.isNotEmpty) {
-            final query = _searchQuery.toLowerCase();
-            final matchesTitle = task.title.toLowerCase().contains(query);
-            final matchesNote = task.note.toLowerCase().contains(query);
-            if (!matchesTitle && !matchesNote) return false;
-          }
-          return true;
-        }).toList();
+    final filtered = allTasks.where((task) {
+      if (!_matchesPeriod(task, _filters.period)) return false;
+      if (!_matchesStatus(task, _filters.status)) return false;
+      if (_filters.categoryId != null &&
+          task.categoryId != _filters.categoryId) {
+        return false;
+      }
+      if (_filters.priority != null &&
+          task.priority != _filters.priority!.value) {
+        return false;
+      }
+      if (_searchQuery.isNotEmpty) {
+        final query = _searchQuery.toLowerCase();
+        final matchesTitle = task.title.toLowerCase().contains(query);
+        final matchesNote = task.note.toLowerCase().contains(query);
+        if (!matchesTitle && !matchesNote) return false;
+      }
+      return true;
+    }).toList();
 
     int compareByDate(TaskModel a, TaskModel b) {
       final dateA = DHelperFunctions.parseDate(a.date);
@@ -222,20 +221,19 @@ class _TasksScreenState extends State<TasksScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder:
-          (ctx) => TaskFilterSortSheet(
-            filters: _filters,
-            categories: _currentCategories(),
-            hasActiveSearch: _searchQuery.isNotEmpty,
-            onChanged: (filters) => setState(() => _filters = filters),
-            onReset: () {
-              _searchController.clear();
-              setState(() {
-                _searchQuery = '';
-                _filters = const TaskFilters(status: TaskStatusFilter.all);
-              });
-            },
-          ),
+      builder: (ctx) => TaskFilterSortSheet(
+        filters: _filters,
+        categories: _currentCategories(),
+        hasActiveSearch: _searchQuery.isNotEmpty,
+        onChanged: (filters) => setState(() => _filters = filters),
+        onReset: () {
+          _searchController.clear();
+          setState(() {
+            _searchQuery = '';
+            _filters = const TaskFilters(status: TaskStatusFilter.all);
+          });
+        },
+      ),
     );
   }
 
@@ -367,26 +365,24 @@ class _TasksScreenState extends State<TasksScreen> {
                     title: 'Search',
                     hintText: 'Search title or note...',
                     prefixIcon: Icons.search_rounded,
-                    suffixWidget:
-                        _searchQuery.isEmpty
-                            ? null
-                            : IconButton(
-                              tooltip: 'Clear',
-                              icon: const Icon(Icons.close_rounded, size: 18),
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(() => _searchQuery = '');
-                              },
-                            ),
-                    onChanged:
-                        (value) => setState(() => _searchQuery = value.trim()),
+                    suffixWidget: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear',
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          ),
+                    onChanged: (value) =>
+                        setState(() => _searchQuery = value.trim()),
                   ),
                 ),
                 secondChild: const SizedBox.shrink(),
-                crossFadeState:
-                    _isSearchVisible
-                        ? CrossFadeState.showFirst
-                        : CrossFadeState.showSecond,
+                crossFadeState: _isSearchVisible
+                    ? CrossFadeState.showFirst
+                    : CrossFadeState.showSecond,
                 duration: const Duration(milliseconds: 200),
               ),
 
@@ -402,68 +398,57 @@ class _TasksScreenState extends State<TasksScreen> {
 
               // Task List
               Expanded(
-                child:
-                    filteredTasks.isEmpty
-                        ? DEmptyState(
-                          icon:
-                              allTasks.isEmpty
-                                  ? Icons.checklist_rounded
-                                  : Icons.search_off_rounded,
-                          title:
-                              allTasks.isEmpty
-                                  ? 'No tasks yet'
-                                  : 'No matching tasks',
-                          subtitle:
-                              allTasks.isEmpty
-                                  ? 'Create your first task to get started.'
-                                  : 'Try changing your search or filters.',
-                          actionLabel: allTasks.isEmpty ? 'Create Task' : null,
-                          onAction:
-                              allTasks.isEmpty
-                                  ? () => DHelperFunctions.navigateToScreen(
-                                    context,
-                                    const AddTaskScreen(),
-                                  )
-                                  : null,
-                        )
-                        : ListView.builder(
-                          padding: const EdgeInsets.fromLTRB(
-                            DSizes.defaultSpace,
-                            DSizes.xs,
-                            DSizes.defaultSpace,
-                            40,
-                          ),
-                          itemCount: filteredTasks.length,
-                          itemBuilder: (context, index) {
-                            final task = filteredTasks[index];
-                            final id = task.id;
-                            return DTaskTile(
-                              task: task,
-                              category: _categoryFor(task),
-                              showDate: true,
-                              onEdit:
-                                  () => DHelperFunctions.navigateToScreen(
-                                    context,
-                                    EditTaskScreen(task: task),
-                                  ),
-                              onDelete:
-                                  id == null
-                                      ? null
-                                      : () => context.read<TaskBloc>().add(
-                                        DeleteTask(taskId: id),
-                                      ),
-                              onToggle:
-                                  id == null
-                                      ? null
-                                      : () => context.read<TaskBloc>().add(
-                                        ToggleTaskCompletion(
-                                          id,
-                                          task.isCompleted,
-                                        ),
-                                      ),
-                            );
-                          },
+                child: filteredTasks.isEmpty
+                    ? DEmptyState(
+                        icon: allTasks.isEmpty
+                            ? Icons.checklist_rounded
+                            : Icons.search_off_rounded,
+                        title: allTasks.isEmpty
+                            ? 'No tasks yet'
+                            : 'No matching tasks',
+                        subtitle: allTasks.isEmpty
+                            ? 'Create your first task to get started.'
+                            : 'Try changing your search or filters.',
+                        actionLabel: allTasks.isEmpty ? 'Create Task' : null,
+                        onAction: allTasks.isEmpty
+                            ? () => DHelperFunctions.navigateToScreen(
+                                context,
+                                const AddTaskScreen(),
+                              )
+                            : null,
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(
+                          DSizes.defaultSpace,
+                          DSizes.xs,
+                          DSizes.defaultSpace,
+                          40,
                         ),
+                        itemCount: filteredTasks.length,
+                        itemBuilder: (context, index) {
+                          final task = filteredTasks[index];
+                          final id = task.id;
+                          return DTaskTile(
+                            task: task,
+                            category: _categoryFor(task),
+                            showDate: true,
+                            onEdit: () => DHelperFunctions.navigateToScreen(
+                              context,
+                              EditTaskScreen(task: task),
+                            ),
+                            onDelete: id == null
+                                ? null
+                                : () => context.read<TaskBloc>().add(
+                                    DeleteTask(taskId: id),
+                                  ),
+                            onToggle: id == null
+                                ? null
+                                : () => context.read<TaskBloc>().add(
+                                    ToggleTaskCompletion(id, task.isCompleted),
+                                  ),
+                          );
+                        },
+                      ),
               ),
             ],
           );

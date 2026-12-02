@@ -14,19 +14,18 @@ class FocusRepository {
 
   Future<List<FocusSessionModel>> getFocusSessions({DateTime? since}) async {
     final db = await dbHelper.database;
-    final rows =
-        since == null
-            ? await db.query(
-              'focus_sessions',
-              where: "sessionType = 'focus'",
-              orderBy: 'completedAt DESC',
-            )
-            : await db.query(
-              'focus_sessions',
-              where: "sessionType = 'focus' AND completedAt >= ?",
-              whereArgs: [since.toIso8601String()],
-              orderBy: 'completedAt DESC',
-            );
+    final rows = since == null
+        ? await db.query(
+            'focus_sessions',
+            where: "sessionType = 'focus'",
+            orderBy: 'completedAt DESC',
+          )
+        : await db.query(
+            'focus_sessions',
+            where: "sessionType = 'focus' AND completedAt >= ?",
+            whereArgs: [since.toIso8601String()],
+            orderBy: 'completedAt DESC',
+          );
     return rows.map(FocusSessionModel.fromMap).toList();
   }
 }

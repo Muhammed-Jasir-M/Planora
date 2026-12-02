@@ -18,7 +18,7 @@ import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
@@ -192,20 +192,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _importBackup() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['json', 'zip'],
       );
-      if (result == null || result.files.single.path == null) return;
+      if (result == null || result.path == null) return;
 
-      final filePath = result.files.single.path!;
+      final filePath = result.path!;
 
       if (!mounted) return;
       final confirm = await DConfirmDialog.show(
         context: context,
         title: 'Restore Database Backup?',
-        message:
-            'This will replace all current tasks and categories with the backup data.',
+        message: 'This will replace all current tasks and categories with the backup data.',
         confirmLabel: 'Restore',
         isDestructive: true,
         icon: Icons.restore_page_rounded,
@@ -222,12 +221,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         context.read<CategoryBloc>().add(LoadCategories());
         final restoredTheme = GetStorage().read('themeMode');
         if (restoredTheme is String) {
-          final mode =
-              restoredTheme == 'light'
-                  ? ThemeMode.light
-                  : restoredTheme == 'dark'
-                  ? ThemeMode.dark
-                  : ThemeMode.system;
+          final mode = restoredTheme == 'light'
+              ? ThemeMode.light
+              : restoredTheme == 'dark'
+              ? ThemeMode.dark
+              : ThemeMode.system;
           context.read<ThemeBloc>().add(ThemeChangedEvent(mode));
         }
         DHelperFunctions.showSnackBar(
@@ -257,8 +255,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Reset All Data?',
-      message:
-          'This will erase all tasks, categories, app lock PIN, and onboarding settings. The app will return to initial state.',
+      message: 'This will erase all tasks, categories, app lock PIN, and onboarding settings. The app will return to initial state.',
       confirmLabel: 'Reset',
       isDestructive: true,
       icon: Icons.warning_amber_rounded,
@@ -334,14 +331,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Center(
                       child: Text(
                         'Select the items you want to permanently delete.',
-                        style: Theme.of(
-                          sheetContext,
-                        ).textTheme.bodySmall?.copyWith(
-                          color:
-                              isDark
+                        style: Theme.of(sheetContext).textTheme.bodySmall
+                            ?.copyWith(
+                              color: isDark
                                   ? DColors.darkInkSecondary
                                   : DColors.lightInkSecondary,
-                        ),
+                            ),
                       ),
                     ),
                     const SizedBox(height: DSizes.md),
@@ -353,14 +348,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       subtitle: const Text(
                         'Delete all tasks marked as completed',
                       ),
-                      onChanged:
-                          clearAllTasks
-                              ? null
-                              : (val) {
-                                setModalState(
-                                  () => clearCompleted = val ?? false,
-                                );
-                              },
+                      onChanged: clearAllTasks
+                          ? null
+                          : (val) {
+                              setModalState(
+                                () => clearCompleted = val ?? false,
+                              );
+                            },
                     ),
                     CheckboxListTile(
                       value: clearAllTasks,
@@ -393,17 +387,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       btnTitle: 'Clear Selected Data',
                       btnColor: hasSelection ? DColors.terracotta : null,
                       icon: Icons.delete_outline_rounded,
-                      onTap:
-                          !hasSelection
-                              ? null
-                              : () async {
-                                Navigator.pop(sheetContext);
-                                await _executeClearData(
-                                  clearAllTasks: clearAllTasks,
-                                  clearCompleted: clearCompleted,
-                                  clearCategories: clearCategories,
-                                );
-                              },
+                      onTap: !hasSelection
+                          ? null
+                          : () async {
+                              Navigator.pop(sheetContext);
+                              await _executeClearData(
+                                clearAllTasks: clearAllTasks,
+                                clearCompleted: clearCompleted,
+                                clearCategories: clearCategories,
+                              );
+                            },
                     ),
                   ],
                 ),
@@ -426,8 +419,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Confirm Deletion',
-      message:
-          'Are you sure you want to permanently delete the selected data? This cannot be undone.',
+      message: 'Are you sure you want to permanently delete the selected data? This cannot be undone.',
       confirmLabel: 'Delete Selected',
       isDestructive: true,
       icon: Icons.delete_sweep_rounded,
@@ -546,11 +538,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onChangePin: _changePinCode,
               autoLockDelaySeconds: _autoLockDelaySeconds,
               onAutoLockDelayTap: _pickAutoLockDelay,
-              onOpenCategories:
-                  () => DHelperFunctions.navigateToScreen(
-                    context,
-                    const CategoryScreen(),
-                  ),
+              onOpenCategories: () => DHelperFunctions.navigateToScreen(
+                context,
+                const CategoryScreen(),
+              ),
               onExportBackup: _exportBackup,
               onExportCsv: _exportCsv,
               onImportBackup: _importBackup,

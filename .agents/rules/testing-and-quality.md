@@ -1,12 +1,12 @@
 # Testing and Quality Rules — Planora
 
-What "done" means, what can and cannot be verified, and how to report it honestly. Current state is tracked in `.agents/references/known-issues.md` (KI-45, KI-46) and `.agents/references/project-structure.md`.
+What "done" means, what can and cannot be verified, and how to report it honestly. Current state is tracked in `.agents/references/known-issues.md` and `.agents/references/project-structure.md`.
 
 ## 1. Current state (VERIFIED)
 
-- `test/widget_test.dart` is the untouched counter template. It pumps `MyApp` without BLoC providers and expects a counter UI that does not exist, so it would likely fail if run (KI-45).
-- CI (`.github/workflows/android-build.yaml`) only builds Android. It runs no analyzer, formatter check, or tests (KI-46).
-- The "zero problems" policy is therefore a convention, not an enforced gate. The local Flutter version and the analyzer's current output are UNKNOWN.
+- `test/widget_test.dart` is a real smoke test that pumps `PlanoraApp` with its providers (KI-45 resolved).
+- CI (`.github/workflows/android-build.yaml`) runs on `v*` tags only and runs `dart format`, `flutter analyze`, `flutter test`, and `flutter build apk --release` (KI-46 resolved).
+- The local Flutter version is recorded in `project-structure.md`; the analyzer output in CI is enforced by the workflow.
 
 ## 2. Definition of done
 
@@ -25,7 +25,7 @@ Run only when your environment permits executing commands and the user has not f
 
 - `dart format <changed files>`: format only the files you changed.
 - `flutter analyze`: compare against what existed before; do not "fix" unrelated warnings.
-- `flutter test`: run the tests that exist and any you added. Report that the template test fails if it does (KI-45); do not rewrite it unless the task says so.
+- `flutter test`: run the tests that exist and any you added. Report any failure exactly as seen; do not weaken or rewrite a test to make it pass unless the task says so.
 - Do not run dependency commands (`flutter pub add/upgrade/get`), builds, or code generation unless the task requires it and the user allows it.
 
 ## 4. Honest reporting

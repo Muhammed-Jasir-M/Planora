@@ -6,7 +6,7 @@ import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
@@ -58,8 +58,9 @@ class CategoryDetailScreen extends StatelessWidget {
             tasks = state.tasks;
           }
 
-          final filteredTasks =
-              tasks.where((task) => task.categoryId == category.id).toList();
+          final filteredTasks = tasks
+              .where((task) => task.categoryId == category.id)
+              .toList();
 
           if (filteredTasks.isEmpty) {
             return const DEmptyState(
@@ -88,15 +89,11 @@ class CategoryDetailScreen extends StatelessWidget {
                       task: task,
                       category: category,
                       showDate: true,
-                      onToggle:
-                          task.id == null
-                              ? null
-                              : () => context.read<TaskBloc>().add(
-                                ToggleTaskCompletion(
-                                  task.id!,
-                                  task.isCompleted,
-                                ),
-                              ),
+                      onToggle: task.id == null
+                          ? null
+                          : () => context.read<TaskBloc>().add(
+                              ToggleTaskCompletion(task.id!, task.isCompleted),
+                            ),
                     ),
                   ),
                 ),

@@ -6,7 +6,7 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/shared/widgets/option_chip.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:planora/shared/widgets/category_picker_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// Date-range filter for the Tasks screen.
@@ -130,10 +130,9 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
   @override
   Widget build(BuildContext context) {
     final selectedCategory = _selectedCategory;
-    final iconIndex =
-        selectedCategory == null
-            ? 0
-            : selectedCategory.iconIndex.clamp(0, categoryIcons.length - 1);
+    final iconIndex = selectedCategory == null
+        ? 0
+        : selectedCategory.iconIndex.clamp(0, categoryIcons.length - 1);
 
     return SafeArea(
       child: ConstrainedBox(
@@ -155,9 +154,8 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
                   Expanded(
                     child: Text(
                       'Filter & sort',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                   if (_filters.hasActiveFilters || widget.hasActiveSearch)
@@ -177,22 +175,21 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
               Wrap(
                 spacing: DSizes.sm,
                 runSpacing: DSizes.sm,
-                children:
-                    TaskPeriodFilter.values.map((period) {
-                      return DOptionChip(
-                        label: period.label,
-                        selected: _filters.period == period,
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          _update(
-                            _filters.copyWith(
-                              period: period,
-                              status: TaskStatusFilter.all,
-                            ),
-                          );
-                        },
+                children: TaskPeriodFilter.values.map((period) {
+                  return DOptionChip(
+                    label: period.label,
+                    selected: _filters.period == period,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      _update(
+                        _filters.copyWith(
+                          period: period,
+                          status: TaskStatusFilter.all,
+                        ),
                       );
-                    }).toList(),
+                    },
+                  );
+                }).toList(),
               ),
               const SizedBox(height: DSizes.md),
               const _SectionLabel('Status'),
@@ -200,18 +197,17 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
               Wrap(
                 spacing: DSizes.sm,
                 runSpacing: DSizes.sm,
-                children:
-                    TaskStatusFilter.values.map((status) {
-                      return DOptionChip(
-                        label: status.label,
-                        selected: _filters.status == status,
-                        accentColor: _statusColor(status),
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          _update(_filters.copyWith(status: status));
-                        },
-                      );
-                    }).toList(),
+                children: TaskStatusFilter.values.map((status) {
+                  return DOptionChip(
+                    label: status.label,
+                    selected: _filters.status == status,
+                    accentColor: _statusColor(status),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      _update(_filters.copyWith(status: status));
+                    },
+                  );
+                }).toList(),
               ),
               const SizedBox(height: DSizes.md),
               const _SectionLabel('Priority'),
@@ -244,26 +240,22 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
               DTextFormField(
                 title: 'Category',
                 hintText: 'All categories',
-                prefixIcon:
-                    selectedCategory == null
-                        ? Icons.category_outlined
-                        : categoryIcons[iconIndex],
+                prefixIcon: selectedCategory == null
+                    ? Icons.category_outlined
+                    : categoryIcons[iconIndex].data,
                 readOnly: true,
                 onTap: _openCategoryPicker,
-                suffixWidget:
-                    selectedCategory == null
-                        ? const Padding(
-                          padding: EdgeInsets.only(right: 12),
-                          child: Icon(Icons.chevron_right_rounded, size: 20),
-                        )
-                        : IconButton(
-                          tooltip: 'Clear category',
-                          icon: const Icon(Icons.close_rounded, size: 18),
-                          onPressed:
-                              () => _update(
-                                _filters.copyWith(clearCategory: true),
-                              ),
-                        ),
+                suffixWidget: selectedCategory == null
+                    ? const Padding(
+                        padding: EdgeInsets.only(right: 12),
+                        child: Icon(Icons.chevron_right_rounded, size: 20),
+                      )
+                    : IconButton(
+                        tooltip: 'Clear category',
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () =>
+                            _update(_filters.copyWith(clearCategory: true)),
+                      ),
               ),
               const SizedBox(height: DSizes.sm),
               const _SectionLabel('Sort by'),
@@ -275,56 +267,50 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
                   DOptionChip(
                     label: 'Earliest first',
                     selected: _filters.sortOrder == SortOption.oldest,
-                    onTap:
-                        () => _update(
-                          _filters.copyWith(sortOrder: SortOption.oldest),
-                        ),
+                    onTap: () => _update(
+                      _filters.copyWith(sortOrder: SortOption.oldest),
+                    ),
                   ),
                   DOptionChip(
                     label: 'Latest first',
                     selected: _filters.sortOrder == SortOption.newest,
-                    onTap:
-                        () => _update(
-                          _filters.copyWith(sortOrder: SortOption.newest),
-                        ),
+                    onTap: () => _update(
+                      _filters.copyWith(sortOrder: SortOption.newest),
+                    ),
                   ),
                   DOptionChip(
                     label: 'Title A-Z',
                     selected: _filters.sortOrder == SortOption.titleAsc,
-                    onTap:
-                        () => _update(
-                          _filters.copyWith(sortOrder: SortOption.titleAsc),
-                        ),
+                    onTap: () => _update(
+                      _filters.copyWith(sortOrder: SortOption.titleAsc),
+                    ),
                   ),
                   DOptionChip(
                     label: 'Title Z-A',
                     selected: _filters.sortOrder == SortOption.titleDesc,
-                    onTap:
-                        () => _update(
-                          _filters.copyWith(sortOrder: SortOption.titleDesc),
-                        ),
+                    onTap: () => _update(
+                      _filters.copyWith(sortOrder: SortOption.titleDesc),
+                    ),
                   ),
                   DOptionChip(
                     label: 'Priority: High → Low',
                     selected:
                         _filters.sortOrder == SortOption.priorityHighToLow,
-                    onTap:
-                        () => _update(
-                          _filters.copyWith(
-                            sortOrder: SortOption.priorityHighToLow,
-                          ),
-                        ),
+                    onTap: () => _update(
+                      _filters.copyWith(
+                        sortOrder: SortOption.priorityHighToLow,
+                      ),
+                    ),
                   ),
                   DOptionChip(
                     label: 'Priority: Low → High',
                     selected:
                         _filters.sortOrder == SortOption.priorityLowToHigh,
-                    onTap:
-                        () => _update(
-                          _filters.copyWith(
-                            sortOrder: SortOption.priorityLowToHigh,
-                          ),
-                        ),
+                    onTap: () => _update(
+                      _filters.copyWith(
+                        sortOrder: SortOption.priorityLowToHigh,
+                      ),
+                    ),
                   ),
                 ],
               ),

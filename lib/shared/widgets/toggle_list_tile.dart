@@ -2,7 +2,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/container.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DToggleListTile extends StatefulWidget {
   const DToggleListTile({
@@ -50,10 +50,9 @@ class _DToggleListTileState extends State<DToggleListTile> {
       // No elevation for a flat look
       elevation: 0,
       // Background color changes based on dark or light theme
-      color:
-          DHelperFunctions.isDarkMode(context)
-              ? DColors.darkGrey
-              : DColors.primary.withValues(alpha: 0.2),
+      color: DHelperFunctions.isDarkMode(context)
+          ? DColors.darkGrey
+          : DColors.primary.withValues(alpha: 0.2),
       child: SwitchListTile(
         // Main title shown beside the switch
         title: Text(widget.title),

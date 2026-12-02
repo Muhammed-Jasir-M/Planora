@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/data/models/task_model.dart';
@@ -51,8 +51,9 @@ class TaskNotificationHelper {
 
       // Parse the start and end times into DateTime objects combined with taskDate
       final startTime = _parseTime(task.startTime, taskDate);
-      final endTime =
-          task.endTime.isNotEmpty ? _parseTime(task.endTime, taskDate) : null;
+      final endTime = task.endTime.isNotEmpty
+          ? _parseTime(task.endTime, taskDate)
+          : null;
 
       // Schedule reminder notification if remind time is greater than 0
       if (task.remind > 0) {
@@ -76,10 +77,9 @@ class TaskNotificationHelper {
         await _notificationService.scheduleNotification(
           id: _generateId(task.id!, 'start'),
           title: '⏰ ${task.title}',
-          body:
-              task.isRecurring
-                  ? 'Habit time: ${task.title}'
-                  : 'Task is starting now',
+          body: task.isRecurring
+              ? 'Habit time: ${task.title}'
+              : 'Task is starting now',
           scheduledTime: startTime,
           payload: '${task.id}',
           includeTaskActions: true,

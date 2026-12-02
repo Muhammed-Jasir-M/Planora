@@ -26,8 +26,7 @@ class DBHelper {
   /// Initializes the SQLite database by setting its path and opening the connection.
   /// If the database doesn't exist, it triggers the [_createDatabase] callback.
   Future<Database> _initDatabase() async {
-    final dbPath =
-        await getDatabasesPath(); // Platform-specific default database directory.
+    final dbPath = await getDatabasesPath(); // Platform-specific default database directory.
     final path = join(
       dbPath,
       'task_manager.db',
@@ -133,11 +132,10 @@ class DBHelper {
     if (oldVersion < 2) {
       try {
         final columns = await db.rawQuery('PRAGMA table_info(categories)');
-        final columnNames =
-            columns
-                .map((col) => col['name']?.toString())
-                .whereType<String>()
-                .toSet();
+        final columnNames = columns
+            .map((col) => col['name']?.toString())
+            .whereType<String>()
+            .toSet();
         if (!columnNames.contains('iconIndex')) {
           await db.execute(
             'ALTER TABLE categories ADD COLUMN iconIndex INTEGER NOT NULL DEFAULT 0',
@@ -154,11 +152,10 @@ class DBHelper {
     if (oldVersion < 3) {
       try {
         final taskColumns = await db.rawQuery('PRAGMA table_info(tasks)');
-        final taskColumnNames =
-            taskColumns
-                .map((col) => col['name']?.toString())
-                .whereType<String>()
-                .toSet();
+        final taskColumnNames = taskColumns
+            .map((col) => col['name']?.toString())
+            .whereType<String>()
+            .toSet();
 
         if (!taskColumnNames.contains('recurrenceType')) {
           await db.execute(
@@ -213,11 +210,10 @@ class DBHelper {
     if (oldVersion < 6) {
       try {
         final taskColumns = await db.rawQuery('PRAGMA table_info(tasks)');
-        final taskColumnNames =
-            taskColumns
-                .map((col) => col['name']?.toString())
-                .whereType<String>()
-                .toSet();
+        final taskColumnNames = taskColumns
+            .map((col) => col['name']?.toString())
+            .whereType<String>()
+            .toSet();
         if (!taskColumnNames.contains('priority')) {
           await db.execute(
             'ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 1',
@@ -246,11 +242,10 @@ class DBHelper {
     if (oldVersion < 8) {
       try {
         final taskColumns = await db.rawQuery('PRAGMA table_info(tasks)');
-        final taskColumnNames =
-            taskColumns
-                .map((col) => col['name']?.toString())
-                .whereType<String>()
-                .toSet();
+        final taskColumnNames = taskColumns
+            .map((col) => col['name']?.toString())
+            .whereType<String>()
+            .toSet();
         if (!taskColumnNames.contains('recurrenceEndDate')) {
           await db.execute(
             'ALTER TABLE tasks ADD COLUMN recurrenceEndDate TEXT',

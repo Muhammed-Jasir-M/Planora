@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
@@ -57,11 +57,10 @@ class TaskRepository {
         where: 'date = ?',
         whereArgs: [targetDate],
       );
-      completedSubtaskIds =
-          subCompletions
-              .map((r) => r['subtaskId'] as int?)
-              .whereType<int>()
-              .toSet();
+      completedSubtaskIds = subCompletions
+          .map((r) => r['subtaskId'] as int?)
+          .whereType<int>()
+          .toSet();
     }
 
     final map = <int, List<SubtaskModel>>{};
@@ -103,11 +102,10 @@ class TaskRepository {
     }
 
     final parsedTasks = results.map(TaskModel.fromMap).toList();
-    final recurringIds =
-        parsedTasks
-            .where((t) => t.isRecurring && t.id != null)
-            .map((t) => t.id!)
-            .toSet();
+    final recurringIds = parsedTasks
+        .where((t) => t.isRecurring && t.id != null)
+        .map((t) => t.id!)
+        .toSet();
 
     final subtasksMap = await _loadSubtasksMap(
       db,
@@ -116,10 +114,9 @@ class TaskRepository {
     );
 
     return parsedTasks.map((task) {
-      final subtasks =
-          task.id != null
-              ? (subtasksMap[task.id!] ?? const [])
-              : const <SubtaskModel>[];
+      final subtasks = task.id != null
+          ? (subtasksMap[task.id!] ?? const [])
+          : const <SubtaskModel>[];
       if (task.isRecurring && task.id != null) {
         final isDone = completedMap.containsKey(task.id);
         return task.copyWith(
@@ -161,11 +158,10 @@ class TaskRepository {
     }
 
     final parsedTasks = results.map(TaskModel.fromMap).toList();
-    final recurringIds =
-        parsedTasks
-            .where((t) => t.isRecurring && t.id != null)
-            .map((t) => t.id!)
-            .toSet();
+    final recurringIds = parsedTasks
+        .where((t) => t.isRecurring && t.id != null)
+        .map((t) => t.id!)
+        .toSet();
 
     final subtasksMap = await _loadSubtasksMap(
       db,
@@ -174,10 +170,9 @@ class TaskRepository {
     );
 
     return parsedTasks.map((task) {
-      final subtasks =
-          task.id != null
-              ? (subtasksMap[task.id!] ?? const [])
-              : const <SubtaskModel>[];
+      final subtasks = task.id != null
+          ? (subtasksMap[task.id!] ?? const [])
+          : const <SubtaskModel>[];
       if (task.isRecurring && task.id != null) {
         final isDone = completedMap.containsKey(task.id);
         return task.copyWith(
@@ -198,12 +193,11 @@ class TaskRepository {
     final start = DateTime(startDate.year, startDate.month, startDate.day);
     final end = DateTime(endDate.year, endDate.month, endDate.day);
     final allTasks = await getAllTasks();
-    final filtered =
-        allTasks.where((task) {
-          final parsed = DHelperFunctions.parseDate(task.date);
-          if (parsed == null) return false;
-          return !parsed.isBefore(start) && !parsed.isAfter(end);
-        }).toList();
+    final filtered = allTasks.where((task) {
+      final parsed = DHelperFunctions.parseDate(task.date);
+      if (parsed == null) return false;
+      return !parsed.isBefore(start) && !parsed.isAfter(end);
+    }).toList();
     filtered.sort((a, b) {
       final da = DHelperFunctions.parseDate(a.date) ?? DateTime(2100);
       final db = DHelperFunctions.parseDate(b.date) ?? DateTime(2100);
@@ -300,8 +294,7 @@ class TaskRepository {
     final db = await dbHelper.database;
     await db.delete(
       'subtask_completions',
-      where:
-          'subtaskId IN (SELECT id FROM subtasks WHERE taskId IN (SELECT id FROM tasks WHERE isCompleted = 1))',
+      where: 'subtaskId IN (SELECT id FROM subtasks WHERE taskId IN (SELECT id FROM tasks WHERE isCompleted = 1))',
     );
     await db.delete(
       'subtasks',
@@ -354,28 +347,24 @@ class TaskRepository {
           where: 'date = ?',
           whereArgs: [targetDate],
         );
-        final completedSubIds =
-            subCompletions
-                .map((r) => r['subtaskId'] as int?)
-                .whereType<int>()
-                .toSet();
-        subtasks =
-            subtasks
-                .map(
-                  (s) =>
-                      s.id != null
-                          ? s.copyWith(
-                            isCompleted: completedSubIds.contains(s.id),
-                          )
-                          : s,
-                )
-                .toList();
+        final completedSubIds = subCompletions
+            .map((r) => r['subtaskId'] as int?)
+            .whereType<int>()
+            .toSet();
+        subtasks = subtasks
+            .map(
+              (s) => s.id != null
+                  ? s.copyWith(isCompleted: completedSubIds.contains(s.id))
+                  : s,
+            )
+            .toList();
       }
       final isDone = completions.isNotEmpty;
       return task.copyWith(
         isCompleted: isDone,
-        completedAt:
-            isDone ? completions.first['completedAt'] as String? : null,
+        completedAt: isDone
+            ? completions.first['completedAt'] as String?
+            : null,
         subtasks: subtasks,
       );
     }
@@ -488,8 +477,9 @@ class TaskRepository {
     final task = await getTaskById(taskId, forDate: date);
     if (task == null || task.isCompleted) return false;
 
-    final nonEmpty =
-        task.subtasks.where((s) => s.title.trim().isNotEmpty).toList();
+    final nonEmpty = task.subtasks
+        .where((s) => s.title.trim().isNotEmpty)
+        .toList();
     if (nonEmpty.isEmpty || !nonEmpty.every((s) => s.isCompleted)) {
       return false;
     }
@@ -749,8 +739,8 @@ class TaskRepository {
       addCompletionDate(row);
     }
 
-    final sortedDates =
-        completionDates.toList()..sort((a, b) => b.compareTo(a));
+    final sortedDates = completionDates.toList()
+      ..sort((a, b) => b.compareTo(a));
 
     int streak = 0;
     DateTime currentDate = today;

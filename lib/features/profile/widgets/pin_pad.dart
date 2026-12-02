@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -19,8 +19,9 @@ class DPinDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent =
-        hasError ? Theme.of(context).colorScheme.error : DColors.primary;
+    final accent = hasError
+        ? Theme.of(context).colorScheme.error
+        : DColors.primary;
     final emptyBorder = isDark ? DColors.darkBorder : DColors.lightBorder;
     final dotSize = DSizes.sm * 2 + (filledCount > 0 ? DSizes.xs : 0.0);
 
@@ -42,8 +43,9 @@ class DPinDots extends StatelessWidget {
               color: filled ? accent : Colors.transparent,
               border: Border.all(
                 color: filled ? accent : emptyBorder,
-                width:
-                    filled ? DSizes.hairlineBorder : DSizes.hairlineBorder * 2,
+                width: filled
+                    ? DSizes.hairlineBorder
+                    : DSizes.hairlineBorder * 2,
               ),
             ),
           );
@@ -98,20 +100,19 @@ class DPinKeypad extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: DSizes.xs),
-              child:
-                  onBiometric != null
-                      ? _PinKey(
-                        icon: Icons.fingerprint_rounded,
-                        semanticLabel: 'Unlock with biometrics',
-                        onTap: onBiometric,
-                      )
-                      : onCancel != null
-                      ? _PinKey(
-                        icon: Icons.close_rounded,
-                        semanticLabel: 'Cancel PIN entry',
-                        onTap: onCancel,
-                      )
-                      : SizedBox(width: keySize, height: keySize),
+              child: onBiometric != null
+                  ? _PinKey(
+                      icon: Icons.fingerprint_rounded,
+                      semanticLabel: 'Unlock with biometrics',
+                      onTap: onBiometric,
+                    )
+                  : onCancel != null
+                  ? _PinKey(
+                      icon: Icons.close_rounded,
+                      semanticLabel: 'Cancel PIN entry',
+                      onTap: onCancel,
+                    )
+                  : SizedBox(width: keySize, height: keySize),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: DSizes.xs),
@@ -173,14 +174,13 @@ class _PinKey extends StatelessWidget {
                 width: DSizes.hairlineBorder,
               ),
             ),
-            child:
-                icon != null
-                    ? Icon(icon, size: DSizes.iconMd, color: DColors.primary)
-                    : Text(
-                      label ?? '',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(fontWeight: FontWeight.w600),
-                    ),
+            child: icon != null
+                ? Icon(icon, size: DSizes.iconMd, color: DColors.primary)
+                : Text(
+                    label ?? '',
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
           ),
         ),
       ),

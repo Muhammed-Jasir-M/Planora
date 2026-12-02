@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -188,8 +188,8 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
                           tasks: calendarTasks,
                           categories: categories,
                           onDateSelected: _onDateChanged,
-                          onMonthChanged:
-                              (month) => setState(() => _focusedMonth = month),
+                          onMonthChanged: (month) =>
+                              setState(() => _focusedMonth = month),
                         );
                       },
                     );

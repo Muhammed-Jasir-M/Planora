@@ -5,7 +5,7 @@ import 'package:planora/core/services/lock_service.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/profile/widgets/pin_pad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({
@@ -104,10 +104,9 @@ class _LockScreenState extends State<LockScreen> {
     final isDark = DHelperFunctions.isDarkMode(context);
     final showBiometricButton =
         _canUseBiometrics && UserService.biometricEnabled;
-    final subtitle =
-        showBiometricButton
-            ? 'Use biometrics or enter PIN'
-            : 'Enter your PIN to continue';
+    final subtitle = showBiometricButton
+        ? 'Use biometrics or enter PIN'
+        : 'Enter your PIN to continue';
 
     return Scaffold(
       backgroundColor: isDark ? DColors.bgDark : DColors.bgLight,
@@ -134,19 +133,17 @@ class _LockScreenState extends State<LockScreen> {
               const SizedBox(height: DSizes.lg),
               Text(
                 AppBranding.displayName,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: DSizes.xs),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color:
-                      isDark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
+                  color: isDark
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
                 ),
               ),
               if (showBiometricButton) ...[
@@ -181,8 +178,9 @@ class _LockScreenState extends State<LockScreen> {
               DPinKeypad(
                 onDigit: _onDigitPressed,
                 onBackspace: _onBackPressed,
-                onBiometric:
-                    showBiometricButton ? _authenticateWithBiometrics : null,
+                onBiometric: showBiometricButton
+                    ? _authenticateWithBiometrics
+                    : null,
               ),
               const SizedBox(height: DSizes.lg),
             ],
