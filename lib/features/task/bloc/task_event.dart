@@ -75,3 +75,57 @@ class LoadStreak extends TaskEvent {}
 /// Event to refresh all task-related data.
 /// Useful for forcing a full data reload, such as after sync or app restart.
 class RefreshAllData extends TaskEvent {}
+
+/// Event to add a subtask to an existing parent task.
+class AddSubtask extends TaskEvent {
+  final int taskId;
+  final String title;
+
+  const AddSubtask({required this.taskId, required this.title});
+
+  @override
+  List<Object> get props => [taskId, title];
+}
+
+/// Event to toggle completion status of a subtask.
+class ToggleSubtaskCompletion extends TaskEvent {
+  final int taskId;
+  final int subtaskId;
+  final bool isCompleted;
+
+  const ToggleSubtaskCompletion({
+    required this.taskId,
+    required this.subtaskId,
+    required this.isCompleted,
+  });
+
+  @override
+  List<Object> get props => [taskId, subtaskId, isCompleted];
+}
+
+/// Event to delete a subtask from a parent task.
+class DeleteSubtask extends TaskEvent {
+  final int taskId;
+  final int subtaskId;
+
+  const DeleteSubtask({required this.taskId, required this.subtaskId});
+
+  @override
+  List<Object> get props => [taskId, subtaskId];
+}
+
+/// Event to rename/update the title of a subtask.
+class UpdateSubtaskTitle extends TaskEvent {
+  final int taskId;
+  final int subtaskId;
+  final String title;
+
+  const UpdateSubtaskTitle({
+    required this.taskId,
+    required this.subtaskId,
+    required this.title,
+  });
+
+  @override
+  List<Object> get props => [taskId, subtaskId, title];
+}

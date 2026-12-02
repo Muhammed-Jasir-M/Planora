@@ -121,6 +121,7 @@ class DTaskTile extends StatelessWidget {
                               if (hasTime ||
                                   category != null ||
                                   task.isRecurring ||
+                                  (!task.isRecurring && task.hasSubtasks) ||
                                   showDate) ...[
                                 const SizedBox(height: 6),
                                 Wrap(
@@ -135,6 +136,23 @@ class DTaskTile extends StatelessWidget {
                                         background: DColors.primary.withValues(
                                           alpha: 0.12,
                                         ),
+                                      ),
+                                    if (!task.isRecurring && task.hasSubtasks)
+                                      _MetaPill(
+                                        icon: Icons.checklist_rounded,
+                                        label:
+                                            '${task.completedSubtasksCount}/${task.subtasks.length}',
+                                        color:
+                                            task.completedSubtasksCount ==
+                                                    task.subtasks.length
+                                                ? DColors.forestSage
+                                                : DColors.primary,
+                                        background:
+                                            (task.completedSubtasksCount ==
+                                                        task.subtasks.length
+                                                    ? DColors.forestSage
+                                                    : DColors.primary)
+                                                .withValues(alpha: 0.12),
                                       ),
                                     if (hasTime)
                                       _MetaPill(
@@ -167,6 +185,26 @@ class DTaskTile extends StatelessWidget {
                                         ).format(taskDate),
                                       ),
                                   ],
+                                ),
+                              ],
+                              if (!task.isRecurring && task.hasSubtasks) ...[
+                                const SizedBox(height: 6),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(2),
+                                  child: LinearProgressIndicator(
+                                    value: task.subtaskProgress,
+                                    minHeight: 2.5,
+                                    backgroundColor:
+                                        isDark
+                                            ? DColors.darkSurfaceSubtle
+                                            : DColors.lightSurfaceSubtle,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      task.completedSubtasksCount ==
+                                              task.subtasks.length
+                                          ? DColors.forestSage
+                                          : DColors.primary,
+                                    ),
+                                  ),
                                 ),
                               ],
                               if (task.note.isNotEmpty) ...[

@@ -36,7 +36,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -84,6 +84,18 @@ class DBHelper {
         taskId INTEGER NOT NULL,
         date TEXT NOT NULL,
         completedAt TEXT NOT NULL,
+        FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
+      )
+    ''');
+
+    // Subtasks / checklist items belonging to one-off tasks.
+    await db.execute('''
+      CREATE TABLE subtasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        taskId INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        isCompleted INTEGER NOT NULL DEFAULT 0,
+        sortOrder INTEGER NOT NULL DEFAULT 0,
         FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
       )
     ''');
@@ -143,6 +155,19 @@ class DBHelper {
           rethrow;
         }
       }
+    }
+
+    if (oldVersion < 4) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS subtasks (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          taskId INTEGER NOT NULL,
+          title TEXT NOT NULL,
+          isCompleted INTEGER NOT NULL DEFAULT 0,
+          sortOrder INTEGER NOT NULL DEFAULT 0,
+          FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
+        )
+      ''');
     }
   }
 

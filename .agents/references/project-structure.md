@@ -55,7 +55,7 @@ lib/
 │   └── utils/       helper_functions
 ├── data/
 │   ├── datasources/local/db_helper.dart
-│   ├── models/      category_model, task_model
+│   ├── models/      category_model, subtask_model, task_model
 │   ├── repositories/ category_repository, task_repository
 │   └── seed/        sample_data_seeder
 ├── features/
@@ -69,7 +69,7 @@ lib/
 │   ├── profile/     profile, widgets/{about_section, analytics, auto_lock_delay_sheet, lock_screen,
 │   │                pin_entry_sheet, pin_pad, profile_header, settings_section, stat_card,
 │   │                statistics_section, todo_trend_chart, trend_chart_section, username_dialog}
-│   ├── task/        add_task, edit_task, tasks_screen, bloc/*, widgets/{task_detail_sheet,
+│   ├── task/        add_task, edit_task, tasks_screen, bloc/*, widgets/{subtask_editor, task_detail_sheet,
 │   │                task_filter_sort_sheet, task_form, task_header}
 │   └── username/    username
 └── shared/widgets/  appbar, button, category_picker_sheet, category_tile, color_picker_modal,

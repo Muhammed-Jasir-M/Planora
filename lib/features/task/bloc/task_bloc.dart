@@ -1,3 +1,4 @@
+import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/data/repositories/task_repository.dart';
 import 'package:planora/core/services/notification_helper.dart';
@@ -32,6 +33,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<LoadWeeklyStats>(_onLoadWeeklyStats);
     on<LoadStreak>(_onLoadStreak);
     on<RefreshAllData>(_onRefreshAllData);
+    on<AddSubtask>(_onAddSubtask);
+    on<ToggleSubtaskCompletion>(_onToggleSubtaskCompletion);
+    on<DeleteSubtask>(_onDeleteSubtask);
+    on<UpdateSubtaskTitle>(_onUpdateSubtaskTitle);
 
     // Load initial data on BLoC creation
     add(RefreshAllData());
@@ -77,6 +82,12 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     try {
       await notificationHelper.cancelTaskNotifications(event.task);
       final taskId = await taskRepo.updateTask(event.task);
+      if (event.task.id != null) {
+        await taskRepo.replaceSubtasksForTask(
+          event.task.id!,
+          event.task.subtasks,
+        );
+      }
       await notificationHelper.scheduleTaskNotifications(event.task);
       await _refreshAllData();
       emit(
@@ -228,10 +239,129 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     _currentStreak = futures[2] as int;
   }
 
+  /// Adds a subtask to an existing parent task and refreshes state.
+  Future<void> _onAddSubtask(AddSubtask event, Emitter<TaskState> emit) async {
+    try {
+      final trimmed = event.title.trim();
+      if (trimmed.isEmpty) return;
+
+      final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      final currentSubtasks =
+          taskIndex != -1
+              ? _currentTasks[taskIndex].subtasks
+              : const <SubtaskModel>[];
+      final newSubtask = SubtaskModel(
+        taskId: event.taskId,
+        title: trimmed,
+        isCompleted: false,
+        sortOrder: currentSubtasks.length,
+      );
+      final insertedId = await taskRepo.insertSubtask(newSubtask);
+      final savedSubtask = newSubtask.copyWith(id: insertedId);
+
+      if (taskIndex != -1) {
+        final nextTasks = List<TaskModel>.from(_currentTasks);
+        final parent = nextTasks[taskIndex];
+        nextTasks[taskIndex] = parent.copyWith(
+          subtasks: [...parent.subtasks, savedSubtask],
+        );
+        _currentTasks = nextTasks;
+        emit(_buildCompositeState());
+      } else {
+        await _refreshAllData();
+        emit(_buildCompositeState());
+      }
+    } catch (_) {
+      emit(const TaskError('Could not add subtask. Please try again.'));
+    }
+  }
+
+  /// Toggles a subtask's completion status without affecting parent task completion.
+  Future<void> _onToggleSubtaskCompletion(
+    ToggleSubtaskCompletion event,
+    Emitter<TaskState> emit,
+  ) async {
+    try {
+      final newStatus = !event.isCompleted;
+      final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      if (taskIndex != -1) {
+        final nextTasks = List<TaskModel>.from(_currentTasks);
+        final parent = nextTasks[taskIndex];
+        final nextSubtasks =
+            parent.subtasks
+                .map(
+                  (s) =>
+                      s.id == event.subtaskId
+                          ? s.copyWith(isCompleted: newStatus)
+                          : s,
+                )
+                .toList();
+        nextTasks[taskIndex] = parent.copyWith(subtasks: nextSubtasks);
+        _currentTasks = nextTasks;
+        emit(_buildCompositeState());
+      }
+      await taskRepo.toggleSubtaskCompletion(event.subtaskId, newStatus);
+    } catch (_) {
+      emit(const TaskError('Could not update subtask. Please try again.'));
+    }
+  }
+
+  /// Deletes a subtask from a parent task.
+  Future<void> _onDeleteSubtask(
+    DeleteSubtask event,
+    Emitter<TaskState> emit,
+  ) async {
+    try {
+      final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      if (taskIndex != -1) {
+        final nextTasks = List<TaskModel>.from(_currentTasks);
+        final parent = nextTasks[taskIndex];
+        final nextSubtasks =
+            parent.subtasks.where((s) => s.id != event.subtaskId).toList();
+        nextTasks[taskIndex] = parent.copyWith(subtasks: nextSubtasks);
+        _currentTasks = nextTasks;
+        emit(_buildCompositeState());
+      }
+      await taskRepo.deleteSubtask(event.subtaskId);
+    } catch (_) {
+      emit(const TaskError('Could not delete subtask. Please try again.'));
+    }
+  }
+
+  /// Renames a subtask and updates state immutably.
+  Future<void> _onUpdateSubtaskTitle(
+    UpdateSubtaskTitle event,
+    Emitter<TaskState> emit,
+  ) async {
+    try {
+      final trimmed = event.title.trim();
+      if (trimmed.isEmpty) return;
+
+      final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      if (taskIndex != -1) {
+        final nextTasks = List<TaskModel>.from(_currentTasks);
+        final parent = nextTasks[taskIndex];
+        final nextSubtasks =
+            parent.subtasks
+                .map(
+                  (s) =>
+                      s.id == event.subtaskId ? s.copyWith(title: trimmed) : s,
+                )
+                .toList();
+        nextTasks[taskIndex] = parent.copyWith(subtasks: nextSubtasks);
+        _currentTasks = nextTasks;
+        emit(_buildCompositeState());
+      }
+      await taskRepo.updateSubtaskTitle(event.subtaskId, trimmed);
+    } catch (_) {
+      emit(const TaskError('Could not rename subtask. Please try again.'));
+    }
+  }
+
   /// Combines the current tasks, weekly stats, and streak into a single unified state.
   TaskState _buildCompositeState() {
     return TaskDataLoaded(
-      tasks: _currentTasks,
+      tasks: List<TaskModel>.unmodifiable(_currentTasks),
       weeklyStats: _currentWeeklyStats,
       streakDays: _currentStreak,
     );

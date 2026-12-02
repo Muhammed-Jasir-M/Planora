@@ -7,10 +7,12 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/widgets/category_form_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
+import 'package:planora/features/task/widgets/subtask_editor.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_picker_sheet.dart';
 import 'package:planora/shared/widgets/color_picker_modal.dart';
@@ -53,6 +55,7 @@ class _DTaskFormState extends State<DTaskForm> {
 
   String _selectedRecurrenceType = 'none';
   Set<int> _selectedCustomDays = {1, 3, 5};
+  List<SubtaskModel> _subtasks = [];
 
   final List<int> _remindOptions = [0, 5, 10, 15, 30, 60];
 
@@ -68,6 +71,7 @@ class _DTaskFormState extends State<DTaskForm> {
       _selectedRemind = task.remind;
       _selectedColor = Color(task.color);
       _selectedRecurrenceType = task.recurrenceType;
+      _subtasks = List<SubtaskModel>.from(task.subtasks);
       if (task.recurrenceDays != null && task.recurrenceDays!.isNotEmpty) {
         _selectedCustomDays =
             task.recurrenceDays!
@@ -336,6 +340,7 @@ class _DTaskFormState extends State<DTaskForm> {
           _selectedRecurrenceType == 'custom'
               ? (_selectedCustomDays.toList()..sort()).join(',')
               : null,
+      subtasks: _selectedRecurrenceType == 'none' ? _subtasks : const [],
     );
 
     if (widget.isEditing) {
@@ -775,6 +780,14 @@ class _DTaskFormState extends State<DTaskForm> {
                 ),
               ],
               const SizedBox(height: DSizes.md),
+
+              if (_selectedRecurrenceType == 'none') ...[
+                SubtaskEditor(
+                  subtasks: _subtasks,
+                  onChanged: (next) => setState(() => _subtasks = next),
+                ),
+                const SizedBox(height: DSizes.md),
+              ],
 
               // Reminder
               Text(

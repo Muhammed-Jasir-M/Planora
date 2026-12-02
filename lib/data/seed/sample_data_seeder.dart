@@ -68,7 +68,9 @@ class SampleDataSeeder {
         for (final category in defaultCategories) {
           await categoryRepo.insertCategory(category);
         }
-        debugPrint('Default categories successfully seeded on initial startup.');
+        debugPrint(
+          'Default categories successfully seeded on initial startup.',
+        );
       }
     } catch (e) {
       debugPrint('Error seeding initial default categories: $e');
@@ -207,7 +209,8 @@ class SampleDataSeeder {
         (
           TaskModel(
             title: 'Evening Walk & Fresh Air',
-            note: '30-minute outdoor walk for clearing the mind and daily steps.',
+            note:
+                '30-minute outdoor walk for clearing the mind and daily steps.',
             date: twoDaysAgoStr,
             startTime: '06:00 PM',
             endTime: '06:30 PM',
@@ -261,7 +264,8 @@ class SampleDataSeeder {
         (
           TaskModel(
             title: 'Wind Down & Sleep Routine',
-            note: 'Turn off screens by 10:15 PM for 8 hours of restorative sleep.',
+            note:
+                'Turn off screens by 10:15 PM for 8 hours of restorative sleep.',
             date: todayStr,
             startTime: '10:30 PM',
             endTime: '06:30 AM',
@@ -279,7 +283,8 @@ class SampleDataSeeder {
         (
           TaskModel(
             title: 'Weekly Review & Planning',
-            note: 'Review key objectives, reflect on milestones, and align priorities.',
+            note:
+                'Review key objectives, reflect on milestones, and align priorities.',
             date: twoDaysAgoStr,
             startTime: '05:00 PM',
             endTime: '05:45 PM',
@@ -298,7 +303,8 @@ class SampleDataSeeder {
         (
           TaskModel(
             title: 'Project Sprint Standup',
-            note: 'Sync with product and engineering leads on milestone progress.',
+            note:
+                'Sync with product and engineering leads on milestone progress.',
             date: todayStr,
             startTime: '10:00 AM',
             endTime: '10:30 AM',
@@ -316,7 +322,8 @@ class SampleDataSeeder {
         (
           TaskModel(
             title: 'Team Design & Feature Review',
-            note: 'Walk through the latest UI prototypes and gather team feedback.',
+            note:
+                'Walk through the latest UI prototypes and gather team feedback.',
             date: todayStr,
             startTime: '03:00 PM',
             endTime: '03:45 PM',

@@ -1,3 +1,5 @@
+import 'package:planora/data/models/subtask_model.dart';
+
 /// A data model representing a task item in the to-do application.
 /// Includes title, note, time details, color coding, reminder settings,
 /// completion status, and timestamps for tracking.
@@ -20,6 +22,7 @@ class TaskModel {
   final String
   recurrenceType; // 'none', 'daily', 'weekdays', 'weekends', 'custom'
   final String? recurrenceDays; // e.g. '1,3,5' for Mon, Wed, Fri
+  final List<SubtaskModel> subtasks;
 
   /// Constructs a [TaskModel] with required and optional task properties.
   /// Defaults like empty strings and `isCompleted = false` are used to simplify task creation.
@@ -39,10 +42,21 @@ class TaskModel {
     this.updatedAt,
     this.recurrenceType = 'none',
     this.recurrenceDays,
+    this.subtasks = const [],
   });
 
   /// Whether this task repeats on a schedule or habit routine.
   bool get isRecurring => recurrenceType != 'none';
+
+  /// Whether this task has any nested checklist subtasks.
+  bool get hasSubtasks => subtasks.isNotEmpty;
+
+  /// Number of completed subtasks in this task.
+  int get completedSubtasksCount => subtasks.where((s) => s.isCompleted).length;
+
+  /// Completion ratio of subtasks in `0.0..1.0`.
+  double get subtaskProgress =>
+      subtasks.isEmpty ? 0.0 : completedSubtasksCount / subtasks.length;
 
   /// Checks whether this task should appear on a given calendar [targetDate].
   bool matchesDate(DateTime targetDate) {
@@ -169,6 +183,7 @@ class TaskModel {
     String? updatedAt,
     String? recurrenceType,
     String? recurrenceDays,
+    List<SubtaskModel>? subtasks,
   }) {
     return TaskModel(
       id: id ?? this.id,
@@ -186,6 +201,7 @@ class TaskModel {
       updatedAt: updatedAt ?? this.updatedAt,
       recurrenceType: recurrenceType ?? this.recurrenceType,
       recurrenceDays: recurrenceDays ?? this.recurrenceDays,
+      subtasks: subtasks ?? this.subtasks,
     );
   }
 

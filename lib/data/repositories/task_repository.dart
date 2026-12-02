@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -13,10 +14,31 @@ class TaskRepository {
   /// Formats a [DateTime] into the standard Planora date string format (`dd/MM/yyyy`).
   String _formatDate(DateTime dt) => DateFormat('dd/MM/yyyy').format(dt);
 
-  /// Inserts a new task and returns the inserted row ID.
+  /// Inserts a new task along with any nested subtasks and returns the inserted task ID.
   Future<int> insertTask(TaskModel task) async {
     final db = await dbHelper.database;
-    return await db.insert('tasks', task.toMap());
+    return await db.transaction((txn) async {
+      final taskId = await txn.insert('tasks', task.toMap());
+      for (var i = 0; i < task.subtasks.length; i++) {
+        final sub = task.subtasks[i].copyWith(taskId: taskId, sortOrder: i);
+        final map = sub.toMap()..remove('id');
+        await txn.insert('subtasks', map);
+      }
+      return taskId;
+    });
+  }
+
+  Future<Map<int, List<SubtaskModel>>> _loadSubtasksMap(Database db) async {
+    final rows = await db.query('subtasks', orderBy: 'sortOrder ASC, id ASC');
+    final map = <int, List<SubtaskModel>>{};
+    for (final row in rows) {
+      final subtask = SubtaskModel.fromMap(row);
+      final taskId = subtask.taskId;
+      if (taskId != null) {
+        map.putIfAbsent(taskId, () => []).add(subtask);
+      }
+    }
+    return map;
   }
 
   /// Retrieves all tasks ordered by creation date (newest first).
@@ -41,16 +63,23 @@ class TaskRepository {
       }
     }
 
+    final subtasksMap = await _loadSubtasksMap(db);
+
     return results.map((result) {
       final task = TaskModel.fromMap(result);
+      final subtasks =
+          task.id != null
+              ? (subtasksMap[task.id!] ?? const [])
+              : const <SubtaskModel>[];
       if (task.isRecurring && task.id != null) {
         final isDone = completedMap.containsKey(task.id);
         return task.copyWith(
           isCompleted: isDone,
           completedAt: isDone ? completedMap[task.id] : null,
+          subtasks: subtasks,
         );
       }
-      return task;
+      return task.copyWith(subtasks: subtasks);
     }).toList();
   }
 
@@ -82,16 +111,23 @@ class TaskRepository {
       }
     }
 
+    final subtasksMap = await _loadSubtasksMap(db);
+
     return results.map((result) {
       final task = TaskModel.fromMap(result);
+      final subtasks =
+          task.id != null
+              ? (subtasksMap[task.id!] ?? const [])
+              : const <SubtaskModel>[];
       if (task.isRecurring && task.id != null) {
         final isDone = completedMap.containsKey(task.id);
         return task.copyWith(
           isCompleted: isDone,
           completedAt: isDone ? completedMap[task.id] : null,
+          subtasks: subtasks,
         );
       }
-      return task;
+      return task.copyWith(subtasks: subtasks);
     }).toList();
   }
 
@@ -121,22 +157,28 @@ class TaskRepository {
     );
   }
 
-  /// Deletes a task by ID, also removing any completion logs for recurring habits.
+  /// Deletes a task by ID, also removing any completion logs and subtasks.
   Future<int> deleteTask(int id) async {
     final db = await dbHelper.database;
+    await db.delete('subtasks', where: 'taskId = ?', whereArgs: [id]);
     await db.delete('task_completions', where: 'taskId = ?', whereArgs: [id]);
     return await db.delete('tasks', where: 'id = ?', whereArgs: [id]);
   }
 
-  /// Deletes every completed one-off task and returns the number of removed rows.
+  /// Deletes every completed one-off task and its subtasks, returning the number of removed rows.
   Future<int> clearCompletedTasks() async {
     final db = await dbHelper.database;
+    await db.delete(
+      'subtasks',
+      where: 'taskId IN (SELECT id FROM tasks WHERE isCompleted = 1)',
+    );
     return await db.delete('tasks', where: 'isCompleted = ?', whereArgs: [1]);
   }
 
-  /// Deletes every task and completion log, returning the number of removed task rows.
+  /// Deletes every task, subtask, and completion log, returning the number of removed task rows.
   Future<int> clearAllTasks() async {
     final db = await dbHelper.database;
+    await db.delete('subtasks');
     await db.delete('task_completions');
     return await db.delete('tasks');
   }
@@ -153,6 +195,14 @@ class TaskRepository {
     if (results.isEmpty) return null;
     final task = TaskModel.fromMap(results.first);
 
+    final subtaskRows = await db.query(
+      'subtasks',
+      where: 'taskId = ?',
+      whereArgs: [id],
+      orderBy: 'sortOrder ASC, id ASC',
+    );
+    final subtasks = subtaskRows.map(SubtaskModel.fromMap).toList();
+
     if (task.isRecurring) {
       final targetDate = forDate ?? _formatDate(DateTime.now());
       final completions = await db.query(
@@ -166,10 +216,65 @@ class TaskRepository {
         isCompleted: isDone,
         completedAt:
             isDone ? completions.first['completedAt'] as String? : null,
+        subtasks: subtasks,
       );
     }
 
-    return task;
+    return task.copyWith(subtasks: subtasks);
+  }
+
+  /// Replaces all subtasks for [taskId] with [subtasks] inside a transaction.
+  Future<List<SubtaskModel>> replaceSubtasksForTask(
+    int taskId,
+    List<SubtaskModel> subtasks,
+  ) async {
+    final db = await dbHelper.database;
+    return await db.transaction((txn) async {
+      await txn.delete('subtasks', where: 'taskId = ?', whereArgs: [taskId]);
+      final inserted = <SubtaskModel>[];
+      for (var i = 0; i < subtasks.length; i++) {
+        final sub = subtasks[i].copyWith(taskId: taskId, sortOrder: i);
+        final map = sub.toMap()..remove('id');
+        final newId = await txn.insert('subtasks', map);
+        inserted.add(sub.copyWith(id: newId));
+      }
+      return inserted;
+    });
+  }
+
+  /// Inserts a single subtask and returns its new row ID.
+  Future<int> insertSubtask(SubtaskModel subtask) async {
+    final db = await dbHelper.database;
+    final map = subtask.toMap()..remove('id');
+    return await db.insert('subtasks', map);
+  }
+
+  /// Toggles completion status of a single subtask.
+  Future<int> toggleSubtaskCompletion(int subtaskId, bool isCompleted) async {
+    final db = await dbHelper.database;
+    return await db.update(
+      'subtasks',
+      {'isCompleted': isCompleted ? 1 : 0},
+      where: 'id = ?',
+      whereArgs: [subtaskId],
+    );
+  }
+
+  /// Updates the title of a single subtask.
+  Future<int> updateSubtaskTitle(int subtaskId, String title) async {
+    final db = await dbHelper.database;
+    return await db.update(
+      'subtasks',
+      {'title': title},
+      where: 'id = ?',
+      whereArgs: [subtaskId],
+    );
+  }
+
+  /// Deletes a single subtask by ID.
+  Future<int> deleteSubtask(int subtaskId) async {
+    final db = await dbHelper.database;
+    return await db.delete('subtasks', where: 'id = ?', whereArgs: [subtaskId]);
   }
 
   /// Checks if a recurring task was completed on a specific [dateStr] (`dd/MM/yyyy`).

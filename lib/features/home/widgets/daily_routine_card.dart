@@ -535,7 +535,10 @@ class _RoutineItemTile extends StatelessWidget {
                       ),
                     ),
 
-                    if (hasTime || category != null || task.isRecurring) ...[
+                    if (hasTime ||
+                        category != null ||
+                        task.isRecurring ||
+                        (!task.isRecurring && task.hasSubtasks)) ...[
                       const SizedBox(height: 3),
                       Wrap(
                         spacing: 5,
@@ -550,13 +553,33 @@ class _RoutineItemTile extends StatelessWidget {
                                       : '${task.startTime} – ${task.endTime}',
                               isDark: isDark,
                             ),
-                          _SubtlePill(
-                            icon: Icons.repeat_rounded,
-                            label: task.recurrenceLabel,
-                            color: DColors.primary,
-                            background: DColors.primary.withValues(alpha: 0.1),
-                            isDark: isDark,
-                          ),
+                          if (task.isRecurring)
+                            _SubtlePill(
+                              icon: Icons.repeat_rounded,
+                              label: task.recurrenceLabel,
+                              color: DColors.primary,
+                              background: DColors.primary.withValues(
+                                alpha: 0.1,
+                              ),
+                              isDark: isDark,
+                            ),
+                          if (!task.isRecurring && task.hasSubtasks)
+                            _SubtlePill(
+                              icon: Icons.checklist_rounded,
+                              label:
+                                  '${task.completedSubtasksCount}/${task.subtasks.length}',
+                              color:
+                                  task.completedSubtasksCount ==
+                                          task.subtasks.length
+                                      ? DColors.forestSage
+                                      : DColors.primary,
+                              background: (task.completedSubtasksCount ==
+                                          task.subtasks.length
+                                      ? DColors.forestSage
+                                      : DColors.primary)
+                                  .withValues(alpha: 0.1),
+                              isDark: isDark,
+                            ),
                           if (category != null)
                             _SubtlePill(
                               icon:

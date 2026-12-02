@@ -10,7 +10,7 @@ Verified description of persisted data. **This is the only place the schema is w
 
 | Store | Technology | Holds |
 |---|---|---|
-| SQLite `task_manager.db` | `sqflite` via `DBHelper.instance` | `categories`, `tasks`, `task_completions` |
+| SQLite `task_manager.db` | `sqflite` via `DBHelper.instance` | `categories`, `tasks`, `task_completions`, `subtasks` |
 | Key-value | `get_storage` | username, onboarding flag, theme mode, lock flags (exact keys: read `user_services.dart`, `theme_bloc.dart`, `lock_service.dart`; not enumerated here) |
 | Secure storage | `flutter_secure_storage` | PIN hash (`lock_service.dart`) |
 
@@ -18,7 +18,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 
 ## 2. Connection (VERIFIED)
 
-- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 3**.
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 4**.
 - `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`. No `onDowngrade`.
 - No `PRAGMA foreign_keys = ON` anywhere in `lib/**` (INFERRED: foreign keys are not enforced, KI-05).
 
@@ -58,6 +58,15 @@ CREATE TABLE task_completions (
   completedAt TEXT NOT NULL,
   FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
 );
+
+CREATE TABLE subtasks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  taskId INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  isCompleted INTEGER NOT NULL DEFAULT 0,
+  sortOrder INTEGER NOT NULL DEFAULT 0,
+  FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE CASCADE
+);
 ```
 
 Notes:
@@ -73,12 +82,14 @@ Notes:
 |---|---|---|
 | 1 → 2 | Add `categories.iconIndex` | `PRAGMA table_info(categories)` check, then `ALTER TABLE`; rethrows non-duplicate-column errors |
 | 2 → 3 | Add `tasks.recurrenceType`, `tasks.recurrenceDays`, create `task_completions` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE` and `CREATE TABLE IF NOT EXISTS task_completions` |
+| 3 → 4 | Create `subtasks` | `CREATE TABLE IF NOT EXISTS subtasks` |
 
 ## 5. Models (VERIFIED)
 
 | Model | Shape | Notes |
 |---|---|---|
-| `TaskModel` | Fields: `id`, `title`, `note`, `date`, `startTime`, `endTime`, `color`, `remind`, `isCompleted`, `categoryId`, `completedAt`, `createdAt`, `updatedAt`, `recurrenceType`, `recurrenceDays`. Has `copyWith`, `toMap`, `fromMap`, `isRecurring`, `matchesDate()`, `recurrenceLabel` | Date format is `dd/MM/yyyy`. Recurrence helper `matchesDate(DateTime targetDate)` |
+| `TaskModel` | Fields: `id`, `title`, `note`, `date`, `startTime`, `endTime`, `color`, `remind`, `isCompleted`, `categoryId`, `completedAt`, `createdAt`, `updatedAt`, `recurrenceType`, `recurrenceDays`, `subtasks`. Has `copyWith`, `toMap`, `fromMap`, `isRecurring`, `hasSubtasks`, `completedSubtasksCount`, `subtaskProgress`, `matchesDate()`, `recurrenceLabel` | Date format is `dd/MM/yyyy`. Recurrence helper `matchesDate(DateTime targetDate)`. `toMap()` excludes `subtasks` (persisted in `subtasks` table) |
+| `SubtaskModel` | Immutable, const constructor, `id`, `taskId`, `title`, `isCompleted`, `sortOrder`, `copyWith`, `toMap`, `fromMap`, `==`/`hashCode` | Persisted in `subtasks` table |
 | `CategoryModel` | Immutable, const constructor, `toMap`/`fromMap` | `==`/`hashCode` compare **only `id`**. No `copyWith` (KI-16) |
 
 ## 6. Repositories (VERIFIED)
@@ -107,8 +118,8 @@ Notes:
 
 | Aspect | Fact |
 |---|---|
-| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + metadata, written to temp dir as `.json`, shared via `share_plus` |
+| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + metadata, written to temp dir as `.json`, shared via `share_plus` |
 | CSV export | Supported via `csv` package; includes recurrence fields |
 | Restore input | `.json` or ZIP containing `data.json` |
-| Restore behavior | Deletes `task_completions`, `tasks`, and `categories`, then inserts in a transaction; backwards-compatible defaults for missing recurrence fields |
+| Restore behavior | Deletes `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; backwards-compatible defaults for missing recurrence/subtasks fields |
 | Excluded | `GetStorage` preferences and PIN (KI-08) |
