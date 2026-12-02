@@ -10,12 +10,15 @@ import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/home/widgets/daily_routine_card.dart';
 import 'package:planora/features/home/widgets/daily_routine_skeleton.dart';
 import 'package:planora/features/home/widgets/date_timeline.dart';
+import 'package:planora/features/home/widgets/monthly_calendar_grid.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 
+enum _CalendarViewMode { week, month }
+
 /// Dedicated Schedule Timeline screen.
-/// Allows browsing past, present, and future dates with a horizontal date timeline
-/// and interacting with that day's complete unified schedule and habit check-ins.
+/// Allows browsing past, present, and future dates with a weekly timeline
+/// or full monthly calendar grid with category-colored dot indicators.
 class ScheduleTimelineScreen extends StatefulWidget {
   const ScheduleTimelineScreen({super.key});
 
@@ -25,6 +28,12 @@ class ScheduleTimelineScreen extends StatefulWidget {
 
 class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
   DateTime _selectedDate = DateTime.now();
+  late DateTime _focusedMonth = DateTime(
+    _selectedDate.year,
+    _selectedDate.month,
+    1,
+  );
+  _CalendarViewMode _viewMode = _CalendarViewMode.week;
   List<TaskModel>? _dateTasks;
   bool _isLoadingDate = false;
 
@@ -70,7 +79,10 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
   void _onDateChanged(DateTime date) {
     if (_isSameDay(_selectedDate, date)) return;
     HapticFeedback.selectionClick();
-    setState(() => _selectedDate = date);
+    setState(() {
+      _selectedDate = date;
+      _focusedMonth = DateTime(date.year, date.month, 1);
+    });
     _loadTasksForDate(date);
   }
 
@@ -78,7 +90,10 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
     final now = DateTime.now();
     if (_isSameDay(_selectedDate, now)) return;
     HapticFeedback.lightImpact();
-    setState(() => _selectedDate = now);
+    setState(() {
+      _selectedDate = now;
+      _focusedMonth = DateTime(now.year, now.month, 1);
+    });
     _loadTasksForDate(now);
   }
 
@@ -122,12 +137,64 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1. Interactive Horizontal Date Timeline
-              DDateTimeline(
-                key: ValueKey(_selectedDate.toIso8601String().split('T')[0]),
-                initialDate: _selectedDate,
-                onDateChange: _onDateChanged,
+              SegmentedButton<_CalendarViewMode>(
+                segments: const [
+                  ButtonSegment(
+                    value: _CalendarViewMode.week,
+                    label: Text('Week'),
+                    icon: Icon(Icons.view_week_rounded, size: 16),
+                  ),
+                  ButtonSegment(
+                    value: _CalendarViewMode.month,
+                    label: Text('Month'),
+                    icon: Icon(Icons.calendar_month_rounded, size: 16),
+                  ),
+                ],
+                selected: {_viewMode},
+                onSelectionChanged: (selection) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _viewMode = selection.first);
+                },
               ),
+              const SizedBox(height: DSizes.md),
+
+              // 1. Weekly Horizontal Timeline or Monthly Calendar Grid
+              if (_viewMode == _CalendarViewMode.week)
+                DDateTimeline(
+                  key: ValueKey(_selectedDate.toIso8601String().split('T')[0]),
+                  initialDate: _selectedDate,
+                  onDateChange: _onDateChanged,
+                )
+              else
+                BlocBuilder<TaskBloc, TaskState>(
+                  builder: (context, taskState) {
+                    List<TaskModel> calendarTasks = [];
+                    if (taskState is TaskDataLoaded) {
+                      calendarTasks = taskState.tasks;
+                    } else if (taskState is TaskSuccess) {
+                      calendarTasks = taskState.tasks;
+                    }
+                    return BlocBuilder<CategoryBloc, CategoryState>(
+                      builder: (context, catState) {
+                        List<CategoryModel> categories = [];
+                        if (catState is CategoryLoaded) {
+                          categories = catState.categories;
+                        } else if (catState is CategorySuccess) {
+                          categories = catState.categories;
+                        }
+                        return DMonthlyCalendarGrid(
+                          focusedMonth: _focusedMonth,
+                          selectedDate: _selectedDate,
+                          tasks: calendarTasks,
+                          categories: categories,
+                          onDateSelected: _onDateChanged,
+                          onMonthChanged:
+                              (month) => setState(() => _focusedMonth = month),
+                        );
+                      },
+                    );
+                  },
+                ),
               const SizedBox(height: DSizes.md),
 
               // 2. Selected Day's Unified Schedule Checklist

@@ -6,6 +6,7 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/shared/widgets/button.dart';
@@ -283,6 +284,21 @@ class TaskDetailSheet extends StatelessWidget {
                                   : DColors.lightInkPrimary,
                           showBorder: true,
                           onTap: () => _editTask(context),
+                        ),
+                      ),
+                      const SizedBox(width: DSizes.sm),
+                      Expanded(
+                        child: DButton(
+                          btnTitle: 'Focus',
+                          icon: Icons.timer_outlined,
+                          width: double.infinity,
+                          btnColor: DColors.primary.withValues(alpha: 0.14),
+                          textColor: DColors.primary,
+                          iconColor: DColors.primary,
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            showFocusTimerSheet(context, initialTask: current);
+                          },
                         ),
                       ),
                       const SizedBox(width: DSizes.sm),

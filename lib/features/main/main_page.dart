@@ -1,13 +1,17 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/features/home/home.dart';
 import 'package:planora/features/insights/insights.dart';
 import 'package:planora/features/profile/profile.dart';
+import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/tasks_screen.dart';
 import 'package:planora/features/task/widgets/quick_add_sheet.dart';
 import 'package:planora/features/task/widgets/task_detail_sheet.dart';
 import 'package:planora/features/main/widgets/bottom_navbar.dart';
 import 'package:planora/shared/widgets/floating_button.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
-import 'package:flutter/material.dart';
 
 /// Main page that serves as the entry point of the app
 /// Contains a bottom navigation bar to switch between Home, Tasks, Insights, and Profile screens
@@ -24,14 +28,40 @@ class MainPage extends StatefulWidget {
   State<MainPage> createState() => _MainPageState();
 }
 
-class _MainPageState extends State<MainPage> {
+class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
   // Current index of the selected tab in bottom navigation
   int currentIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     DTaskTile.defaultOnTap = showTaskDetailSheet;
+    NotificationService.onForegroundTaskMutated = _refreshIfNeeded;
+  }
+
+  @override
+  void dispose() {
+    NotificationService.onForegroundTaskMutated = null;
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshIfNeeded();
+    }
+  }
+
+  void _refreshIfNeeded() {
+    final box = GetStorage();
+    if (box.read('needsTaskRefresh') == true) {
+      box.write('needsTaskRefresh', false);
+      if (mounted) {
+        context.read<TaskBloc>().add(RefreshAllData());
+      }
+    }
   }
 
   void setTab(int index) {

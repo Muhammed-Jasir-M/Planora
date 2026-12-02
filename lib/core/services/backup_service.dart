@@ -77,6 +77,7 @@ class BackupService {
         data['subtask_completions'],
         'subtask_completions',
       ),
+      'focus_sessions': toMapList(data['focus_sessions'], 'focus_sessions'),
     };
   }
 
@@ -100,6 +101,7 @@ class BackupService {
       'task_completions': snapshot['task_completions'],
       'subtasks': snapshot['subtasks'],
       'subtask_completions': snapshot['subtask_completions'],
+      'focus_sessions': snapshot['focus_sessions'],
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -234,6 +236,7 @@ class BackupService {
       taskCompletions: validated['task_completions']!,
       subtasks: validated['subtasks']!,
       subtaskCompletions: validated['subtask_completions']!,
+      focusSessions: validated['focus_sessions'] ?? const [],
     );
 
     final rawPrefs = data['preferences'];

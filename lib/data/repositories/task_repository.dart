@@ -221,6 +221,7 @@ class TaskRepository {
       'task_completions': await db.query('task_completions'),
       'subtasks': await db.query('subtasks'),
       'subtask_completions': await db.query('subtask_completions'),
+      'focus_sessions': await db.query('focus_sessions'),
     };
   }
 
@@ -231,9 +232,11 @@ class TaskRepository {
     required List<Map<String, dynamic>> taskCompletions,
     required List<Map<String, dynamic>> subtasks,
     required List<Map<String, dynamic>> subtaskCompletions,
+    List<Map<String, dynamic>> focusSessions = const [],
   }) async {
     final db = await dbHelper.database;
     await db.transaction((txn) async {
+      await txn.delete('focus_sessions');
       await txn.delete('subtask_completions');
       await txn.delete('subtasks');
       await txn.delete('task_completions');
@@ -260,6 +263,10 @@ class TaskRepository {
 
       for (final subComp in subtaskCompletions) {
         await txn.insert('subtask_completions', subComp);
+      }
+
+      for (final session in focusSessions) {
+        await txn.insert('focus_sessions', session);
       }
     });
   }
@@ -471,6 +478,26 @@ class TaskRepository {
     return await db.delete('subtasks', where: 'id = ?', whereArgs: [subtaskId]);
   }
 
+  /// Evaluates non-empty subtasks for [taskId] and auto-completes the parent
+  /// task if at least one non-empty subtask exists and all are completed.
+  /// Returns `true` if the parent transitioned from incomplete to completed.
+  Future<bool> syncParentCompletionFromSubtasks(
+    int taskId, {
+    String? date,
+  }) async {
+    final task = await getTaskById(taskId, forDate: date);
+    if (task == null || task.isCompleted) return false;
+
+    final nonEmpty =
+        task.subtasks.where((s) => s.title.trim().isNotEmpty).toList();
+    if (nonEmpty.isEmpty || !nonEmpty.every((s) => s.isCompleted)) {
+      return false;
+    }
+
+    await toggleTaskCompletion(taskId, true, date: date);
+    return true;
+  }
+
   /// Persists the reordered [orderedSubtaskIds] sortOrder in SQLite.
   Future<void> reorderSubtasks(List<int> orderedSubtaskIds) async {
     final db = await dbHelper.database;
@@ -555,6 +582,23 @@ class TaskRepository {
           'date': targetDate,
           'completedAt': now,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
+        // Rule 2: Marking parent completed completes all non-empty subtasks.
+        for (final sub in task.subtasks) {
+          if (sub.id == null || sub.title.trim().isEmpty) continue;
+          final existing = await db.query(
+            'subtask_completions',
+            where: 'subtaskId = ? AND date = ?',
+            whereArgs: [sub.id, targetDate],
+            limit: 1,
+          );
+          if (existing.isEmpty) {
+            await db.insert('subtask_completions', {
+              'subtaskId': sub.id,
+              'date': targetDate,
+              'completedAt': now,
+            });
+          }
+        }
       } else {
         await db.delete(
           'task_completions',
@@ -566,6 +610,16 @@ class TaskRepository {
         'tasks',
         {'updatedAt': now},
         where: 'id = ?',
+        whereArgs: [id],
+      );
+    }
+
+    if (isCompleted) {
+      // Rule 2: Marking parent completed completes all non-empty subtasks.
+      await db.update(
+        'subtasks',
+        {'isCompleted': 1},
+        where: "taskId = ? AND TRIM(title) != ''",
         whereArgs: [id],
       );
     }

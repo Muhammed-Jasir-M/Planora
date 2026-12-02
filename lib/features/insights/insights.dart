@@ -1,8 +1,11 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/focus_session_model.dart';
 import 'package:planora/data/models/task_model.dart';
+import 'package:planora/data/repositories/focus_repository.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/insights/widgets/category_breakdown_card.dart';
 import 'package:planora/features/insights/widgets/insights_kpi_grid.dart';
@@ -32,6 +35,7 @@ class InsightsScreen extends StatefulWidget {
 
 class _InsightsScreenState extends State<InsightsScreen> {
   InsightsTimeFrame _selectedTimeFrame = InsightsTimeFrame.week;
+  List<FocusSessionModel> _focusSessions = const [];
 
   @override
   void initState() {
@@ -47,6 +51,31 @@ class _InsightsScreenState extends State<InsightsScreen> {
     if (context.read<CategoryBloc>().state is CategoryLoading) {
       context.read<CategoryBloc>().add(LoadCategories());
     }
+    _loadFocusSessions();
+  }
+
+  Future<void> _loadFocusSessions() async {
+    try {
+      final sessions =
+          await FocusRepository(DBHelper.instance).getFocusSessions();
+      if (mounted) {
+        setState(() => _focusSessions = sessions);
+      }
+    } catch (_) {}
+  }
+
+  List<FocusSessionModel> _filterFocusByTimeFrame() {
+    if (_selectedTimeFrame == InsightsTimeFrame.all) return _focusSessions;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final since =
+        _selectedTimeFrame == InsightsTimeFrame.week
+            ? today.subtract(Duration(days: today.weekday - 1))
+            : DateTime(today.year, today.month, 1);
+    return _focusSessions.where((s) {
+      final dt = DateTime.tryParse(s.completedAt);
+      return dt != null && !dt.isBefore(since);
+    }).toList();
   }
 
   List<TaskModel> _filterTasksByTimeFrame(List<TaskModel> tasks) {
@@ -173,6 +202,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                 onRefresh: () async {
                   context.read<TaskBloc>().add(RefreshAllData());
                   context.read<CategoryBloc>().add(LoadCategories());
+                  await _loadFocusSessions();
                 },
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(
@@ -216,6 +246,86 @@ class _InsightsScreenState extends State<InsightsScreen> {
                       totalCount: totalCount,
                       streakDays: streakDays,
                       onTimeCount: onTimeCount,
+                    ),
+                    const SizedBox(height: DSizes.md),
+
+                    // Focus Time Summary Card
+                    Builder(
+                      builder: (context) {
+                        final focusList = _filterFocusByTimeFrame();
+                        final totalMinutes = focusList.fold<int>(
+                          0,
+                          (sum, s) => sum + s.durationMinutes,
+                        );
+                        final hours = totalMinutes ~/ 60;
+                        final mins = totalMinutes % 60;
+                        final formatted =
+                            hours > 0 ? '${hours}h ${mins}m' : '${mins}m';
+                        final isDark = DHelperFunctions.isDarkMode(context);
+
+                        return Container(
+                          padding: const EdgeInsets.all(DSizes.md),
+                          decoration: BoxDecoration(
+                            color:
+                                isDark ? DColors.cardDark : DColors.cardLight,
+                            borderRadius: BorderRadius.circular(
+                              DSizes.cardRadius,
+                            ),
+                            border: Border.all(
+                              color:
+                                  isDark
+                                      ? DColors.darkBorder
+                                      : DColors.lightBorder,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: DColors.primary.withValues(
+                                    alpha: 0.14,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Icon(
+                                  Icons.timer_outlined,
+                                  color: DColors.primary,
+                                  size: 22,
+                                ),
+                              ),
+                              const SizedBox(width: DSizes.md),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Focus Time',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelMedium?.copyWith(
+                                        color:
+                                            isDark
+                                                ? DColors.darkInkSecondary
+                                                : DColors.lightInkSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '$formatted • ${focusList.length} ${focusList.length == 1 ? 'session' : 'sessions'}',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: DSizes.md),
 

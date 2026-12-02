@@ -190,9 +190,24 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       }
 
       final newStatus = !task.isCompleted;
+      final completedTimestamp =
+          newStatus ? DateTime.now().toIso8601String() : null;
+      // Rule 2 & 3: Completing parent completes non-empty subtasks; reopening leaves subtasks intact.
+      final nextSubtasks =
+          newStatus
+              ? task.subtasks
+                  .map(
+                    (s) =>
+                        s.title.trim().isNotEmpty
+                            ? s.copyWith(isCompleted: true)
+                            : s,
+                  )
+                  .toList()
+              : task.subtasks;
       final updatedTask = task.copyWith(
         isCompleted: newStatus,
-        completedAt: newStatus ? DateTime.now().toIso8601String() : null,
+        completedAt: completedTimestamp,
+        subtasks: nextSubtasks,
       );
 
       // Optimistic update so UI reflects immediately without mutating state-held list
@@ -321,7 +336,15 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     }
   }
 
-  /// Toggles a subtask's completion status without affecting parent task completion.
+  /// Returns `true` when at least one non-empty subtask exists and all
+  /// non-empty subtasks are completed.
+  static bool shouldAutoCompleteParent(List<SubtaskModel> subtasks) {
+    final nonEmpty = subtasks.where((s) => s.title.trim().isNotEmpty).toList();
+    return nonEmpty.isNotEmpty && nonEmpty.every((s) => s.isCompleted);
+  }
+
+  /// Toggles a subtask's completion status and auto-completes the parent task
+  /// when all non-empty subtasks are completed.
   Future<void> _onToggleSubtaskCompletion(
     ToggleSubtaskCompletion event,
     Emitter<TaskState> emit,
@@ -330,6 +353,9 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       final newStatus = !event.isCompleted;
       final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
       var isRecurring = false;
+      var autoCompletedParent = false;
+      TaskModel? completedParent;
+
       if (taskIndex != -1) {
         final nextTasks = List<TaskModel>.from(_currentTasks);
         final parent = nextTasks[taskIndex];
@@ -343,41 +369,112 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
                           : s,
                 )
                 .toList();
-        nextTasks[taskIndex] = parent.copyWith(subtasks: nextSubtasks);
+        autoCompletedParent =
+            !parent.isCompleted && shouldAutoCompleteParent(nextSubtasks);
+        final updatedParent =
+            autoCompletedParent
+                ? parent.copyWith(
+                  subtasks: nextSubtasks,
+                  isCompleted: true,
+                  completedAt: DateTime.now().toIso8601String(),
+                )
+                : parent.copyWith(subtasks: nextSubtasks);
+        if (autoCompletedParent) {
+          completedParent = updatedParent;
+        }
+        nextTasks[taskIndex] = updatedParent;
         _currentTasks = nextTasks;
         emit(_buildCompositeState());
       } else {
-        final parent = await taskRepo.getTaskById(event.taskId);
+        final parent = await taskRepo.getTaskById(
+          event.taskId,
+          forDate: event.date,
+        );
         isRecurring = parent?.isRecurring ?? false;
       }
+
       await taskRepo.toggleSubtaskCompletion(
         event.subtaskId,
         newStatus,
         date: event.date,
         isRecurring: isRecurring,
       );
+
+      if (autoCompletedParent) {
+        await taskRepo.toggleTaskCompletion(
+          event.taskId,
+          true,
+          date: event.date,
+        );
+        if (completedParent != null) {
+          if (completedParent.isRecurring) {
+            await notificationHelper.cancelTaskNotifications(completedParent);
+            await notificationHelper.scheduleTaskNotifications(completedParent);
+          } else {
+            await notificationHelper.cancelTaskNotifications(completedParent);
+          }
+        }
+      } else if (taskIndex == -1) {
+        final transitioned = await taskRepo.syncParentCompletionFromSubtasks(
+          event.taskId,
+          date: event.date,
+        );
+        if (transitioned) {
+          await _refreshAllData();
+          emit(_buildCompositeState());
+        }
+      }
     } catch (_) {
       emit(const TaskError('Could not update subtask. Please try again.'));
     }
   }
 
-  /// Deletes a subtask from a parent task.
+  /// Deletes a subtask from a parent task and re-evaluates parent completion.
   Future<void> _onDeleteSubtask(
     DeleteSubtask event,
     Emitter<TaskState> emit,
   ) async {
     try {
       final taskIndex = _currentTasks.indexWhere((t) => t.id == event.taskId);
+      var autoCompletedParent = false;
+      TaskModel? completedParent;
+
       if (taskIndex != -1) {
         final nextTasks = List<TaskModel>.from(_currentTasks);
         final parent = nextTasks[taskIndex];
         final nextSubtasks =
             parent.subtasks.where((s) => s.id != event.subtaskId).toList();
-        nextTasks[taskIndex] = parent.copyWith(subtasks: nextSubtasks);
+        autoCompletedParent =
+            !parent.isCompleted && shouldAutoCompleteParent(nextSubtasks);
+        final updatedParent =
+            autoCompletedParent
+                ? parent.copyWith(
+                  subtasks: nextSubtasks,
+                  isCompleted: true,
+                  completedAt: DateTime.now().toIso8601String(),
+                )
+                : parent.copyWith(subtasks: nextSubtasks);
+        if (autoCompletedParent) {
+          completedParent = updatedParent;
+        }
+        nextTasks[taskIndex] = updatedParent;
         _currentTasks = nextTasks;
         emit(_buildCompositeState());
       }
+
       await taskRepo.deleteSubtask(event.subtaskId);
+
+      if (autoCompletedParent) {
+        await taskRepo.toggleTaskCompletion(event.taskId, true);
+        if (completedParent != null) {
+          if (completedParent.isRecurring) {
+            await notificationHelper.cancelTaskNotifications(completedParent);
+            await notificationHelper.scheduleTaskNotifications(completedParent);
+          } else {
+            await notificationHelper.cancelTaskNotifications(completedParent);
+          }
+        }
+      }
     } catch (_) {
       emit(const TaskError('Could not delete subtask. Please try again.'));
     }

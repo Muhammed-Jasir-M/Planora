@@ -18,7 +18,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 
 ## 2. Connection (VERIFIED)
 
-- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 6**.
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 7**.
 - `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`; `onConfigure` runs `PRAGMA foreign_keys = ON`. No `onDowngrade`.
 
 ## 3. Schema (VERIFIED)
@@ -75,6 +75,15 @@ CREATE TABLE subtask_completions (
   completedAt TEXT NOT NULL,
   FOREIGN KEY (subtaskId) REFERENCES subtasks (id) ON DELETE CASCADE
 );
+
+CREATE TABLE focus_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  taskId INTEGER,
+  durationMinutes INTEGER NOT NULL,
+  sessionType TEXT NOT NULL DEFAULT 'focus',
+  completedAt TEXT NOT NULL,
+  FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE SET NULL
+);
 ```
 
 Notes:
@@ -93,6 +102,7 @@ Notes:
 | 3 → 4 | Create `subtasks` | `CREATE TABLE IF NOT EXISTS subtasks` |
 | 4 → 5 | Create `subtask_completions` | `CREATE TABLE IF NOT EXISTS subtask_completions` for per-date recurring habit subtask check-ins |
 | 5 → 6 | Add `tasks.priority` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 1` |
+| 6 → 7 | Create `focus_sessions` | `CREATE TABLE IF NOT EXISTS focus_sessions` for Pomodoro / focus timer sessions |
 
 ## 5. Models (VERIFIED)
 

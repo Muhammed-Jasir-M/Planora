@@ -1,8 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/repositories/task_repository.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:flutter_timezone/flutter_timezone.dart';
+
+/// Action IDs for Planora interactive task notifications.
+class NotificationActionIds {
+  NotificationActionIds._();
+
+  static const String markDone = 'mark_done';
+  static const String snooze15 = 'snooze_15';
+  static const String snooze60 = 'snooze_60';
+}
+
+/// Top-level background notification action entrypoint required by Android.
+@pragma('vm:entry-point')
+Future<void> notificationTapBackground(NotificationResponse response) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await NotificationService.handleNotificationActionResponse(response);
+}
 
 class NotificationService {
   // Singleton pattern for global access
@@ -14,6 +33,57 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _isInitialized = false;
+
+  /// Callback invoked in the foreground isolate when a notification action
+  /// updates SQLite so active BLoCs can refresh immediately.
+  static VoidCallback? onForegroundTaskMutated;
+
+  /// Handles `Mark Done`, `Snooze 15m`, and `Snooze 1h` notification actions
+  /// in either the foreground or background isolate without opening the app.
+  static Future<void> handleNotificationActionResponse(
+    NotificationResponse response,
+  ) async {
+    final actionId = response.actionId;
+    if (actionId == null || actionId.isEmpty) return;
+
+    final taskId = int.tryParse(response.payload ?? '');
+    if (taskId == null) return;
+
+    await GetStorage.init();
+    final repo = TaskRepository(DBHelper.instance);
+
+    if (actionId == NotificationActionIds.markDone) {
+      final task = await repo.getTaskById(taskId);
+      if (task != null && !task.isCompleted) {
+        await repo.toggleTaskCompletion(taskId, true);
+      }
+      final service = NotificationService();
+      await service.init();
+      await service.cancelNotification(taskId * 10 + 1);
+      await service.cancelNotification(taskId * 10 + 2);
+      await service.cancelNotification(taskId * 10 + 3);
+      await GetStorage().write('needsTaskRefresh', true);
+      onForegroundTaskMutated?.call();
+      return;
+    }
+
+    if (actionId == NotificationActionIds.snooze15 ||
+        actionId == NotificationActionIds.snooze60) {
+      final minutes = actionId == NotificationActionIds.snooze15 ? 15 : 60;
+      final task = await repo.getTaskById(taskId);
+      final title = task?.title ?? 'Task Reminder';
+      final service = NotificationService();
+      await service.init();
+      await service.scheduleNotification(
+        id: taskId * 10 + 4,
+        title: '🔔 Snoozed: $title',
+        body: 'Snoozed for ${minutes == 60 ? '1 hour' : '15 minutes'}',
+        scheduledTime: DateTime.now().add(Duration(minutes: minutes)),
+        payload: '$taskId',
+        includeTaskActions: true,
+      );
+    }
+  }
 
   // Initialize the notification service
   Future<void> init() async {
@@ -39,8 +109,12 @@ class NotificationService {
       iOS: iosSettings,
     );
 
-    // Initialize plugin with settings
-    await _notifications.initialize(settings);
+    // Initialize plugin with settings and action handlers
+    await _notifications.initialize(
+      settings,
+      onDidReceiveNotificationResponse: handleNotificationActionResponse,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
+    );
 
     // Explicitly create notification channel for Android
     final androidPlugin =
@@ -78,8 +152,8 @@ class NotificationService {
   }
 
   // Define notification appearance and behavior
-  NotificationDetails _notificationDetails() {
-    return const NotificationDetails(
+  NotificationDetails _notificationDetails({bool includeTaskActions = false}) {
+    return NotificationDetails(
       android: AndroidNotificationDetails(
         'task_channel', // channel ID
         'Task Reminders', // channel name
@@ -89,13 +163,46 @@ class NotificationService {
         icon: '@mipmap/ic_launcher',
         playSound: true,
         enableVibration: true,
+        actions:
+            includeTaskActions
+                ? const <AndroidNotificationAction>[
+                  AndroidNotificationAction(
+                    NotificationActionIds.markDone,
+                    'Mark Done',
+                    showsUserInterface: false,
+                    cancelNotification: true,
+                  ),
+                  AndroidNotificationAction(
+                    NotificationActionIds.snooze15,
+                    'Snooze 15m',
+                    showsUserInterface: false,
+                    cancelNotification: true,
+                  ),
+                  AndroidNotificationAction(
+                    NotificationActionIds.snooze60,
+                    'Snooze 1h',
+                    showsUserInterface: false,
+                    cancelNotification: true,
+                  ),
+                ]
+                : null,
       ),
-      iOS: DarwinNotificationDetails(
+      iOS: const DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
       ),
     );
+  }
+
+  /// Displays an immediate notification (used by Focus Timer completion).
+  Future<void> showImmediateNotification({
+    required int id,
+    required String title,
+    required String body,
+  }) async {
+    await init();
+    await _notifications.show(id, title, body, _notificationDetails());
   }
 
   // Schedule a notification for a specific DateTime
@@ -105,11 +212,16 @@ class NotificationService {
     required String body,
     required DateTime scheduledTime,
     String? payload,
+    bool includeTaskActions = false,
   }) async {
     final tzTime = tz.TZDateTime.from(scheduledTime, tz.local);
 
     // Avoid scheduling past notifications
     if (tzTime.isBefore(tz.TZDateTime.now(tz.local))) return;
+
+    final details = _notificationDetails(
+      includeTaskActions: includeTaskActions,
+    );
 
     try {
       await _notifications.zonedSchedule(
@@ -117,7 +229,7 @@ class NotificationService {
         title,
         body,
         tzTime,
-        _notificationDetails(),
+        details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: payload,
       );
@@ -128,7 +240,7 @@ class NotificationService {
         title,
         body,
         tzTime,
-        _notificationDetails(),
+        details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
       );

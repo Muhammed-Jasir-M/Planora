@@ -36,7 +36,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -112,6 +112,18 @@ class DBHelper {
         date TEXT NOT NULL,
         completedAt TEXT NOT NULL,
         FOREIGN KEY (subtaskId) REFERENCES subtasks (id) ON DELETE CASCADE
+      )
+    ''');
+
+    // Completed Pomodoro / focus timer sessions.
+    await db.execute('''
+      CREATE TABLE focus_sessions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        taskId INTEGER,
+        durationMinutes INTEGER NOT NULL,
+        sessionType TEXT NOT NULL DEFAULT 'focus',
+        completedAt TEXT NOT NULL,
+        FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE SET NULL
       )
     ''');
   }
@@ -215,6 +227,19 @@ class DBHelper {
           rethrow;
         }
       }
+    }
+
+    if (oldVersion < 7) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS focus_sessions (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          taskId INTEGER,
+          durationMinutes INTEGER NOT NULL,
+          sessionType TEXT NOT NULL DEFAULT 'focus',
+          completedAt TEXT NOT NULL,
+          FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE SET NULL
+        )
+      ''');
     }
   }
 

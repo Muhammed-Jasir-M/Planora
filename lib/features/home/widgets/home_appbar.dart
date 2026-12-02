@@ -1,4 +1,5 @@
 import 'package:planora/features/category/category.dart';
+import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/text.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -76,6 +77,16 @@ class DHomeAppbar extends StatelessWidget implements PreferredSizeWidget {
                   ),
               ]
               : [
+                /// Focus Timer Trigger Button
+                IconButton(
+                  tooltip: 'Focus Timer',
+                  icon: Icon(
+                    Icons.timer_outlined,
+                    color: isDark ? DColors.light : DColors.dark,
+                  ),
+                  onPressed: () => showFocusTimerSheet(context),
+                ),
+
                 /// Search Trigger Button
                 IconButton(
                   icon: Icon(

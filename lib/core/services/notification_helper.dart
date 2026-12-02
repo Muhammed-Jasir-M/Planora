@@ -65,6 +65,8 @@ class TaskNotificationHelper {
             title: '🔔 Reminder: ${task.title}',
             body: 'Starts in ${task.remind} minutes',
             scheduledTime: reminderTime,
+            payload: '${task.id}',
+            includeTaskActions: true,
           );
         }
       }
@@ -79,6 +81,8 @@ class TaskNotificationHelper {
                   ? 'Habit time: ${task.title}'
                   : 'Task is starting now',
           scheduledTime: startTime,
+          payload: '${task.id}',
+          includeTaskActions: true,
         );
       }
 
