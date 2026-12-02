@@ -6,7 +6,8 @@ Planora is an offline-first app that keeps data on the device. These rules cover
 
 - `LockService` (`lib/core/services/lock_service.dart`) stores a PIN **hash** in `flutter_secure_storage`; biometrics use `local_auth`.
 - The hash is unsalted SHA-256 (KI-25). The PIN is protected by secure storage, not by a strong key-derivation function.
-- `LockGate` re-locks when the app resumes after pause and allows a 2-second grace window. It wraps `MainPage` only; onboarding and username screens sit outside it (KI-14).
+- `LockGate` re-locks when the app resumes after pause and allows a 2-second grace window plus an optional user-configured auto-lock delay (Immediately / 1 minute / 5 minutes). It wraps `MainPage` only; onboarding and username screens sit outside it (KI-14).
+- PIN creation asks for the PIN twice (create + confirm); changing or disabling the lock verifies the current PIN first.
 
 Rules:
 - Never describe the PIN as "encrypted" in code, UI text, or docs. Say "stored as a hash in secure storage".

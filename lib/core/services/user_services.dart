@@ -22,4 +22,11 @@ class UserService {
 
   static bool get biometricEnabled => _box.read('biometric_enabled') ?? false;
   static set biometricEnabled(bool val) => _box.write('biometric_enabled', val);
+
+  /// Grace period before the app re-locks after being backgrounded.
+  /// 0 means lock immediately. This is a preference, never a secret.
+  static int get autoLockDelaySeconds =>
+      _box.read('auto_lock_delay_seconds') ?? 0;
+  static set autoLockDelaySeconds(int seconds) =>
+      _box.write('auto_lock_delay_seconds', seconds);
 }

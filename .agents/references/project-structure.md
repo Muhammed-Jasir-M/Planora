@@ -66,9 +66,9 @@ lib/
 │   │                productivity_peak_badge, productivity_trend_card}
 │   ├── main/        main_page, widgets/bottom_navbar
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
-│   ├── profile/     profile, widgets/{about_section, analytics, lock_screen, profile_header,
-│   │                settings_section, stat_card, statistics_section, todo_trend_chart,
-│   │                trend_chart_section, username_dialog}
+│   ├── profile/     profile, widgets/{about_section, analytics, auto_lock_delay_sheet, lock_screen,
+│   │                pin_entry_sheet, pin_pad, profile_header, settings_section, stat_card,
+│   │                statistics_section, todo_trend_chart, trend_chart_section, username_dialog}
 │   ├── task/        add_task, edit_task, tasks_screen, bloc/*, widgets/{task_detail_sheet,
 │   │                task_filter_sort_sheet, task_form, task_header}
 │   └── username/    username
@@ -117,9 +117,9 @@ Declared but unused: `shimmer`, `hive`, `hive_flutter`; dev: `hive_generator`, `
 |---|---|
 | `NotificationService` | Factory singleton; timezone via `flutter_timezone`; exact alarm with inexact fallback |
 | `TaskNotificationHelper` | Schedules/cancels per-task reminders; id `taskId*10+{1,2,3}` |
-| `LockService` / `LockGate` | PIN (SHA-256 hash in secure storage), biometrics, relock on resume with a 2-second grace window |
+| `LockService` / `LockGate` | PIN (SHA-256 hash in secure storage), biometrics, relock on resume with a 2-second grace window and a configurable auto-lock delay; PIN setup asks for confirmation, and changing/disabling verifies the current PIN |
 | `BackupService` | JSON/CSV export, restore (see `db-schema.md` §9) |
-| `UserService` | Username/onboarding preferences |
+| `UserService` | Username/onboarding preferences and app-lock flags (including auto-lock delay) |
 | `AppPermissions` | Permission helper; `openAppSettings` recursion bug (KI-24) |
 
 ## 10. Other agent-related files (VERIFIED)

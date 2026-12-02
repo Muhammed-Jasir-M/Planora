@@ -10,7 +10,8 @@ import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/profile/widgets/about_section.dart';
-import 'package:planora/features/profile/widgets/lock_screen.dart';
+import 'package:planora/features/profile/widgets/auto_lock_delay_sheet.dart';
+import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
 import 'package:planora/features/profile/widgets/profile_header.dart';
 import 'package:planora/features/profile/widgets/settings_section.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
@@ -36,6 +37,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late ThemeMode _selectedThemeMode;
   late bool _lockEnabled;
   late bool _biometricEnabled;
+  late int _autoLockDelaySeconds;
   bool _canUseBiometrics = false;
 
   @override
@@ -44,6 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _selectedThemeMode = context.read<ThemeBloc>().state;
     _lockEnabled = UserService.lockEnabled;
     _biometricEnabled = UserService.biometricEnabled;
+    _autoLockDelaySeconds = UserService.autoLockDelaySeconds;
     _checkBiometricSupport();
   }
 
@@ -54,53 +57,93 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  void _setupPinCode() {
-    Navigator.push(
+  Future<void> _pickAutoLockDelay() async {
+    if (!_lockEnabled) return;
+    final seconds = await showAutoLockDelaySheet(
       context,
-      MaterialPageRoute(
-        builder:
-            (context) => LockScreen(
-              lockService: _lockService,
-              isSettingPin: true,
-              onBiometricAuthStateChanged: (_) {},
-              onUnlocked: () {
-                Navigator.pop(context);
-                setState(() {
-                  _lockEnabled = true;
-                  UserService.lockEnabled = true;
-                });
-                DHelperFunctions.showSnackBar(
-                  title: 'Security Lock Enabled',
-                  message: 'PIN passcode set up successfully.',
-                  icon: Icons.check_circle,
-                  context: context,
-                  bgColor: DColors.forestSage,
-                );
-              },
-            ),
-      ),
-    ).then((_) {
-      _checkPinStatus();
+      currentSeconds: _autoLockDelaySeconds,
+    );
+    if (seconds == null || !mounted) return;
+    setState(() {
+      _autoLockDelaySeconds = seconds;
+      UserService.autoLockDelaySeconds = seconds;
     });
   }
 
-  Future<void> _checkPinStatus() async {
-    final hasPin = await _lockService.hasPin();
-    if (mounted) {
-      setState(() {
-        _lockEnabled = hasPin && UserService.lockEnabled;
-        if (!_lockEnabled) {
-          UserService.lockEnabled = false;
-          _biometricEnabled = false;
-          UserService.biometricEnabled = false;
-        }
-      });
-    }
+  Future<void> _createPinCode() async {
+    final created = await DPinEntrySheet.show(
+      context,
+      mode: DPinEntryMode.setup,
+      onCompleted: (pin) => _lockService.setPin(pin),
+    );
+    if (created != true || !mounted) return;
+
+    setState(() {
+      _lockEnabled = true;
+      UserService.lockEnabled = true;
+    });
+    DHelperFunctions.showSnackBar(
+      title: 'Security Lock Enabled',
+      message: 'PIN passcode set up successfully.',
+      icon: Icons.check_circle,
+      context: context,
+      bgColor: DColors.forestSage,
+    );
+  }
+
+  Future<void> _changePinCode() async {
+    if (!_lockEnabled) return;
+
+    final verified = await DPinEntrySheet.show(
+      context,
+      mode: DPinEntryMode.verify,
+      verifyPin: _lockService.verifyPin,
+      verifyTitle: 'Enter current PIN',
+      verifySubtitle: 'Verify your identity before changing your PIN',
+    );
+    if (verified != true || !mounted) return;
+
+    final changed = await DPinEntrySheet.show(
+      context,
+      mode: DPinEntryMode.setup,
+      onCompleted: (pin) => _lockService.setPin(pin),
+    );
+    if (changed != true || !mounted) return;
+
+    DHelperFunctions.showSnackBar(
+      title: 'PIN Updated',
+      message: 'Your unlock PIN has been changed.',
+      icon: Icons.check_circle,
+      context: context,
+      bgColor: DColors.forestSage,
+    );
   }
 
   Future<void> _disablePinCode() async {
-    await _lockService.clearPin();
+    final verified = await DPinEntrySheet.show(
+      context,
+      mode: DPinEntryMode.verify,
+      verifyPin: _lockService.verifyPin,
+      verifyTitle: 'Enter PIN to disable lock',
+      verifySubtitle: 'Your PIN is required to turn off app lock',
+    );
+    if (verified != true || !mounted) return;
+
+    try {
+      await _lockService.clearPin();
+    } on LockException catch (e) {
+      if (!mounted) return;
+      DHelperFunctions.showSnackBar(
+        title: 'Could not disable lock',
+        message: e.message,
+        icon: Icons.error_outline,
+        context: context,
+        bgColor: DColors.terracotta,
+      );
+      return;
+    }
     if (!mounted) return;
+
     setState(() {
       _lockEnabled = false;
       UserService.lockEnabled = false;
@@ -482,7 +525,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               lockEnabled: _lockEnabled,
               onLockChanged: (enabled) {
                 if (enabled) {
-                  _setupPinCode();
+                  _createPinCode();
                 } else {
                   _disablePinCode();
                 }
@@ -493,7 +536,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 UserService.biometricEnabled = enabled;
               },
               canUseBiometrics: _canUseBiometrics,
-              onChangePin: _setupPinCode,
+              onChangePin: _changePinCode,
+              autoLockDelaySeconds: _autoLockDelaySeconds,
+              onAutoLockDelayTap: _pickAutoLockDelay,
               onOpenCategories:
                   () => DHelperFunctions.navigateToScreen(
                     context,

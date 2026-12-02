@@ -16,6 +16,8 @@ class DSettingsSection extends StatelessWidget {
     required this.onBiometricChanged,
     required this.canUseBiometrics,
     required this.onChangePin,
+    required this.autoLockDelaySeconds,
+    required this.onAutoLockDelayTap,
     required this.onOpenCategories,
     required this.onExportBackup,
     required this.onExportCsv,
@@ -33,6 +35,8 @@ class DSettingsSection extends StatelessWidget {
   final ValueChanged<bool> onBiometricChanged;
   final bool canUseBiometrics;
   final VoidCallback onChangePin;
+  final int autoLockDelaySeconds;
+  final VoidCallback onAutoLockDelayTap;
   final VoidCallback onOpenCategories;
   final VoidCallback onExportBackup;
   final VoidCallback onExportCsv;
@@ -142,6 +146,18 @@ class DSettingsSection extends StatelessWidget {
                 iconColor: const Color(0xFF6366F1),
                 subtitle: 'Update your 4-digit unlock PIN',
                 onTap: onChangePin,
+              ),
+              const DSettingsDivider(),
+              DSettingsTile(
+                icon: Icons.timer_outlined,
+                title: 'Auto-lock delay',
+                iconColor: DColors.primary,
+                subtitle: switch (autoLockDelaySeconds) {
+                  60 => 'After 1 minute',
+                  300 => 'After 5 minutes',
+                  _ => 'Immediately',
+                },
+                onTap: onAutoLockDelayTap,
               ),
             ],
           ],
