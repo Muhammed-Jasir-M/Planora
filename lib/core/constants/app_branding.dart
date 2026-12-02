@@ -5,7 +5,7 @@ class AppBranding {
   static const displayName = 'Planora';
 
   /// Android applicationId / iOS bundle id.
-  static const applicationId = 'com.planora.app';
+  static const applicationId = 'com.example.planora';
 
   static const version = '1.0.0';
 

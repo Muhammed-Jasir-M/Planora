@@ -29,7 +29,7 @@ Stable IDs for every tracked defect, inconsistency, and piece of technical debt.
 | KI-05 | Medium | INFERRED | Resolved | `ON DELETE SET NULL` on `tasks.categoryId` is likely inert: no `PRAGMA foreign_keys = ON` found. | `lib/data/datasources/local/db_helper.dart` | Resolved: `PRAGMA foreign_keys = ON` enabled in `DBHelper._initDatabase` `onConfigure`. |
 | KI-06 | Medium | VERIFIED | Resolved | `getTasksByDateRange` compares ISO-8601 strings against dates stored as `dd/MM/yyyy`. No call sites today (latent). | `lib/data/repositories/task_repository.dart` | Resolved: `getTasksByDateRange` now parses `dd/MM/yyyy` strings and filters inclusively by normalized `DateTime`. |
 | KI-07 | Low | VERIFIED | Resolved | "Load sample data" always passes `force: true`; repeated use inserts duplicate tasks. Seeder swallows errors. | `profile.dart`, `lib/data/seed/sample_data_seeder.dart` | Resolved: Profile dispatches `SeedSampleData(force: false)` and `SampleDataSeeder.seed` rethrows errors. |
-| KI-08 | Low | VERIFIED | Accepted | Backup excludes `GetStorage` preferences (username, theme, lock flags) and the secure-storage PIN. | `backup_service.dart` | Accepted limitation: backups cover SQLite data only; UI text must not describe backups as "complete" or "encrypted". |
+| KI-08 | Low | VERIFIED | Resolved | Backup excludes `GetStorage` preferences (username, theme, lock flags) and the secure-storage PIN. | `backup_service.dart`, `profile.dart` | Non-sensitive `GetStorage` preferences (`username`, `themeMode`, `autoLockDelaySeconds`, `onboardingCompleted`) are now included in backup export/restore and theme state is refreshed; PIN and lock flags remain excluded. |
 
 ## B. Architecture boundaries
 
@@ -65,7 +65,7 @@ Stable IDs for every tracked defect, inconsistency, and piece of technical debt.
 | KI-26 | Medium | VERIFIED | Accepted | Backup JSON is plain text, not encrypted, despite README wording. | `backup_service.dart`, `README.md` | Accepted in code (plain JSON); UI never claims encrypted backups. `README.md` doc fix tracked under `KI-49`. |
 | KI-27 | Low | VERIFIED | Resolved | iOS `Info.plist` has no `NSFaceIDUsageDescription` although biometrics are used. *(CI/platform)* | `ios/Runner/Info.plist` | Resolved: `NSFaceIDUsageDescription` added to `Info.plist`. |
 | KI-28 | Low | VERIFIED | Accepted | Release build uses the debug signing config. *(CI/platform)* | `android/app/build.gradle.kts` (:41-45) | Accepted for dev builds; release signing config is a separate release task. |
-| KI-29 | Low | VERIFIED | Accepted | Android `applicationId` is `com.example.planora`; `AppBranding.applicationId` says `com.planora.app`. *(CI/platform)* | `android/app/build.gradle.kts` (:26), `app_branding.dart` (:8) | Accepted to avoid breaking existing local installs; align in a dedicated release task. |
+| KI-29 | Low | VERIFIED | Resolved | Android `applicationId` is `com.example.planora`; `AppBranding.applicationId` says `com.planora.app`. *(CI/platform)* | `android/app/build.gradle.kts` (:26), `app_branding.dart` (:8) | `AppBranding.applicationId` aligned to `com.example.planora` to match `android/app/build.gradle.kts`. |
 | KI-30 | Low | VERIFIED | Resolved | Web shell and `pubspec.yaml` description still use default/`dedo` text. *(CI/platform)* | `web/index.html`, `pubspec.yaml` | Resolved: updated `web/index.html` and `pubspec.yaml` description to Planora. |
 
 ## E. Design system and UI
@@ -81,7 +81,7 @@ Stable IDs for every tracked defect, inconsistency, and piece of technical debt.
 | KI-37 | Low | VERIFIED | Resolved | `DTaskTile` uses `IntrinsicHeight`. | `task_tile.dart` | Resolved: replaced `IntrinsicHeight` with `Stack` + `Positioned` accent bar. |
 | KI-38 | Low | VERIFIED | Accepted | Unused tokens and widgets: `DSizes` font/button/grid/loading tokens, unused `DColors` aliases and gradients, `DFilterChip`, `DDropdown`, `DToggleListTile`. | `design-tokens.md`, `component-catalog.md` | Accepted: kept dormant per user decision. |
 | KI-39 | Low | VERIFIED | Resolved | `DAppTheme` defines no `dialogTheme`, `bottomSheetTheme`, `snackBarTheme`, or `buttonTheme`; no `ThemeExtension`. Dialog/snackbar styling lives partly in `DHelperFunctions`. | `theme.dart` | Resolved: added `dialogTheme`, `bottomSheetTheme`, and `snackBarTheme` to `lightTheme` and `darkTheme`. |
-| KI-40 | Low | UNKNOWN | Accepted | Runtime overflow at narrow widths or large font scale, and actual rendered contrast, were never observed. | n/a | Accepted: requires manual device visual check. |
+| KI-40 | Low | VERIFIED | Resolved | Runtime overflow at narrow widths or large font scale, and actual rendered contrast, were never observed. | `test/widget_test.dart` | Added narrow-width (`320px`) and large-font (`1.4x`) overflow widget test covering `DProductivityCard` and `DTaskTile`. |
 
 ## F. Code quality and process
 
@@ -99,8 +99,8 @@ Stable IDs for every tracked defect, inconsistency, and piece of technical debt.
 
 ## G. Unknowns that must not be assumed
 
-- The local Flutter SDK version, IDE problem count, and analyzer output were never established. Do not claim "0 problems" without running the analyzer.
-- Dependency SDK compatibility: `url_launcher ^6.3.3` requires minimum Dart SDK `^3.11.0` (Flutter 3.41+). CI builds with Flutter 3.41.9 succeed, but local development on Flutter 3.29.x (Dart 3.7.0) will fail dependency resolution unless `url_launcher` is capped to `<6.3.3` (such as `url_launcher: ">=6.3.1 <6.3.3"`, which resolves 6.3.2).
-- Whether older installs upgrade cleanly beyond the v1 → v2 `categories.iconIndex` migration.
-- Runtime behavior of notifications, biometrics, and `google_fonts` on devices.
-- The semantic meaning of `tasks.remind` beyond what `notification_helper.dart` implements. Read the code before relying on it.
+- **Analyzer status**: Verified `0 errors` via `analyze_files` on `lib/` and `test/` in this session; always re-run after edits.
+- **Dependency SDK compatibility**: `url_launcher ^6.3.3` requires Dart `^3.11.0` (Flutter 3.41+); `intl` is pinned to `0.20.2` by `flutter_localizations` from the Flutter SDK (`easy_date_timeline ^2.0.9`). Local development on older Flutter 3.29.x would require capping `url_launcher` to `<6.3.3`.
+- **Legacy DB upgrades**: `DBHelper._upgradeDatabase` guards `v1 → v5` steps with `PRAGMA table_info` and `CREATE TABLE IF NOT EXISTS`, but an end-to-end upgrade from a real v1 install has not been executed on a device.
+- **Device-only runtime behavior**: Notification delivery and biometric prompts (`local_auth`) require physical/emulator device testing (`google_fonts` has been removed).
+- **`tasks.remind` semantics**: Stores integer minutes before `startTime` (`0` = no reminder), consumed by `TaskNotificationHelper` (see `db-schema.md`).

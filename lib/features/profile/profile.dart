@@ -220,6 +220,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         taskBloc.add(RefreshAllData());
         taskBloc.add(ResyncTaskNotifications());
         context.read<CategoryBloc>().add(LoadCategories());
+        final restoredTheme = GetStorage().read('themeMode');
+        if (restoredTheme is String) {
+          final mode =
+              restoredTheme == 'light'
+                  ? ThemeMode.light
+                  : restoredTheme == 'dark'
+                  ? ThemeMode.dark
+                  : ThemeMode.system;
+          context.read<ThemeBloc>().add(ThemeChangedEvent(mode));
+        }
         DHelperFunctions.showSnackBar(
           title: 'Restore Complete',
           message: 'Database has been restored successfully.',

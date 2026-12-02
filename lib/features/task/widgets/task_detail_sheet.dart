@@ -213,7 +213,7 @@ class TaskDetailSheet extends StatelessWidget {
                                   ? 'Not set'
                                   : current.endTime.isEmpty
                                   ? current.startTime
-                                  : '${current.startTime} â€“ ${current.endTime}',
+                                  : '${current.startTime} – ${current.endTime}',
                         ),
                         const _DetailDivider(),
                         _DetailRow(

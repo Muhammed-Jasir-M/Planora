@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:csv/csv.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:planora/core/services/user_services.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/repositories/task_repository.dart';
 import 'package:share_plus/share_plus.dart';
@@ -78,14 +80,21 @@ class BackupService {
     };
   }
 
-  /// Exports SQLite database tables as a formatted JSON file and shares it.
+  /// Exports SQLite database tables and non-sensitive user preferences as JSON.
   Future<void> exportAndShareBackup() async {
     final snapshot = await _taskRepository.exportBackupSnapshot();
+    final box = GetStorage();
 
     final payload = {
       'appName': 'Planora',
       'version': backupVersion,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
+      'preferences': {
+        if (UserService.hasUsername) 'username': UserService.username,
+        'themeMode': box.read('themeMode') ?? 'system',
+        'autoLockDelaySeconds': UserService.autoLockDelaySeconds,
+        'onboardingCompleted': UserService.onboardingCompleted,
+      },
       'categories': snapshot['categories'],
       'tasks': snapshot['tasks'],
       'task_completions': snapshot['task_completions'],
@@ -224,5 +233,29 @@ class BackupService {
       subtasks: validated['subtasks']!,
       subtaskCompletions: validated['subtask_completions']!,
     );
+
+    final rawPrefs = data['preferences'];
+    if (rawPrefs is Map) {
+      final box = GetStorage();
+      final username = rawPrefs['username'];
+      if (username is String && username.trim().isNotEmpty) {
+        UserService.username = username.trim();
+      }
+      final themeMode = rawPrefs['themeMode'];
+      if (themeMode is String &&
+          (themeMode == 'light' ||
+              themeMode == 'dark' ||
+              themeMode == 'system')) {
+        await box.write('themeMode', themeMode);
+      }
+      final delay = rawPrefs['autoLockDelaySeconds'];
+      if (delay is int) {
+        UserService.autoLockDelaySeconds = delay;
+      }
+      final onboarding = rawPrefs['onboardingCompleted'];
+      if (onboarding is bool) {
+        UserService.onboardingCompleted = onboarding;
+      }
+    }
   }
 }

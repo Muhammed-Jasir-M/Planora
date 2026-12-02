@@ -119,6 +119,7 @@ Notes:
 ## 8. Notifications tied to data (VERIFIED)
 
 - Notification id scheme: `taskId * 10 + {1, 2, 3}` (`notification_helper.dart`).
+- `tasks.remind`: Integer minutes before `startTime` (`0` = no reminder).
 - `TaskNotificationHelper` parses `dd/MM/yyyy` and `hh:mm a`.
 - For recurring tasks, next upcoming valid occurrence datetime in the future is computed and scheduled.
 
@@ -126,8 +127,8 @@ Notes:
 
 | Aspect | Fact |
 |---|---|
-| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + subtask_completions + metadata, written to temp dir as `.json`, shared via `share_plus` |
+| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + subtask_completions + non-sensitive `preferences` (`username`, `themeMode`, `autoLockDelaySeconds`, `onboardingCompleted`) + metadata, written to temp dir as `.json`, shared via `share_plus` |
 | CSV export | Supported via `csv` package; includes recurrence fields |
 | Restore input | `.json` or ZIP containing `data.json` (validated via `BackupService.validateBackupPayload` before any table deletes) |
-| Restore behavior | Deletes `subtask_completions`, `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; backwards-compatible defaults for missing recurrence/subtasks fields |
-| Excluded | `GetStorage` preferences and PIN (KI-08) |
+| Restore behavior | Deletes `subtask_completions`, `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; restores `preferences` map if present; backwards-compatible defaults for missing recurrence/subtasks fields |
+| Excluded | Secure-storage PIN and lock flags (`isAppLockEnabled`, `isBiometricEnabled`) |

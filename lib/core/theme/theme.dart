@@ -209,13 +209,13 @@ class DAppTheme {
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: DColors.cardLight,
+      backgroundColor: DColors.cardDark,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
       ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: DColors.cardLight,
+      backgroundColor: DColors.cardDark,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

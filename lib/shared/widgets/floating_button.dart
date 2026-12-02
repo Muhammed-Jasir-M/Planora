@@ -12,6 +12,7 @@ class DFloatingActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FloatingActionButton(
+      heroTag: null,
       backgroundColor: DColors.primary,
       elevation: 2,
       onPressed: () {
