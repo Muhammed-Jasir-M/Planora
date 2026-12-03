@@ -21,7 +21,7 @@ Verified map of the repository as audited. Update this file in the same change t
 
 ## 2. Entry point and startup (VERIFIED)
 
-`lib/main.dart`: init bindings → `GetStorage.init` → read onboarding/username → build `DBHelper`, repositories, `NotificationService`, `TaskNotificationHelper` → request notification permission → `MultiBlocProvider` (`ThemeBloc`, `TaskBloc`, `CategoryBloc`) → `MyApp(home: initialScreen)`.
+`lib/main.dart`: init bindings → `GetStorage.init` → read onboarding/username → build `DBHelper`, repositories (`CategoryRepository`, `TaskRepository`, `NotesRepository`), `NotificationService`, `TaskNotificationHelper` → request notification permission → `MultiBlocProvider` (`ThemeBloc`, `TaskBloc`, `CategoryBloc`, `NotesBloc`) → `MyApp(home: initialScreen)`.
 
 Startup routing:
 
@@ -31,7 +31,7 @@ no username + onboarding complete   -> UsernameScreen
 username exists                     -> app.dart installs LockGate(MainPage)
 ```
 
-`MaterialApp` has only `home` (no named routes, no deep links). `MainPage` switches four tabs by local index: Home, Tasks, Insights, Profile. Factory reset uses `pushAndRemoveUntil` back to onboarding.
+`MaterialApp` has only `home` (no named routes, no deep links). `MainPage` switches four tabs by local index: Home, Tasks, Insights, Settings (the tab label is Settings while the class/file remain `ProfileScreen`/`profile`). `MainPage` also owns navigation to the Notes screen; the Notes entry points are the Home app bar and Settings → Manage. Factory reset uses `pushAndRemoveUntil` back to onboarding.
 
 ## 3. Layering (VERIFIED)
 
@@ -55,8 +55,8 @@ lib/
 │   └── utils/       helper_functions
 ├── data/
 │   ├── datasources/local/db_helper.dart
-│   ├── models/      category_model, subtask_model, task_model
-│   ├── repositories/ category_repository, task_repository
+│   ├── models/      category_model, note_model, subtask_model, task_model
+│   ├── repositories/ category_repository, notes_repository, task_repository
 │   └── seed/        sample_data_seeder
 ├── features/
 │   ├── category/    category, category_detail, bloc/*, widgets/{all_category_list_section}
@@ -65,6 +65,7 @@ lib/
 │   ├── insights/    insights, widgets/{category_breakdown_card, insights_kpi_grid, insights_skeleton,
 │   │                productivity_peak_badge, productivity_trend_card}
 │   ├── main/        main_page, widgets/bottom_navbar
+│   ├── notes/       notes, bloc/*, widgets/{note_card, note_form_sheet}
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
 │   ├── profile/     profile, widgets/{about_section, analytics, auto_lock_delay_sheet, lock_screen,
 │   │                pin_entry_sheet, pin_pad, profile_header, settings_section, stat_card,
@@ -79,7 +80,7 @@ lib/
                      todo_trend_chart, toggle_list_tile
 ```
 
-Only `task` and `category` have `bloc/` folders; other features use the global BLoCs. `bloc/` folders hold `*_bloc.dart`, `*_event.dart`, `*_state.dart` (events/states via `part`).
+Only `task`, `category`, and `notes` have `bloc/` folders; other features use the global BLoCs. `bloc/` folders hold `*_bloc.dart`, `*_event.dart`, `*_state.dart` (events/states via `part`).
 
 ## 5. Responsibilities (VERIFIED)
 

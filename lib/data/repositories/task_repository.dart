@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/models/note_model.dart';
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:sqflite/sqflite.dart';
@@ -216,6 +217,7 @@ class TaskRepository {
       'subtasks': await db.query('subtasks'),
       'subtask_completions': await db.query('subtask_completions'),
       'focus_sessions': await db.query('focus_sessions'),
+      'notes': await db.query('notes'),
     };
   }
 
@@ -227,10 +229,12 @@ class TaskRepository {
     required List<Map<String, dynamic>> subtasks,
     required List<Map<String, dynamic>> subtaskCompletions,
     List<Map<String, dynamic>> focusSessions = const [],
+    List<Map<String, dynamic>> notes = const [],
   }) async {
     final db = await dbHelper.database;
     await db.transaction((txn) async {
       await txn.delete('focus_sessions');
+      await txn.delete('notes');
       await txn.delete('subtask_completions');
       await txn.delete('subtasks');
       await txn.delete('task_completions');
@@ -239,6 +243,17 @@ class TaskRepository {
 
       for (final cat in categories) {
         await txn.insert('categories', cat);
+      }
+
+      for (final note in notes) {
+        final cleanNote = Map<String, dynamic>.from(note);
+        cleanNote.putIfAbsent('title', () => '');
+        cleanNote.putIfAbsent('body', () => '');
+        cleanNote.putIfAbsent('color', () => NoteModel.defaultColor);
+        cleanNote.putIfAbsent('isPinned', () => 0);
+        cleanNote.putIfAbsent('createdAt', () => '');
+        cleanNote.putIfAbsent('updatedAt', () => '');
+        await txn.insert('notes', cleanNote);
       }
 
       for (final task in tasks) {

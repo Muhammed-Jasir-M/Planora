@@ -35,7 +35,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 8,
+      version: 9,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -124,6 +124,21 @@ class DBHelper {
         sessionType TEXT NOT NULL DEFAULT 'focus',
         completedAt TEXT NOT NULL,
         FOREIGN KEY (taskId) REFERENCES tasks (id) ON DELETE SET NULL
+      )
+    ''');
+
+    // User notes with an optional task-category tag.
+    await db.execute('''
+      CREATE TABLE notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        color INTEGER NOT NULL,
+        categoryId TEXT,
+        isPinned INTEGER NOT NULL DEFAULT 0,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL,
+        FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
       )
     ''');
   }
@@ -256,6 +271,22 @@ class DBHelper {
           rethrow;
         }
       }
+    }
+
+    if (oldVersion < 9) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS notes (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          body TEXT NOT NULL,
+          color INTEGER NOT NULL,
+          categoryId TEXT,
+          isPinned INTEGER NOT NULL DEFAULT 0,
+          createdAt TEXT NOT NULL,
+          updatedAt TEXT NOT NULL,
+          FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+        )
+      ''');
     }
   }
 

@@ -23,7 +23,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({
+    super.key,
+    required this.onOpenCalendar,
+    required this.onOpenNotes,
+    required this.onRefreshNotes,
+    required this.onClearNotes,
+  });
+
+  final VoidCallback onOpenCalendar;
+  final VoidCallback onOpenNotes;
+  final VoidCallback onRefreshNotes;
+  final VoidCallback onClearNotes;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -204,7 +215,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final confirm = await DConfirmDialog.show(
         context: context,
         title: 'Restore Database Backup?',
-        message: 'This will replace all current tasks and categories with the backup data.',
+        message: 'This will replace all current tasks, categories, and notes with the backup data.',
         confirmLabel: 'Restore',
         isDestructive: true,
         icon: Icons.restore_page_rounded,
@@ -219,6 +230,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         taskBloc.add(RefreshAllData());
         taskBloc.add(ResyncTaskNotifications());
         context.read<CategoryBloc>().add(LoadCategories());
+        widget.onRefreshNotes();
         final restoredTheme = GetStorage().read('themeMode');
         if (restoredTheme is String) {
           final mode = restoredTheme == 'light'
@@ -255,7 +267,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Reset All Data?',
-      message: 'This will erase all tasks, categories, app lock PIN, and onboarding settings. The app will return to initial state.',
+      message: 'This will erase all tasks, categories, notes, app lock PIN, and onboarding settings. The app will return to initial state.',
       confirmLabel: 'Reset',
       isDestructive: true,
       icon: Icons.warning_amber_rounded,
@@ -266,6 +278,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       taskBloc.add(const ClearTasks(completedOnly: false));
       categoryBloc.add(ClearAllCategories());
+      widget.onClearNotes();
       await _lockService.clearPin();
       final box = GetStorage();
       await box.erase();
@@ -294,6 +307,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool clearCompleted = false;
     bool clearAllTasks = false;
     bool clearCategories = false;
+    bool clearNotes = false;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -306,7 +320,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             final hasSelection =
-                clearCompleted || clearAllTasks || clearCategories;
+                clearCompleted ||
+                clearAllTasks ||
+                clearCategories ||
+                clearNotes;
 
             return SafeArea(
               child: Padding(
@@ -381,6 +398,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         setModalState(() => clearCategories = val ?? false);
                       },
                     ),
+                    CheckboxListTile(
+                      value: clearNotes,
+                      contentPadding: EdgeInsets.zero,
+                      activeColor: DColors.terracotta,
+                      title: const Text('Notes'),
+                      subtitle: const Text('Delete all saved notes'),
+                      onChanged: (val) {
+                        setModalState(() => clearNotes = val ?? false);
+                      },
+                    ),
                     const SizedBox(height: DSizes.md),
                     DButton(
                       width: double.infinity,
@@ -395,6 +422,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 clearAllTasks: clearAllTasks,
                                 clearCompleted: clearCompleted,
                                 clearCategories: clearCategories,
+                                clearNotes: clearNotes,
                               );
                             },
                     ),
@@ -412,6 +440,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required bool clearAllTasks,
     required bool clearCompleted,
     required bool clearCategories,
+    required bool clearNotes,
   }) async {
     final taskBloc = context.read<TaskBloc>();
     final categoryBloc = context.read<CategoryBloc>();
@@ -434,6 +463,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (clearCategories) {
         categoryBloc.add(ClearAllCategories());
+      }
+
+      if (clearNotes) {
+        widget.onClearNotes();
       }
 
       if (!mounted) return;
@@ -538,6 +571,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onChangePin: _changePinCode,
               autoLockDelaySeconds: _autoLockDelaySeconds,
               onAutoLockDelayTap: _pickAutoLockDelay,
+              onOpenCalendar: widget.onOpenCalendar,
+              onOpenNotes: widget.onOpenNotes,
               onOpenCategories: () => DHelperFunctions.navigateToScreen(
                 context,
                 const CategoryScreen(),

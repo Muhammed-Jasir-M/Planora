@@ -86,14 +86,14 @@ Dialogs vs sheets: `DConfirmDialog` is a centered dialog for confirmation and de
 
 ## 7. Screens
 
-Main tabs: Home, Tasks, Insights, Profile (`MainPage`). All screens share the same page background, header, card, spacing, and typography. Do not invent per-feature visual styles.
+Main tabs: Home, Tasks, Insights, Settings (`MainPage`; the class/file remain `ProfileScreen`/`profile`). All screens share the same page background, header, card, spacing, and typography. Do not invent per-feature visual styles.
 
 | Area | Guidance |
 |---|---|
 | Home | Date timeline, focus/productivity snapshot, priority tasks, categories |
 | Tasks | Filter/sort/search, `DTaskTile` rows, `DEmptyState` when empty |
 | Insights | KPI grid and charts; charts in `RepaintBoundary`; no overlapping labels |
-| Profile | Grouped `DSettings*` tiles; destructive actions use a destructive `DConfirmDialog` |
+| Settings (`ProfileScreen`) | Grouped `DSettings*` tiles; destructive actions use a destructive `DConfirmDialog` |
 | Categories | Tiles in lists, `DEmptyState` when empty, consistent edit/delete affordances |
 
 Always provide loading, empty, and error states using the shared patterns in `component-catalog.md` §3.

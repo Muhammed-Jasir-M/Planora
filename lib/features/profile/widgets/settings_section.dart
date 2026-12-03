@@ -4,7 +4,8 @@ import 'package:planora/shared/widgets/settings_section_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Settings sections following grouped editorial cards.
-/// Includes Appearance, Security, Backup & Restore, and a unified Data Management tile.
+/// Includes Appearance, Manage (Calendar, Notes, Categories), Security,
+/// Backup & Restore, and a unified Data Management section.
 class DSettingsSection extends StatelessWidget {
   const DSettingsSection({
     super.key,
@@ -18,6 +19,8 @@ class DSettingsSection extends StatelessWidget {
     required this.onChangePin,
     required this.autoLockDelaySeconds,
     required this.onAutoLockDelayTap,
+    required this.onOpenCalendar,
+    required this.onOpenNotes,
     required this.onOpenCategories,
     required this.onExportBackup,
     required this.onExportCsv,
@@ -37,6 +40,8 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onChangePin;
   final int autoLockDelaySeconds;
   final VoidCallback onAutoLockDelayTap;
+  final VoidCallback onOpenCalendar;
+  final VoidCallback onOpenNotes;
   final VoidCallback onOpenCategories;
   final VoidCallback onExportBackup;
   final VoidCallback onExportCsv;
@@ -101,6 +106,22 @@ class DSettingsSection extends StatelessWidget {
         DSettingsSectionCard(
           title: 'Manage',
           children: [
+            DSettingsTile(
+              icon: Icons.calendar_today_outlined,
+              title: 'Calendar',
+              subtitle: 'Browse your schedule by day, week, or month',
+              iconColor: DColors.primary,
+              onTap: onOpenCalendar,
+            ),
+            const DSettingsDivider(),
+            DSettingsTile(
+              icon: Icons.notes_rounded,
+              title: 'Notes',
+              subtitle: 'Write, search, and pin your notes',
+              iconColor: DColors.indigoAccent,
+              onTap: onOpenNotes,
+            ),
+            const DSettingsDivider(),
             DSettingsTile(
               icon: Icons.category_outlined,
               title: 'Categories',

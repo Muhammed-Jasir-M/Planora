@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/note_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/data/repositories/category_repository.dart';
+import 'package:planora/data/repositories/notes_repository.dart';
 import 'package:planora/data/repositories/task_repository.dart';
 
 class SampleDataSeeder {
@@ -80,19 +82,26 @@ class SampleDataSeeder {
   static Future<void> seed({
     required CategoryRepository categoryRepo,
     required TaskRepository taskRepo,
+    NotesRepository? notesRepo,
     bool force = false,
   }) async {
     try {
       final existingCategories = await categoryRepo.getAllCategories();
       final existingTasks = await taskRepo.getAllTasks();
+      final existingNotes = notesRepo == null
+          ? const <NoteModel>[]
+          : await notesRepo.getAllNotes();
 
-      if (existingCategories.isNotEmpty && existingTasks.isNotEmpty && !force) {
+      if (existingCategories.isNotEmpty &&
+          existingTasks.isNotEmpty &&
+          (notesRepo == null || existingNotes.isNotEmpty) &&
+          !force) {
         debugPrint('Database already seeded. Skipping.');
         return;
       }
 
       debugPrint(
-        'Seeding database with default categories, sample tasks, and daily habits...',
+        'Seeding database with default categories, sample tasks, daily habits, and notes...',
       );
 
       // Seed categories
@@ -423,7 +432,58 @@ class SampleDataSeeder {
         }
       }
 
-      debugPrint('Database successfully seeded with sample habits & tasks!');
+      // Seed sample notes that use the existing task categories as tags.
+      if (notesRepo != null) {
+        final sampleNotes = <NoteModel>[
+          NoteModel(
+            title: "This week's priorities",
+            body: 'Finish the offline-first sync proposal, prepare the design review deck, and block two hours for deep work each morning.',
+            color: 0xFF4B68FF,
+            categoryId: 'work',
+            isPinned: true,
+            createdAt: twoDaysAgo.toIso8601String(),
+            updatedAt: now.toIso8601String(),
+          ),
+          NoteModel(
+            title: 'Books to read next',
+            body: 'Atomic Habits, Deep Work, and The Almanack of Naval Ravikant. Add a short reflection after each chapter.',
+            color: 0xFF9C27B0,
+            categoryId: 'study',
+            isPinned: true,
+            createdAt: yesterday.toIso8601String(),
+            updatedAt: yesterday.toIso8601String(),
+          ),
+          NoteModel(
+            title: 'Grocery & meal ideas',
+            body: 'Greek yogurt, oats, berries, spinach, eggs, chicken, brown rice, and olive oil for the week.',
+            color: 0xFFE064F7,
+            categoryId: 'shopping',
+            isPinned: false,
+            createdAt: yesterday.toIso8601String(),
+            updatedAt: twoDaysAgo.toIso8601String(),
+          ),
+          NoteModel(
+            title: 'Health check-in',
+            body: 'Book a dental appointment, refill vitamin D, and plan three workouts for next week.',
+            color: 0xFF4CAF50,
+            categoryId: 'health',
+            isPinned: false,
+            createdAt: twoDaysAgo.toIso8601String(),
+            updatedAt: twoDaysAgo.toIso8601String(),
+          ),
+        ];
+
+        for (final note in sampleNotes) {
+          final exists = existingNotes.any((n) => n.title == note.title);
+          if (!exists) {
+            await notesRepo.insertNote(note);
+          }
+        }
+      }
+
+      debugPrint(
+        'Database successfully seeded with sample habits, tasks & notes!',
+      );
     } catch (e) {
       debugPrint('Error seeding database: $e');
       rethrow;

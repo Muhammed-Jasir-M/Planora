@@ -8,8 +8,10 @@ import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/repositories/category_repository.dart';
+import 'package:planora/data/repositories/notes_repository.dart';
 import 'package:planora/data/repositories/task_repository.dart';
 import 'package:planora/data/seed/sample_data_seeder.dart';
+import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/username/username.dart';
 import 'package:planora/core/services/notification_helper.dart';
@@ -40,6 +42,7 @@ void main() async {
   // Create repository instances that interact with database
   final categoryRepo = CategoryRepository(dbHelper);
   final taskRepo = TaskRepository(dbHelper);
+  final notesRepo = NotesRepository(dbHelper);
 
   // Seed default categories if database has no categories yet
   await SampleDataSeeder.seedDefaultCategoriesIfEmpty(categoryRepo);
@@ -70,6 +73,9 @@ void main() async {
 
         // CategoryBloc to manage category-related state
         BlocProvider(create: (context) => CategoryBloc(categoryRepo)),
+
+        // NotesBloc to manage notes created from Home or Settings
+        BlocProvider(create: (context) => NotesBloc(notesRepo)),
       ],
 
       // Root app with dynamic theme and initial screen

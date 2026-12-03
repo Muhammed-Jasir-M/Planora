@@ -71,7 +71,7 @@ class DBottomNavbar extends StatelessWidget {
               index: 3,
               currentIndex: currentIndex,
               icon: CupertinoIcons.person,
-              label: 'Profile',
+              label: 'Settings',
               onTap: onIndexChange,
             ),
           ],

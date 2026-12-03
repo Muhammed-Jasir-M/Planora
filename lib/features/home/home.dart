@@ -26,7 +26,11 @@ import 'package:intl/intl.dart';
 /// Features top greeting with formatted date, Today's Focus card without progress bar,
 /// expandable Category card, and a Priority Action List.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, required this.onOpenNotes});
+
+  /// Opens the notes screen. Supplied by [MainPage] so this feature does not
+  /// import another feature's screen directly.
+  final VoidCallback onOpenNotes;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -77,6 +81,11 @@ class _HomeScreenState extends State<HomeScreen> {
               context,
               const CategoryScreen(),
             ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.notes_rounded),
+            tooltip: 'Notes',
+            onPressed: widget.onOpenNotes,
           ),
         ],
       ),

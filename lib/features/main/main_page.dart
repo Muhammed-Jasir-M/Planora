@@ -5,10 +5,15 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/data/models/category_model.dart';
+import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/focus/focus_timer_service.dart';
 import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/home/home.dart';
+import 'package:planora/features/home/schedule_timeline_screen.dart';
 import 'package:planora/features/insights/insights.dart';
+import 'package:planora/features/notes/bloc/notes_bloc.dart';
+import 'package:planora/features/notes/notes.dart';
 import 'package:planora/features/profile/profile.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/tasks_screen.dart';
@@ -18,8 +23,9 @@ import 'package:planora/features/main/widgets/bottom_navbar.dart';
 import 'package:planora/shared/widgets/floating_button.dart';
 import 'package:planora/shared/widgets/task_tile.dart';
 
-/// Main page that serves as the entry point of the app
-/// Contains a bottom navigation bar to switch between Home, Tasks, Insights, and Profile screens
+/// Main page that serves as the entry point of the app.
+/// Contains a bottom navigation bar to switch between Home, Tasks, Insights,
+/// and Settings screens, and owns navigation to Notes and Calendar.
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
 
@@ -75,13 +81,51 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     }
   }
 
-  // List of screens corresponding to the bottom navbar tabs
-  final List<Widget> _screens = [
-    const HomeScreen(),
-    const TasksScreen(),
-    const InsightsScreen(),
-    const ProfileScreen(),
-  ];
+  List<CategoryModel> get _categories {
+    final state = context.read<CategoryBloc>().state;
+    if (state is CategoryLoaded) return state.categories;
+    if (state is CategorySuccess) return state.categories;
+    return const [];
+  }
+
+  void _openNotes() {
+    DHelperFunctions.navigateToScreen(
+      context,
+      NotesScreen(categories: _categories),
+    );
+  }
+
+  void _openCalendar() {
+    DHelperFunctions.navigateToScreen(context, const ScheduleTimelineScreen());
+  }
+
+  void _refreshNotes() {
+    context.read<NotesBloc>().add(const LoadNotes());
+  }
+
+  void _clearNotes() {
+    context.read<NotesBloc>().add(const ClearNotes());
+  }
+
+  // Screens corresponding to the bottom navbar tabs
+  Widget _screenFor(int index) {
+    switch (index) {
+      case 1:
+        return const TasksScreen();
+      case 2:
+        return const InsightsScreen();
+      case 3:
+        return ProfileScreen(
+          onOpenCalendar: _openCalendar,
+          onOpenNotes: _openNotes,
+          onRefreshNotes: _refreshNotes,
+          onClearNotes: _clearNotes,
+        );
+      case 0:
+      default:
+        return HomeScreen(onOpenNotes: _openNotes);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +149,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       // Display active tab screen + live Focus Mini-Bar at bottom (cleared above center FAB)
       body: Column(
         children: [
-          Expanded(child: _screens[currentIndex]),
+          Expanded(child: _screenFor(currentIndex)),
           ListenableBuilder(
             listenable: FocusTimerService.instance,
             builder: (context, _) {
