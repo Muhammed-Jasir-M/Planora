@@ -21,6 +21,7 @@ class DSettingsSection extends StatelessWidget {
     required this.onAutoLockDelayTap,
     required this.onOpenCalendar,
     required this.onOpenNotes,
+    required this.onOpenChecklists,
     required this.onOpenCategories,
     required this.onExportBackup,
     required this.onExportCsv,
@@ -42,6 +43,7 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onAutoLockDelayTap;
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenNotes;
+  final VoidCallback onOpenChecklists;
   final VoidCallback onOpenCategories;
   final VoidCallback onExportBackup;
   final VoidCallback onExportCsv;
@@ -120,6 +122,14 @@ class DSettingsSection extends StatelessWidget {
               subtitle: 'Write, search, and pin your notes',
               iconColor: DColors.indigoAccent,
               onTap: onOpenNotes,
+            ),
+            const DSettingsDivider(),
+            DSettingsTile(
+              icon: Icons.checklist_rounded,
+              title: 'Quick lists',
+              subtitle: 'Reusable shopping and checklist lists',
+              iconColor: DColors.forestSage,
+              onTap: onOpenChecklists,
             ),
             const DSettingsDivider(),
             DSettingsTile(

@@ -32,7 +32,7 @@ class BackupService {
   BackupService._internal(this._taskRepository);
 
   final TaskRepository _taskRepository;
-  static const int backupVersion = 2;
+  static const int backupVersion = 3;
 
   /// Validates the decoded JSON backup payload before any destructive database operation.
   static Map<String, List<Map<String, dynamic>>> validateBackupPayload(
@@ -80,6 +80,8 @@ class BackupService {
       ),
       'focus_sessions': toMapList(data['focus_sessions'], 'focus_sessions'),
       'notes': toMapList(data['notes'], 'notes'),
+      'checklists': toMapList(data['checklists'], 'checklists'),
+      'checklist_items': toMapList(data['checklist_items'], 'checklist_items'),
     };
   }
 
@@ -105,6 +107,8 @@ class BackupService {
       'subtask_completions': snapshot['subtask_completions'],
       'focus_sessions': snapshot['focus_sessions'],
       'notes': snapshot['notes'],
+      'checklists': snapshot['checklists'],
+      'checklist_items': snapshot['checklist_items'],
     };
 
     final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
@@ -247,6 +251,8 @@ class BackupService {
       subtaskCompletions: validated['subtask_completions']!,
       focusSessions: validated['focus_sessions'] ?? const [],
       notes: validated['notes'] ?? const [],
+      checklists: validated['checklists'] ?? const [],
+      checklistItems: validated['checklist_items'] ?? const [],
     );
 
     final rawPrefs = data['preferences'];

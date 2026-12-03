@@ -30,6 +30,7 @@ class NotesScreen extends StatefulWidget {
 class _NotesScreenState extends State<NotesScreen> {
   final _searchController = TextEditingController();
   String _query = '';
+  bool _isSearchVisible = false;
   _NotesViewMode _viewMode = _NotesViewMode.list;
 
   @override
@@ -97,92 +98,60 @@ class _NotesScreenState extends State<NotesScreen> {
     }
   }
 
-  Widget _searchAndViewControls() {
+  Widget _searchField() {
     final isDark = DHelperFunctions.isDarkMode(context);
-    return Column(
-      children: [
-        TextField(
-          controller: _searchController,
-          onChanged: (value) => setState(() => _query = value),
-          style: Theme.of(context).textTheme.bodyMedium,
-          decoration: InputDecoration(
-            hintText: 'Search notes...',
-            hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: isDark
-                  ? DColors.darkInkSecondary
-                  : DColors.lightInkSecondary,
-            ),
-            prefixIcon: Icon(
-              Icons.search_rounded,
-              size: DSizes.iconSm,
-              color: isDark
-                  ? DColors.darkInkSecondary
-                  : DColors.lightInkSecondary,
-            ),
-            suffixIcon: _query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear search',
-                    icon: Icon(
-                      Icons.clear_rounded,
-                      size: DSizes.iconSm,
-                      color: isDark
-                          ? DColors.darkInkSecondary
-                          : DColors.lightInkSecondary,
-                    ),
-                    onPressed: () {
-                      _searchController.clear();
-                      setState(() => _query = '');
-                    },
-                  ),
-            filled: true,
-            fillColor: isDark ? DColors.cardDark : DColors.cardLight,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: DSizes.md,
-              vertical: DSizes.sm,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
-              borderSide: BorderSide(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                width: DSizes.hairlineBorder,
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
-              borderSide: BorderSide(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                width: DSizes.hairlineBorder,
-              ),
-            ),
-          ),
+    return TextField(
+      controller: _searchController,
+      autofocus: true,
+      onChanged: (value) => setState(() => _query = value),
+      style: Theme.of(context).textTheme.bodyMedium,
+      decoration: InputDecoration(
+        hintText: 'Search notes...',
+        hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+          color: isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
         ),
-        const SizedBox(height: DSizes.sm),
-        Row(
-          children: [
-            Expanded(
-              child: SegmentedButton<_NotesViewMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: _NotesViewMode.list,
-                    icon: Icon(Icons.view_list_rounded, size: DSizes.iconSm),
-                    label: Text('List'),
-                  ),
-                  ButtonSegment(
-                    value: _NotesViewMode.grid,
-                    icon: Icon(Icons.grid_view_rounded, size: DSizes.iconSm),
-                    label: Text('Grid'),
-                  ),
-                ],
-                selected: {_viewMode},
-                onSelectionChanged: (selection) {
-                  setState(() => _viewMode = selection.first);
+        prefixIcon: Icon(
+          Icons.search_rounded,
+          size: DSizes.iconSm,
+          color: isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
+        ),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Clear search',
+                icon: Icon(
+                  Icons.clear_rounded,
+                  size: DSizes.iconSm,
+                  color: isDark
+                      ? DColors.darkInkSecondary
+                      : DColors.lightInkSecondary,
+                ),
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _query = '');
                 },
               ),
-            ),
-          ],
+        filled: true,
+        fillColor: isDark ? DColors.cardDark : DColors.cardLight,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: DSizes.md,
+          vertical: DSizes.sm,
         ),
-      ],
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+          borderSide: BorderSide(
+            color: isDark ? DColors.darkBorder : DColors.lightBorder,
+            width: DSizes.hairlineBorder,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+          borderSide: BorderSide(
+            color: isDark ? DColors.darkBorder : DColors.lightBorder,
+            width: DSizes.hairlineBorder,
+          ),
+        ),
+      ),
     );
   }
 
@@ -206,7 +175,7 @@ class _NotesScreenState extends State<NotesScreen> {
     return [
       if (isGrid)
         SliverToBoxAdapter(
-          child: _NotesMasonryGrid(
+          child: _NotesUniformGrid(
             notes: notes,
             cardBuilder: (note) => _noteCard(note, isGrid: true),
           ),
@@ -281,7 +250,46 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: tabScreenAppBar(context, title: 'Notes', showBackArrow: true),
+      appBar: tabScreenAppBar(
+        context,
+        title: 'Notes',
+        showBackArrow: true,
+        actions: [
+          IconButton(
+            tooltip: _isSearchVisible ? 'Hide search' : 'Search notes',
+            onPressed: () {
+              setState(() {
+                _isSearchVisible = !_isSearchVisible;
+                if (!_isSearchVisible) {
+                  _searchController.clear();
+                  _query = '';
+                }
+              });
+            },
+            icon: Icon(
+              _isSearchVisible ? Icons.search_rounded : Icons.search_outlined,
+              color: _isSearchVisible ? DColors.primary : null,
+            ),
+          ),
+          IconButton(
+            tooltip: _viewMode == _NotesViewMode.grid
+                ? 'Switch to list view'
+                : 'Switch to grid view',
+            onPressed: () {
+              setState(() {
+                _viewMode = _viewMode == _NotesViewMode.grid
+                    ? _NotesViewMode.list
+                    : _NotesViewMode.grid;
+              });
+            },
+            icon: Icon(
+              _viewMode == _NotesViewMode.grid
+                  ? Icons.view_list_rounded
+                  : Icons.grid_view_rounded,
+            ),
+          ),
+        ],
+      ),
       body: BlocListener<NotesBloc, NotesState>(
         listenWhen: (previous, current) =>
             current is NotesError || current is NotesSuccess,
@@ -330,15 +338,16 @@ class _NotesScreenState extends State<NotesScreen> {
             return SafeArea(
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      DSizes.defaultSpace,
-                      DSizes.sm,
-                      DSizes.defaultSpace,
-                      DSizes.xs,
+                  if (_isSearchVisible)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        DSizes.defaultSpace,
+                        DSizes.sm,
+                        DSizes.defaultSpace,
+                        DSizes.xs,
+                      ),
+                      child: _searchField(),
                     ),
-                    child: _searchAndViewControls(),
-                  ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -371,43 +380,42 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 }
 
-/// Content-sized two-column masonry used instead of a fixed-extent grid so
-/// short notes do not leave large empty gaps in their cards.
-class _NotesMasonryGrid extends StatelessWidget {
-  const _NotesMasonryGrid({required this.notes, required this.cardBuilder});
+/// Uniform two-column grid where paired cards in each row match height
+/// cleanly without leaving uneven empty space.
+class _NotesUniformGrid extends StatelessWidget {
+  const _NotesUniformGrid({required this.notes, required this.cardBuilder});
 
   final List<NoteModel> notes;
   final Widget Function(NoteModel note) cardBuilder;
 
-  static const int _columns = 2;
-
   @override
   Widget build(BuildContext context) {
-    final buckets = List.generate(_columns, (_) => <NoteModel>[]);
-    for (var i = 0; i < notes.length; i++) {
-      buckets[i % _columns].add(notes[i]);
-    }
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < _columns; i++) ...[
-          if (i > 0) const SizedBox(width: DSizes.sm),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+    final rows = <Widget>[];
+    for (var i = 0; i < notes.length; i += 2) {
+      final first = notes[i];
+      final second = i + 1 < notes.length ? notes[i + 1] : null;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: DSizes.sm),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final note in buckets[i])
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: DSizes.sm),
-                    child: cardBuilder(note),
-                  ),
+                Expanded(child: cardBuilder(first)),
+                const SizedBox(width: DSizes.sm),
+                Expanded(
+                  child: second == null
+                      ? const SizedBox.shrink()
+                      : cardBuilder(second),
+                ),
               ],
             ),
           ),
-        ],
-      ],
-    );
+        ),
+      );
+    }
+
+    return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 }
 

@@ -7,6 +7,8 @@ import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
+import 'package:planora/features/checklists/checklists.dart';
 import 'package:planora/features/focus/focus_timer_service.dart';
 import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/home/home.dart';
@@ -99,12 +101,27 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     DHelperFunctions.navigateToScreen(context, const ScheduleTimelineScreen());
   }
 
+  void _openChecklists() {
+    DHelperFunctions.navigateToScreen(
+      context,
+      ChecklistsScreen(categories: _categories),
+    );
+  }
+
   void _refreshNotes() {
     context.read<NotesBloc>().add(const LoadNotes());
   }
 
   void _clearNotes() {
     context.read<NotesBloc>().add(const ClearNotes());
+  }
+
+  void _refreshChecklists() {
+    context.read<ChecklistsBloc>().add(const LoadChecklists());
+  }
+
+  void _clearChecklists() {
+    context.read<ChecklistsBloc>().add(const ClearChecklists());
   }
 
   // Screens corresponding to the bottom navbar tabs
@@ -118,12 +135,18 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
         return ProfileScreen(
           onOpenCalendar: _openCalendar,
           onOpenNotes: _openNotes,
+          onOpenChecklists: _openChecklists,
           onRefreshNotes: _refreshNotes,
           onClearNotes: _clearNotes,
+          onRefreshChecklists: _refreshChecklists,
+          onClearChecklists: _clearChecklists,
         );
       case 0:
       default:
-        return HomeScreen(onOpenNotes: _openNotes);
+        return HomeScreen(
+          onOpenNotes: _openNotes,
+          onOpenChecklists: _openChecklists,
+        );
     }
   }
 

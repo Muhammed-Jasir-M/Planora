@@ -1,9 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/checklist_item_model.dart';
+import 'package:planora/data/models/checklist_model.dart';
 import 'package:planora/data/models/note_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/data/repositories/category_repository.dart';
+import 'package:planora/data/repositories/checklists_repository.dart';
 import 'package:planora/data/repositories/notes_repository.dart';
 import 'package:planora/data/repositories/task_repository.dart';
 
@@ -83,6 +86,7 @@ class SampleDataSeeder {
     required CategoryRepository categoryRepo,
     required TaskRepository taskRepo,
     NotesRepository? notesRepo,
+    ChecklistsRepository? checklistsRepo,
     bool force = false,
   }) async {
     try {
@@ -91,17 +95,21 @@ class SampleDataSeeder {
       final existingNotes = notesRepo == null
           ? const <NoteModel>[]
           : await notesRepo.getAllNotes();
+      final existingChecklists = checklistsRepo == null
+          ? const <ChecklistModel>[]
+          : await checklistsRepo.getAllChecklists();
 
       if (existingCategories.isNotEmpty &&
           existingTasks.isNotEmpty &&
           (notesRepo == null || existingNotes.isNotEmpty) &&
+          (checklistsRepo == null || existingChecklists.isNotEmpty) &&
           !force) {
         debugPrint('Database already seeded. Skipping.');
         return;
       }
 
       debugPrint(
-        'Seeding database with default categories, sample tasks, daily habits, and notes...',
+        'Seeding database with default categories, sample tasks, daily habits, notes, and quick lists...',
       );
 
       // Seed categories
@@ -481,8 +489,130 @@ class SampleDataSeeder {
         }
       }
 
+      // Seed sample reusable quick lists with quantities and categories.
+      if (checklistsRepo != null) {
+        final sampleChecklists = <(ChecklistModel, List<ChecklistItemModel>)>[
+          (
+            ChecklistModel(
+              title: 'Weekly groceries',
+              note: 'Budget ₹1,500 — check fresh produce first',
+              color: 0xFFE064F7,
+              categoryId: 'shopping',
+              isPinned: true,
+              createdAt: twoDaysAgo.toIso8601String(),
+              updatedAt: now.toIso8601String(),
+            ),
+            [
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'Milk',
+                quantity: 2,
+                categoryId: 'shopping',
+                createdAt: now.toIso8601String(),
+                updatedAt: now.toIso8601String(),
+              ),
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'Eggs',
+                quantity: 12,
+                categoryId: 'shopping',
+                createdAt: now.toIso8601String(),
+                updatedAt: now.toIso8601String(),
+              ),
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'Spinach',
+                categoryId: 'shopping',
+                createdAt: now.toIso8601String(),
+                updatedAt: now.toIso8601String(),
+              ),
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'Olive oil',
+                categoryId: 'shopping',
+                isChecked: true,
+                createdAt: now.toIso8601String(),
+                updatedAt: now.toIso8601String(),
+              ),
+            ],
+          ),
+          (
+            ChecklistModel(
+              title: 'Travel packing',
+              note: 'Keep passport & chargers in carry-on',
+              color: 0xFF4B68FF,
+              categoryId: 'personal',
+              isPinned: false,
+              createdAt: yesterday.toIso8601String(),
+              updatedAt: yesterday.toIso8601String(),
+            ),
+            [
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'Passport',
+                categoryId: 'personal',
+                createdAt: yesterday.toIso8601String(),
+                updatedAt: yesterday.toIso8601String(),
+              ),
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'Phone charger',
+                quantity: 2,
+                categoryId: 'personal',
+                createdAt: yesterday.toIso8601String(),
+                updatedAt: yesterday.toIso8601String(),
+              ),
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'T-shirts',
+                quantity: 4,
+                categoryId: 'personal',
+                createdAt: yesterday.toIso8601String(),
+                updatedAt: yesterday.toIso8601String(),
+              ),
+              ChecklistItemModel(
+                checklistId: 0,
+                title: 'Toothbrush',
+                categoryId: 'health',
+                isChecked: true,
+                createdAt: yesterday.toIso8601String(),
+                updatedAt: yesterday.toIso8601String(),
+              ),
+            ],
+          ),
+        ];
+
+        for (final spec in sampleChecklists) {
+          final checklist = spec.$1;
+          final items = spec.$2;
+          final existing = existingChecklists
+              .where((list) => list.title == checklist.title)
+              .toList();
+
+          final int listId;
+          final Set<String> existingItemTitles;
+          if (existing.isEmpty) {
+            listId = await checklistsRepo.insertChecklist(checklist);
+            existingItemTitles = const <String>{};
+          } else {
+            listId = existing.first.id!;
+            existingItemTitles = existing.first.items
+                .map((item) => item.title)
+                .toSet();
+          }
+
+          for (final item in items) {
+            if (!existingItemTitles.contains(item.title)) {
+              await checklistsRepo.insertItem(
+                item.copyWith(checklistId: listId),
+              );
+            }
+          }
+        }
+      }
+
       debugPrint(
-        'Database successfully seeded with sample habits, tasks & notes!',
+        'Database successfully seeded with sample habits, tasks, notes & quick lists!',
       );
     } catch (e) {
       debugPrint('Error seeding database: $e');

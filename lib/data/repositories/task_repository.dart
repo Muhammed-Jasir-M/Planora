@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
+import 'package:planora/data/models/checklist_model.dart';
 import 'package:planora/data/models/note_model.dart';
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
@@ -218,6 +219,8 @@ class TaskRepository {
       'subtask_completions': await db.query('subtask_completions'),
       'focus_sessions': await db.query('focus_sessions'),
       'notes': await db.query('notes'),
+      'checklists': await db.query('checklists'),
+      'checklist_items': await db.query('checklist_items'),
     };
   }
 
@@ -230,9 +233,13 @@ class TaskRepository {
     required List<Map<String, dynamic>> subtaskCompletions,
     List<Map<String, dynamic>> focusSessions = const [],
     List<Map<String, dynamic>> notes = const [],
+    List<Map<String, dynamic>> checklists = const [],
+    List<Map<String, dynamic>> checklistItems = const [],
   }) async {
     final db = await dbHelper.database;
     await db.transaction((txn) async {
+      await txn.delete('checklist_items');
+      await txn.delete('checklists');
       await txn.delete('focus_sessions');
       await txn.delete('notes');
       await txn.delete('subtask_completions');
@@ -243,6 +250,29 @@ class TaskRepository {
 
       for (final cat in categories) {
         await txn.insert('categories', cat);
+      }
+
+      for (final checklist in checklists) {
+        final cleanChecklist = Map<String, dynamic>.from(checklist);
+        cleanChecklist.putIfAbsent('title', () => '');
+        cleanChecklist.putIfAbsent('note', () => '');
+        cleanChecklist.putIfAbsent('color', () => ChecklistModel.defaultColor);
+        cleanChecklist.putIfAbsent('isPinned', () => 0);
+        cleanChecklist.putIfAbsent('createdAt', () => '');
+        cleanChecklist.putIfAbsent('updatedAt', () => '');
+        await txn.insert('checklists', cleanChecklist);
+      }
+
+      for (final item in checklistItems) {
+        final cleanItem = Map<String, dynamic>.from(item);
+        cleanItem.putIfAbsent('title', () => '');
+        cleanItem.putIfAbsent('quantity', () => 1.0);
+        cleanItem.putIfAbsent('unit', () => '');
+        cleanItem.putIfAbsent('isChecked', () => 0);
+        cleanItem.putIfAbsent('position', () => 0);
+        cleanItem.putIfAbsent('createdAt', () => '');
+        cleanItem.putIfAbsent('updatedAt', () => '');
+        await txn.insert('checklist_items', cleanItem);
       }
 
       for (final note in notes) {

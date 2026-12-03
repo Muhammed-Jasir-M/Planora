@@ -157,38 +157,68 @@ class DNoteCard extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _title(theme, _primaryInk(context)),
-        const SizedBox(height: 6),
-        _metaWrap(categoryColor, secondaryInk),
-        if (note.body.trim().isNotEmpty) ...[
-          const SizedBox(height: 5),
-          Text(
-            note.body,
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: theme.bodySmall?.copyWith(color: secondaryInk),
-          ),
-        ],
-        const SizedBox(height: DSizes.sm),
-        Row(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.schedule_rounded,
-              size: DSizes.iconXs,
-              color: secondaryInk,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _title(theme, _primaryInk(context))),
+                if (note.isPinned) ...[
+                  const SizedBox(width: DSizes.xs),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
+                    child: Icon(
+                      Icons.push_pin_rounded,
+                      size: 15,
+                      color: DColors.warmAmber,
+                    ),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(width: DSizes.xs),
-            Expanded(
-              child: Text(
-                editedLabel,
-                maxLines: 1,
+            if (category != null) ...[
+              const SizedBox(height: 6),
+              _metaWrap(categoryColor, secondaryInk),
+            ],
+            if (note.body.trim().isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                note.body,
+                maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: theme.labelSmall?.copyWith(color: secondaryInk),
+                style: theme.bodySmall?.copyWith(color: secondaryInk),
               ),
+            ],
+          ],
+        ),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: DSizes.xs),
+            Row(
+              children: [
+                Icon(
+                  Icons.schedule_rounded,
+                  size: DSizes.iconXs,
+                  color: secondaryInk,
+                ),
+                const SizedBox(width: DSizes.xs),
+                Expanded(
+                  child: Text(
+                    editedLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.labelSmall?.copyWith(color: secondaryInk),
+                  ),
+                ),
+                _gridActionsMenu(secondaryInk),
+              ],
             ),
-            _gridActionsMenu(secondaryInk),
           ],
         ),
       ],
@@ -217,13 +247,6 @@ class DNoteCard extends StatelessWidget {
       spacing: 6,
       runSpacing: 4,
       children: [
-        if (note.isPinned)
-          _NoteMetaPill(
-            icon: Icons.push_pin_rounded,
-            label: 'Pinned',
-            color: DColors.warmAmber,
-            background: DColors.warmAmber.withValues(alpha: 0.12),
-          ),
         if (category != null)
           _NoteMetaPill(
             icon:

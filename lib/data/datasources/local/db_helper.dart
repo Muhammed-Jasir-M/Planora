@@ -35,7 +35,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 9,
+      version: 12,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -138,6 +138,39 @@ class DBHelper {
         isPinned INTEGER NOT NULL DEFAULT 0,
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL,
+        FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+      )
+    ''');
+
+    // Reusable shopping / quick checklist lists.
+    await db.execute('''
+      CREATE TABLE checklists (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        color INTEGER NOT NULL,
+        categoryId TEXT,
+        isPinned INTEGER NOT NULL DEFAULT 0,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL,
+        FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+      )
+    ''');
+
+    // Items belonging to a quick list, with quantity and optional category tag.
+    await db.execute('''
+      CREATE TABLE checklist_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        checklistId INTEGER NOT NULL,
+        title TEXT NOT NULL,
+        quantity REAL NOT NULL DEFAULT 1,
+        unit TEXT NOT NULL DEFAULT '',
+        categoryId TEXT,
+        isChecked INTEGER NOT NULL DEFAULT 0,
+        position INTEGER NOT NULL DEFAULT 0,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL,
+        FOREIGN KEY (checklistId) REFERENCES checklists (id) ON DELETE CASCADE,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
       )
     ''');
@@ -287,6 +320,75 @@ class DBHelper {
           FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
         )
       ''');
+    }
+
+    if (oldVersion < 10) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS checklists (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          title TEXT NOT NULL,
+          note TEXT NOT NULL DEFAULT '',
+          color INTEGER NOT NULL,
+          categoryId TEXT,
+          isPinned INTEGER NOT NULL DEFAULT 0,
+          createdAt TEXT NOT NULL,
+          updatedAt TEXT NOT NULL,
+          FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+        )
+      ''');
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS checklist_items (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          checklistId INTEGER NOT NULL,
+          title TEXT NOT NULL,
+          quantity INTEGER NOT NULL DEFAULT 1,
+          categoryId TEXT,
+          isChecked INTEGER NOT NULL DEFAULT 0,
+          position INTEGER NOT NULL DEFAULT 0,
+          createdAt TEXT NOT NULL,
+          updatedAt TEXT NOT NULL,
+          FOREIGN KEY (checklistId) REFERENCES checklists (id) ON DELETE CASCADE,
+          FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
+        )
+      ''');
+    }
+
+    if (oldVersion < 11) {
+      try {
+        final cols = await db.rawQuery('PRAGMA table_info(checklists)');
+        final colNames = cols
+            .map((c) => c['name']?.toString())
+            .whereType<String>()
+            .toSet();
+        if (!colNames.contains('note')) {
+          await db.execute(
+            "ALTER TABLE checklists ADD COLUMN note TEXT NOT NULL DEFAULT ''",
+          );
+        }
+      } catch (e) {
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
+    }
+
+    if (oldVersion < 12) {
+      try {
+        final cols = await db.rawQuery('PRAGMA table_info(checklist_items)');
+        final colNames = cols
+            .map((c) => c['name']?.toString())
+            .whereType<String>()
+            .toSet();
+        if (!colNames.contains('unit')) {
+          await db.execute(
+            "ALTER TABLE checklist_items ADD COLUMN unit TEXT NOT NULL DEFAULT ''",
+          );
+        }
+      } catch (e) {
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
     }
   }
 

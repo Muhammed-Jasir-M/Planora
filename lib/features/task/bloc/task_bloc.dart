@@ -1,6 +1,7 @@
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/data/repositories/category_repository.dart';
+import 'package:planora/data/repositories/checklists_repository.dart';
 import 'package:planora/data/repositories/notes_repository.dart';
 import 'package:planora/data/repositories/task_repository.dart';
 import 'package:planora/data/seed/sample_data_seeder.dart';
@@ -590,6 +591,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         categoryRepo: CategoryRepository(taskRepo.dbHelper),
         taskRepo: taskRepo,
         notesRepo: NotesRepository(taskRepo.dbHelper),
+        checklistsRepo: ChecklistsRepository(taskRepo.dbHelper),
         force: event.force,
       );
       await _refreshAllData();

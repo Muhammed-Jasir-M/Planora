@@ -27,14 +27,20 @@ class ProfileScreen extends StatefulWidget {
     super.key,
     required this.onOpenCalendar,
     required this.onOpenNotes,
+    required this.onOpenChecklists,
     required this.onRefreshNotes,
     required this.onClearNotes,
+    required this.onRefreshChecklists,
+    required this.onClearChecklists,
   });
 
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenNotes;
+  final VoidCallback onOpenChecklists;
   final VoidCallback onRefreshNotes;
   final VoidCallback onClearNotes;
+  final VoidCallback onRefreshChecklists;
+  final VoidCallback onClearChecklists;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -215,7 +221,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final confirm = await DConfirmDialog.show(
         context: context,
         title: 'Restore Database Backup?',
-        message: 'This will replace all current tasks, categories, and notes with the backup data.',
+        message: 'This will replace all current tasks, categories, notes, and quick lists with the backup data.',
         confirmLabel: 'Restore',
         isDestructive: true,
         icon: Icons.restore_page_rounded,
@@ -231,6 +237,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         taskBloc.add(ResyncTaskNotifications());
         context.read<CategoryBloc>().add(LoadCategories());
         widget.onRefreshNotes();
+        widget.onRefreshChecklists();
         final restoredTheme = GetStorage().read('themeMode');
         if (restoredTheme is String) {
           final mode = restoredTheme == 'light'
@@ -267,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Reset All Data?',
-      message: 'This will erase all tasks, categories, notes, app lock PIN, and onboarding settings. The app will return to initial state.',
+      message: 'This will erase all tasks, categories, notes, quick lists, app lock PIN, and onboarding settings. The app will return to initial state.',
       confirmLabel: 'Reset',
       isDestructive: true,
       icon: Icons.warning_amber_rounded,
@@ -279,6 +286,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       taskBloc.add(const ClearTasks(completedOnly: false));
       categoryBloc.add(ClearAllCategories());
       widget.onClearNotes();
+      widget.onClearChecklists();
       await _lockService.clearPin();
       final box = GetStorage();
       await box.erase();
@@ -308,9 +316,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     bool clearAllTasks = false;
     bool clearCategories = false;
     bool clearNotes = false;
+    bool clearChecklists = false;
 
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
       shape: const RoundedRectangleBorder(
@@ -323,110 +333,129 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 clearCompleted ||
                 clearAllTasks ||
                 clearCategories ||
-                clearNotes;
+                clearNotes ||
+                clearChecklists;
 
             return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DSizes.defaultSpace,
-                  0,
-                  DSizes.defaultSpace,
-                  DSizes.lg,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Text(
-                        'Clear Data',
-                        style: Theme.of(sheetContext).textTheme.titleLarge
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    DSizes.defaultSpace,
+                    0,
+                    DSizes.defaultSpace,
+                    DSizes.lg,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Text(
+                          'Clear Data',
+                          style: Theme.of(sheetContext).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: DSizes.xs),
-                    Center(
-                      child: Text(
-                        'Select the items you want to permanently delete.',
-                        style: Theme.of(sheetContext).textTheme.bodySmall
-                            ?.copyWith(
-                              color: isDark
-                                  ? DColors.darkInkSecondary
-                                  : DColors.lightInkSecondary,
-                            ),
+                      const SizedBox(height: DSizes.xs),
+                      Center(
+                        child: Text(
+                          'Select the items you want to permanently delete.',
+                          style: Theme.of(sheetContext).textTheme.bodySmall
+                              ?.copyWith(
+                                color: isDark
+                                    ? DColors.darkInkSecondary
+                                    : DColors.lightInkSecondary,
+                              ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: DSizes.md),
-                    CheckboxListTile(
-                      value: clearCompleted,
-                      contentPadding: EdgeInsets.zero,
-                      activeColor: DColors.terracotta,
-                      title: const Text('Completed tasks'),
-                      subtitle: const Text(
-                        'Delete all tasks marked as completed',
+                      const SizedBox(height: DSizes.md),
+                      CheckboxListTile(
+                        value: clearCompleted,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: DColors.terracotta,
+                        title: const Text('Completed tasks'),
+                        subtitle: const Text(
+                          'Delete all tasks marked as completed',
+                        ),
+                        onChanged: clearAllTasks
+                            ? null
+                            : (val) {
+                                setModalState(
+                                  () => clearCompleted = val ?? false,
+                                );
+                              },
                       ),
-                      onChanged: clearAllTasks
-                          ? null
-                          : (val) {
-                              setModalState(
-                                () => clearCompleted = val ?? false,
-                              );
-                            },
-                    ),
-                    CheckboxListTile(
-                      value: clearAllTasks,
-                      contentPadding: EdgeInsets.zero,
-                      activeColor: DColors.terracotta,
-                      title: const Text('All tasks'),
-                      subtitle: const Text(
-                        'Delete both pending and completed tasks',
+                      CheckboxListTile(
+                        value: clearAllTasks,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: DColors.terracotta,
+                        title: const Text('All tasks'),
+                        subtitle: const Text(
+                          'Delete both pending and completed tasks',
+                        ),
+                        onChanged: (val) {
+                          setModalState(() {
+                            clearAllTasks = val ?? false;
+                            if (clearAllTasks) clearCompleted = true;
+                          });
+                        },
                       ),
-                      onChanged: (val) {
-                        setModalState(() {
-                          clearAllTasks = val ?? false;
-                          if (clearAllTasks) clearCompleted = true;
-                        });
-                      },
-                    ),
-                    CheckboxListTile(
-                      value: clearCategories,
-                      contentPadding: EdgeInsets.zero,
-                      activeColor: DColors.terracotta,
-                      title: const Text('Custom categories'),
-                      subtitle: const Text('Delete all custom categories'),
-                      onChanged: (val) {
-                        setModalState(() => clearCategories = val ?? false);
-                      },
-                    ),
-                    CheckboxListTile(
-                      value: clearNotes,
-                      contentPadding: EdgeInsets.zero,
-                      activeColor: DColors.terracotta,
-                      title: const Text('Notes'),
-                      subtitle: const Text('Delete all saved notes'),
-                      onChanged: (val) {
-                        setModalState(() => clearNotes = val ?? false);
-                      },
-                    ),
-                    const SizedBox(height: DSizes.md),
-                    DButton(
-                      width: double.infinity,
-                      btnTitle: 'Clear Selected Data',
-                      btnColor: hasSelection ? DColors.terracotta : null,
-                      icon: Icons.delete_outline_rounded,
-                      onTap: !hasSelection
-                          ? null
-                          : () async {
-                              Navigator.pop(sheetContext);
-                              await _executeClearData(
-                                clearAllTasks: clearAllTasks,
-                                clearCompleted: clearCompleted,
-                                clearCategories: clearCategories,
-                                clearNotes: clearNotes,
-                              );
-                            },
-                    ),
-                  ],
+                      CheckboxListTile(
+                        value: clearCategories,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: DColors.terracotta,
+                        title: const Text('Custom categories'),
+                        subtitle: const Text('Delete all custom categories'),
+                        onChanged: (val) {
+                          setModalState(() => clearCategories = val ?? false);
+                        },
+                      ),
+                      CheckboxListTile(
+                        value: clearNotes,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: DColors.terracotta,
+                        title: const Text('Notes'),
+                        subtitle: const Text('Delete all saved notes'),
+                        onChanged: (val) {
+                          setModalState(() => clearNotes = val ?? false);
+                        },
+                      ),
+                      CheckboxListTile(
+                        value: clearChecklists,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: DColors.terracotta,
+                        title: const Text('Quick lists'),
+                        subtitle: const Text(
+                          'Delete all shopping and checklist lists',
+                        ),
+                        onChanged: (val) {
+                          setModalState(() => clearChecklists = val ?? false);
+                        },
+                      ),
+                      const SizedBox(height: DSizes.md),
+                      DButton(
+                        width: double.infinity,
+                        btnTitle: 'Clear Selected Data',
+                        btnColor: hasSelection ? DColors.terracotta : null,
+                        icon: Icons.delete_outline_rounded,
+                        onTap: !hasSelection
+                            ? null
+                            : () async {
+                                Navigator.pop(sheetContext);
+                                await _executeClearData(
+                                  clearAllTasks: clearAllTasks,
+                                  clearCompleted: clearCompleted,
+                                  clearCategories: clearCategories,
+                                  clearNotes: clearNotes,
+                                  clearChecklists: clearChecklists,
+                                );
+                              },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -441,6 +470,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required bool clearCompleted,
     required bool clearCategories,
     required bool clearNotes,
+    required bool clearChecklists,
   }) async {
     final taskBloc = context.read<TaskBloc>();
     final categoryBloc = context.read<CategoryBloc>();
@@ -467,6 +497,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (clearNotes) {
         widget.onClearNotes();
+      }
+
+      if (clearChecklists) {
+        widget.onClearChecklists();
       }
 
       if (!mounted) return;
@@ -507,12 +541,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final categoryBloc = context.read<CategoryBloc>();
 
       taskBloc.add(const SeedSampleData(force: false));
+      await taskBloc.stream.firstWhere(
+        (state) => state is TaskSuccess || state is TaskError,
+      );
       categoryBloc.add(LoadCategories());
+      widget.onRefreshNotes();
+      widget.onRefreshChecklists();
 
       if (!mounted) return;
       DHelperFunctions.showSnackBar(
         title: 'Sample Data Loaded',
-        message: 'Demo tasks and categories populated.',
+        message: 'Demo tasks, categories, notes, and quick lists populated.',
         icon: Icons.science_outlined,
         context: context,
         bgColor: DColors.primary,
@@ -573,6 +612,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onAutoLockDelayTap: _pickAutoLockDelay,
               onOpenCalendar: widget.onOpenCalendar,
               onOpenNotes: widget.onOpenNotes,
+              onOpenChecklists: widget.onOpenChecklists,
               onOpenCategories: () => DHelperFunctions.navigateToScreen(
                 context,
                 const CategoryScreen(),

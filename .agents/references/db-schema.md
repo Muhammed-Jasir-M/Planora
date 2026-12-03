@@ -118,6 +118,10 @@ Notes:
 | 5 → 6 | Add `tasks.priority` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 1` |
 | 6 → 7 | Create `focus_sessions` | `CREATE TABLE IF NOT EXISTS focus_sessions` for Pomodoro / focus timer sessions |
 | 7 → 8 | Add `tasks.recurrenceEndDate` | `PRAGMA table_info(tasks)` check, then `ALTER TABLE tasks ADD COLUMN recurrenceEndDate TEXT` |
+| 8 → 9 | Create `notes` | `CREATE TABLE IF NOT EXISTS notes` |
+| 9 → 10 | Create `checklists` & `checklist_items` | `CREATE TABLE IF NOT EXISTS checklists` and `checklist_items` |
+| 10 → 11 | Add `checklists.note` | `PRAGMA table_info(checklists)` check, then `ALTER TABLE checklists ADD COLUMN note TEXT NOT NULL DEFAULT ''` |
+| 11 → 12 | Add `checklist_items.unit` | `PRAGMA table_info(checklist_items)` check, then `ALTER TABLE checklist_items ADD COLUMN unit TEXT NOT NULL DEFAULT ''` |
 | 8 → 9 | Create `notes` | `CREATE TABLE IF NOT EXISTS notes` for user notes with an optional category tag |
 
 ## 5. Models (VERIFIED)

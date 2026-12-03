@@ -176,7 +176,7 @@ class _NoteFormSheetState extends State<_NoteFormSheet> {
               ),
               DTextFormField(
                 controller: _categoryController,
-                title: 'Category tag',
+                title: 'Category',
                 hintText: 'Optional task category',
                 prefixIcon: Icons.label_outline_rounded,
                 suffixIcon: Icons.keyboard_arrow_down_rounded,
