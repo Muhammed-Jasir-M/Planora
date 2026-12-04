@@ -18,7 +18,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 
 ## 2. Connection (VERIFIED)
 
-- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 9**.
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 13**.
 - `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`; `onConfigure` runs `PRAGMA foreign_keys = ON`. No `onDowngrade`.
 
 ## 3. Schema (VERIFIED)
@@ -122,7 +122,7 @@ Notes:
 | 9 → 10 | Create `checklists` & `checklist_items` | `CREATE TABLE IF NOT EXISTS checklists` and `checklist_items` |
 | 10 → 11 | Add `checklists.note` | `PRAGMA table_info(checklists)` check, then `ALTER TABLE checklists ADD COLUMN note TEXT NOT NULL DEFAULT ''` |
 | 11 → 12 | Add `checklist_items.unit` | `PRAGMA table_info(checklist_items)` check, then `ALTER TABLE checklist_items ADD COLUMN unit TEXT NOT NULL DEFAULT ''` |
-| 8 → 9 | Create `notes` | `CREATE TABLE IF NOT EXISTS notes` for user notes with an optional category tag |
+| 12 → 13 | Add `checklist_items.groupName` | `PRAGMA table_info(checklist_items)` check, then `ALTER TABLE checklist_items ADD COLUMN groupName TEXT NOT NULL DEFAULT ''` |
 
 ## 5. Models (VERIFIED)
 

@@ -17,12 +17,14 @@ class DChecklistItemTile extends StatelessWidget {
     required this.onToggle,
     required this.onEdit,
     required this.onDelete,
+    this.itemNumber,
     this.reorderIndex,
     this.category,
   });
 
   final ChecklistItemModel item;
   final CategoryModel? category;
+  final int? itemNumber;
   final int? reorderIndex;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
@@ -98,6 +100,16 @@ class DChecklistItemTile extends StatelessWidget {
                       : null,
                 ),
                 const SizedBox(width: 10),
+                if (itemNumber != null) ...[
+                  Text(
+                    '$itemNumber.',
+                    style: theme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: secondaryInk,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 Expanded(
                   child: Text(
                     item.title,

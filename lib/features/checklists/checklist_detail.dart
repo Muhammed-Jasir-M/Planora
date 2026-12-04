@@ -35,6 +35,8 @@ class ChecklistDetailScreen extends StatefulWidget {
 }
 
 class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
+  bool _isHeaderExpanded = false;
+
   @override
   void initState() {
     super.initState();
@@ -58,6 +60,18 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
     return null;
   }
 
+  List<String> _existingGroups(ChecklistModel checklist) {
+    final seen = <String>{};
+    final groups = <String>[];
+    for (final item in checklist.items) {
+      final group = item.groupName.trim();
+      if (group.isNotEmpty && seen.add(group)) {
+        groups.add(group);
+      }
+    }
+    return groups;
+  }
+
   Future<void> _addItem(ChecklistModel checklist) async {
     final id = checklist.id;
     if (id == null) return;
@@ -66,19 +80,24 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
       context,
       checklistId: id,
       categories: widget.categories,
+      existingGroups: _existingGroups(checklist),
       onAddAnother: (newItem) => bloc.add(AddChecklistItem(newItem)),
     );
     if (item == null || !mounted) return;
     bloc.add(AddChecklistItem(item));
   }
 
-  Future<void> _editItem(ChecklistItemModel item) async {
+  Future<void> _editItem(
+    ChecklistModel checklist,
+    ChecklistItemModel item,
+  ) async {
     final checklistId = item.checklistId;
     if (checklistId == null) return;
     final updated = await showChecklistItemFormSheet(
       context,
       checklistId: checklistId,
       categories: widget.categories,
+      existingGroups: _existingGroups(checklist),
       item: item,
     );
     if (updated == null || !mounted) return;
@@ -129,6 +148,8 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
   }
 
   Widget _buildBody(ChecklistModel checklist) {
+    final hasGroups = checklist.items.any((i) => i.groupName.trim().isNotEmpty);
+
     return SafeArea(
       child: CustomScrollView(
         slivers: [
@@ -143,6 +164,9 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
               child: _ProgressHeader(
                 checklist: checklist,
                 category: _categoryFor(checklist.categoryId),
+                isExpanded: _isHeaderExpanded,
+                onToggleExpand: () =>
+                    setState(() => _isHeaderExpanded = !_isHeaderExpanded),
                 onClearChecked: checklist.checkedCount == 0
                     ? null
                     : () => context.read<ChecklistsBloc>().add(
@@ -163,9 +187,11 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
                 compact: true,
                 icon: Icons.playlist_add_check_rounded,
                 title: 'No items yet',
-                subtitle: 'Add your first item using the bar below.',
+                subtitle: 'Tap Add item below to get started.',
               ),
             )
+          else if (hasGroups)
+            ..._buildGroupedSlivers(checklist)
           else
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
@@ -203,7 +229,7 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
                           );
                         }
                       },
-                      onEdit: () => _editItem(item),
+                      onEdit: () => _editItem(checklist, item),
                       onDelete: () => _deleteItem(item),
                     ),
                   );
@@ -213,6 +239,90 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
         ],
       ),
     );
+  }
+
+  List<Widget> _buildGroupedSlivers(ChecklistModel checklist) {
+    final grouped = <String, List<ChecklistItemModel>>{};
+    final ungrouped = <ChecklistItemModel>[];
+    for (final item in checklist.items) {
+      final group = item.groupName.trim();
+      if (group.isEmpty) {
+        ungrouped.add(item);
+      } else {
+        grouped.putIfAbsent(group, () => []).add(item);
+      }
+    }
+    final sections = <MapEntry<String, List<ChecklistItemModel>>>[
+      ...grouped.entries,
+      if (ungrouped.isNotEmpty) MapEntry('Other', ungrouped),
+    ];
+
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final theme = Theme.of(context).textTheme;
+    final secondaryInk = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
+    final accent = Color(checklist.color);
+
+    return [
+      for (final section in sections) ...[
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DSizes.defaultSpace,
+              DSizes.sm,
+              DSizes.defaultSpace,
+              DSizes.xs,
+            ),
+            child: Row(
+              children: [
+                Text(
+                  section.key,
+                  style: theme.labelLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: accent,
+                  ),
+                ),
+                const SizedBox(width: DSizes.xs),
+                Text(
+                  '(${section.value.length})',
+                  style: theme.labelMedium?.copyWith(color: secondaryInk),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            DSizes.defaultSpace,
+            0,
+            DSizes.defaultSpace,
+            DSizes.xs,
+          ),
+          sliver: SliverList.builder(
+            itemCount: section.value.length,
+            itemBuilder: (context, index) {
+              final item = section.value[index];
+              return DChecklistItemTile(
+                key: ValueKey(item.id ?? '${section.key}_$index'),
+                item: item,
+                itemNumber: index + 1,
+                category: _categoryFor(item.categoryId),
+                onToggle: () {
+                  final id = item.id;
+                  if (id != null) {
+                    context.read<ChecklistsBloc>().add(ToggleChecklistItem(id));
+                  }
+                },
+                onEdit: () => _editItem(checklist, item),
+                onDelete: () => _deleteItem(item),
+              );
+            },
+          ),
+        ),
+      ],
+      const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
+    ];
   }
 
   @override
@@ -386,6 +496,8 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
 class _ProgressHeader extends StatelessWidget {
   const _ProgressHeader({
     required this.checklist,
+    required this.isExpanded,
+    required this.onToggleExpand,
     required this.onClearChecked,
     required this.onUncheckAll,
     this.category,
@@ -393,6 +505,8 @@ class _ProgressHeader extends StatelessWidget {
 
   final ChecklistModel checklist;
   final CategoryModel? category;
+  final bool isExpanded;
+  final VoidCallback onToggleExpand;
   final VoidCallback? onClearChecked;
   final VoidCallback? onUncheckAll;
 
@@ -407,7 +521,10 @@ class _ProgressHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(DSizes.md),
+      padding: EdgeInsets.symmetric(
+        horizontal: DSizes.md,
+        vertical: isExpanded ? DSizes.md : DSizes.sm + 2,
+      ),
       decoration: BoxDecoration(
         color: isDark ? DColors.cardDark : DColors.cardLight,
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
@@ -416,171 +533,193 @@ class _ProgressHeader extends StatelessWidget {
           width: DSizes.hairlineBorder,
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (category != null) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: DSizes.sm,
-                vertical: DSizes.xs,
-              ),
-              decoration: BoxDecoration(
-                color: Color(category!.color).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(DSizes.borderRadiusSm),
-              ),
-              child: Text(
-                category!.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.labelMedium?.copyWith(
-                  color: Color(category!.color),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            const SizedBox(height: DSizes.sm),
-          ],
-          if (checklist.note.trim().isNotEmpty) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: DSizes.sm + 2,
-                vertical: DSizes.xs + 2,
-              ),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? DColors.darkSurfaceSubtle
-                    : DColors.lightSurfaceSubtle,
-                borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
-                border: Border.all(
-                  color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                  width: DSizes.hairlineBorder,
-                ),
-              ),
+      child: AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            GestureDetector(
+              onTap: onToggleExpand,
+              behavior: HitTestBehavior.opaque,
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.notes_rounded,
-                    size: 15,
-                    color: DColors.primary,
-                  ),
-                  const SizedBox(width: DSizes.xs),
                   Expanded(
                     child: Text(
-                      checklist.note.trim(),
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.bodySmall?.copyWith(
-                        color: isDark
-                            ? DColors.darkInkPrimary
-                            : DColors.lightInkPrimary,
+                      '${checklist.checkedCount} of ${checklist.totalCount} done',
+                      style: theme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                  ),
+                  if (checklist.isComplete) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DSizes.sm,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: DColors.forestSage.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(
+                          DSizes.borderRadiusSm + 2,
+                        ),
+                      ),
+                      child: Text(
+                        'Complete',
+                        style: theme.labelSmall?.copyWith(
+                          color: DColors.forestSage,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: DSizes.xs),
+                  ],
+                  if (category != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DSizes.sm,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Color(category!.color).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(
+                          DSizes.borderRadiusSm,
+                        ),
+                      ),
+                      child: Text(
+                        category!.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.labelSmall?.copyWith(
+                          color: Color(category!.color),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: DSizes.xs),
+                  ],
+                  Icon(
+                    isExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: 20,
+                    color: secondaryInk,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: DSizes.sm),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${checklist.checkedCount} of ${checklist.totalCount} done',
-                  style: theme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              if (checklist.isComplete)
+            if (isExpanded) ...[
+              if (checklist.note.trim().isNotEmpty) ...[
+                const SizedBox(height: DSizes.sm),
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: DSizes.sm,
-                    vertical: 2,
+                    horizontal: DSizes.sm + 2,
+                    vertical: DSizes.xs + 2,
                   ),
                   decoration: BoxDecoration(
-                    color: DColors.forestSage.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(
-                      DSizes.borderRadiusSm + 2,
+                    color: isDark
+                        ? DColors.darkSurfaceSubtle
+                        : DColors.lightSurfaceSubtle,
+                    borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+                    border: Border.all(
+                      color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                      width: DSizes.hairlineBorder,
                     ),
                   ),
-                  child: Text(
-                    'Complete',
-                    style: theme.labelSmall?.copyWith(
-                      color: DColors.forestSage,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: DSizes.sm),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(DSizes.borderRadiusSm),
-            child: LinearProgressIndicator(
-              value: checklist.progress,
-              minHeight: 8,
-              backgroundColor: isDark
-                  ? DColors.darkSurfaceSubtle
-                  : DColors.lightSurfaceSubtle,
-              color: checklist.isComplete ? DColors.forestSage : accent,
-            ),
-          ),
-          if (checklist.checkedCount > 0) ...[
-            const SizedBox(height: DSizes.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: onClearChecked,
-                    icon: const Icon(Icons.delete_sweep_outlined, size: 15),
-                    label: const Text('Clear checked'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: DColors.terracotta,
-                      backgroundColor: DColors.terracotta.withValues(
-                        alpha: 0.08,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.notes_rounded,
+                        size: 15,
+                        color: DColors.primary,
                       ),
-                      side: BorderSide(
-                        color: DColors.terracotta.withValues(alpha: 0.4),
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          DSizes.borderRadiusMd,
+                      const SizedBox(width: DSizes.xs),
+                      Expanded(
+                        child: Text(
+                          checklist.note.trim(),
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.bodySmall?.copyWith(
+                            color: isDark
+                                ? DColors.darkInkPrimary
+                                : DColors.lightInkPrimary,
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: DSizes.sm),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: onUncheckAll,
-                    icon: const Icon(Icons.restart_alt_rounded, size: 15),
-                    label: const Text('Uncheck all'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: secondaryInk,
-                      side: BorderSide(
-                        color: isDark
-                            ? DColors.darkBorder
-                            : DColors.lightBorder,
-                      ),
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          DSizes.borderRadiusMd,
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ],
-            ),
+              const SizedBox(height: DSizes.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(DSizes.borderRadiusSm),
+                child: LinearProgressIndicator(
+                  value: checklist.progress,
+                  minHeight: 8,
+                  backgroundColor: isDark
+                      ? DColors.darkSurfaceSubtle
+                      : DColors.lightSurfaceSubtle,
+                  color: checklist.isComplete ? DColors.forestSage : accent,
+                ),
+              ),
+              if (checklist.checkedCount > 0) ...[
+                const SizedBox(height: DSizes.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: onClearChecked,
+                        icon: const Icon(Icons.delete_sweep_outlined, size: 15),
+                        label: const Text('Clear checked'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: DColors.terracotta,
+                          backgroundColor: DColors.terracotta.withValues(
+                            alpha: 0.08,
+                          ),
+                          side: BorderSide(
+                            color: DColors.terracotta.withValues(alpha: 0.4),
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              DSizes.borderRadiusMd,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: DSizes.sm),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: onUncheckAll,
+                        icon: const Icon(Icons.restart_alt_rounded, size: 15),
+                        label: const Text('Uncheck all'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: secondaryInk,
+                          side: BorderSide(
+                            color: isDark
+                                ? DColors.darkBorder
+                                : DColors.lightBorder,
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              DSizes.borderRadiusMd,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

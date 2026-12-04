@@ -268,6 +268,7 @@ class TaskRepository {
         cleanItem.putIfAbsent('title', () => '');
         cleanItem.putIfAbsent('quantity', () => 1.0);
         cleanItem.putIfAbsent('unit', () => '');
+        cleanItem.putIfAbsent('groupName', () => '');
         cleanItem.putIfAbsent('isChecked', () => 0);
         cleanItem.putIfAbsent('position', () => 0);
         cleanItem.putIfAbsent('createdAt', () => '');

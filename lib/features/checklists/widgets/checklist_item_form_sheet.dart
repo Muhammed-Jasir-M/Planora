@@ -16,6 +16,7 @@ Future<ChecklistItemModel?> showChecklistItemFormSheet(
   BuildContext context, {
   required int checklistId,
   List<CategoryModel> categories = const [],
+  List<String> existingGroups = const [],
   ChecklistItemModel? item,
   ValueChanged<ChecklistItemModel>? onAddAnother,
 }) async {
@@ -42,6 +43,7 @@ Future<ChecklistItemModel?> showChecklistItemFormSheet(
           ),
           child: _ChecklistItemFormSheet(
             checklistId: checklistId,
+            existingGroups: existingGroups,
             item: item,
             onAddAnother: onAddAnother,
           ),
@@ -54,11 +56,13 @@ Future<ChecklistItemModel?> showChecklistItemFormSheet(
 class _ChecklistItemFormSheet extends StatefulWidget {
   const _ChecklistItemFormSheet({
     required this.checklistId,
+    this.existingGroups = const [],
     this.item,
     this.onAddAnother,
   });
 
   final int checklistId;
+  final List<String> existingGroups;
   final ChecklistItemModel? item;
   final ValueChanged<ChecklistItemModel>? onAddAnother;
 
@@ -74,6 +78,7 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
   final _titleFocus = FocusNode();
   late final TextEditingController _titleController;
   late final TextEditingController _qtyController;
+  late final TextEditingController _groupController;
   late String _selectedUnit;
   int _addedCount = 0;
 
@@ -83,6 +88,9 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
     _titleController = TextEditingController(text: widget.item?.title ?? '');
     final qty = widget.item?.quantity ?? 1.0;
     _qtyController = TextEditingController(text: _formatQty(qty));
+    _groupController = TextEditingController(
+      text: widget.item?.groupName ?? '',
+    );
     _selectedUnit = widget.item?.unit ?? '';
   }
 
@@ -91,6 +99,7 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
     _titleFocus.dispose();
     _titleController.dispose();
     _qtyController.dispose();
+    _groupController.dispose();
     super.dispose();
   }
 
@@ -122,6 +131,7 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
       title: _titleController.text.trim(),
       quantity: safeQty,
       unit: _selectedUnit,
+      groupName: _groupController.text.trim(),
       categoryId: widget.item?.categoryId,
       isChecked: widget.item?.isChecked ?? false,
       position: widget.item?.position ?? 0,
@@ -301,6 +311,53 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
                     onTap: () => setState(() => _selectedUnit = u),
                   );
                 }).toList(),
+              ),
+              const SizedBox(height: DSizes.md),
+              Text(
+                'Group (optional)',
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: DSizes.xs),
+              Builder(
+                builder: (context) {
+                  final currentGroup = _groupController.text.trim();
+                  final groupOptions = <String>{
+                    ...widget.existingGroups.where((g) => g.trim().isNotEmpty),
+                    ...ChecklistItemModel.commonGroups,
+                  }.toList();
+                  return Wrap(
+                    spacing: DSizes.xs,
+                    runSpacing: DSizes.xs,
+                    children: [
+                      DOptionChip(
+                        compact: true,
+                        label: 'None',
+                        selected: currentGroup.isEmpty,
+                        onTap: () => setState(() => _groupController.clear()),
+                      ),
+                      ...groupOptions.map((g) {
+                        return DOptionChip(
+                          compact: true,
+                          label: g,
+                          selected:
+                              currentGroup.toLowerCase() == g.toLowerCase(),
+                          onTap: () =>
+                              setState(() => _groupController.text = g),
+                        );
+                      }),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: DSizes.xs),
+              DTextFormField(
+                controller: _groupController,
+                title: 'Custom group',
+                hintText: 'e.g. Vegetables, Fruits, Dairy...',
+                prefixIcon: Icons.folder_outlined,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: DSizes.lg),
               if (showAddAnother)

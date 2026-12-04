@@ -252,7 +252,6 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
               separatorBuilder: (context, index) => Divider(
                 height: 1,
                 thickness: 0.8,
-                indent: 48,
                 color: borderColor.withValues(alpha: 0.6),
               ),
               itemBuilder: (context, index) {

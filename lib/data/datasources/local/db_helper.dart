@@ -35,7 +35,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 12,
+      version: 13,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -165,6 +165,7 @@ class DBHelper {
         title TEXT NOT NULL,
         quantity REAL NOT NULL DEFAULT 1,
         unit TEXT NOT NULL DEFAULT '',
+        groupName TEXT NOT NULL DEFAULT '',
         categoryId TEXT,
         isChecked INTEGER NOT NULL DEFAULT 0,
         position INTEGER NOT NULL DEFAULT 0,
@@ -382,6 +383,25 @@ class DBHelper {
         if (!colNames.contains('unit')) {
           await db.execute(
             "ALTER TABLE checklist_items ADD COLUMN unit TEXT NOT NULL DEFAULT ''",
+          );
+        }
+      } catch (e) {
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
+    }
+
+    if (oldVersion < 13) {
+      try {
+        final cols = await db.rawQuery('PRAGMA table_info(checklist_items)');
+        final colNames = cols
+            .map((c) => c['name']?.toString())
+            .whereType<String>()
+            .toSet();
+        if (!colNames.contains('groupName')) {
+          await db.execute(
+            "ALTER TABLE checklist_items ADD COLUMN groupName TEXT NOT NULL DEFAULT ''",
           );
         }
       } catch (e) {
