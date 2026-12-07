@@ -11,6 +11,7 @@ import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/priority_badge.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,13 +73,14 @@ class TaskDetailSheet extends StatelessWidget {
     TaskModel current,
   ) async {
     if (current.id == null) return;
-    final confirm = await DHelperFunctions.showConfirmDialog(
+    final confirm = await DConfirmDialog.show(
       context: context,
       title: current.isCompleted ? 'Mark as Pending?' : 'Mark as Completed?',
       message: current.isCompleted
           ? 'Do you want to change this task status back to pending?'
           : 'Do you want to mark this task as completed?',
-      confirmText: current.isCompleted ? 'Mark Pending' : 'Mark Completed',
+      confirmLabel: current.isCompleted ? 'Mark Pending' : 'Mark Completed',
+      icon: current.isCompleted ? Icons.undo_rounded : Icons.task_alt_rounded,
     );
     if (!confirm || !context.mounted) return;
     HapticFeedback.selectionClick();
@@ -88,12 +90,13 @@ class TaskDetailSheet extends StatelessWidget {
   }
 
   Future<void> _deleteTask(BuildContext context) async {
-    final confirm = await DHelperFunctions.showConfirmDialog(
+    final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Delete Task',
       message: 'Are you sure you want to delete this task?',
-      confirmText: 'Delete',
+      confirmLabel: 'Delete',
       isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
     if (!confirm || !context.mounted) return;
     final navigator = Navigator.of(context);
@@ -711,12 +714,13 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
     final taskId = widget.task.id;
     if (subId == null || taskId == null) return;
 
-    final confirmed = await DHelperFunctions.showConfirmDialog(
+    final confirmed = await DConfirmDialog.show(
       context: context,
       title: 'Delete Subtask',
       message: 'Are you sure you want to delete "${subtask.title}"?',
-      confirmText: 'Delete',
+      confirmLabel: 'Delete',
       isDestructive: true,
+      icon: Icons.delete_outline_rounded,
     );
     if (!confirmed || !context.mounted) return;
 

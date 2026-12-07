@@ -209,7 +209,6 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
                   DTextFormField(
                     controller: _titleController,
                     focusNode: _titleFocusNode,
-                    autofocus: true,
                     title: 'Task title',
                     hintText: 'e.g. Call dentist, Review PR...',
                     prefixIcon: Icons.task_alt_rounded,

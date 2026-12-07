@@ -271,6 +271,7 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
           // Confirm Button
           DButton(
             btnTitle: 'Apply Color',
+            icon: Icons.palette_rounded,
             width: double.infinity,
             height: 48,
             btnColor: _currentColor,

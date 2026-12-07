@@ -276,6 +276,7 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
                 const SizedBox(height: DSizes.md),
                 DButton(
                   btnTitle: _isEditing ? 'Save Changes' : 'Create Category',
+                  icon: _isEditing ? Icons.check_rounded : Icons.add_rounded,
                   width: double.infinity,
                   onTap: _submit,
                 ),

@@ -78,7 +78,7 @@ Aliases (same value as a canonical token): `accent`, `primaryColor`, `buttonPrim
 
 ## 6. Typography (VERIFIED)
 
-Defined in `DTextTheme` and applied in `DAppTheme` with ink colors via `.apply(...)`. The theme's `fontFamily` is bundled `Poppins`; `DTextTheme` additionally calls `GoogleFonts.poppins` / `GoogleFonts.lato` (KI-34).
+Defined in `DTextTheme` and applied in `DAppTheme` with ink colors via `.apply(...)`. Headings and titles use bundled `Poppins`; body, labels, and `titleSmall` use bundled `Lato`. `DAppTheme` keeps `fontFamily: 'Poppins'` only as the theme-level fallback.
 
 | Style | Family | Size | Weight |
 |---|---|---|---|
@@ -96,8 +96,8 @@ Defined in `DTextTheme` and applied in `DAppTheme` with ink colors via `.apply(.
 | `labelSmall` | Lato | 10 | 400 |
 
 - No canonical `letterSpacing` or `height` exists. Ad-hoc overrides exist (for example `settings_section_card.dart` uses size 11.5 / letterSpacing 0.8; `task_tile.dart` uses size 11).
-- Bundled font files: `assets/fonts/poppins/` (10 TTFs). Declared in `pubspec.yaml`: Light, Regular, Italic, Medium, MediumItalic, SemiBold, Bold (declared at weight 800). Present but not declared: LightItalic, SemiBoldItalic, BoldItalic.
-- No Lato files are bundled.
+- Bundled font files: `assets/fonts/poppins/` (10 TTFs). Declared in `pubspec.yaml`: Light (300), Regular (400), Italic, Medium (500), MediumItalic, SemiBold (600), Bold (700). Present but not declared: LightItalic, SemiBoldItalic, BoldItalic.
+- Bundled font files: `assets/fonts/lato/` (`Lato-Regular.ttf` at 400, `Lato-Bold.ttf` at 700), both declared. Lato ships no 500/600 static faces, so Flutter resolves `FontWeight.w500` to Regular and `w600` to Bold.
 - `DSizes.fontSizeSm/Md/Lg` exist and are unused.
 
 ## 7. Sizing and spacing tokens (VERIFIED)

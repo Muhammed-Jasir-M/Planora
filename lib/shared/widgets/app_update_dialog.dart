@@ -139,6 +139,7 @@ class AppUpdateDialog extends StatelessWidget {
                 Expanded(
                   child: DButton(
                     btnTitle: 'Later',
+                    icon: Icons.schedule_rounded,
                     width: double.infinity,
                     btnColor: isDark
                         ? DColors.darkSurfaceSubtle

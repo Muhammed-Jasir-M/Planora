@@ -4,7 +4,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/button.dart';
 
-/// Editorial confirmation and alert bottom dialog.
+/// Editorial confirmation and alert dialog.
 class DConfirmDialog extends StatelessWidget {
   const DConfirmDialog({
     super.key,
@@ -60,22 +60,29 @@ class DConfirmDialog extends StatelessWidget {
         (isDestructive
             ? Icons.delete_outline_rounded
             : Icons.info_outline_rounded);
+    final messageColor = Theme.of(context).textTheme.bodySmall?.color
+        ?.withValues(alpha: 0.75);
 
     return Dialog(
       backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
-        side: BorderSide(
-          color: isDark ? DColors.darkBorder : DColors.lightBorder,
-          width: 0.8,
-        ),
+        side: isDark
+            ? BorderSide.none
+            : BorderSide(color: DColors.lightBorder.withValues(alpha: 0.35)),
       ),
       insetPadding: const EdgeInsets.symmetric(horizontal: DSizes.lg),
       child: Padding(
-        padding: const EdgeInsets.all(DSizes.lg),
+        padding: const EdgeInsets.fromLTRB(
+          DSizes.lg,
+          DSizes.lg,
+          DSizes.lg,
+          DSizes.md,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // one-off: 48dp circular icon badge, shared by every dialog.
             Container(
               width: 48,
               height: 48,
@@ -83,13 +90,13 @@ class DConfirmDialog extends StatelessWidget {
                 color: accent.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(dialogIcon, size: 24, color: accent),
+              child: Icon(dialogIcon, size: DSizes.iconMd, color: accent),
             ),
             const SizedBox(height: DSizes.md),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge
+              style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: DSizes.sm),
@@ -97,8 +104,9 @@ class DConfirmDialog extends StatelessWidget {
               message,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.7),
+                color: messageColor,
+                // one-off: 1.4 line height keeps two-line messages legible.
+                height: 1.4,
               ),
             ),
             const SizedBox(height: DSizes.lg),
@@ -106,7 +114,7 @@ class DConfirmDialog extends StatelessWidget {
               children: [
                 if (showCancel) ...[
                   Expanded(
-                    child: OutlinedButton(
+                    child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: isDark
                             ? DColors.white
@@ -124,7 +132,11 @@ class DConfirmDialog extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       onPressed: () => Navigator.of(context).pop(false),
-                      child: Text(cancelLabel),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: DSizes.iconSm,
+                      ),
+                      label: Text(cancelLabel),
                     ),
                   ),
                   const SizedBox(width: DSizes.sm),
@@ -132,6 +144,9 @@ class DConfirmDialog extends StatelessWidget {
                 Expanded(
                   child: DButton(
                     btnTitle: confirmLabel,
+                    icon: isDestructive
+                        ? Icons.delete_outline_rounded
+                        : Icons.check_rounded,
                     width: double.infinity,
                     height: 48,
                     btnColor: accent,

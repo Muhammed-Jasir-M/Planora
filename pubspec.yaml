@@ -79,3 +79,9 @@ flutter:
           weight: 600 # SemiBold weight
         - asset: assets/fonts/poppins/Poppins-Bold.ttf
           weight: 700 # Bold weight
+    - family: Lato # Body font family (Lato ships only 400 and 700 weights)
+      fonts:
+        - asset: assets/fonts/lato/Lato-Regular.ttf
+          weight: 400 # Regular weight
+        - asset: assets/fonts/lato/Lato-Bold.ttf
+          weight: 700 # Bold weight

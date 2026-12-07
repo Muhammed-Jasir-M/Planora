@@ -12,6 +12,7 @@ class DEmptyState extends StatelessWidget {
     this.subtitle,
     this.actionLabel,
     this.onAction,
+    this.actionIcon = Icons.arrow_forward_rounded,
     this.compact = false,
   });
 
@@ -20,6 +21,7 @@ class DEmptyState extends StatelessWidget {
   final String? subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final IconData actionIcon;
   final bool compact;
 
   @override
@@ -76,6 +78,7 @@ class DEmptyState extends StatelessWidget {
                 width: 140,
                 height: 42,
                 btnTitle: actionLabel!,
+                icon: actionIcon,
                 onTap: onAction,
               ),
             ],

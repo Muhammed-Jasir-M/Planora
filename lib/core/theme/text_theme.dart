@@ -1,18 +1,36 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 
+/// Editorial type scale: Poppins for headings and titles, Lato for body copy.
+///
+/// Lato ships only Regular (400) and Bold (700); Flutter resolves the
+/// intermediate 500/600 weights to the closest bundled face.
 class DTextTheme {
   DTextTheme._();
 
-  static const _fontFamily = 'Poppins';
+  static const _headingFamily = 'Poppins';
+  static const _bodyFamily = 'Lato';
 
-  static TextStyle _style({
+  static TextStyle _heading({
     required double fontSize,
     required FontWeight fontWeight,
     required Color color,
   }) {
     return TextStyle(
-      fontFamily: _fontFamily,
+      fontFamily: _headingFamily,
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+    );
+  }
+
+  static TextStyle _body({
+    required double fontSize,
+    required FontWeight fontWeight,
+    required Color color,
+  }) {
+    return TextStyle(
+      fontFamily: _bodyFamily,
       fontSize: fontSize,
       fontWeight: fontWeight,
       color: color,
@@ -21,62 +39,62 @@ class DTextTheme {
 
   // Light Theme For Text
   static TextTheme lightTextTheme = TextTheme(
-    headlineLarge: _style(
+    headlineLarge: _heading(
       fontSize: 32.0,
       fontWeight: FontWeight.bold,
       color: DColors.dark,
     ),
-    headlineMedium: _style(
+    headlineMedium: _heading(
       fontSize: 24.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    headlineSmall: _style(
+    headlineSmall: _heading(
       fontSize: 20.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    titleLarge: _style(
+    titleLarge: _heading(
       fontSize: 18.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    titleMedium: _style(
+    titleMedium: _heading(
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    titleSmall: _style(
+    titleSmall: _body(
       fontSize: 16.0,
       fontWeight: FontWeight.w500,
       color: DColors.dark,
     ),
-    bodyLarge: _style(
+    bodyLarge: _body(
       fontSize: 14.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    bodyMedium: _style(
+    bodyMedium: _body(
       fontSize: 14.0,
       fontWeight: FontWeight.w500,
       color: DColors.dark,
     ),
-    bodySmall: _style(
+    bodySmall: _body(
       fontSize: 14.0,
       fontWeight: FontWeight.normal,
       color: DColors.dark,
     ),
-    labelLarge: _style(
+    labelLarge: _body(
       fontSize: 12.0,
       fontWeight: FontWeight.w600,
       color: DColors.dark,
     ),
-    labelMedium: _style(
+    labelMedium: _body(
       fontSize: 12.0,
       fontWeight: FontWeight.normal,
       color: DColors.dark,
     ),
-    labelSmall: _style(
+    labelSmall: _body(
       fontSize: 10.0,
       fontWeight: FontWeight.normal,
       color: DColors.dark,
@@ -85,62 +103,62 @@ class DTextTheme {
 
   // Dark Theme For Text
   static TextTheme darkTextTheme = TextTheme(
-    headlineLarge: _style(
+    headlineLarge: _heading(
       fontSize: 32.0,
       fontWeight: FontWeight.bold,
       color: DColors.light,
     ),
-    headlineMedium: _style(
+    headlineMedium: _heading(
       fontSize: 24.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    headlineSmall: _style(
+    headlineSmall: _heading(
       fontSize: 20.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    titleLarge: _style(
+    titleLarge: _heading(
       fontSize: 18.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    titleMedium: _style(
+    titleMedium: _heading(
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    titleSmall: _style(
+    titleSmall: _body(
       fontSize: 16.0,
       fontWeight: FontWeight.w500,
       color: DColors.light,
     ),
-    bodyLarge: _style(
+    bodyLarge: _body(
       fontSize: 14.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    bodyMedium: _style(
+    bodyMedium: _body(
       fontSize: 14.0,
       fontWeight: FontWeight.w500,
       color: DColors.light,
     ),
-    bodySmall: _style(
+    bodySmall: _body(
       fontSize: 14.0,
       fontWeight: FontWeight.normal,
       color: DColors.light,
     ),
-    labelLarge: _style(
+    labelLarge: _body(
       fontSize: 12.0,
       fontWeight: FontWeight.w600,
       color: DColors.light,
     ),
-    labelMedium: _style(
+    labelMedium: _body(
       fontSize: 12.0,
       fontWeight: FontWeight.normal,
       color: DColors.light,
     ),
-    labelSmall: _style(
+    labelSmall: _body(
       fontSize: 10.0,
       fontWeight: FontWeight.normal,
       color: DColors.light,

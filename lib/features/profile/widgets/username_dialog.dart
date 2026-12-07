@@ -112,6 +112,7 @@ class _UsernameDialogState extends State<UsernameDialog> {
                   child: DButton(
                     onTap: () => Navigator.of(context).pop(false),
                     btnTitle: 'Cancel',
+                    icon: Icons.close_rounded,
                     width: double.infinity,
                     btnColor: isDark ? DColors.darkerGrey : DColors.white,
                     textColor: isDark ? Colors.white : Colors.black,
@@ -123,9 +124,10 @@ class _UsernameDialogState extends State<UsernameDialog> {
                   child: DButton(
                     onTap: _submit,
                     btnTitle: 'Save',
+                    icon: Icons.check_rounded,
                     width: double.infinity,
                     btnColor: DColors.primary,
-                    textColor: Colors.white,
+                    textColor: DColors.black,
                   ),
                 ),
               ],
