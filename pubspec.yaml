@@ -58,8 +58,7 @@ flutter:
 
   # Assets included in the app bundle
   assets:
-    - assets/images/ # Folder for app images
-    - assets/logos/ # Folder for app logos
+    - assets/logos/app_icon.png
 
   # Custom fonts bundled with the app
   fonts:
