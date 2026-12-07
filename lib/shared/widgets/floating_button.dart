@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:planora/core/constants/colors.dart';
@@ -20,7 +19,7 @@ class DFloatingActionButton extends StatelessWidget {
         onPressed?.call();
       },
       shape: const CircleBorder(),
-      child: const Icon(CupertinoIcons.add, color: Colors.black, size: 26),
+      child: const Icon(Icons.add_rounded, color: Colors.black, size: 26),
     );
   }
 }

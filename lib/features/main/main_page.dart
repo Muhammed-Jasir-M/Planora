@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/services/app_update_service.dart';
 import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/shared/widgets/app_update_dialog.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
@@ -51,6 +53,19 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     DTaskTile.defaultOnTap = showTaskDetailSheet;
     NotificationService.onForegroundTaskMutated = _refreshIfNeeded;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkForAppUpdateSilently();
+    });
+  }
+
+  Future<void> _checkForAppUpdateSilently() async {
+    try {
+      final info = await AppUpdateService().checkForUpdate();
+      if (!mounted || !info.hasUpdate) return;
+      await AppUpdateDialog.show(context, info);
+    } catch (_) {
+      // Silent startup check: ignore offline/network errors.
+    }
   }
 
   @override

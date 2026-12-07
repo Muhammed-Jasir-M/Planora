@@ -1,6 +1,5 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/utils/helper_functions.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -48,14 +47,14 @@ class DBottomNavbar extends StatelessWidget {
             _NavItem(
               index: 0,
               currentIndex: currentIndex,
-              icon: CupertinoIcons.home,
+              icon: Icons.home_rounded,
               label: 'Home',
               onTap: onIndexChange,
             ),
             _NavItem(
               index: 1,
               currentIndex: currentIndex,
-              icon: CupertinoIcons.square_list,
+              icon: Icons.checklist_rounded,
               label: 'Tasks',
               onTap: onIndexChange,
             ),
@@ -63,14 +62,14 @@ class DBottomNavbar extends StatelessWidget {
             _NavItem(
               index: 2,
               currentIndex: currentIndex,
-              icon: CupertinoIcons.chart_bar,
+              icon: Icons.bar_chart_rounded,
               label: 'Insights',
               onTap: onIndexChange,
             ),
             _NavItem(
               index: 3,
               currentIndex: currentIndex,
-              icon: CupertinoIcons.person,
+              icon: Icons.person_outline_rounded,
               label: 'Settings',
               onTap: onIndexChange,
             ),

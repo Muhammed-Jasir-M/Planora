@@ -9,6 +9,7 @@ import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/profile/widgets/about_section.dart';
+import 'package:planora/features/profile/widgets/app_updates_section.dart';
 import 'package:planora/features/profile/widgets/auto_lock_delay_sheet.dart';
 import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
 import 'package:planora/features/profile/widgets/profile_header.dart';
@@ -624,6 +625,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onResetAllData: _resetAllData,
               onLoadSampleData: _loadSampleData,
             ),
+            const SizedBox(height: DSizes.md),
+
+            // App Updates
+            const AppUpdatesSection(),
             const SizedBox(height: DSizes.md),
 
             // About Planora
