@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -156,14 +157,32 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   }
 
   Future<void> _shareNote() async {
+    final combined = _combinedPlainText();
+    if (combined.isEmpty) return;
+    await SharePlus.instance.share(ShareParams(text: combined));
+  }
+
+  String _combinedPlainText() {
     final title = _titleController.text.trim();
     final body = _bodyController.document.toPlainText().trim();
-    final combined = [
+    return [
       if (title.isNotEmpty) title,
       if (body.isNotEmpty) body,
     ].join('\n\n');
+  }
+
+  Future<void> _copyNote() async {
+    final combined = _combinedPlainText();
     if (combined.isEmpty) return;
-    await SharePlus.instance.share(ShareParams(text: combined));
+    await Clipboard.setData(ClipboardData(text: combined));
+    if (!mounted) return;
+    DHelperFunctions.showSnackBar(
+      title: 'Copied',
+      message: 'Note copied to clipboard',
+      icon: Icons.copy_rounded,
+      context: context,
+      bgColor: DColors.primary,
+    );
   }
 
   Future<void> _confirmDelete() async {
@@ -460,8 +479,41 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                   ),
                   child: QuillSimpleToolbar(
                     controller: _bodyController,
-                    config: const QuillSimpleToolbarConfig(
+                    config: QuillSimpleToolbarConfig(
                       multiRowsDisplay: false,
+                      color: Colors.transparent,
+                      sectionDividerColor: isDark
+                          ? DColors.darkBorder
+                          : DColors.lightBorder,
+                      buttonOptions: QuillSimpleToolbarButtonOptions(
+                        fontSize: QuillToolbarFontSizeButtonOptions(
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: isDark
+                                    ? DColors.darkInkPrimary
+                                    : DColors.lightInkPrimary,
+                              ),
+                        ),
+                        selectHeaderStyleDropdownButton:
+                            QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+                              textStyle: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: isDark
+                                        ? DColors.darkInkPrimary
+                                        : DColors.lightInkPrimary,
+                                  ),
+                            ),
+                      ),
+                      iconTheme: QuillIconTheme(
+                        iconButtonSelectedData: IconButtonData(
+                          color: DColors.white,
+                        ),
+                        iconButtonUnselectedData: IconButtonData(
+                          color: isDark
+                              ? DColors.darkInkPrimary
+                              : DColors.lightInkPrimary,
+                        ),
+                      ),
                       showFontFamily: false,
                       showSearchButton: false,
                       showSubscript: false,
@@ -521,6 +573,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                       }),
                     ),
                     const Spacer(),
+                    IconButton(
+                      tooltip: 'Copy note',
+                      icon: const Icon(Icons.copy_rounded),
+                      onPressed: _copyNote,
+                    ),
                     IconButton(
                       tooltip: 'Share note',
                       icon: const Icon(Icons.share_outlined),

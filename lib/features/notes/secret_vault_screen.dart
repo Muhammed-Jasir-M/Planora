@@ -1096,8 +1096,41 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
                   ),
                   child: QuillSimpleToolbar(
                     controller: _bodyController,
-                    config: const QuillSimpleToolbarConfig(
+                    config: QuillSimpleToolbarConfig(
                       multiRowsDisplay: false,
+                      color: Colors.transparent,
+                      sectionDividerColor: isDark
+                          ? DColors.darkBorder
+                          : DColors.lightBorder,
+                      buttonOptions: QuillSimpleToolbarButtonOptions(
+                        fontSize: QuillToolbarFontSizeButtonOptions(
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: isDark
+                                    ? DColors.darkInkPrimary
+                                    : DColors.lightInkPrimary,
+                              ),
+                        ),
+                        selectHeaderStyleDropdownButton:
+                            QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+                              textStyle: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    color: isDark
+                                        ? DColors.darkInkPrimary
+                                        : DColors.lightInkPrimary,
+                                  ),
+                            ),
+                      ),
+                      iconTheme: QuillIconTheme(
+                        iconButtonSelectedData: IconButtonData(
+                          color: DColors.white,
+                        ),
+                        iconButtonUnselectedData: IconButtonData(
+                          color: isDark
+                              ? DColors.darkInkPrimary
+                              : DColors.lightInkPrimary,
+                        ),
+                      ),
                       showFontFamily: false,
                       showSearchButton: false,
                       showSubscript: false,

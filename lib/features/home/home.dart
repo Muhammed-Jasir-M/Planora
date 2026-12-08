@@ -278,18 +278,53 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(height: DSizes.md),
 
-                // 4. Categories Card (expandable 3-item container)
-                DSectionHeading(
-                  title: 'Categories',
-                  buttontitle: 'Manage',
-                  onPressed: () => DHelperFunctions.navigateToScreen(
-                    context,
-                    const CategoryScreen(),
-                  ),
+                // 4. Categories Card (hidden when no categories have tasks)
+                BlocBuilder<CategoryBloc, CategoryState>(
+                  builder: (context, catState) {
+                    return BlocBuilder<TaskBloc, TaskState>(
+                      builder: (context, taskState) {
+                        final isLoading = catState is CategoryLoading;
+                        final categories = switch (catState) {
+                          CategoryLoaded(:final categories) => categories,
+                          CategorySuccess(:final categories) => categories,
+                          _ => const <CategoryModel>[],
+                        };
+                        final tasks = switch (taskState) {
+                          TaskDataLoaded(:final tasks) => tasks,
+                          TaskSuccess(:final tasks) => tasks,
+                          _ => const <TaskModel>[],
+                        };
+                        final categoryIdsWithTasks = tasks
+                            .map((t) => t.categoryId)
+                            .whereType<String>()
+                            .toSet();
+                        final hasNonEmptyCategory = categories.any(
+                          (c) => categoryIdsWithTasks.contains(c.id),
+                        );
+                        if (!isLoading && !hasNonEmptyCategory) {
+                          return const SizedBox.shrink();
+                        }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            DSectionHeading(
+                              title: 'Categories',
+                              buttontitle: 'Manage',
+                              onPressed: () =>
+                                  DHelperFunctions.navigateToScreen(
+                                    context,
+                                    const CategoryScreen(),
+                                  ),
+                            ),
+                            const SizedBox(height: DSizes.xs),
+                            const DCategoryCardContainer(),
+                            const SizedBox(height: DSizes.sm),
+                          ],
+                        );
+                      },
+                    );
+                  },
                 ),
-                const SizedBox(height: DSizes.xs),
-                const DCategoryCardContainer(),
-                const SizedBox(height: DSizes.sm),
 
                 // 5. Overdue Tasks (only appears when one-off overdue tasks exist)
                 const DOverdueTaskList(),

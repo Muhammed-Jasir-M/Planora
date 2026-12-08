@@ -71,22 +71,31 @@ class _DCategoryCardContainerState extends State<DCategoryCardContainer> {
               tasks = taskState.tasks;
             }
 
-            // Calculate pending tasks per category and sort by pending tasks descending
+            // Keep only categories that have at least one task, sorted by pending tasks descending
             final categoryWithPending =
-                categories.map((cat) {
-                    final pendingCount = tasks
-                        .where((t) => t.categoryId == cat.id && !t.isCompleted)
-                        .length;
-                    final totalCount = tasks
-                        .where((t) => t.categoryId == cat.id)
-                        .length;
-                    return (
-                      category: cat,
-                      pendingCount: pendingCount,
-                      totalCount: totalCount,
-                    );
-                  }).toList()
+                categories
+                    .map((cat) {
+                      final pendingCount = tasks
+                          .where(
+                            (t) => t.categoryId == cat.id && !t.isCompleted,
+                          )
+                          .length;
+                      final totalCount = tasks
+                          .where((t) => t.categoryId == cat.id)
+                          .length;
+                      return (
+                        category: cat,
+                        pendingCount: pendingCount,
+                        totalCount: totalCount,
+                      );
+                    })
+                    .where((entry) => entry.totalCount > 0)
+                    .toList()
                   ..sort((a, b) => b.pendingCount.compareTo(a.pendingCount));
+
+            if (categoryWithPending.isEmpty) {
+              return const SizedBox.shrink();
+            }
 
             final initialCount = 3;
             final hasMore = categoryWithPending.length > initialCount;
