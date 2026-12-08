@@ -68,7 +68,7 @@ lib/
 │   ├── notes/       notes, bloc/*, widgets/{note_card, note_form_sheet}
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
 │   ├── profile/     profile, widgets/{about_section, analytics, auto_lock_delay_sheet, lock_screen,
-│   │                pin_entry_sheet, pin_pad, profile_header, settings_section, stat_card,
+│   │                pin_entry_sheet, pin_pad, profile_header, reminder_lead_sheet, settings_section, stat_card,
 │   │                statistics_section, trend_chart_section, username_dialog}
 │   ├── task/        add_task, edit_task, tasks_screen, bloc/*, widgets/{subtask_editor, task_detail_sheet,
 │   │                task_filter_sort_sheet, task_form, task_header}
@@ -120,8 +120,8 @@ Used runtime packages: `flutter_bloc ^9.1.0`, `equatable ^3.0.0`, `sqflite ^2.4.
 | `NotificationService` | Factory singleton; timezone via `flutter_timezone`; exact alarm with inexact fallback |
 | `TaskNotificationHelper` | Schedules/cancels per-task reminders; id `taskId*10+{1,2,3}` |
 | `LockService` / `LockGate` | PIN (SHA-256 hash in secure storage), biometrics, relock on resume with a 2-second grace window and a configurable auto-lock delay; PIN setup asks for confirmation, and changing/disabling verifies the current PIN |
-| `BackupService` | JSON/CSV export, restore (see `db-schema.md` §9) |
-| `UserService` | Username/onboarding preferences and app-lock flags (including auto-lock delay) |
+| `BackupService` | JSON/CSV export (share sheet, plus save-to-file via system dialog), restore (see `db-schema.md` §9) |
+| `UserService` | Username/onboarding preferences, app-lock flags (including auto-lock delay), and reminder preferences (master toggle, default lead time) |
 | `AppPermissions` | Permission helper; `openAppSettings` recursion bug (KI-24) |
 
 ## 10. Other agent-related files (VERIFIED)

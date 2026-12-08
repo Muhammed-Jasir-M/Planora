@@ -162,9 +162,9 @@ Notes:
 
 | Aspect | Fact |
 |---|---|
-| Backup version | `BackupService.backupVersion` is `2` (adds `notes`) |
-| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + subtask_completions + focus_sessions + notes + non-sensitive `preferences` (`username`, `themeMode`, `autoLockDelaySeconds`, `onboardingCompleted`) + metadata, written to temp dir as `.json`, shared via `share_plus` |
+| Backup version | `BackupService.backupVersion` is `3` |
+| JSON export | Plain `JsonEncoder.withIndent`, categories + tasks + task_completions + subtasks + subtask_completions + focus_sessions + notes + checklists + checklist_items + non-sensitive `preferences` (`username`, `themeMode`, `autoLockDelaySeconds`, `onboardingCompleted`, `remindersEnabled`, `defaultReminderMinutes`) + metadata. Two delivery paths: `exportAndShareBackup` writes a temp `.json` and opens the share sheet; `exportBackupToFile` opens the system save dialog (`FilePicker.saveFile`) and writes to the chosen location (no extra permission; the file is not encrypted) |
 | CSV export | Supported via `csv` package; includes recurrence fields (tasks only) |
 | Restore input | `.json` or ZIP containing `data.json` (validated via `BackupService.validateBackupPayload` before any table deletes) |
-| Restore behavior | Deletes `focus_sessions`, `notes`, `subtask_completions`, `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; restores `preferences` map if present; backwards-compatible defaults for missing notes, recurrence, and subtasks fields |
+| Restore behavior | Deletes `focus_sessions`, `notes`, `subtask_completions`, `subtasks`, `task_completions`, `tasks`, and `categories`, then inserts in a transaction; restores `preferences` map if present (unknown/missing reminder keys keep the current values); backwards-compatible defaults for missing notes, recurrence, and subtasks fields |
 | Excluded | Secure-storage PIN and lock flags (`isAppLockEnabled`, `isBiometricEnabled`) |

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/core/services/user_services.dart';
 import 'package:planora/data/models/task_model.dart';
 
 class TaskNotificationHelper {
@@ -41,8 +42,10 @@ class TaskNotificationHelper {
     return today;
   }
 
-  // Schedule all relevant notifications for a given task
+  // Schedule all relevant notifications for a given task.
+  // Does nothing while the global reminder toggle in Settings is off.
   Future<void> scheduleTaskNotifications(TaskModel task) async {
+    if (!UserService.remindersEnabled) return;
     if (task.id == null || task.startTime.isEmpty) return;
     if (!task.isRecurring && task.date.isEmpty) return;
 

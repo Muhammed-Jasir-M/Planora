@@ -6,6 +6,7 @@ import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/enum.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/subtask_model.dart';
@@ -69,6 +70,13 @@ class _DTaskFormState extends State<DTaskForm> {
   List<SubtaskModel> _subtasks = [];
 
   final List<int> _remindOptions = [0, 5, 10, 15, 30, 60];
+
+  /// Lead time chosen in Settings, falling back to 5 minutes when the stored
+  /// value is not one of the chips this form offers.
+  int get _defaultRemindMinutes {
+    final minutes = UserService.defaultReminderMinutes;
+    return _remindOptions.contains(minutes) ? minutes : 5;
+  }
 
   @override
   void initState() {
@@ -145,6 +153,7 @@ class _DTaskFormState extends State<DTaskForm> {
       _selectedPriority = widget.initialPriority ?? 1;
       _selectedRecurrenceType = widget.initialRecurrenceType ?? 'none';
       _selectedCustomDays = {1, 3, 5};
+      _selectedRemind = _defaultRemindMinutes;
     }
 
     _refreshScheduleFields();

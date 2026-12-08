@@ -40,8 +40,7 @@ class UserService {
   // behavior is preserved for users who never open Settings.
   static bool get remindersEnabled =>
       _box.read<bool>('reminders_enabled') ?? true;
-  static set remindersEnabled(bool val) =>
-      _box.write('reminders_enabled', val);
+  static set remindersEnabled(bool val) => _box.write('reminders_enabled', val);
 
   /// Lead time pre-selected for a new task's reminder, in minutes.
   /// 0 means "no reminder".

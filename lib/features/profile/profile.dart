@@ -2,6 +2,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/backup_service.dart';
 import 'package:planora/core/services/lock_service.dart';
+import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -13,6 +14,7 @@ import 'package:planora/features/profile/widgets/app_updates_section.dart';
 import 'package:planora/features/profile/widgets/auto_lock_delay_sheet.dart';
 import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
 import 'package:planora/features/profile/widgets/profile_header.dart';
+import 'package:planora/features/profile/widgets/reminder_lead_sheet.dart';
 import 'package:planora/features/profile/widgets/settings_section.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
@@ -56,6 +58,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late bool _lockEnabled;
   late bool _biometricEnabled;
   late int _autoLockDelaySeconds;
+  late bool _remindersEnabled;
+  late int _defaultReminderMinutes;
   bool _canUseBiometrics = false;
 
   @override
@@ -65,6 +69,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _lockEnabled = UserService.lockEnabled;
     _biometricEnabled = UserService.biometricEnabled;
     _autoLockDelaySeconds = UserService.autoLockDelaySeconds;
+    _remindersEnabled = UserService.remindersEnabled;
+    _defaultReminderMinutes = UserService.defaultReminderMinutes;
     _checkBiometricSupport();
   }
 
@@ -85,6 +91,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {
       _autoLockDelaySeconds = seconds;
       UserService.autoLockDelaySeconds = seconds;
+    });
+  }
+
+  Future<void> _toggleReminders(bool enabled) async {
+    setState(() => _remindersEnabled = enabled);
+    UserService.remindersEnabled = enabled;
+
+    if (enabled) {
+      // Re-enabling reschedules every pending task under the new preference.
+      context.read<TaskBloc>().add(ResyncTaskNotifications());
+      return;
+    }
+
+    await NotificationService().cancelAllNotifications();
+    if (!mounted) return;
+    DHelperFunctions.showSnackBar(
+      title: 'Reminders Off',
+      message: 'Scheduled task notifications were cancelled.',
+      icon: Icons.notifications_off_outlined,
+      context: context,
+      bgColor: DColors.warmAmber,
+    );
+  }
+
+  Future<void> _pickDefaultReminder() async {
+    if (!_remindersEnabled) return;
+    final minutes = await showReminderLeadSheet(
+      context,
+      currentMinutes: _defaultReminderMinutes,
+    );
+    if (minutes == null || !mounted) return;
+    setState(() {
+      _defaultReminderMinutes = minutes;
+      UserService.defaultReminderMinutes = minutes;
     });
   }
 
@@ -193,6 +233,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _exportBackupToFile() async {
+    try {
+      final saved = await _backupService.exportBackupToFile();
+      if (saved == null || !mounted) return;
+      DHelperFunctions.showSnackBar(
+        title: 'Backup Saved',
+        message: 'Your backup file was written to the selected location.',
+        icon: Icons.check_circle_outline,
+        context: context,
+        bgColor: DColors.forestSage,
+      );
+    } catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Backup Failed',
+          message: e.toString(),
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+      }
+    }
+  }
+
   Future<void> _exportCsv() async {
     try {
       await _backupService.exportTasksToCsv();
@@ -249,6 +313,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               : ThemeMode.system;
           context.read<ThemeBloc>().add(ThemeChangedEvent(mode));
         }
+        setState(() {
+          _remindersEnabled = UserService.remindersEnabled;
+          _defaultReminderMinutes = UserService.defaultReminderMinutes;
+        });
         DHelperFunctions.showSnackBar(
           title: 'Restore Complete',
           message: 'Database has been restored successfully.',
@@ -572,6 +640,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onChangePin: _changePinCode,
               autoLockDelaySeconds: _autoLockDelaySeconds,
               onAutoLockDelayTap: _pickAutoLockDelay,
+              remindersEnabled: _remindersEnabled,
+              onRemindersEnabledChanged: _toggleReminders,
+              defaultReminderMinutes: _defaultReminderMinutes,
+              onDefaultReminderTap: _pickDefaultReminder,
               onOpenCalendar: widget.onOpenCalendar,
               onOpenNotes: widget.onOpenNotes,
               onOpenChecklists: widget.onOpenChecklists,
@@ -580,6 +652,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const CategoryScreen(),
               ),
               onExportBackup: _exportBackup,
+              onExportBackupFile: _exportBackupToFile,
               onExportCsv: _exportCsv,
               onImportBackup: _importBackup,
               onClearData: _openClearDataDialog,

@@ -87,8 +87,9 @@ class BackupService {
     };
   }
 
-  /// Exports SQLite database tables and non-sensitive user preferences as JSON.
-  Future<void> exportAndShareBackup() async {
+  /// Serializes the current SQLite tables and non-sensitive user preferences
+  /// as an indented JSON string. Shared by the share and save-to-file exports.
+  Future<String> _buildBackupJson() async {
     final snapshot = await _taskRepository.exportBackupSnapshot();
     final box = GetStorage();
 
@@ -101,6 +102,8 @@ class BackupService {
         'themeMode': box.read('themeMode') ?? 'system',
         'autoLockDelaySeconds': UserService.autoLockDelaySeconds,
         'onboardingCompleted': UserService.onboardingCompleted,
+        'remindersEnabled': UserService.remindersEnabled,
+        'defaultReminderMinutes': UserService.defaultReminderMinutes,
       },
       'categories': snapshot['categories'],
       'tasks': snapshot['tasks'],
@@ -113,13 +116,23 @@ class BackupService {
       'checklist_items': snapshot['checklist_items'],
     };
 
-    final jsonString = const JsonEncoder.withIndent('  ').convert(payload);
-    final tempDir = await getTemporaryDirectory();
+    return const JsonEncoder.withIndent('  ').convert(payload);
+  }
+
+  String _backupFileName() {
     final timestamp = DateTime.now()
         .toIso8601String()
         .replaceAll(':', '-')
         .replaceAll('.', '-');
-    final file = File(p.join(tempDir.path, 'planora_backup_$timestamp.json'));
+    return 'planora_backup_$timestamp.json';
+  }
+
+  /// Exports SQLite database tables and non-sensitive user preferences as JSON
+  /// through the system share sheet.
+  Future<void> exportAndShareBackup() async {
+    final jsonString = await _buildBackupJson();
+    final tempDir = await getTemporaryDirectory();
+    final file = File(p.join(tempDir.path, _backupFileName()));
     await file.writeAsString(jsonString, flush: true);
 
     await SharePlus.instance.share(
@@ -128,6 +141,18 @@ class BackupService {
         subject: 'Planora Offline Backup (JSON)',
         text: 'Planora offline backup JSON file',
       ),
+    );
+  }
+
+  /// Opens the system save dialog and writes the JSON backup to the location
+  /// the user picks. Returns the saved URI, or `null` when the user cancels.
+  Future<Uri?> exportBackupToFile() async {
+    final jsonString = await _buildBackupJson();
+    return FilePicker.saveFile(
+      dialogTitle: 'Save Planora backup',
+      fileName: _backupFileName(),
+      bytes: Uint8List.fromList(utf8.encode(jsonString)),
+      mimeType: 'application/json',
     );
   }
 
@@ -278,6 +303,14 @@ class BackupService {
       final onboarding = rawPrefs['onboardingCompleted'];
       if (onboarding is bool) {
         UserService.onboardingCompleted = onboarding;
+      }
+      final reminders = rawPrefs['remindersEnabled'];
+      if (reminders is bool) {
+        UserService.remindersEnabled = reminders;
+      }
+      final defaultRemind = rawPrefs['defaultReminderMinutes'];
+      if (defaultRemind is int && defaultRemind >= 0) {
+        UserService.defaultReminderMinutes = defaultRemind;
       }
     }
   }

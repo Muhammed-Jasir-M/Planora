@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:planora/data/datasources/local/db_helper.dart';
 import 'package:planora/data/repositories/task_repository.dart';
+import 'package:planora/core/services/user_services.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -69,6 +70,9 @@ class NotificationService {
 
     if (actionId == NotificationActionIds.snooze15 ||
         actionId == NotificationActionIds.snooze60) {
+      // Respect the global reminder toggle: a snooze must not resurrect a
+      // notification the user has turned off.
+      if (!UserService.remindersEnabled) return;
       final minutes = actionId == NotificationActionIds.snooze15 ? 15 : 60;
       final task = await repo.getTaskById(taskId);
       final title = task?.title ?? 'Task Reminder';

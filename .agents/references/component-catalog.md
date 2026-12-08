@@ -47,7 +47,7 @@ Unused widgets are dormant, not deprecated. Do not delete or "clean up" in unrel
 | `LockScreen` (`features/profile/widgets/lock_screen.dart`) | PIN/biometric UI |
 | Task sheets (`features/task/widgets/`) | `task_detail_sheet` (includes `_CategoryPill` which renders the category-specific FontAwesome icon via `categoryIcons[iconIndex]`, and `_StatusPill`), `task_filter_sort_sheet`, `task_form`, `task_header` |
 | Category sheets (`features/category/widgets/`) | `all_category_list_section` |
-| Profile widgets | `profile_header`, `settings_section`, `statistics_section`, `stat_card`, `trend_chart_section`, `analytics`, `about_section` (renders terracotta `DEBUG` badge in `kDebugMode`), `username_dialog` |
+| Profile widgets | `profile_header`, `settings_section`, `statistics_section`, `stat_card`, `trend_chart_section`, `analytics`, `about_section` (renders terracotta `DEBUG` badge in `kDebugMode`), `username_dialog`, `auto_lock_delay_sheet`, `reminder_lead_sheet` (both `showAppSheet` + `DSheetBody` pickers) |
 | Notes widgets | `note_card` (task-style tile with left color strap, title, meta pills and preview; list shows individual pin/delete actions, grid keeps a compact actions menu), `note_form_sheet` (create/edit sheet; category tag + color swatch) |
 | Insights widgets | `insights_kpi_grid` (uses `LayoutBuilder` for two equal columns), `category_breakdown_card`, `productivity_peak_badge`, `productivity_trend_card`, `insights_skeleton` |
 | Home widgets | `date_timeline` (`easy_date_timeline`), `priority_task_list`, `task_list`, `productivity_card`, `category_list_section`, `category_card_container`, `home_appbar`, `daily_routine_skeleton` |

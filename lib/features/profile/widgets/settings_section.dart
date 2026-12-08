@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Settings sections following grouped editorial cards.
 /// Includes Appearance, Manage (Calendar, Notes, Categories), Security,
-/// Backup & Restore, and a unified Data Management section.
+/// Reminders, Backup & Restore, and a unified Data Management section.
 class DSettingsSection extends StatelessWidget {
   const DSettingsSection({
     super.key,
@@ -19,11 +19,16 @@ class DSettingsSection extends StatelessWidget {
     required this.onChangePin,
     required this.autoLockDelaySeconds,
     required this.onAutoLockDelayTap,
+    required this.remindersEnabled,
+    required this.onRemindersEnabledChanged,
+    required this.defaultReminderMinutes,
+    required this.onDefaultReminderTap,
     required this.onOpenCalendar,
     required this.onOpenNotes,
     required this.onOpenChecklists,
     required this.onOpenCategories,
     required this.onExportBackup,
+    required this.onExportBackupFile,
     required this.onExportCsv,
     required this.onImportBackup,
     required this.onClearData,
@@ -41,16 +46,33 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onChangePin;
   final int autoLockDelaySeconds;
   final VoidCallback onAutoLockDelayTap;
+  final bool remindersEnabled;
+  final ValueChanged<bool> onRemindersEnabledChanged;
+  final int defaultReminderMinutes;
+  final VoidCallback onDefaultReminderTap;
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenNotes;
   final VoidCallback onOpenChecklists;
   final VoidCallback onOpenCategories;
   final VoidCallback onExportBackup;
+  final VoidCallback onExportBackupFile;
   final VoidCallback onExportCsv;
   final VoidCallback onImportBackup;
   final VoidCallback onClearData;
   final VoidCallback onResetAllData;
   final VoidCallback onLoadSampleData;
+
+  String _leadLabel(int minutes) {
+    return switch (minutes) {
+      0 => 'No reminder',
+      5 => '5 minutes before',
+      10 => '10 minutes before',
+      15 => '15 minutes before',
+      30 => '30 minutes before',
+      60 => '1 hour before',
+      _ => '$minutes minutes before',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -193,15 +215,51 @@ class DSettingsSection extends StatelessWidget {
         ),
         const SizedBox(height: DSizes.md),
 
-        // 4. BACKUP & RESTORE
+        // 4. REMINDERS
+        DSettingsSectionCard(
+          title: 'Reminders',
+          children: [
+            DSettingsSwitchTile(
+              icon: Icons.notifications_active_outlined,
+              title: 'Task reminders',
+              iconColor: DColors.warmAmber,
+              subtitle: remindersEnabled
+                  ? 'Notify you before scheduled tasks'
+                  : 'All task notifications are turned off',
+              value: remindersEnabled,
+              onChanged: onRemindersEnabledChanged,
+            ),
+            if (remindersEnabled) ...[
+              const DSettingsDivider(),
+              DSettingsTile(
+                icon: Icons.alarm_outlined,
+                title: 'Default reminder',
+                iconColor: DColors.warmAmber,
+                subtitle: _leadLabel(defaultReminderMinutes),
+                onTap: onDefaultReminderTap,
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: DSizes.md),
+
+        // 5. BACKUP & RESTORE
         DSettingsSectionCard(
           title: 'Backup & restore',
           children: [
             DSettingsTile(
-              icon: Icons.backup_outlined,
-              title: 'Export backup (JSON)',
+              icon: Icons.save_alt_rounded,
+              title: 'Save backup to file',
               iconColor: DColors.forestSage,
-              subtitle: 'Create a complete JSON backup file',
+              subtitle: 'Choose a folder and file name on this device',
+              onTap: onExportBackupFile,
+            ),
+            const DSettingsDivider(),
+            DSettingsTile(
+              icon: Icons.backup_outlined,
+              title: 'Share backup (JSON)',
+              iconColor: DColors.forestSage,
+              subtitle: 'Create a backup and send it to another app',
               onTap: onExportBackup,
             ),
             const DSettingsDivider(),
@@ -224,7 +282,7 @@ class DSettingsSection extends StatelessWidget {
         ),
         const SizedBox(height: DSizes.md),
 
-        // 5. DATA MANAGEMENT
+        // 6. DATA MANAGEMENT
         DSettingsSectionCard(
           title: 'Data Management',
           children: [
