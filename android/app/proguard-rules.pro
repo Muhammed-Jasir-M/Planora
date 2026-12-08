@@ -11,3 +11,6 @@
 -keepclassmembers class * {
     @com.google.gson.annotations.SerializedName <fields>;
 }
+
+# Flutter Play Store deferred components (unused in APK builds, referenced by io.flutter.embedding)
+-dontwarn com.google.android.play.core.**

@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Settings sections following grouped editorial cards.
-/// Includes Appearance, Manage (Calendar, Notes, Categories), Security,
-/// Reminders, Backup & Restore, and a unified Data Management section.
+/// Includes Appearance, Security, Reminders, Backup & Restore, and Data Management.
 class DSettingsSection extends StatelessWidget {
   const DSettingsSection({
     super.key,
@@ -28,12 +27,6 @@ class DSettingsSection extends StatelessWidget {
     required this.isBackupDue,
     required this.onBackupReminderTap,
     required this.onBackupNow,
-    required this.onOpenCalendar,
-    required this.onOpenNotes,
-    required this.onOpenVault,
-    required this.onOpenChecklists,
-    required this.onOpenCategories,
-    required this.onOpenFocusTimer,
     required this.onExportBackup,
     required this.onExportBackupFile,
     required this.onExportCsv,
@@ -59,12 +52,6 @@ class DSettingsSection extends StatelessWidget {
   final bool isBackupDue;
   final VoidCallback onBackupReminderTap;
   final VoidCallback onBackupNow;
-  final VoidCallback onOpenCalendar;
-  final VoidCallback onOpenNotes;
-  final VoidCallback onOpenVault;
-  final VoidCallback onOpenChecklists;
-  final VoidCallback onOpenCategories;
-  final VoidCallback onOpenFocusTimer;
   final VoidCallback onExportBackup;
   final VoidCallback onExportBackupFile;
   final VoidCallback onExportCsv;
@@ -127,62 +114,7 @@ class DSettingsSection extends StatelessWidget {
         ),
         const SizedBox(height: DSizes.md),
 
-        // 2. MANAGE
-        DSettingsSectionCard(
-          title: 'Manage',
-          children: [
-            DSettingsTile(
-              icon: Icons.calendar_today_outlined,
-              title: 'Calendar',
-              subtitle: 'Browse your schedule by day, week, or month',
-              iconColor: DColors.primary,
-              onTap: onOpenCalendar,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.notes_rounded,
-              title: 'Notes',
-              subtitle: 'Write, search, and pin your notes',
-              iconColor: DColors.indigoAccent,
-              onTap: onOpenNotes,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.lock_outline_rounded,
-              title: 'Secret vault',
-              subtitle: 'PIN-locked encrypted notes',
-              iconColor: DColors.primary,
-              onTap: onOpenVault,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.checklist_rounded,
-              title: 'Quick lists',
-              subtitle: 'Reusable shopping and checklist lists',
-              iconColor: DColors.forestSage,
-              onTap: onOpenChecklists,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.category_outlined,
-              title: 'Categories',
-              subtitle: 'Add, edit, or delete task categories',
-              iconColor: DColors.warmAmber,
-              onTap: onOpenCategories,
-            ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.timer_outlined,
-              title: 'Focus timer',
-              subtitle: 'Start a Pomodoro session and track focus time',
-              iconColor: DColors.primary,
-              onTap: onOpenFocusTimer,
-            ),
-          ],
-        ),
-        const SizedBox(height: DSizes.md),
-
-        // 3. SECURITY
+        // 2. SECURITY
         DSettingsSectionCard(
           title: 'Security',
           children: [

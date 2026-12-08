@@ -69,8 +69,8 @@ class DBottomNavbar extends StatelessWidget {
             _NavItem(
               index: 3,
               currentIndex: currentIndex,
-              icon: Icons.person_outline_rounded,
-              label: 'Settings',
+              icon: Icons.grid_view_rounded,
+              label: 'Hub',
               onTap: onIndexChange,
             ),
           ],

@@ -10,15 +10,18 @@ import 'package:planora/shared/widgets/app_update_dialog.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/category/category.dart';
 import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
 import 'package:planora/features/checklists/checklists.dart';
 import 'package:planora/features/focus/focus_timer_service.dart';
 import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/home/home.dart';
 import 'package:planora/features/home/schedule_timeline_screen.dart';
+import 'package:planora/features/hub/hub_screen.dart';
 import 'package:planora/features/insights/insights.dart';
 import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/notes/notes.dart';
+import 'package:planora/features/notes/secret_vault_screen.dart';
 import 'package:planora/features/profile/profile.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/tasks_screen.dart';
@@ -139,6 +142,30 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     );
   }
 
+  void _openVault() {
+    DHelperFunctions.navigateToScreen(context, const SecretVaultScreen());
+  }
+
+  void _openCategories() {
+    DHelperFunctions.navigateToScreen(context, const CategoryScreen());
+  }
+
+  void _openFocusTimer() {
+    showFocusTimerSheet(context);
+  }
+
+  void _openSettings() {
+    DHelperFunctions.navigateToScreen(
+      context,
+      ProfileScreen(
+        onRefreshNotes: _refreshNotes,
+        onClearNotes: _clearNotes,
+        onRefreshChecklists: _refreshChecklists,
+        onClearChecklists: _clearChecklists,
+      ),
+    );
+  }
+
   void _refreshNotes() {
     context.read<NotesBloc>().add(const LoadNotes());
   }
@@ -163,14 +190,14 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       case 2:
         return const InsightsScreen();
       case 3:
-        return ProfileScreen(
+        return HubScreen(
           onOpenCalendar: _openCalendar,
           onOpenNotes: _openNotes,
+          onOpenVault: _openVault,
           onOpenChecklists: _openChecklists,
-          onRefreshNotes: _refreshNotes,
-          onClearNotes: _clearNotes,
-          onRefreshChecklists: _refreshChecklists,
-          onClearChecklists: _clearChecklists,
+          onOpenCategories: _openCategories,
+          onOpenFocusTimer: _openFocusTimer,
+          onOpenSettings: _openSettings,
         );
       case 0:
       default:

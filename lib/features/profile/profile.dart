@@ -7,11 +7,8 @@ import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
-import 'package:planora/features/category/category.dart';
 import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
-import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/notes/bloc/notes_bloc.dart';
-import 'package:planora/features/notes/secret_vault_screen.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/profile/widgets/about_section.dart';
 import 'package:planora/features/profile/widgets/app_updates_section.dart';
@@ -35,18 +32,12 @@ import 'package:get_storage/get_storage.dart';
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
-    required this.onOpenCalendar,
-    required this.onOpenNotes,
-    required this.onOpenChecklists,
     required this.onRefreshNotes,
     required this.onClearNotes,
     required this.onRefreshChecklists,
     required this.onClearChecklists,
   });
 
-  final VoidCallback onOpenCalendar;
-  final VoidCallback onOpenNotes;
-  final VoidCallback onOpenChecklists;
   final VoidCallback onRefreshNotes;
   final VoidCallback onClearNotes;
   final VoidCallback onRefreshChecklists;
@@ -676,7 +667,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: tabScreenAppBar(context, title: 'Settings'),
+      appBar: const DAppBar(title: Text('Settings'), showBackArrow: true),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           DSizes.defaultSpace,
@@ -720,18 +711,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               isBackupDue: _isBackupDue,
               onBackupReminderTap: _pickBackupReminder,
               onBackupNow: _backupNow,
-              onOpenCalendar: widget.onOpenCalendar,
-              onOpenNotes: widget.onOpenNotes,
-              onOpenVault: () => DHelperFunctions.navigateToScreen(
-                context,
-                const SecretVaultScreen(),
-              ),
-              onOpenChecklists: widget.onOpenChecklists,
-              onOpenCategories: () => DHelperFunctions.navigateToScreen(
-                context,
-                const CategoryScreen(),
-              ),
-              onOpenFocusTimer: () => showFocusTimerSheet(context),
               onExportBackup: _exportBackup,
               onExportBackupFile: _exportBackupToFile,
               onExportCsv: _exportCsv,
