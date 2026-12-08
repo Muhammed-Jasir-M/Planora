@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_new_task_short">New Task</string>
+    <string name="shortcut_new_task_long">Create a new task</string>
+    <string name="shortcut_focus_short">Focus Timer</string>
+    <string name="shortcut_focus_long">Start a focus session</string>
+    <string name="shortcut_new_note_short">Notes</string>
+    <string name="shortcut_new_note_long">Open notes &amp; vault</string>
+    <string name="shortcut_quick_lists_short">Quick Lists</string>
+    <string name="shortcut_quick_lists_long">Open shopping &amp; quick lists</string>
+    <string name="widget_today_description">Today\'s pending tasks and progress</string>
+</resources>

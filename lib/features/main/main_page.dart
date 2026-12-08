@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/app_update_service.dart';
+import 'package:planora/core/services/launcher_bridge_service.dart';
 import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/shared/widgets/app_update_dialog.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -55,7 +56,22 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     NotificationService.onForegroundTaskMutated = _refreshIfNeeded;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkForAppUpdateSilently();
+      LauncherBridgeService.init(onAction: _handleLauncherAction);
     });
+  }
+
+  void _handleLauncherAction(String action) {
+    if (!mounted) return;
+    switch (action) {
+      case 'new_task':
+        showQuickAddTaskSheet(context);
+      case 'focus_timer':
+        showFocusTimerSheet(context);
+      case 'new_note':
+        _openNotes();
+      case 'quick_lists':
+        _openChecklists();
+    }
   }
 
   Future<void> _checkForAppUpdateSilently() async {
@@ -185,90 +201,102 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       ),
 
       // Display active tab screen + live Focus Mini-Bar at bottom (cleared above center FAB)
-      body: Column(
-        children: [
-          Expanded(child: _screenFor(currentIndex)),
-          ListenableBuilder(
-            listenable: FocusTimerService.instance,
-            builder: (context, _) {
-              final timer = FocusTimerService.instance;
-              if (!timer.hasActiveSession) return const SizedBox.shrink();
-              final isDark = DHelperFunctions.isDarkMode(context);
-              return Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  DSizes.defaultSpace,
-                  DSizes.xs,
-                  DSizes.defaultSpace,
-                  28,
-                ),
-                child: Material(
-                  color: isDark
-                      ? DColors.darkSurfaceSubtle
-                      : DColors.lightSurfaceSubtle,
-                  borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
-                  child: InkWell(
+      body: BlocListener<TaskBloc, TaskState>(
+        listenWhen: (_, current) =>
+            current is TaskDataLoaded || current is TaskSuccess,
+        listener: (_, state) {
+          final tasks = state is TaskDataLoaded
+              ? state.tasks
+              : (state as TaskSuccess).tasks;
+          LauncherBridgeService.updateTodayWidget(tasks);
+        },
+        child: Column(
+          children: [
+            Expanded(child: _screenFor(currentIndex)),
+            ListenableBuilder(
+              listenable: FocusTimerService.instance,
+              builder: (context, _) {
+                final timer = FocusTimerService.instance;
+                if (!timer.hasActiveSession) return const SizedBox.shrink();
+                final isDark = DHelperFunctions.isDarkMode(context);
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    DSizes.defaultSpace,
+                    DSizes.xs,
+                    DSizes.defaultSpace,
+                    28,
+                  ),
+                  child: Material(
+                    color: isDark
+                        ? DColors.darkSurfaceSubtle
+                        : DColors.lightSurfaceSubtle,
                     borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
-                    onTap: () => showFocusTimerSheet(context),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DSizes.md,
-                        vertical: DSizes.xs + 2,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(
+                        DSizes.borderRadiusLg,
                       ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(
-                          DSizes.borderRadiusLg,
+                      onTap: () => showFocusTimerSheet(context),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DSizes.md,
+                          vertical: DSizes.xs + 2,
                         ),
-                        border: Border.all(
-                          color: DColors.primary.withValues(alpha: 0.4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                            DSizes.borderRadiusLg,
+                          ),
+                          border: Border.all(
+                            color: DColors.primary.withValues(alpha: 0.4),
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.timer_outlined,
-                            size: 18,
-                            color: DColors.primary,
-                          ),
-                          const SizedBox(width: DSizes.xs),
-                          Text(
-                            timer.formattedTime,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                          ),
-                          const SizedBox(width: DSizes.sm),
-                          Expanded(
-                            child: Text(
-                              timer.linkedTaskTitle ?? timer.preset.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ),
-                          IconButton(
-                            visualDensity: VisualDensity.compact,
-                            tooltip: timer.isRunning ? 'Pause' : 'Resume',
-                            icon: Icon(
-                              timer.isRunning
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.timer_outlined,
+                              size: 18,
                               color: DColors.primary,
                             ),
-                            onPressed: timer.toggleStartPause,
-                          ),
-                        ],
+                            const SizedBox(width: DSizes.xs),
+                            Text(
+                              timer.formattedTime,
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                            const SizedBox(width: DSizes.sm),
+                            Expanded(
+                              child: Text(
+                                timer.linkedTaskTitle ?? timer.preset.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: timer.isRunning ? 'Pause' : 'Resume',
+                              icon: Icon(
+                                timer.isRunning
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: DColors.primary,
+                              ),
+                              onPressed: timer.toggleStartPause,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              );
-            },
-          ),
-        ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

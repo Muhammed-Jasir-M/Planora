@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_task"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_task_short"
+        android:shortcutLongLabel="@string/shortcut_new_task_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.example.planora"
+            android:targetClass="com.example.planora.MainActivity">
+            <extra android:name="planora_action" android:value="new_task" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="focus_timer"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_focus_short"
+        android:shortcutLongLabel="@string/shortcut_focus_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.example.planora"
+            android:targetClass="com.example.planora.MainActivity">
+            <extra android:name="planora_action" android:value="focus_timer" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="new_note"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_note_short"
+        android:shortcutLongLabel="@string/shortcut_new_note_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.example.planora"
+            android:targetClass="com.example.planora.MainActivity">
+            <extra android:name="planora_action" android:value="new_note" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick_lists"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_quick_lists_short"
+        android:shortcutLongLabel="@string/shortcut_quick_lists_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.example.planora"
+            android:targetClass="com.example.planora.MainActivity">
+            <extra android:name="planora_action" android:value="quick_lists" />
+        </intent>
+    </shortcut>
+</shortcuts>
