@@ -8,14 +8,16 @@ import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
+import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/profile/widgets/about_section.dart';
 import 'package:planora/features/profile/widgets/app_updates_section.dart';
 import 'package:planora/features/profile/widgets/auto_lock_delay_sheet.dart';
+import 'package:planora/features/profile/widgets/backup_reminder_sheet.dart';
 import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
 import 'package:planora/features/profile/widgets/profile_header.dart';
-import 'package:planora/features/profile/widgets/reminder_lead_sheet.dart';
 import 'package:planora/features/profile/widgets/settings_section.dart';
+import 'package:planora/core/services/permission_handler.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
@@ -59,7 +61,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late bool _biometricEnabled;
   late int _autoLockDelaySeconds;
   late bool _remindersEnabled;
-  late int _defaultReminderMinutes;
+  late BackupReminderFrequency _backupReminderFrequency;
+  late bool _isBackupDue;
   bool _canUseBiometrics = false;
 
   @override
@@ -70,7 +73,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _biometricEnabled = UserService.biometricEnabled;
     _autoLockDelaySeconds = UserService.autoLockDelaySeconds;
     _remindersEnabled = UserService.remindersEnabled;
-    _defaultReminderMinutes = UserService.defaultReminderMinutes;
+    _backupReminderFrequency = UserService.backupReminderFrequency;
+    _isBackupDue = UserService.isBackupDue;
     _checkBiometricSupport();
   }
 
@@ -115,17 +119,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _pickDefaultReminder() async {
-    if (!_remindersEnabled) return;
-    final minutes = await showReminderLeadSheet(
+  Future<void> _pickBackupReminder() async {
+    final frequency = await showBackupReminderSheet(
       context,
-      currentMinutes: _defaultReminderMinutes,
+      currentFrequency: _backupReminderFrequency,
     );
-    if (minutes == null || !mounted) return;
+    if (frequency == null || !mounted) return;
+
+    UserService.backupReminderFrequency = frequency;
+    if (frequency != BackupReminderFrequency.off) {
+      await AppPermissions.requestNotificationPermissions();
+    }
+    await NotificationService().scheduleBackupReminder();
+    if (!mounted) return;
+
     setState(() {
-      _defaultReminderMinutes = minutes;
-      UserService.defaultReminderMinutes = minutes;
+      _backupReminderFrequency = frequency;
+      _isBackupDue = UserService.isBackupDue;
     });
+  }
+
+  Future<void> _backupNow() async {
+    await _exportBackup();
+    if (mounted) {
+      setState(() => _isBackupDue = UserService.isBackupDue);
+    }
   }
 
   Future<void> _createPinCode() async {
@@ -220,6 +238,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _exportBackup() async {
     try {
       await _backupService.exportAndShareBackup();
+      if (mounted) {
+        setState(() => _isBackupDue = UserService.isBackupDue);
+      }
     } catch (e) {
       if (mounted) {
         DHelperFunctions.showSnackBar(
@@ -237,6 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final saved = await _backupService.exportBackupToFile();
       if (saved == null || !mounted) return;
+      setState(() => _isBackupDue = UserService.isBackupDue);
       DHelperFunctions.showSnackBar(
         title: 'Backup Saved',
         message: 'Your backup file was written to the selected location.',
@@ -315,8 +337,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         }
         setState(() {
           _remindersEnabled = UserService.remindersEnabled;
-          _defaultReminderMinutes = UserService.defaultReminderMinutes;
+          _backupReminderFrequency = UserService.backupReminderFrequency;
+          _isBackupDue = UserService.isBackupDue;
         });
+        await NotificationService().scheduleBackupReminder();
+        if (!mounted) return;
         DHelperFunctions.showSnackBar(
           title: 'Restore Complete',
           message: 'Database has been restored successfully.',
@@ -360,6 +385,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await _lockService.clearPin();
       final box = GetStorage();
       await box.erase();
+      await NotificationService().cancelAllNotifications(
+        keepBackupReminder: false,
+      );
 
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
@@ -644,8 +672,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onAutoLockDelayTap: _pickAutoLockDelay,
               remindersEnabled: _remindersEnabled,
               onRemindersEnabledChanged: _toggleReminders,
-              defaultReminderMinutes: _defaultReminderMinutes,
-              onDefaultReminderTap: _pickDefaultReminder,
+              backupReminderFrequency: _backupReminderFrequency,
+              isBackupDue: _isBackupDue,
+              onBackupReminderTap: _pickBackupReminder,
+              onBackupNow: _backupNow,
               onOpenCalendar: widget.onOpenCalendar,
               onOpenNotes: widget.onOpenNotes,
               onOpenChecklists: widget.onOpenChecklists,
@@ -653,6 +683,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 context,
                 const CategoryScreen(),
               ),
+              onOpenFocusTimer: () => showFocusTimerSheet(context),
               onExportBackup: _exportBackup,
               onExportBackupFile: _exportBackupToFile,
               onExportCsv: _exportCsv,

@@ -6,13 +6,11 @@ import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/enum.dart';
 import 'package:planora/core/constants/sizes.dart';
-import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/subtask_model.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
-import 'package:planora/shared/widgets/category_form_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/widgets/subtask_editor.dart';
 import 'package:planora/shared/widgets/button.dart';
@@ -60,7 +58,7 @@ class _DTaskFormState extends State<DTaskForm> {
   late DateTime _taskDate;
   late TimeOfDay _startTime;
   late TimeOfDay _endTime;
-  int _selectedRemind = 5;
+  int _selectedRemind = 0;
   int _selectedPriority = 1;
   late Color _selectedColor;
 
@@ -70,13 +68,6 @@ class _DTaskFormState extends State<DTaskForm> {
   List<SubtaskModel> _subtasks = [];
 
   final List<int> _remindOptions = [0, 5, 10, 15, 30, 60];
-
-  /// Lead time chosen in Settings, falling back to 5 minutes when the stored
-  /// value is not one of the chips this form offers.
-  int get _defaultRemindMinutes {
-    final minutes = UserService.defaultReminderMinutes;
-    return _remindOptions.contains(minutes) ? minutes : 5;
-  }
 
   @override
   void initState() {
@@ -153,7 +144,7 @@ class _DTaskFormState extends State<DTaskForm> {
       _selectedPriority = widget.initialPriority ?? 1;
       _selectedRecurrenceType = widget.initialRecurrenceType ?? 'none';
       _selectedCustomDays = {1, 3, 5};
-      _selectedRemind = _defaultRemindMinutes;
+      _selectedRemind = 0;
     }
 
     _refreshScheduleFields();
@@ -288,7 +279,6 @@ class _DTaskFormState extends State<DTaskForm> {
       context,
       categories: categories,
       selectedCategory: _selectedCategory,
-      showManageAction: true,
     );
 
     if (!mounted || result == null) return;
@@ -300,11 +290,6 @@ class _DTaskFormState extends State<DTaskForm> {
         _categoryController.text = result.name;
         _selectedColor = Color(result.color);
       });
-    } else if (result == CategoryPickerAction.manage) {
-      await showCategoryFormSheet(context);
-      if (mounted) {
-        context.read<CategoryBloc>().add(LoadCategories());
-      }
     }
   }
 

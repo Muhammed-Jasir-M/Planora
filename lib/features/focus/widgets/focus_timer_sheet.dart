@@ -107,7 +107,6 @@ class _FocusTimerSheet extends StatelessWidget {
             return DSheetBody(
               title: 'Focus Timer',
               subtitle: 'Work in focused blocks and finish one task at a time',
-              icon: Icons.timer_outlined,
               trailing: service.completedSessions > 0
                   ? Container(
                       padding: const EdgeInsets.symmetric(

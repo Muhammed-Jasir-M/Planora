@@ -245,8 +245,7 @@ class ChecklistsBloc extends Bloc<ChecklistsEvent, ChecklistsState> {
     final checklist = _currentChecklists[listIndex];
     final items = List<ChecklistItemModel>.from(checklist.items);
     if (event.oldIndex < 0 || event.oldIndex >= items.length) return;
-    var targetIndex = event.newIndex;
-    if (targetIndex > event.oldIndex) targetIndex -= 1;
+    final targetIndex = event.newIndex.clamp(0, items.length - 1);
     if (targetIndex < 0 || targetIndex >= items.length) return;
 
     final moved = items.removeAt(event.oldIndex);

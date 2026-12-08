@@ -74,7 +74,7 @@ class _NoteFormSheetState extends State<_NoteFormSheet> {
       categories: widget.categories,
       selectedCategory: _selectedCategory,
       allowAllOption: true,
-      title: 'Tag note',
+      title: 'Select category',
     );
     if (!mounted) return;
 
@@ -116,6 +116,7 @@ class _NoteFormSheetState extends State<_NoteFormSheet> {
 
     return DSheetBody(
       title: widget.note == null ? 'New note' : 'Edit note',
+      subtitle: 'Capture a thought with an optional category and accent',
       icon: Icons.notes_rounded,
       child: Form(
         key: _formKey,

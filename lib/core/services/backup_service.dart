@@ -103,7 +103,9 @@ class BackupService {
         'autoLockDelaySeconds': UserService.autoLockDelaySeconds,
         'onboardingCompleted': UserService.onboardingCompleted,
         'remindersEnabled': UserService.remindersEnabled,
-        'defaultReminderMinutes': UserService.defaultReminderMinutes,
+        'backupReminderFrequency': UserService.backupReminderFrequency.name,
+        if (UserService.lastBackupAt != null)
+          'lastBackupAt': UserService.lastBackupAt!.toUtc().toIso8601String(),
       },
       'categories': snapshot['categories'],
       'tasks': snapshot['tasks'],
@@ -142,18 +144,24 @@ class BackupService {
         text: 'Planora offline backup JSON file',
       ),
     );
+
+    UserService.lastBackupAt = DateTime.now();
   }
 
   /// Opens the system save dialog and writes the JSON backup to the location
   /// the user picks. Returns the saved URI, or `null` when the user cancels.
   Future<Uri?> exportBackupToFile() async {
     final jsonString = await _buildBackupJson();
-    return FilePicker.saveFile(
+    final saved = await FilePicker.saveFile(
       dialogTitle: 'Save Planora backup',
       fileName: _backupFileName(),
       bytes: Uint8List.fromList(utf8.encode(jsonString)),
       mimeType: 'application/json',
     );
+    if (saved != null) {
+      UserService.lastBackupAt = DateTime.now();
+    }
+    return saved;
   }
 
   /// Exports all tasks into a CSV file and shares it.
@@ -308,9 +316,20 @@ class BackupService {
       if (reminders is bool) {
         UserService.remindersEnabled = reminders;
       }
-      final defaultRemind = rawPrefs['defaultReminderMinutes'];
-      if (defaultRemind is int && defaultRemind >= 0) {
-        UserService.defaultReminderMinutes = defaultRemind;
+      final backupFrequency = rawPrefs['backupReminderFrequency'];
+      if (backupFrequency is String) {
+        UserService.backupReminderFrequency = BackupReminderFrequency.values
+            .firstWhere(
+              (value) => value.name == backupFrequency,
+              orElse: () => UserService.backupReminderFrequency,
+            );
+      }
+      final lastBackup = rawPrefs['lastBackupAt'];
+      if (lastBackup is String) {
+        final parsed = DateTime.tryParse(lastBackup);
+        if (parsed != null) {
+          UserService.lastBackupAt = parsed;
+        }
       }
     }
   }

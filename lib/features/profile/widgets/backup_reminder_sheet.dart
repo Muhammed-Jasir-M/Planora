@@ -1,48 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/services/user_services.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
 
-/// Picker for the reminder lead time pre-selected on new tasks.
-/// Returns the selected offset in minutes, or null when dismissed.
-Future<int?> showReminderLeadSheet(
+/// Finora-style picker for the recurring backup reminder.
+/// Returns the selected frequency, or null when dismissed.
+Future<BackupReminderFrequency?> showBackupReminderSheet(
   BuildContext context, {
-  required int currentMinutes,
+  required BackupReminderFrequency currentFrequency,
 }) {
-  const options = <_ReminderLead>[
-    _ReminderLead(
-      label: 'No reminder',
-      subtitle: 'New tasks start without a reminder',
-      minutes: 0,
+  const options = <_BackupReminderOption>[
+    _BackupReminderOption(
+      label: 'Off',
+      subtitle: 'Never remind me to back up',
+      frequency: BackupReminderFrequency.off,
+      icon: Icons.notifications_off_outlined,
     ),
-    _ReminderLead(
-      label: '5 minutes before',
-      subtitle: 'Quick heads-up for short tasks',
-      minutes: 5,
+    _BackupReminderOption(
+      label: 'Weekly',
+      subtitle: 'Remind me every week to export a backup',
+      frequency: BackupReminderFrequency.weekly,
+      icon: Icons.date_range_outlined,
     ),
-    _ReminderLead(
-      label: '10 minutes before',
-      subtitle: 'Enough time to switch context',
-      minutes: 10,
-    ),
-    _ReminderLead(
-      label: '15 minutes before',
-      subtitle: 'For tasks that need preparation',
-      minutes: 15,
-    ),
-    _ReminderLead(
-      label: '30 minutes before',
-      subtitle: 'Half an hour of lead time',
-      minutes: 30,
-    ),
-    _ReminderLead(
-      label: '1 hour before',
-      subtitle: 'For appointments and meetings',
-      minutes: 60,
+    _BackupReminderOption(
+      label: 'Monthly',
+      subtitle: 'Remind me once a month to export a backup',
+      frequency: BackupReminderFrequency.monthly,
+      icon: Icons.calendar_month_outlined,
     ),
   ];
 
-  return showAppSheet<int>(
+  return showAppSheet<BackupReminderFrequency>(
     context: context,
     builder: (ctx) {
       final isDark = Theme.of(ctx).brightness == Brightness.dark;
@@ -52,10 +41,9 @@ Future<int?> showReminderLeadSheet(
           : DColors.lightSurfaceSubtle;
 
       return DSheetBody(
-        title: 'Default reminder',
-        subtitle: 'Pre-selected lead time when you create a new task',
-        icon: Icons.alarm_outlined,
-        accentColor: DColors.warmAmber,
+        title: 'Backup reminder',
+        subtitle: 'Get a local notification when it is time to back up',
+        icon: Icons.backup_outlined,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +55,7 @@ Future<int?> showReminderLeadSheet(
                   leading: Container(
                     padding: const EdgeInsets.all(DSizes.sm),
                     decoration: BoxDecoration(
-                      color: option.minutes == currentMinutes
+                      color: option.frequency == currentFrequency
                           ? DColors.primary.withValues(alpha: 0.12)
                           : subtleColor,
                       borderRadius: BorderRadius.circular(
@@ -75,11 +63,9 @@ Future<int?> showReminderLeadSheet(
                       ),
                     ),
                     child: Icon(
-                      option.minutes == 0
-                          ? Icons.notifications_off_outlined
-                          : Icons.alarm_outlined,
+                      option.icon,
                       size: DSizes.iconMd,
-                      color: option.minutes == currentMinutes
+                      color: option.frequency == currentFrequency
                           ? DColors.primary
                           : (isDark
                                 ? DColors.darkInkSecondary
@@ -92,21 +78,21 @@ Future<int?> showReminderLeadSheet(
                         ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(option.subtitle),
-                  trailing: option.minutes == currentMinutes
+                  trailing: option.frequency == currentFrequency
                       ? const Icon(Icons.check_circle, color: DColors.primary)
                       : null,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
                     side: BorderSide(
-                      color: option.minutes == currentMinutes
+                      color: option.frequency == currentFrequency
                           ? DColors.primary
                           : borderColor,
-                      width: option.minutes == currentMinutes
+                      width: option.frequency == currentFrequency
                           ? DSizes.hairlineBorder * 1.5
                           : DSizes.hairlineBorder,
                     ),
                   ),
-                  onTap: () => Navigator.pop(ctx, option.minutes),
+                  onTap: () => Navigator.pop(ctx, option.frequency),
                 ),
               ),
             ),
@@ -117,14 +103,16 @@ Future<int?> showReminderLeadSheet(
   );
 }
 
-class _ReminderLead {
-  const _ReminderLead({
+class _BackupReminderOption {
+  const _BackupReminderOption({
     required this.label,
     required this.subtitle,
-    required this.minutes,
+    required this.frequency,
+    required this.icon,
   });
 
   final String label;
   final String subtitle;
-  final int minutes;
+  final BackupReminderFrequency frequency;
+  final IconData icon;
 }

@@ -146,7 +146,7 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
 
     return DSheetBody(
       title: widget.item == null ? 'Add item' : 'Edit item',
-      icon: Icons.shopping_bag_outlined,
+      subtitle: 'Add one item at a time to this list',
       trailing: _addedCount > 0
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

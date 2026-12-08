@@ -1,7 +1,10 @@
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/services/user_services.dart';
+import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/settings_section_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 
 /// Settings sections following grouped editorial cards.
 /// Includes Appearance, Manage (Calendar, Notes, Categories), Security,
@@ -21,12 +24,15 @@ class DSettingsSection extends StatelessWidget {
     required this.onAutoLockDelayTap,
     required this.remindersEnabled,
     required this.onRemindersEnabledChanged,
-    required this.defaultReminderMinutes,
-    required this.onDefaultReminderTap,
+    required this.backupReminderFrequency,
+    required this.isBackupDue,
+    required this.onBackupReminderTap,
+    required this.onBackupNow,
     required this.onOpenCalendar,
     required this.onOpenNotes,
     required this.onOpenChecklists,
     required this.onOpenCategories,
+    required this.onOpenFocusTimer,
     required this.onExportBackup,
     required this.onExportBackupFile,
     required this.onExportCsv,
@@ -48,12 +54,15 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onAutoLockDelayTap;
   final bool remindersEnabled;
   final ValueChanged<bool> onRemindersEnabledChanged;
-  final int defaultReminderMinutes;
-  final VoidCallback onDefaultReminderTap;
+  final BackupReminderFrequency backupReminderFrequency;
+  final bool isBackupDue;
+  final VoidCallback onBackupReminderTap;
+  final VoidCallback onBackupNow;
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenNotes;
   final VoidCallback onOpenChecklists;
   final VoidCallback onOpenCategories;
+  final VoidCallback onOpenFocusTimer;
   final VoidCallback onExportBackup;
   final VoidCallback onExportBackupFile;
   final VoidCallback onExportCsv;
@@ -62,20 +71,10 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onResetAllData;
   final VoidCallback onLoadSampleData;
 
-  String _leadLabel(int minutes) {
-    return switch (minutes) {
-      0 => 'No reminder',
-      5 => '5 minutes before',
-      10 => '10 minutes before',
-      15 => '15 minutes before',
-      30 => '30 minutes before',
-      60 => '1 hour before',
-      _ => '$minutes minutes before',
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -161,6 +160,14 @@ class DSettingsSection extends StatelessWidget {
               iconColor: DColors.warmAmber,
               onTap: onOpenCategories,
             ),
+            const DSettingsDivider(),
+            DSettingsTile(
+              icon: Icons.timer_outlined,
+              title: 'Focus timer',
+              subtitle: 'Start a Pomodoro session and track focus time',
+              iconColor: DColors.primary,
+              onTap: onOpenFocusTimer,
+            ),
           ],
         ),
         const SizedBox(height: DSizes.md),
@@ -229,16 +236,70 @@ class DSettingsSection extends StatelessWidget {
               value: remindersEnabled,
               onChanged: onRemindersEnabledChanged,
             ),
-            if (remindersEnabled) ...[
-              const DSettingsDivider(),
-              DSettingsTile(
-                icon: Icons.alarm_outlined,
-                title: 'Default reminder',
-                iconColor: DColors.warmAmber,
-                subtitle: _leadLabel(defaultReminderMinutes),
-                onTap: onDefaultReminderTap,
+            const DSettingsDivider(),
+            if (isBackupDue) ...[
+              Container(
+                padding: const EdgeInsets.all(DSizes.sm + 2),
+                decoration: BoxDecoration(
+                  color: DColors.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+                  border: Border.all(
+                    color: DColors.primary.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: DSizes.iconSm,
+                      color: DColors.primary,
+                    ),
+                    const SizedBox(width: DSizes.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Backup due',
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: DSizes.xs),
+                          Text(
+                            'Your last export is older than your reminder interval.',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: isDark
+                                      ? DColors.darkInkSecondary
+                                      : DColors.lightInkSecondary,
+                                ),
+                          ),
+                          const SizedBox(height: DSizes.sm),
+                          DButton(
+                            btnTitle: 'Back up now',
+                            icon: Icons.save_alt_rounded,
+                            width: 150,
+                            height: 38,
+                            onTap: onBackupNow,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const DSettingsDivider(),
             ],
+            DSettingsTile(
+              icon: Icons.backup_outlined,
+              title: 'Backup reminder',
+              iconColor: DColors.warmAmber,
+              subtitle: backupReminderFrequency == BackupReminderFrequency.off
+                  ? 'Off'
+                  : '${backupReminderFrequency.label} · local notification',
+              onTap: onBackupReminderTap,
+            ),
           ],
         ),
         const SizedBox(height: DSizes.md),
@@ -303,14 +364,16 @@ class DSettingsSection extends StatelessWidget {
               destructive: true,
               onTap: onResetAllData,
             ),
-            const DSettingsDivider(),
-            DSettingsTile(
-              icon: Icons.science_outlined,
-              title: 'Load sample data',
-              subtitle: 'Populate demo tasks and categories for testing',
-              iconColor: DColors.primary,
-              onTap: onLoadSampleData,
-            ),
+            if (!kReleaseMode) ...[
+              const DSettingsDivider(),
+              DSettingsTile(
+                icon: Icons.science_outlined,
+                title: 'Load sample data',
+                subtitle: 'Populate demo tasks and categories for testing',
+                iconColor: DColors.primary,
+                onTap: onLoadSampleData,
+              ),
+            ],
           ],
         ),
       ],

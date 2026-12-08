@@ -16,11 +16,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Opens the create/edit category sheet.
-Future<void> showCategoryFormSheet(
+///
+/// Returns the saved category so pickers can select it immediately, or `null`
+/// when the sheet is dismissed.
+Future<CategoryModel?> showCategoryFormSheet(
   BuildContext context, {
   CategoryModel? category,
 }) {
-  return showAppSheet<void>(
+  return showAppSheet<CategoryModel>(
     context: context,
     builder: (_) => CategoryFormSheet(category: category),
   );
@@ -89,33 +92,22 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
       return;
     }
 
-    final color = _selectedColor.toARGB32();
+    final category = CategoryModel(
+      id:
+          widget.category?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
+      name: name,
+      color: _selectedColor.toARGB32(),
+      iconIndex: _selectedIconIndex,
+    );
 
     if (_isEditing) {
-      context.read<CategoryBloc>().add(
-        UpdateCategory(
-          CategoryModel(
-            id: widget.category!.id,
-            name: name,
-            color: color,
-            iconIndex: _selectedIconIndex,
-          ),
-        ),
-      );
+      context.read<CategoryBloc>().add(UpdateCategory(category));
     } else {
-      context.read<CategoryBloc>().add(
-        AddCategory(
-          CategoryModel(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            name: name,
-            color: color,
-            iconIndex: _selectedIconIndex,
-          ),
-        ),
-      );
+      context.read<CategoryBloc>().add(AddCategory(category));
     }
 
-    Navigator.pop(context);
+    Navigator.pop(context, category);
   }
 
   Future<void> _pickCustomColor() async {

@@ -929,6 +929,7 @@ class _SubtaskFormSheetState extends State<_SubtaskFormSheet> {
   Widget build(BuildContext context) {
     return DSheetBody(
       title: widget.isEditing ? 'Edit Subtask' : 'Add Subtask',
+      subtitle: 'Break this task into a smaller step',
       icon: Icons.playlist_add_check_rounded,
       child: Column(
         mainAxisSize: MainAxisSize.min,

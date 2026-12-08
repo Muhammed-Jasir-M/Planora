@@ -77,7 +77,7 @@ class _ChecklistFormSheetState extends State<_ChecklistFormSheet> {
       categories: widget.categories,
       selectedCategory: _selectedCategory,
       allowAllOption: true,
-      title: 'Tag list',
+      title: 'Select category',
     );
     if (!mounted) return;
 
@@ -120,6 +120,7 @@ class _ChecklistFormSheetState extends State<_ChecklistFormSheet> {
 
     return DSheetBody(
       title: widget.checklist == null ? 'New quick list' : 'Edit quick list',
+      subtitle: 'Name your list and assign a category',
       icon: Icons.checklist_rounded,
       child: Form(
         key: _formKey,

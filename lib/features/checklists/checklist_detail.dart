@@ -202,7 +202,7 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
               ),
               sliver: SliverReorderableList(
                 itemCount: checklist.items.length,
-                onReorder: (oldIndex, newIndex) {
+                onReorderItem: (oldIndex, newIndex) {
                   final listId = checklist.id;
                   if (listId == null) return;
                   context.read<ChecklistsBloc>().add(

@@ -98,7 +98,6 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
     return DSheetBody(
       title: 'Custom Color',
       subtitle: 'Pick a custom accent color',
-      icon: Icons.palette_outlined,
       scrollable: false,
       trailing: Container(
         padding: const EdgeInsets.symmetric(

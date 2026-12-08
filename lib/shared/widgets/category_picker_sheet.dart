@@ -5,11 +5,12 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/category_form_sheet.dart';
 import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Non-category results returned by [showCategoryPickerSheet].
-enum CategoryPickerAction { all, manage }
+enum CategoryPickerAction { all }
 
 /// Tactile category picker sheet shared by task forms and filters.
 ///
@@ -20,7 +21,6 @@ Future<Object?> showCategoryPickerSheet(
   required List<CategoryModel> categories,
   CategoryModel? selectedCategory,
   bool allowAllOption = false,
-  bool showManageAction = false,
   String title = 'Select category',
 }) {
   final isDark = DHelperFunctions.isDarkMode(context);
@@ -29,6 +29,7 @@ Future<Object?> showCategoryPickerSheet(
     context: context,
     builder: (sheetContext) => DSheetBody(
       title: title,
+      subtitle: 'Choose a category or create a new one',
       icon: Icons.category_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,24 +65,26 @@ Future<Object?> showCategoryPickerSheet(
                 );
               },
             ),
-          if (showManageAction) ...[
-            const SizedBox(height: DSizes.md),
-            DButton(
-              btnTitle: 'Add Category',
-              icon: Icons.add_rounded,
-              width: double.infinity,
-              btnColor: isDark
-                  ? DColors.darkSurfaceSubtle
-                  : DColors.lightSurfaceSubtle,
-              textColor: isDark
-                  ? DColors.darkInkPrimary
-                  : DColors.lightInkPrimary,
-              iconColor: DColors.primary,
-              showBorder: true,
-              onTap: () =>
-                  Navigator.pop(sheetContext, CategoryPickerAction.manage),
-            ),
-          ],
+          const SizedBox(height: DSizes.md),
+          DButton(
+            btnTitle: 'Add Category',
+            icon: Icons.add_rounded,
+            width: double.infinity,
+            btnColor: isDark
+                ? DColors.darkSurfaceSubtle
+                : DColors.lightSurfaceSubtle,
+            textColor: isDark
+                ? DColors.darkInkPrimary
+                : DColors.lightInkPrimary,
+            iconColor: DColors.primary,
+            showBorder: true,
+            onTap: () async {
+              final created = await showCategoryFormSheet(sheetContext);
+              if (created != null && sheetContext.mounted) {
+                Navigator.pop(sheetContext, created);
+              }
+            },
+          ),
         ],
       ),
     ),

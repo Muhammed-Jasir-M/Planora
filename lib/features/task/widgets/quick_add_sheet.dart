@@ -138,7 +138,6 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
         return DSheetBody(
           title: 'Quick Add',
           subtitle: 'Capture a task without leaving Home',
-          icon: Icons.bolt_rounded,
           trailing: OutlinedButton.icon(
             onPressed: _openFullForm,
             icon: const Icon(Icons.open_in_full_rounded, size: 15),

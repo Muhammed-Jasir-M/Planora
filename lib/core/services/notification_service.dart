@@ -33,6 +33,10 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
 
+  /// Fixed ID reserved for the recurring backup reminder so task resyncs can
+  /// cancel every other pending notification without dropping it.
+  static const int backupReminderNotificationId = 3000;
+
   bool _isInitialized = false;
 
   /// Callback invoked in the foreground isolate when a notification action
@@ -135,6 +139,14 @@ class NotificationService {
         enableVibration: true,
       ),
     );
+    await androidPlugin?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'backup_channel',
+        'Backup Reminders',
+        description: 'Reminders to export a local Planora backup',
+        importance: Importance.defaultImportance,
+      ),
+    );
 
     _isInitialized = true;
   }
@@ -196,6 +208,61 @@ class NotificationService {
         presentSound: true,
       ),
     );
+  }
+
+  NotificationDetails _backupNotificationDetails() {
+    return const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'backup_channel',
+        'Backup Reminders',
+        channelDescription: 'Reminders to export a local Planora backup',
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        icon: '@mipmap/ic_launcher',
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+  }
+
+  /// Schedules the recurring backup reminder at 10:00 local time, or cancels
+  /// it when the preference is [BackupReminderFrequency.off].
+  Future<void> scheduleBackupReminder() async {
+    final frequency = UserService.backupReminderFrequency;
+    if (frequency == BackupReminderFrequency.off) {
+      await cancelNotification(backupReminderNotificationId);
+      return;
+    }
+
+    await init();
+
+    final now = DateTime.now();
+    final nextReminder = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      10,
+    ).add(const Duration(days: 7));
+    final match = frequency == BackupReminderFrequency.weekly
+        ? DateTimeComponents.dayOfWeekAndTime
+        : DateTimeComponents.dayOfMonthAndTime;
+
+    try {
+      await _notifications.zonedSchedule(
+        id: backupReminderNotificationId,
+        title: 'Time to back up Planora',
+        body: 'Export a backup in Settings to keep your tasks safe.',
+        scheduledDate: tz.TZDateTime.from(nextReminder, tz.local),
+        notificationDetails: _backupNotificationDetails(),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        matchDateTimeComponents: match,
+      );
+    } catch (e) {
+      debugPrint('Backup reminder scheduling failed: $e');
+    }
   }
 
   /// Displays an immediate notification (used by Focus Timer completion).
@@ -260,8 +327,19 @@ class NotificationService {
     await _notifications.cancel(id: id);
   }
 
-  // Cancel all notifications at once
-  Future<void> cancelAllNotifications() async {
-    await _notifications.cancelAll();
+  // Cancel all notifications at once. Task resyncs keep the recurring backup
+  // reminder; a full reset cancels everything.
+  Future<void> cancelAllNotifications({bool keepBackupReminder = true}) async {
+    if (!keepBackupReminder) {
+      await _notifications.cancelAll();
+      return;
+    }
+
+    final pending = await _notifications.pendingNotificationRequests();
+    for (final request in pending) {
+      if (request.id != backupReminderNotificationId) {
+        await _notifications.cancel(id: request.id);
+      }
+    }
   }
 }

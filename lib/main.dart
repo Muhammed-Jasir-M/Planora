@@ -55,6 +55,7 @@ void main() async {
   try {
     await notificationService.init();
     await AppPermissions.requestNotificationPermissions();
+    await notificationService.scheduleBackupReminder();
   } catch (e) {
     debugPrint('Notification initialization failed: $e');
   }

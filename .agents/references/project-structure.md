@@ -68,8 +68,8 @@ lib/
 │   ├── main/        main_page, widgets/bottom_navbar
 │   ├── notes/       notes, bloc/*, widgets/{note_card, note_form_sheet}
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
-│   ├── profile/     profile, widgets/{about_section, analytics, auto_lock_delay_sheet, lock_screen,
-│   │                pin_entry_sheet, pin_pad, profile_header, reminder_lead_sheet, settings_section, stat_card,
+│   ├── profile/     profile, widgets/{about_section, analytics, app_updates_section, auto_lock_delay_sheet, backup_reminder_sheet,
+│   │                lock_screen, pin_entry_sheet, pin_pad, profile_header, settings_section, stat_card,
 │   │                statistics_section, trend_chart_section}
 │   ├── task/        add_task, edit_task, tasks_screen, bloc/*, widgets/{subtask_editor, task_detail_sheet,
 │   │                task_filter_sort_sheet, task_form, task_header}
