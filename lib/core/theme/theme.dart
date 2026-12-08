@@ -121,8 +121,14 @@ class DAppTheme {
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: DColors.cardLight,
+      modalBackgroundColor: DColors.cardLight,
+      showDragHandle: true,
+      dragHandleColor: DColors.lightBorder,
+      dragHandleSize: Size(DSizes.sheetHandleWidth, DSizes.sheetHandleHeight),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(DSizes.sheetRadius),
+        ),
       ),
     ),
     snackBarTheme: const SnackBarThemeData(
@@ -216,8 +222,14 @@ class DAppTheme {
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: DColors.cardDark,
+      modalBackgroundColor: DColors.cardDark,
+      showDragHandle: true,
+      dragHandleColor: DColors.darkBorder,
+      dragHandleSize: Size(DSizes.sheetHandleWidth, DSizes.sheetHandleHeight),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(DSizes.sheetRadius),
+        ),
       ),
     ),
     snackBarTheme: const SnackBarThemeData(

@@ -2,6 +2,7 @@ import 'package:planora/core/constants/category_colors.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,10 +23,8 @@ class DColorPickerModal extends StatefulWidget {
     required Color initialColor,
   }) async {
     Color selected = initialColor;
-    final result = await showModalBottomSheet<Color>(
+    final result = await showAppSheet<Color>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => DColorPickerModal(
         initialColor: initialColor,
         onColorSelected: (c) => selected = c,
@@ -72,77 +71,42 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
     final hexString =
         '#${_currentColor.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? DColors.cardDark : DColors.cardLight,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(
-          top: BorderSide(
-            color: isDark ? DColors.darkBorder : DColors.lightBorder,
-            width: 1.0,
+    return DSheetBody(
+      header: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Choose Color',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
-        ),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        DSizes.md,
-        DSizes.md,
-        DSizes.md,
-        MediaQuery.of(context).viewInsets.bottom + DSizes.lg,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: _currentColor,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                width: 1.0,
+              ),
+            ),
+            child: Text(
+              hexString,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: _currentColor.computeLuminance() > 0.5
+                    ? Colors.black
+                    : Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          ),
-          const SizedBox(height: DSizes.md),
-
-          // Header with Live Preview Chip
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Choose Color',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: _currentColor,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                    width: 1.0,
-                  ),
-                ),
-                child: Text(
-                  hexString,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: _currentColor.computeLuminance() > 0.5
-                        ? Colors.black
-                        : Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: DSizes.md),
-
           // 24 Curated Swatches Grid
           Text(
             'Curated Palette',

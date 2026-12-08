@@ -24,6 +24,7 @@ Verified inventory of reusable UI. Open the widget file for its exact constructo
 | `DCategoryTileSkeleton`, `DCategoryListSkeleton`, `DCategoryCardSkeleton` | `shimmer_skeleton.dart` | Category loading placeholders (row, inline column, grouped Home card) | home category sections, categories screen |
 | `DCategoryTile`, `DCategoryGridTile` | `category_tile.dart` | Category list and grid tiles | category list sections, category form sheet |
 | `DSettingsSectionCard`, `DSettingsTile`, `DSettingsSwitchTile`, `DSettingsDivider` | `settings_section_card.dart` | Grouped settings UI | profile (mainly `settings_section.dart`) |
+| `showAppSheet`, `DSheetBody` | `app_sheet.dart` | The only modal bottom-sheet entry point: theme surface, native drag handle, `SafeArea`, capped height, keyboard inset, optional title/subtitle/header. Every sheet widget returns `DSheetBody` | task detail/subtask/filter-sort/quick-add, note form, checklist form/item, category form/picker, color picker, focus timer + task picker, auto-lock delay, PIN entry, profile clear-data |
 | `showCategoryPickerSheet` | `category_picker_sheet.dart` | Modal bottom sheet category picker | task form, task filter/sort sheet |
 | `DColorPickerModal` | `color_picker_modal.dart` | Full color picker modal | category form sheet, task form |
 | `DColorSwatchPicker` | `color_swatch_picker.dart` | Swatch row using `categoryColorSwatches` | category form sheet, task form |
@@ -61,7 +62,7 @@ Unused widgets are dormant, not deprecated. Do not delete or "clean up" in unrel
 ## 4. Dialogs, sheets, navigation
 
 - Centered confirmation: `DConfirmDialog.show`. Direct `showDialog` also exists (`profile_header.dart`).
-- Pickers, filters, forms: `showModalBottomSheet` with a capped height (see `design-tokens.md` §8).
+- Pickers, filters, forms: `showAppSheet`, with the sheet body wrapped in `DSheetBody` (height cap, padding, drag handle, title/header). Do not call `showModalBottomSheet` directly, do not draw a manual drag handle, and do not set a per-sheet radius — see `design-tokens.md` §8.
 - Navigation is `Navigator.push` (`DHelperFunctions.navigateToScreen`); there is no named-route table and no `Drawer` or Material `NavigationBar`.
 
 ## 5. Known duplicates (VERIFIED, KI-36)

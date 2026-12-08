@@ -111,8 +111,9 @@ From `lib/core/constants/sizes.dart`.
 | Font sizes (unused) | `fontSizeSm` 14, `fontSizeMd` 16, `fontSizeLg` 18 |
 | Icons | `iconXs` 12, `iconSm` 16, `iconMd` 24, `iconLg` 32 |
 | Buttons | `buttonHeight` 48, `buttonWidth` 120, `buttonRadius` 12, `buttonElevation` 0 |
-| Radii | `borderRadiusSm` 4, `borderRadiusMd` 8, `borderRadiusLg` 12, `borderRadiusXl` 16, `cardRadius` 10, `inputFieldRadius` 10 |
+| Radii | `borderRadiusSm` 4, `borderRadiusMd` 8, `borderRadiusLg` 12, `borderRadiusXl` 16, `cardRadius` 10, `inputFieldRadius` 10, `sheetRadius` 20 |
 | Borders and dividers | `dividerHeight` 1, `hairlineBorder` 1 |
+| Bottom sheets | `sheetRadius` 20, `sheetHandleWidth` 36, `sheetHandleHeight` 4, `sheetMaxHeightFactor` 0.9 |
 | Other | `appBarHeight` 60 (no consistent use), `formLabelSize` 15, `loadingIndicatorSize` 36 |
 
 Unused at audit time: `fontSize*`, `buttonWidth`, `borderRadiusXl`, `loadingIndicatorSize`, `gridViewSpacing`.
@@ -130,9 +131,9 @@ Unused at audit time: `fontSize*`, `buttonWidth`, `borderRadiusXl`, `loadingIndi
 | `DEmptyState` | icon box 52/72, CTA 140×42 | `shared/widgets/empty_state.dart` |
 | `DSettings*` | padding/radius 14, icon box 38×38 | `shared/widgets/settings_section_card.dart` |
 | Bottom nav | height 72, top radius 24, FAB gap 56 | `features/main/widgets/bottom_navbar.dart` |
-| Bottom sheets | max height 80% (category picker), 85% (task detail, filter/sort), 90% (category form) | respective sheet files |
+| Bottom sheets | one `DSheetBody` contract: max height `sheetMaxHeightFactor` (0.9), side padding `md`, bottom `lg` + keyboard inset, native drag handle 36×4, top radius `sheetRadius` (20) | `shared/widgets/app_sheet.dart`, `theme.dart` `bottomSheetTheme` |
 
-Theme (`DAppTheme.lightTheme`/`darkTheme`, Material 3, `fontFamily` Poppins) configures: divider, card (radius 10, 1px border, `CardThemeData`), input decoration (horizontal 16, vertical 14, radius 10), app bar, text, icon, color scheme, segmented button, FAB, list tile. It does **not** configure `buttonTheme`, `dialogTheme`, `bottomSheetTheme`, or `snackBarTheme`, and there is no `ThemeExtension` (KI-39). Theme mode is driven by `ThemeBloc` (`light`/`dark`/`system`).
+Theme (`DAppTheme.lightTheme`/`darkTheme`, Material 3, `fontFamily` Poppins) configures: divider, card (radius 10, 1px border, `CardThemeData`), input decoration (horizontal 16, vertical 14, radius 10), app bar, text, icon, color scheme, segmented button, FAB, list tile, and `bottomSheetTheme` (modal surface, drag handle, `sheetRadius`). It does **not** configure `buttonTheme`, `dialogTheme`, or `snackBarTheme`, and there is no `ThemeExtension` (KI-39). Theme mode is driven by `ThemeBloc` (`light`/`dark`/`system`).
 
 ## 9. Hardcoded values outside the token files (VERIFIED, KI-31, KI-32)
 

@@ -7,6 +7,7 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/task_model.dart';
 import 'package:planora/features/focus/focus_timer_service.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/option_chip.dart';
@@ -22,14 +23,8 @@ Future<void> showFocusTimerSheet(
     timerService.setLinkedTask(initialTask.id, initialTask.title);
   }
 
-  final isDark = DHelperFunctions.isDarkMode(context);
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
     builder: (_) => const _FocusTimerSheet(),
   );
 }
@@ -63,14 +58,8 @@ class _FocusTimerSheet extends StatelessWidget {
     FocusTimerService service,
     List<TaskModel> pendingTasks,
   ) async {
-    final isDark = DHelperFunctions.isDarkMode(context);
-    final selected = await showModalBottomSheet<TaskModel?>(
+    final selected = await showAppSheet<TaskModel?>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
       builder: (ctx) => _TaskPickerSheet(
         tasks: pendingTasks,
         selectedTaskId: service.linkedTaskId,
@@ -115,242 +104,216 @@ class _FocusTimerSheet extends StatelessWidget {
                 service.linkedTaskTitle ??
                 'No linked task';
 
-            return SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  DSizes.defaultSpace,
-                  DSizes.sm,
-                  DSizes.defaultSpace,
-                  DSizes.lg,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: DSizes.sm),
-                        decoration: BoxDecoration(
-                          color: isDark
-                              ? DColors.darkBorder
-                              : DColors.lightBorder,
-                          borderRadius: BorderRadius.circular(2),
+            return DSheetBody(
+              header: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Focus Timer',
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  if (service.completedSessions > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark ? DColors.sageDark : DColors.sageLight,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        '${service.completedSessions} done',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: DColors.forestSage,
                         ),
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Wrap(
+                    spacing: DSizes.xs,
+                    runSpacing: DSizes.xs,
+                    children: FocusTimerPreset.values.map((p) {
+                      return DOptionChip(
+                        label: p.label,
+                        selected: service.preset == p,
+                        onTap: () => _onPresetTap(context, service, p),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: DSizes.lg),
+                  SizedBox(
+                    width: 170,
+                    height: 170,
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
-                        Text(
-                          'Focus Timer',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        if (service.completedSessions > 0)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? DColors.sageDark
-                                  : DColors.sageLight,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Text(
-                              '${service.completedSessions} done',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: DColors.forestSage,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: DSizes.md),
-                    Wrap(
-                      spacing: DSizes.xs,
-                      runSpacing: DSizes.xs,
-                      children: FocusTimerPreset.values.map((p) {
-                        return DOptionChip(
-                          label: p.label,
-                          selected: service.preset == p,
-                          onTap: () => _onPresetTap(context, service, p),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: DSizes.lg),
-                    SizedBox(
-                      width: 170,
-                      height: 170,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          SizedBox(
-                            width: 170,
-                            height: 170,
-                            child: CircularProgressIndicator(
-                              value: service.progress,
-                              strokeWidth: 8,
-                              backgroundColor: isDark
-                                  ? DColors.darkSurfaceSubtle
-                                  : DColors.lightSurfaceSubtle,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                DColors.primary,
-                              ),
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                service.formattedTime,
-                                style: Theme.of(context).textTheme.headlineLarge
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                service.preset.label,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: isDark
-                                          ? DColors.darkInkSecondary
-                                          : DColors.lightInkSecondary,
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: DSizes.lg),
-                    if (pendingTasks.isNotEmpty) ...[
-                      InkWell(
-                        onTap: () =>
-                            _openTaskPicker(context, service, pendingTasks),
-                        borderRadius: BorderRadius.circular(
-                          DSizes.borderRadiusLg,
-                        ),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: DSizes.md,
-                            vertical: DSizes.sm + 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isDark
+                        SizedBox(
+                          width: 170,
+                          height: 170,
+                          child: CircularProgressIndicator(
+                            value: service.progress,
+                            strokeWidth: 8,
+                            backgroundColor: isDark
                                 ? DColors.darkSurfaceSubtle
                                 : DColors.lightSurfaceSubtle,
-                            borderRadius: BorderRadius.circular(
-                              DSizes.borderRadiusLg,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              DColors.primary,
                             ),
-                            border: Border.all(
+                          ),
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              service.formattedTime,
+                              style: Theme.of(context).textTheme.headlineLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              service.preset.label,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: isDark
+                                        ? DColors.darkInkSecondary
+                                        : DColors.lightInkSecondary,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: DSizes.lg),
+                  if (pendingTasks.isNotEmpty) ...[
+                    InkWell(
+                      onTap: () =>
+                          _openTaskPicker(context, service, pendingTasks),
+                      borderRadius: BorderRadius.circular(
+                        DSizes.borderRadiusLg,
+                      ),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DSizes.md,
+                          vertical: DSizes.sm + 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? DColors.darkSurfaceSubtle
+                              : DColors.lightSurfaceSubtle,
+                          borderRadius: BorderRadius.circular(
+                            DSizes.borderRadiusLg,
+                          ),
+                          border: Border.all(
+                            color: isDark
+                                ? DColors.darkBorder
+                                : DColors.lightBorder,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.link_rounded,
+                              size: 18,
+                              color: DColors.primary,
+                            ),
+                            const SizedBox(width: DSizes.sm),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Linked task (optional)',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: isDark
+                                              ? DColors.darkInkSecondary
+                                              : DColors.lightInkSecondary,
+                                        ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    linkedLabel,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: DSizes.xs),
+                            const Icon(Icons.expand_more_rounded, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: DSizes.md),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            service.reset();
+                          },
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: const Text('Reset'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: isDark
+                                ? DColors.darkInkPrimary
+                                : DColors.lightInkPrimary,
+                            side: BorderSide(
                               color: isDark
                                   ? DColors.darkBorder
                                   : DColors.lightBorder,
                             ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.link_rounded,
-                                size: 18,
-                                color: DColors.primary,
-                              ),
-                              const SizedBox(width: DSizes.sm),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Linked task (optional)',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall
-                                          ?.copyWith(
-                                            color: isDark
-                                                ? DColors.darkInkSecondary
-                                                : DColors.lightInkSecondary,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      linkedLabel,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: DSizes.xs),
-                              const Icon(Icons.expand_more_rounded, size: 20),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: DSizes.md),
-                    ],
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              HapticFeedback.selectionClick();
-                              service.reset();
-                            },
-                            icon: const Icon(Icons.refresh_rounded, size: 18),
-                            label: const Text('Reset'),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: isDark
-                                  ? DColors.darkInkPrimary
-                                  : DColors.lightInkPrimary,
-                              side: BorderSide(
-                                color: isDark
-                                    ? DColors.darkBorder
-                                    : DColors.lightBorder,
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  DSizes.buttonRadius,
-                                ),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                DSizes.buttonRadius,
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: DSizes.sm),
-                        Expanded(
-                          flex: 2,
-                          child: DButton(
-                            btnTitle: service.isRunning ? 'Pause' : 'Start',
-                            width: double.infinity,
-                            icon: service.isRunning
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              service.toggleStartPause();
-                            },
-                          ),
+                      ),
+                      const SizedBox(width: DSizes.sm),
+                      Expanded(
+                        flex: 2,
+                        child: DButton(
+                          btnTitle: service.isRunning ? 'Pause' : 'Start',
+                          width: double.infinity,
+                          icon: service.isRunning
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            service.toggleStartPause();
+                          },
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             );
           },
@@ -369,71 +332,32 @@ class _TaskPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.6,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: DSizes.sm),
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                borderRadius: BorderRadius.circular(2),
-              ),
+    return DSheetBody(
+      title: 'Link a Task',
+      scrollable: false,
+      child: ListView(
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        children: [
+          _TaskPickerOptionCard(
+            label: 'No linked task',
+            icon: Icons.link_off_rounded,
+            isSelected: selectedTaskId == null,
+            isDark: isDark,
+            onTap: () =>
+                Navigator.of(context)
+                    .pop(TaskModel(id: -1, title: '', note: '', color: 0)),
+          ),
+          ...tasks.map(
+            (t) => _TaskPickerOptionCard(
+              label: t.title,
+              accentColor: Color(t.color),
+              isSelected: selectedTaskId == t.id,
+              isDark: isDark,
+              onTap: () => Navigator.of(context).pop(t),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                DSizes.defaultSpace,
-                DSizes.md,
-                DSizes.defaultSpace,
-                DSizes.xs,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Link a Task',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                padding: const EdgeInsets.fromLTRB(
-                  DSizes.defaultSpace,
-                  DSizes.xs,
-                  DSizes.defaultSpace,
-                  DSizes.md,
-                ),
-                children: [
-                  _TaskPickerOptionCard(
-                    label: 'No linked task',
-                    icon: Icons.link_off_rounded,
-                    isSelected: selectedTaskId == null,
-                    isDark: isDark,
-                    onTap: () => Navigator.of(context)
-                        .pop(TaskModel(id: -1, title: '', note: '', color: 0)),
-                  ),
-                  ...tasks.map(
-                    (t) => _TaskPickerOptionCard(
-                      label: t.title,
-                      accentColor: Color(t.color),
-                      isSelected: selectedTaskId == t.id,
-                      isDark: isDark,
-                      onTap: () => Navigator.of(context).pop(t),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/lock_service.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/features/profile/widgets/pin_pad.dart';
 
 /// What the PIN sheet is being used for.
@@ -44,14 +45,8 @@ class DPinEntrySheet extends StatefulWidget {
     String verifyTitle = 'Enter current PIN',
     String verifySubtitle = 'Verify your identity before continuing',
   }) {
-    return showModalBottomSheet<bool>(
+    return showAppSheet<bool>(
       context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(DSizes.borderRadiusLg),
-        ),
-      ),
       builder: (ctx) => DPinEntrySheet(
         mode: mode,
         onCompleted: onCompleted,
@@ -90,84 +85,60 @@ class _DPinEntrySheetState extends State<DPinEntrySheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final borderColor = isDark ? DColors.darkBorder : DColors.lightBorder;
     final secondaryColor = isDark
         ? DColors.darkInkSecondary
         : DColors.lightInkSecondary;
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(bottom: bottomInset),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isDark ? DColors.cardDark : DColors.cardLight,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(DSizes.borderRadiusLg),
+    return DSheetBody(
+      header: Column(
+        children: [
+          Text(
+            _title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: DSizes.xs),
+          Text(
+            _subtitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: secondaryColor),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          DPinDots(
+            length: LockService.pinLength,
+            filledCount: _entry.length,
+            hasError: _errorMessage != null,
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: DSizes.sm),
+            Text(
+              _errorMessage!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.error,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          padding: const EdgeInsets.fromLTRB(
-            DSizes.defaultSpace,
-            DSizes.md,
-            DSizes.defaultSpace,
-            DSizes.lg,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: DSizes.xl,
-                height: DSizes.dividerHeight,
-                decoration: BoxDecoration(
-                  color: borderColor,
-                  borderRadius: BorderRadius.circular(DSizes.borderRadiusSm),
-                ),
-              ),
-              const SizedBox(height: DSizes.lg),
-              Text(
-                _title,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: DSizes.xs),
-              Text(
-                _subtitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: secondaryColor),
-              ),
-              const SizedBox(height: DSizes.lg),
-              DPinDots(
-                length: LockService.pinLength,
-                filledCount: _entry.length,
-                hasError: _errorMessage != null,
-              ),
-              if (_errorMessage != null) ...[
-                const SizedBox(height: DSizes.sm),
-                Text(
-                  _errorMessage!,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-              const SizedBox(height: DSizes.lg),
-              if (_isBusy)
-                const Padding(
-                  padding: EdgeInsets.all(DSizes.lg),
-                  child: CircularProgressIndicator(),
-                )
-              else
-                DPinKeypad(
-                  onDigit: _onDigit,
-                  onBackspace: _onBackspace,
-                  onCancel: () => Navigator.pop(context, false),
-                ),
-            ],
-          ),
-        ),
+          ],
+          const SizedBox(height: DSizes.lg),
+          if (_isBusy)
+            const Padding(
+              padding: EdgeInsets.all(DSizes.lg),
+              child: CircularProgressIndicator(),
+            )
+          else
+            DPinKeypad(
+              onDigit: _onDigit,
+              onBackspace: _onBackspace,
+              onCancel: () => Navigator.pop(context, false),
+            ),
+        ],
       ),
     );
   }

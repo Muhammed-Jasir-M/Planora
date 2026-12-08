@@ -15,6 +15,7 @@ import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
 import 'package:planora/features/profile/widgets/profile_header.dart';
 import 'package:planora/features/profile/widgets/settings_section.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
@@ -312,21 +313,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _openClearDataDialog() async {
-    final isDark = DHelperFunctions.isDarkMode(context);
     bool clearCompleted = false;
     bool clearAllTasks = false;
     bool clearCategories = false;
     bool clearNotes = false;
     bool clearChecklists = false;
 
-    await showModalBottomSheet<void>(
+    await showAppSheet<void>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (context, setModalState) {
@@ -337,127 +331,94 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 clearNotes ||
                 clearChecklists;
 
-            return SafeArea(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    DSizes.defaultSpace,
-                    0,
-                    DSizes.defaultSpace,
-                    DSizes.lg,
+            return DSheetBody(
+              title: 'Clear Data',
+              subtitle: 'Select the items you want to permanently delete.',
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CheckboxListTile(
+                    value: clearCompleted,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: DColors.terracotta,
+                    title: const Text('Completed tasks'),
+                    subtitle: const Text(
+                      'Delete all tasks marked as completed',
+                    ),
+                    onChanged: clearAllTasks
+                        ? null
+                        : (val) {
+                            setModalState(() => clearCompleted = val ?? false);
+                          },
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Text(
-                          'Clear Data',
-                          style: Theme.of(sheetContext).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      const SizedBox(height: DSizes.xs),
-                      Center(
-                        child: Text(
-                          'Select the items you want to permanently delete.',
-                          style: Theme.of(sheetContext).textTheme.bodySmall
-                              ?.copyWith(
-                                color: isDark
-                                    ? DColors.darkInkSecondary
-                                    : DColors.lightInkSecondary,
-                              ),
-                        ),
-                      ),
-                      const SizedBox(height: DSizes.md),
-                      CheckboxListTile(
-                        value: clearCompleted,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: DColors.terracotta,
-                        title: const Text('Completed tasks'),
-                        subtitle: const Text(
-                          'Delete all tasks marked as completed',
-                        ),
-                        onChanged: clearAllTasks
-                            ? null
-                            : (val) {
-                                setModalState(
-                                  () => clearCompleted = val ?? false,
-                                );
-                              },
-                      ),
-                      CheckboxListTile(
-                        value: clearAllTasks,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: DColors.terracotta,
-                        title: const Text('All tasks'),
-                        subtitle: const Text(
-                          'Delete both pending and completed tasks',
-                        ),
-                        onChanged: (val) {
-                          setModalState(() {
-                            clearAllTasks = val ?? false;
-                            if (clearAllTasks) clearCompleted = true;
-                          });
-                        },
-                      ),
-                      CheckboxListTile(
-                        value: clearCategories,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: DColors.terracotta,
-                        title: const Text('Custom categories'),
-                        subtitle: const Text('Delete all custom categories'),
-                        onChanged: (val) {
-                          setModalState(() => clearCategories = val ?? false);
-                        },
-                      ),
-                      CheckboxListTile(
-                        value: clearNotes,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: DColors.terracotta,
-                        title: const Text('Notes'),
-                        subtitle: const Text('Delete all saved notes'),
-                        onChanged: (val) {
-                          setModalState(() => clearNotes = val ?? false);
-                        },
-                      ),
-                      CheckboxListTile(
-                        value: clearChecklists,
-                        contentPadding: EdgeInsets.zero,
-                        activeColor: DColors.terracotta,
-                        title: const Text('Quick lists'),
-                        subtitle: const Text(
-                          'Delete all shopping and checklist lists',
-                        ),
-                        onChanged: (val) {
-                          setModalState(() => clearChecklists = val ?? false);
-                        },
-                      ),
-                      const SizedBox(height: DSizes.md),
-                      DButton(
-                        width: double.infinity,
-                        btnTitle: 'Clear Selected Data',
-                        btnColor: hasSelection ? DColors.terracotta : null,
-                        icon: Icons.delete_outline_rounded,
-                        onTap: !hasSelection
-                            ? null
-                            : () async {
-                                Navigator.pop(sheetContext);
-                                await _executeClearData(
-                                  clearAllTasks: clearAllTasks,
-                                  clearCompleted: clearCompleted,
-                                  clearCategories: clearCategories,
-                                  clearNotes: clearNotes,
-                                  clearChecklists: clearChecklists,
-                                );
-                              },
-                      ),
-                    ],
+                  CheckboxListTile(
+                    value: clearAllTasks,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: DColors.terracotta,
+                    title: const Text('All tasks'),
+                    subtitle: const Text(
+                      'Delete both pending and completed tasks',
+                    ),
+                    onChanged: (val) {
+                      setModalState(() {
+                        clearAllTasks = val ?? false;
+                        if (clearAllTasks) clearCompleted = true;
+                      });
+                    },
                   ),
-                ),
+                  CheckboxListTile(
+                    value: clearCategories,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: DColors.terracotta,
+                    title: const Text('Custom categories'),
+                    subtitle: const Text('Delete all custom categories'),
+                    onChanged: (val) {
+                      setModalState(() => clearCategories = val ?? false);
+                    },
+                  ),
+                  CheckboxListTile(
+                    value: clearNotes,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: DColors.terracotta,
+                    title: const Text('Notes'),
+                    subtitle: const Text('Delete all saved notes'),
+                    onChanged: (val) {
+                      setModalState(() => clearNotes = val ?? false);
+                    },
+                  ),
+                  CheckboxListTile(
+                    value: clearChecklists,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: DColors.terracotta,
+                    title: const Text('Quick lists'),
+                    subtitle: const Text(
+                      'Delete all shopping and checklist lists',
+                    ),
+                    onChanged: (val) {
+                      setModalState(() => clearChecklists = val ?? false);
+                    },
+                  ),
+                  const SizedBox(height: DSizes.md),
+                  DButton(
+                    width: double.infinity,
+                    btnTitle: 'Clear Selected Data',
+                    btnColor: hasSelection ? DColors.terracotta : null,
+                    icon: Icons.delete_outline_rounded,
+                    onTap: !hasSelection
+                        ? null
+                        : () async {
+                            Navigator.pop(sheetContext);
+                            await _executeClearData(
+                              clearAllTasks: clearAllTasks,
+                              clearCompleted: clearCompleted,
+                              clearCategories: clearCategories,
+                              clearNotes: clearNotes,
+                              clearChecklists: clearChecklists,
+                            );
+                          },
+                  ),
+                ],
               ),
             );
           },

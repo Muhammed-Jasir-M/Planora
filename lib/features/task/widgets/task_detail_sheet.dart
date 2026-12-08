@@ -10,6 +10,7 @@ import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/edit_task.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/priority_badge.dart';
@@ -20,16 +21,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Opens the editorial task detail sheet for [task].
 Future<void> showTaskDetailSheet(BuildContext context, TaskModel task) {
-  final isDark = DHelperFunctions.isDarkMode(context);
-
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (_) => TaskDetailSheet(task: task),
   );
 }
@@ -125,357 +118,335 @@ class TaskDetailSheet extends StatelessWidget {
             ? DColors.primary
             : Color(category.color);
 
-        return SafeArea(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.85,
-            ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                DSizes.defaultSpace,
-                0,
-                DSizes.defaultSpace,
-                DSizes.lg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        return DSheetBody(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: DSizes.sm,
+                runSpacing: DSizes.xs,
                 children: [
-                  Wrap(
-                    spacing: DSizes.sm,
-                    runSpacing: DSizes.xs,
-                    children: [
-                      _StatusPill(isCompleted: current.isCompleted),
-                      if (current.isRecurring)
-                        _RecurrencePill(label: current.recurrenceLabel),
-                      if (category != null)
-                        _CategoryPill(
-                          name: category.name,
-                          color: categoryColor,
-                          icon:
-                              categoryIcons[category.iconIndex.clamp(
-                                    0,
-                                    categoryIcons.length - 1,
-                                  )]
-                                  .data,
-                        ),
-                      DPriorityBadge(
-                        priority: current.priorityLevel,
-                        compact: false,
+                  _StatusPill(isCompleted: current.isCompleted),
+                  if (current.isRecurring)
+                    _RecurrencePill(label: current.recurrenceLabel),
+                  if (category != null)
+                    _CategoryPill(
+                      name: category.name,
+                      color: categoryColor,
+                      icon:
+                          categoryIcons[category.iconIndex.clamp(
+                                0,
+                                categoryIcons.length - 1,
+                              )]
+                              .data,
+                    ),
+                  DPriorityBadge(
+                    priority: current.priorityLevel,
+                    compact: false,
+                  ),
+                ],
+              ),
+              const SizedBox(height: DSizes.md),
+              Text(
+                current.title,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  decoration: current.isCompleted
+                      ? TextDecoration.lineThrough
+                      : TextDecoration.none,
+                ),
+              ),
+              if (current.note.isNotEmpty) ...[
+                const SizedBox(height: DSizes.sm),
+                Text(
+                  current.note,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    height: 1.45,
+                    color: isDark
+                        ? DColors.darkInkSecondary
+                        : DColors.lightInkSecondary,
+                  ),
+                ),
+              ],
+              const SizedBox(height: DSizes.lg),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DSizes.md,
+                  vertical: DSizes.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? DColors.darkSurfaceSubtle
+                      : DColors.lightSurfaceSubtle,
+                  borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                  border: Border.all(
+                    color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                    width: 0.8,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    _DetailRow(
+                      icon: Icons.calendar_today_rounded,
+                      label: 'Date',
+                      value: current.date.isEmpty ? 'Not set' : current.date,
+                    ),
+                    const _DetailDivider(),
+                    _DetailRow(
+                      icon: Icons.schedule_rounded,
+                      label: 'Time',
+                      value: current.startTime.isEmpty
+                          ? 'Not set'
+                          : current.endTime.isEmpty
+                          ? current.startTime
+                          : '${current.startTime} – ${current.endTime}',
+                    ),
+                    const _DetailDivider(),
+                    _DetailRow(
+                      icon: Icons.notifications_none_rounded,
+                      label: 'Reminder',
+                      value: current.remind == 0
+                          ? 'None'
+                          : '${current.remind} minutes before',
+                    ),
+                    if (current.isRecurring) ...[
+                      const _DetailDivider(),
+                      _DetailRow(
+                        icon: Icons.repeat_rounded,
+                        label: 'Repeats',
+                        value: current.recurrenceLabel,
                       ),
                     ],
-                  ),
-                  const SizedBox(height: DSizes.md),
-                  Text(
-                    current.title,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      decoration: current.isCompleted
-                          ? TextDecoration.lineThrough
-                          : TextDecoration.none,
-                    ),
-                  ),
-                  if (current.note.isNotEmpty) ...[
-                    const SizedBox(height: DSizes.sm),
-                    Text(
-                      current.note,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        height: 1.45,
-                        color: isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary,
-                      ),
-                    ),
                   ],
-                  const SizedBox(height: DSizes.lg),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: DSizes.md,
-                      vertical: DSizes.xs,
-                    ),
+                ),
+              ),
+              if (current.id != null) ...[
+                const SizedBox(height: DSizes.md),
+                _SubtasksSection(task: current),
+              ],
+              const SizedBox(height: DSizes.lg),
+              DButton(
+                btnTitle: current.isCompleted
+                    ? 'Mark as Pending'
+                    : 'Mark as Completed',
+                icon: current.isCompleted
+                    ? Icons.pending_actions_rounded
+                    : Icons.check_circle_outline_rounded,
+                width: double.infinity,
+                btnColor: current.isCompleted
+                    ? DColors.warmAmber
+                    : DColors.forestSage,
+                onTap: () => _toggleCompletion(context, current),
+              ),
+              Builder(
+                builder: (context) {
+                  final now = DateTime.now();
+                  final today = DateTime(now.year, now.month, now.day);
+                  final parsedDate = DHelperFunctions.parseDate(current.date);
+                  final isOverdue =
+                      !current.isCompleted &&
+                      !current.isRecurring &&
+                      parsedDate != null &&
+                      parsedDate.isBefore(today);
+                  if (!isOverdue) return const SizedBox.shrink();
+
+                  void rescheduleTo(DateTime target) {
+                    HapticFeedback.lightImpact();
+                    final formatted = DateFormat('dd/MM/yyyy').format(target);
+                    context.read<TaskBloc>().add(
+                      UpdateTask(
+                        current.copyWith(
+                          date: formatted,
+                          updatedAt: DateTime.now().toIso8601String(),
+                        ),
+                      ),
+                    );
+                  }
+
+                  final isDarkSheet = DHelperFunctions.isDarkMode(context);
+                  return Container(
+                    margin: const EdgeInsets.only(top: DSizes.md),
+                    padding: const EdgeInsets.all(DSizes.md),
                     decoration: BoxDecoration(
-                      color: isDark
+                      color: isDarkSheet
                           ? DColors.darkSurfaceSubtle
                           : DColors.lightSurfaceSubtle,
                       borderRadius: BorderRadius.circular(DSizes.cardRadius),
                       border: Border.all(
-                        color: isDark
+                        color: isDarkSheet
                             ? DColors.darkBorder
                             : DColors.lightBorder,
-                        width: 0.8,
                       ),
                     ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _DetailRow(
-                          icon: Icons.calendar_today_rounded,
-                          label: 'Date',
-                          value: current.date.isEmpty
-                              ? 'Not set'
-                              : current.date,
-                        ),
-                        const _DetailDivider(),
-                        _DetailRow(
-                          icon: Icons.schedule_rounded,
-                          label: 'Time',
-                          value: current.startTime.isEmpty
-                              ? 'Not set'
-                              : current.endTime.isEmpty
-                              ? current.startTime
-                              : '${current.startTime} – ${current.endTime}',
-                        ),
-                        const _DetailDivider(),
-                        _DetailRow(
-                          icon: Icons.notifications_none_rounded,
-                          label: 'Reminder',
-                          value: current.remind == 0
-                              ? 'None'
-                              : '${current.remind} minutes before',
-                        ),
-                        if (current.isRecurring) ...[
-                          const _DetailDivider(),
-                          _DetailRow(
-                            icon: Icons.repeat_rounded,
-                            label: 'Repeats',
-                            value: current.recurrenceLabel,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (current.id != null) ...[
-                    const SizedBox(height: DSizes.md),
-                    _SubtasksSection(task: current),
-                  ],
-                  const SizedBox(height: DSizes.lg),
-                  DButton(
-                    btnTitle: current.isCompleted
-                        ? 'Mark as Pending'
-                        : 'Mark as Completed',
-                    icon: current.isCompleted
-                        ? Icons.pending_actions_rounded
-                        : Icons.check_circle_outline_rounded,
-                    width: double.infinity,
-                    btnColor: current.isCompleted
-                        ? DColors.warmAmber
-                        : DColors.forestSage,
-                    onTap: () => _toggleCompletion(context, current),
-                  ),
-                  Builder(
-                    builder: (context) {
-                      final now = DateTime.now();
-                      final today = DateTime(now.year, now.month, now.day);
-                      final parsedDate = DHelperFunctions.parseDate(
-                        current.date,
-                      );
-                      final isOverdue =
-                          !current.isCompleted &&
-                          !current.isRecurring &&
-                          parsedDate != null &&
-                          parsedDate.isBefore(today);
-                      if (!isOverdue) return const SizedBox.shrink();
-
-                      void rescheduleTo(DateTime target) {
-                        HapticFeedback.lightImpact();
-                        final formatted = DateFormat('dd/MM/yyyy')
-                            .format(target);
-                        context.read<TaskBloc>().add(
-                          UpdateTask(
-                            current.copyWith(
-                              date: formatted,
-                              updatedAt: DateTime.now().toIso8601String(),
-                            ),
-                          ),
-                        );
-                      }
-
-                      final isDarkSheet = DHelperFunctions.isDarkMode(context);
-                      return Container(
-                        margin: const EdgeInsets.only(top: DSizes.md),
-                        padding: const EdgeInsets.all(DSizes.md),
-                        decoration: BoxDecoration(
-                          color: isDarkSheet
-                              ? DColors.darkSurfaceSubtle
-                              : DColors.lightSurfaceSubtle,
-                          borderRadius: BorderRadius.circular(
-                            DSizes.cardRadius,
-                          ),
-                          border: Border.all(
-                            color: isDarkSheet
-                                ? DColors.darkBorder
-                                : DColors.lightBorder,
-                          ),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        Row(
                           children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.event_repeat_rounded,
-                                  size: 16,
-                                  color: DColors.terracotta,
-                                ),
-                                const SizedBox(width: DSizes.xs),
-                                Text(
-                                  'Quick Reschedule',
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: DColors.terracotta,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                ),
-                              ],
+                            const Icon(
+                              Icons.event_repeat_rounded,
+                              size: 16,
+                              color: DColors.terracotta,
                             ),
-                            const SizedBox(height: DSizes.sm),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton(
-                                    onPressed: () => rescheduleTo(today),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: isDarkSheet
-                                          ? DColors.darkInkPrimary
-                                          : DColors.lightInkPrimary,
-                                      side: BorderSide(
-                                        color: isDarkSheet
-                                            ? DColors.darkBorder
-                                            : DColors.lightBorder,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          DSizes.borderRadiusMd,
-                                        ),
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'Today',
-                                      style: TextStyle(fontSize: 12.5),
-                                    ),
+                            const SizedBox(width: DSizes.xs),
+                            Text(
+                              'Quick Reschedule',
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: DColors.terracotta,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                ),
-                                const SizedBox(width: DSizes.xs),
-                                Expanded(
-                                  child: OutlinedButton(
-                                    onPressed: () => rescheduleTo(
-                                      today.add(const Duration(days: 1)),
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: isDarkSheet
-                                          ? DColors.darkInkPrimary
-                                          : DColors.lightInkPrimary,
-                                      side: BorderSide(
-                                        color: isDarkSheet
-                                            ? DColors.darkBorder
-                                            : DColors.lightBorder,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          DSizes.borderRadiusMd,
-                                        ),
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'Tomorrow',
-                                      style: TextStyle(fontSize: 12.5),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: DSizes.xs),
-                                Expanded(
-                                  child: OutlinedButton(
-                                    onPressed: () => rescheduleTo(
-                                      today.add(const Duration(days: 7)),
-                                    ),
-                                    style: OutlinedButton.styleFrom(
-                                      foregroundColor: isDarkSheet
-                                          ? DColors.darkInkPrimary
-                                          : DColors.lightInkPrimary,
-                                      side: BorderSide(
-                                        color: isDarkSheet
-                                            ? DColors.darkBorder
-                                            : DColors.lightBorder,
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          DSizes.borderRadiusMd,
-                                        ),
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'Next Week',
-                                      style: TextStyle(fontSize: 12.5),
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),
-                      );
-                    },
+                        const SizedBox(height: DSizes.sm),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => rescheduleTo(today),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: isDarkSheet
+                                      ? DColors.darkInkPrimary
+                                      : DColors.lightInkPrimary,
+                                  side: BorderSide(
+                                    color: isDarkSheet
+                                        ? DColors.darkBorder
+                                        : DColors.lightBorder,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      DSizes.borderRadiusMd,
+                                    ),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Today',
+                                  style: TextStyle(fontSize: 12.5),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: DSizes.xs),
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => rescheduleTo(
+                                  today.add(const Duration(days: 1)),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: isDarkSheet
+                                      ? DColors.darkInkPrimary
+                                      : DColors.lightInkPrimary,
+                                  side: BorderSide(
+                                    color: isDarkSheet
+                                        ? DColors.darkBorder
+                                        : DColors.lightBorder,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      DSizes.borderRadiusMd,
+                                    ),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Tomorrow',
+                                  style: TextStyle(fontSize: 12.5),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: DSizes.xs),
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () => rescheduleTo(
+                                  today.add(const Duration(days: 7)),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: isDarkSheet
+                                      ? DColors.darkInkPrimary
+                                      : DColors.lightInkPrimary,
+                                  side: BorderSide(
+                                    color: isDarkSheet
+                                        ? DColors.darkBorder
+                                        : DColors.lightBorder,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      DSizes.borderRadiusMd,
+                                    ),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Next Week',
+                                  style: TextStyle(fontSize: 12.5),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: DSizes.sm + 2),
+              Row(
+                children: [
+                  Expanded(
+                    child: DButton(
+                      btnTitle: 'Edit',
+                      icon: Icons.edit_outlined,
+                      width: double.infinity,
+                      btnColor: isDark
+                          ? DColors.darkSurfaceSubtle
+                          : DColors.lightSurfaceSubtle,
+                      textColor: isDark
+                          ? DColors.darkInkPrimary
+                          : DColors.lightInkPrimary,
+                      iconColor: isDark
+                          ? DColors.darkInkPrimary
+                          : DColors.lightInkPrimary,
+                      showBorder: true,
+                      onTap: () => _editTask(context),
+                    ),
                   ),
-                  const SizedBox(height: DSizes.sm + 2),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DButton(
-                          btnTitle: 'Edit',
-                          icon: Icons.edit_outlined,
-                          width: double.infinity,
-                          btnColor: isDark
-                              ? DColors.darkSurfaceSubtle
-                              : DColors.lightSurfaceSubtle,
-                          textColor: isDark
-                              ? DColors.darkInkPrimary
-                              : DColors.lightInkPrimary,
-                          iconColor: isDark
-                              ? DColors.darkInkPrimary
-                              : DColors.lightInkPrimary,
-                          showBorder: true,
-                          onTap: () => _editTask(context),
-                        ),
-                      ),
-                      const SizedBox(width: DSizes.sm),
-                      Expanded(
-                        child: DButton(
-                          btnTitle: 'Focus',
-                          icon: Icons.timer_outlined,
-                          width: double.infinity,
-                          btnColor: DColors.primary.withValues(alpha: 0.14),
-                          textColor: DColors.primary,
-                          iconColor: DColors.primary,
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            showFocusTimerSheet(context, initialTask: current);
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: DSizes.sm),
-                      Expanded(
-                        child: DButton(
-                          btnTitle: 'Delete',
-                          icon: Icons.delete_outline_rounded,
-                          width: double.infinity,
-                          btnColor: DColors.terracotta.withValues(alpha: 0.12),
-                          textColor: DColors.terracotta,
-                          iconColor: DColors.terracotta,
-                          onTap: () => _deleteTask(context),
-                        ),
-                      ),
-                    ],
+                  const SizedBox(width: DSizes.sm),
+                  Expanded(
+                    child: DButton(
+                      btnTitle: 'Focus',
+                      icon: Icons.timer_outlined,
+                      width: double.infinity,
+                      btnColor: DColors.primary.withValues(alpha: 0.14),
+                      textColor: DColors.primary,
+                      iconColor: DColors.primary,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        showFocusTimerSheet(context, initialTask: current);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: DSizes.sm),
+                  Expanded(
+                    child: DButton(
+                      btnTitle: 'Delete',
+                      icon: Icons.delete_outline_rounded,
+                      width: double.infinity,
+                      btnColor: DColors.terracotta.withValues(alpha: 0.12),
+                      textColor: DColors.terracotta,
+                      iconColor: DColors.terracotta,
+                      onTap: () => _deleteTask(context),
+                    ),
                   ),
                 ],
               ),
-            ),
+            ],
           ),
         );
       },
@@ -676,13 +647,8 @@ class _SubtasksSectionState extends State<_SubtasksSection> {
     if (taskId == null) return;
     final isEditing = existing != null;
 
-    final result = await showModalBottomSheet<String>(
+    final result = await showAppSheet<String>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => _SubtaskFormSheet(
         initialTitle: existing?.title ?? '',
         isEditing: isEditing,
@@ -961,24 +927,12 @@ class _SubtaskFormSheetState extends State<_SubtaskFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        DSizes.defaultSpace,
-        DSizes.xs,
-        DSizes.defaultSpace,
-        DSizes.lg + bottomInset,
-      ),
+    return DSheetBody(
+      title: widget.isEditing ? 'Edit Subtask' : 'Add Subtask',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            widget.isEditing ? 'Edit Subtask' : 'Add Subtask',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: DSizes.md),
           DTextFormField(
             controller: _controller,
             title: 'Subtask title',

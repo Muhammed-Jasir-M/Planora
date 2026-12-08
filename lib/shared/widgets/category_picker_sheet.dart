@@ -3,6 +3,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,89 +25,65 @@ Future<Object?> showCategoryPickerSheet(
 }) {
   final isDark = DHelperFunctions.isDarkMode(context);
 
-  return showModalBottomSheet<Object>(
+  return showAppSheet<Object>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    builder: (sheetContext) {
-      return SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8,
-          ),
-          child: ListView(
-            shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(
-              DSizes.defaultSpace,
-              0,
-              DSizes.defaultSpace,
-              DSizes.lg,
+    builder: (sheetContext) => DSheetBody(
+      title: title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (allowAllOption) ...[
+            _AllCategoriesTile(
+              isSelected: selectedCategory == null,
+              onTap: () =>
+                  Navigator.pop(sheetContext, CategoryPickerAction.all),
             ),
-            children: [
-              Text(
-                title,
-                style: Theme.of(sheetContext).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
+            const SizedBox(height: DSizes.sm),
+          ],
+          if (categories.isEmpty && !allowAllOption)
+            _EmptyCategories(isDark: isDark)
+          else
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                mainAxisSpacing: DSizes.sm,
+                crossAxisSpacing: DSizes.sm,
+                childAspectRatio: 1.05,
               ),
-              const SizedBox(height: DSizes.sm),
-              if (allowAllOption) ...[
-                _AllCategoriesTile(
-                  isSelected: selectedCategory == null,
-                  onTap: () =>
-                      Navigator.pop(sheetContext, CategoryPickerAction.all),
-                ),
-                const SizedBox(height: DSizes.sm),
-              ],
-              if (categories.isEmpty && !allowAllOption)
-                _EmptyCategories(isDark: isDark)
-              else
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: DSizes.sm,
-                    crossAxisSpacing: DSizes.sm,
-                    childAspectRatio: 1.05,
-                  ),
-                  itemCount: categories.length,
-                  itemBuilder: (context, index) {
-                    final category = categories[index];
-                    return DCategoryGridTile(
-                      category: category,
-                      isSelected: selectedCategory?.id == category.id,
-                      onTap: () => Navigator.pop(sheetContext, category),
-                    );
-                  },
-                ),
-              if (showManageAction) ...[
-                const SizedBox(height: DSizes.md),
-                DButton(
-                  btnTitle: 'Add Category',
-                  icon: Icons.add_rounded,
-                  width: double.infinity,
-                  btnColor: isDark
-                      ? DColors.darkSurfaceSubtle
-                      : DColors.lightSurfaceSubtle,
-                  textColor: isDark
-                      ? DColors.darkInkPrimary
-                      : DColors.lightInkPrimary,
-                  iconColor: DColors.primary,
-                  showBorder: true,
-                  onTap: () =>
-                      Navigator.pop(sheetContext, CategoryPickerAction.manage),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    },
+              itemCount: categories.length,
+              itemBuilder: (context, index) {
+                final category = categories[index];
+                return DCategoryGridTile(
+                  category: category,
+                  isSelected: selectedCategory?.id == category.id,
+                  onTap: () => Navigator.pop(sheetContext, category),
+                );
+              },
+            ),
+          if (showManageAction) ...[
+            const SizedBox(height: DSizes.md),
+            DButton(
+              btnTitle: 'Add Category',
+              icon: Icons.add_rounded,
+              width: double.infinity,
+              btnColor: isDark
+                  ? DColors.darkSurfaceSubtle
+                  : DColors.lightSurfaceSubtle,
+              textColor: isDark
+                  ? DColors.darkInkPrimary
+                  : DColors.lightInkPrimary,
+              iconColor: DColors.primary,
+              showBorder: true,
+              onTap: () =>
+                  Navigator.pop(sheetContext, CategoryPickerAction.manage),
+            ),
+          ],
+        ],
+      ),
+    ),
   );
 }
 

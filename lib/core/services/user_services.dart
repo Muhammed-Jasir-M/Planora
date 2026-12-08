@@ -35,4 +35,18 @@ class UserService {
       _box.read('auto_lock_delay_seconds') ?? 0;
   static set autoLockDelaySeconds(int seconds) =>
       _box.write('auto_lock_delay_seconds', seconds);
+
+  // Task reminder preferences. Reminders are on by default so existing
+  // behavior is preserved for users who never open Settings.
+  static bool get remindersEnabled =>
+      _box.read<bool>('reminders_enabled') ?? true;
+  static set remindersEnabled(bool val) =>
+      _box.write('reminders_enabled', val);
+
+  /// Lead time pre-selected for a new task's reminder, in minutes.
+  /// 0 means "no reminder".
+  static int get defaultReminderMinutes =>
+      _box.read('default_reminder_minutes') ?? 5;
+  static set defaultReminderMinutes(int minutes) =>
+      _box.write('default_reminder_minutes', minutes);
 }

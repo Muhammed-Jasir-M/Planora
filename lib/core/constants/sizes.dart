@@ -49,6 +49,12 @@ class DSizes {
   static const double inputFieldRadius = 10.0;
   static const double formLabelSize = 15.0;
 
+  // Bottom Sheets
+  static const double sheetRadius = 20.0;
+  static const double sheetHandleWidth = 36.0;
+  static const double sheetHandleHeight = 4.0;
+  static const double sheetMaxHeightFactor = 0.9;
+
   // Loading
   static const double loadingIndicatorSize = 36.0;
 

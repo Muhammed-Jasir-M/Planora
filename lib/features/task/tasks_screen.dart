@@ -10,6 +10,7 @@ import 'package:planora/features/task/add_task.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/edit_task.dart';
 import 'package:planora/features/task/widgets/task_filter_sort_sheet.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
@@ -214,13 +215,8 @@ class _TasksScreenState extends State<TasksScreen> {
       context.read<CategoryBloc>().add(LoadCategories());
     }
 
-    showModalBottomSheet<void>(
+    showAppSheet<void>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => TaskFilterSortSheet(
         filters: _filters,
         categories: _currentCategories(),

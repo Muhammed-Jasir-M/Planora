@@ -5,6 +5,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_tile.dart';
 import 'package:planora/shared/widgets/color_picker_modal.dart';
@@ -19,16 +20,8 @@ Future<void> showCategoryFormSheet(
   BuildContext context, {
   CategoryModel? category,
 }) {
-  final isDark = DHelperFunctions.isDarkMode(context);
-
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (_) => CategoryFormSheet(category: category),
   );
 }
@@ -147,142 +140,121 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
       iconIndex: _selectedIconIndex,
     );
 
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.9,
-        ),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            DSizes.defaultSpace,
-            0,
-            DSizes.defaultSpace,
-            MediaQuery.of(context).viewInsets.bottom + DSizes.lg,
-          ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Text(
-                    _isEditing ? 'Edit Category' : 'New Category',
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(height: DSizes.md),
-                Text(
-                  'Preview',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: DSizes.formLabelSize,
-                  ),
-                ),
-                const SizedBox(height: DSizes.xs),
-                DCategoryTile(
-                  category: preview,
-                  showChevron: false,
-                  showSubtitle: false,
-                  margin: EdgeInsets.zero,
-                ),
-                const SizedBox(height: DSizes.md),
-                DTextFormField(
-                  title: 'Category',
-                  hintText: 'e.g. Work, Health, Reading',
-                  prefixIcon: Icons.label_outline_rounded,
-                  controller: _nameController,
-                  isRequired: true,
-                  textCapitalization: TextCapitalization.words,
-                  onChanged: (_) => setState(() {}),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Category is required';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: DSizes.sm),
-                DColorSwatchPicker(
-                  selectedColor: _selectedColor,
-                  onColorSelected: (color) {
-                    setState(() => _selectedColor = color);
-                  },
-                  onCustomTap: _pickCustomColor,
-                ),
-                const SizedBox(height: DSizes.md),
-                Text(
-                  'Icon',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: DSizes.formLabelSize,
-                  ),
-                ),
-                const SizedBox(height: DSizes.sm),
-                SizedBox(
-                  height: 172,
-                  child: GridView.builder(
-                    padding: EdgeInsets.zero,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 6,
-                          crossAxisSpacing: DSizes.sm,
-                          mainAxisSpacing: DSizes.sm,
-                        ),
-                    itemCount: categoryIcons.length,
-                    itemBuilder: (context, index) {
-                      final icon = categoryIcons[index];
-                      final isSelected = _selectedIconIndex == index;
-
-                      return GestureDetector(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() => _selectedIconIndex = index);
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 160),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? _selectedColor.withValues(alpha: 0.16)
-                                : (isDark
-                                      ? DColors.darkSurfaceSubtle
-                                      : DColors.lightSurfaceSubtle),
-                            borderRadius: BorderRadius.circular(
-                              DSizes.borderRadiusMd,
-                            ),
-                            border: Border.all(
-                              color: isSelected
-                                  ? _selectedColor
-                                  : (isDark
-                                        ? DColors.darkBorder
-                                        : DColors.lightBorder),
-                              width: isSelected ? 1.5 : 1.0,
-                            ),
-                          ),
-                          child: Icon(
-                            icon.data,
-                            size: 18,
-                            color: isSelected
-                                ? _selectedColor
-                                : (isDark
-                                      ? DColors.darkInkPrimary
-                                      : DColors.lightInkPrimary),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: DSizes.md),
-                DButton(
-                  btnTitle: _isEditing ? 'Save Changes' : 'Create Category',
-                  icon: _isEditing ? Icons.check_rounded : Icons.add_rounded,
-                  width: double.infinity,
-                  onTap: _submit,
-                ),
-              ],
+    return DSheetBody(
+      title: _isEditing ? 'Edit Category' : 'New Category',
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Preview',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                fontSize: DSizes.formLabelSize,
+              ),
             ),
-          ),
+            const SizedBox(height: DSizes.xs),
+            DCategoryTile(
+              category: preview,
+              showChevron: false,
+              showSubtitle: false,
+              margin: EdgeInsets.zero,
+            ),
+            const SizedBox(height: DSizes.md),
+            DTextFormField(
+              title: 'Category',
+              hintText: 'e.g. Work, Health, Reading',
+              prefixIcon: Icons.label_outline_rounded,
+              controller: _nameController,
+              isRequired: true,
+              textCapitalization: TextCapitalization.words,
+              onChanged: (_) => setState(() {}),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Category is required';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: DSizes.sm),
+            DColorSwatchPicker(
+              selectedColor: _selectedColor,
+              onColorSelected: (color) {
+                setState(() => _selectedColor = color);
+              },
+              onCustomTap: _pickCustomColor,
+            ),
+            const SizedBox(height: DSizes.md),
+            Text(
+              'Icon',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+                fontSize: DSizes.formLabelSize,
+              ),
+            ),
+            const SizedBox(height: DSizes.sm),
+            SizedBox(
+              height: 172,
+              child: GridView.builder(
+                padding: EdgeInsets.zero,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 6,
+                  crossAxisSpacing: DSizes.sm,
+                  mainAxisSpacing: DSizes.sm,
+                ),
+                itemCount: categoryIcons.length,
+                itemBuilder: (context, index) {
+                  final icon = categoryIcons[index];
+                  final isSelected = _selectedIconIndex == index;
+
+                  return GestureDetector(
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      setState(() => _selectedIconIndex = index);
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? _selectedColor.withValues(alpha: 0.16)
+                            : (isDark
+                                  ? DColors.darkSurfaceSubtle
+                                  : DColors.lightSurfaceSubtle),
+                        borderRadius: BorderRadius.circular(
+                          DSizes.borderRadiusMd,
+                        ),
+                        border: Border.all(
+                          color: isSelected
+                              ? _selectedColor
+                              : (isDark
+                                    ? DColors.darkBorder
+                                    : DColors.lightBorder),
+                          width: isSelected ? 1.5 : 1.0,
+                        ),
+                      ),
+                      child: Icon(
+                        icon.data,
+                        size: 18,
+                        color: isSelected
+                            ? _selectedColor
+                            : (isDark
+                                  ? DColors.darkInkPrimary
+                                  : DColors.lightInkPrimary),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: DSizes.md),
+            DButton(
+              btnTitle: _isEditing ? 'Save Changes' : 'Create Category',
+              icon: _isEditing ? Icons.check_rounded : Icons.add_rounded,
+              width: double.infinity,
+              onTap: _submit,
+            ),
+          ],
         ),
       ),
     );
