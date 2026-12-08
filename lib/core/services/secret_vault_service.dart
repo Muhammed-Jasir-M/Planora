@@ -4,36 +4,35 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Immutable model for an encrypted note stored in [SecretVaultService].
 class SecretNote {
+  static const int defaultColor = 0xFF00B2E7;
+
   const SecretNote({
     required this.id,
     required this.title,
     required this.body,
     required this.updatedAt,
-    this.tag = 'Personal',
+    this.color = defaultColor,
+    this.categoryId,
     this.isPinned = false,
   });
-
-  static const List<String> vaultTags = [
-    'Login',
-    'Finance',
-    'Recovery',
-    'Personal',
-    'Other',
-  ];
 
   final String id;
   final String title;
   final String body;
   final String updatedAt;
-  final String tag;
+  final int color;
+  final String? categoryId;
   final bool isPinned;
+
+  static const Object _sentinel = Object();
 
   SecretNote copyWith({
     String? id,
     String? title,
     String? body,
     String? updatedAt,
-    String? tag,
+    int? color,
+    Object? categoryId = _sentinel,
     bool? isPinned,
   }) {
     return SecretNote(
@@ -41,7 +40,10 @@ class SecretNote {
       title: title ?? this.title,
       body: body ?? this.body,
       updatedAt: updatedAt ?? this.updatedAt,
-      tag: tag ?? this.tag,
+      color: color ?? this.color,
+      categoryId: categoryId == _sentinel
+          ? this.categoryId
+          : categoryId as String?,
       isPinned: isPinned ?? this.isPinned,
     );
   }
@@ -51,18 +53,20 @@ class SecretNote {
     'title': title,
     'body': body,
     'updatedAt': updatedAt,
-    'tag': tag,
+    'color': color,
+    'categoryId': categoryId,
     'isPinned': isPinned,
   };
 
   factory SecretNote.fromMap(Map<String, dynamic> map) {
-    final rawTag = (map['tag'] as String? ?? '').trim();
+    final rawCat = (map['categoryId'] as String?)?.trim();
     return SecretNote(
       id: (map['id'] as String? ?? '').trim(),
       title: (map['title'] as String? ?? '').trim(),
       body: (map['body'] as String? ?? '').trim(),
       updatedAt: (map['updatedAt'] as String? ?? '').trim(),
-      tag: rawTag.isEmpty ? 'Personal' : rawTag,
+      color: (map['color'] as int?) ?? defaultColor,
+      categoryId: (rawCat == null || rawCat.isEmpty) ? null : rawCat,
       isPinned: map['isPinned'] as bool? ?? false,
     );
   }

@@ -6,8 +6,9 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/note_model.dart';
 import 'package:planora/features/notes/bloc/notes_bloc.dart';
+import 'package:planora/features/notes/note_editor_screen.dart';
+import 'package:planora/features/notes/utils/note_rich_text.dart';
 import 'package:planora/features/notes/widgets/note_card.dart';
-import 'package:planora/features/notes/widgets/note_form_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
@@ -52,7 +53,9 @@ class _NotesScreenState extends State<NotesScreen> {
 
     return notes.where((note) {
       if (note.title.toLowerCase().contains(query)) return true;
-      if (note.body.toLowerCase().contains(query)) return true;
+      if (NoteRichText.plainPreview(note.body).toLowerCase().contains(query)) {
+        return true;
+      }
       final category = widget.categories
           .where((c) => c.id == note.categoryId)
           .toList();
@@ -67,14 +70,22 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Future<void> _openForm({NoteModel? note}) async {
-    final saved = await showNoteFormSheet(
+    final result = await Navigator.push<NoteEditorResult>(
       context,
-      categories: widget.categories,
-      note: note,
+      MaterialPageRoute(
+        builder: (_) =>
+            NoteEditorScreen(categories: widget.categories, note: note),
+      ),
     );
-    if (saved == null || !mounted) return;
+    if (result == null || !mounted) return;
 
     final bloc = context.read<NotesBloc>();
+    if (result.deleted && note?.id != null) {
+      bloc.add(DeleteNote(note!.id!));
+      return;
+    }
+    final saved = result.saved;
+    if (saved == null) return;
     if (saved.id == null) {
       bloc.add(AddNote(saved));
     } else {

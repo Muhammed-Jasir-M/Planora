@@ -1,16 +1,23 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:planora/core/constants/category_colors.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/lock_service.dart';
 import 'package:planora/core/services/secret_vault_service.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/data/models/category_model.dart';
+import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/notes/utils/note_rich_text.dart';
 import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
-import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/category_picker_sheet.dart';
+import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/option_chip.dart';
@@ -36,13 +43,17 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
   bool _isAuthenticating = false;
   bool _isSearchVisible = false;
   String _query = '';
-  String? _selectedTag;
+  String? _selectedCategoryId;
   List<SecretNote> _notes = const [];
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final catBloc = context.read<CategoryBloc>();
+    if (catBloc.state is! CategoryLoaded && catBloc.state is! CategorySuccess) {
+      catBloc.add(LoadCategories());
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _authenticate());
   }
 
@@ -138,25 +149,71 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
     });
   }
 
-  List<SecretNote> get _filteredNotes {
+  List<CategoryModel> _categoriesFromState(CategoryState state) {
+    if (state is CategoryLoaded) return state.categories;
+    if (state is CategorySuccess) return state.categories;
+    return const [];
+  }
+
+  CategoryModel? _categoryFor(
+    List<CategoryModel> categories,
+    String? categoryId,
+  ) {
+    if (categoryId == null) return null;
+    for (final cat in categories) {
+      if (cat.id == categoryId) return cat;
+    }
+    return null;
+  }
+
+  List<SecretNote> _filteredNotes(List<CategoryModel> categories) {
     final q = _query.trim().toLowerCase();
     return _notes.where((note) {
-      if (_selectedTag != null && note.tag != _selectedTag) return false;
+      if (_selectedCategoryId != null &&
+          note.categoryId != _selectedCategoryId) {
+        return false;
+      }
       if (q.isEmpty) return true;
-      return note.title.toLowerCase().contains(q) ||
-          note.tag.toLowerCase().contains(q);
+      final catName =
+          _categoryFor(categories, note.categoryId)?.name.toLowerCase() ?? '';
+      return note.title.toLowerCase().contains(q) || catName.contains(q);
     }).toList();
   }
 
-  Future<void> _openEditor({SecretNote? existing}) async {
-    final saved = await showAppSheet<SecretNote>(
-      context: context,
-      builder: (_) => _SecretNoteFormSheet(existing: existing),
+  Future<void> _openEditor({
+    required List<CategoryModel> categories,
+    SecretNote? existing,
+  }) async {
+    final result = await Navigator.push<_SecretEditorResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            _SecretNoteEditorScreen(categories: categories, existing: existing),
+      ),
     );
-    if (saved == null || !mounted) return;
-    await _vaultService.saveNote(saved);
-    final updated = await _vaultService.getNotes();
-    if (mounted) setState(() => _notes = updated);
+    if (!mounted || result == null) return;
+
+    if (result.lockedByBackground) {
+      setState(() {
+        _isUnlocked = false;
+        _revealedIds.clear();
+      });
+      return;
+    }
+
+    if (result.deleted && existing != null) {
+      await _vaultService.deleteNote(existing.id);
+      _revealedIds.remove(existing.id);
+      final updated = await _vaultService.getNotes();
+      if (mounted) setState(() => _notes = updated);
+      return;
+    }
+
+    if (result.saved != null) {
+      await _vaultService.saveNote(result.saved!);
+      final updated = await _vaultService.getNotes();
+      if (mounted) setState(() => _notes = updated);
+    }
   }
 
   Future<void> _togglePin(SecretNote note) async {
@@ -191,7 +248,10 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
     final secondaryInk = isDark
         ? DColors.darkInkSecondary
         : DColors.lightInkSecondary;
-    final filtered = _filteredNotes;
+    final categories = _categoriesFromState(
+      context.watch<CategoryBloc>().state,
+    );
+    final filtered = _filteredNotes(categories);
 
     return Scaffold(
       appBar: DAppBar(
@@ -200,7 +260,7 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
         actions: [
           if (_isUnlocked)
             IconButton(
-              tooltip: _isSearchVisible ? 'Hide search' : 'Search secrets',
+              tooltip: _isSearchVisible ? 'Hide search' : 'Search notes',
               icon: Icon(
                 _isSearchVisible ? Icons.close_rounded : Icons.search_rounded,
               ),
@@ -239,56 +299,54 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                     child: DTextFormField(
                       controller: _searchController,
                       title: 'Search',
-                      hintText: 'Search title or tag...',
+                      hintText: 'Search title or category...',
                       prefixIcon: Icons.search_rounded,
                       onChanged: (value) => setState(() => _query = value),
                     ),
                   ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(
-                    DSizes.defaultSpace,
-                    DSizes.xs,
-                    DSizes.defaultSpace,
-                    DSizes.sm,
-                  ),
-                  child: Row(
-                    children: [
-                      DOptionChip(
-                        compact: true,
-                        label: 'All',
-                        selected: _selectedTag == null,
-                        onTap: () => setState(() => _selectedTag = null),
-                      ),
-                      for (final tag in SecretNote.vaultTags) ...[
-                        const SizedBox(width: DSizes.xs),
+                if (categories.isNotEmpty)
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.fromLTRB(
+                      DSizes.defaultSpace,
+                      DSizes.xs,
+                      DSizes.defaultSpace,
+                      DSizes.sm,
+                    ),
+                    child: Row(
+                      children: [
                         DOptionChip(
                           compact: true,
-                          label: tag,
-                          selected: _selectedTag == tag,
-                          onTap: () => setState(
-                            () =>
-                                _selectedTag = _selectedTag == tag ? null : tag,
-                          ),
+                          label: 'All',
+                          selected: _selectedCategoryId == null,
+                          onTap: () =>
+                              setState(() => _selectedCategoryId = null),
                         ),
+                        for (final cat in categories) ...[
+                          const SizedBox(width: DSizes.xs),
+                          DOptionChip(
+                            compact: true,
+                            label: cat.name,
+                            selected: _selectedCategoryId == cat.id,
+                            onTap: () => setState(
+                              () => _selectedCategoryId =
+                                  _selectedCategoryId == cat.id ? null : cat.id,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
                 Expanded(
                   child: filtered.isEmpty
                       ? DEmptyState(
                           icon: Icons.enhanced_encryption_outlined,
                           title: _notes.isEmpty
-                              ? 'No secret notes yet'
-                              : 'No matching secrets',
+                              ? 'No notes yet'
+                              : 'No matching notes',
                           subtitle: _notes.isEmpty
-                              ? 'Store sensitive notes encrypted on this device, excluded from plain backups.'
-                              : 'Try clearing your search or tag filter.',
-                          actionLabel: _notes.isEmpty
-                              ? 'Add secret note'
-                              : null,
-                          onAction: _notes.isEmpty ? () => _openEditor() : null,
+                              ? 'Notes added here are encrypted on this device and excluded from plain backups.'
+                              : 'Try clearing your search or category filter.',
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(
@@ -303,14 +361,24 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                           itemBuilder: (context, index) {
                             final note = filtered[index];
                             final isRevealed = _revealedIds.contains(note.id);
+                            final plainBody = NoteRichText.plainPreview(
+                              note.body,
+                            );
+                            final category = _categoryFor(
+                              categories,
+                              note.categoryId,
+                            );
+                            final catColor = category == null
+                                ? DColors.primary
+                                : Color(category.color);
                             final editedAt = DateTime.tryParse(note.updatedAt);
                             final editedLabel = editedAt == null
                                 ? 'Just now'
                                 : DateFormat('d MMM')
                                       .format(editedAt.toLocal());
 
+                            final noteAccent = Color(note.color);
                             return Container(
-                              padding: const EdgeInsets.all(DSizes.md),
                               decoration: BoxDecoration(
                                 color: isDark
                                     ? DColors.cardDark
@@ -319,160 +387,191 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                                   DSizes.cardRadius,
                                 ),
                                 border: Border.all(
-                                  color: isDark
-                                      ? DColors.darkBorder
-                                      : DColors.lightBorder,
+                                  color: noteAccent.withValues(
+                                    alpha: isDark ? 0.35 : 0.25,
+                                  ),
                                   width: DSizes.hairlineBorder,
                                 ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          note.title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleSmall
-                                              ?.copyWith(
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                        ),
-                                      ),
-                                      _VaultIconAction(
-                                        icon: isRevealed
-                                            ? Icons.visibility_off_outlined
-                                            : Icons.visibility_outlined,
-                                        tooltip: isRevealed ? 'Hide' : 'Reveal',
-                                        color: DColors.primary,
-                                        onPressed: () {
-                                          setState(() {
-                                            if (isRevealed) {
-                                              _revealedIds.remove(note.id);
-                                            } else {
-                                              _revealedIds.add(note.id);
-                                            }
-                                          });
-                                        },
-                                      ),
-                                      _VaultIconAction(
-                                        icon: Icons.copy_rounded,
-                                        tooltip: 'Copy',
-                                        color: secondaryInk,
-                                        onPressed: () {
-                                          Clipboard.setData(
-                                            ClipboardData(text: note.body),
-                                          );
-                                          DHelperFunctions.showSnackBar(
-                                            title: 'Copied',
-                                            message: 'Secret note copied to clipboard',
-                                            icon: Icons.copy_rounded,
-                                            context: context,
-                                            bgColor: DColors.primary,
-                                          );
-                                        },
-                                      ),
-                                      _VaultIconAction(
-                                        icon: note.isPinned
-                                            ? Icons.push_pin_rounded
-                                            : Icons.push_pin_outlined,
-                                        tooltip: note.isPinned
-                                            ? 'Unpin'
-                                            : 'Pin',
-                                        color: note.isPinned
-                                            ? DColors.warmAmber
-                                            : secondaryInk,
-                                        onPressed: () => _togglePin(note),
-                                      ),
-                                      _VaultIconAction(
-                                        icon: Icons.edit_outlined,
-                                        tooltip: 'Edit',
-                                        color: secondaryInk,
-                                        onPressed: () =>
-                                            _openEditor(existing: note),
-                                      ),
-                                      _VaultIconAction(
-                                        icon: Icons.delete_outline_rounded,
-                                        tooltip: 'Delete',
-                                        color: DColors.terracotta,
-                                        onPressed: () => _deleteNote(note),
-                                      ),
-                                    ],
+                              clipBehavior: Clip.antiAlias,
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () => _openEditor(
+                                    categories: categories,
+                                    existing: note,
                                   ),
-                                  if (note.body.isNotEmpty) ...[
-                                    const SizedBox(height: DSizes.xs),
-                                    Container(
-                                      width: double.infinity,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: DSizes.sm + 2,
-                                        vertical: DSizes.xs + 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: isDark
-                                            ? DColors.darkSurfaceSubtle
-                                            : DColors.lightSurfaceSubtle,
-                                        borderRadius: BorderRadius.circular(
-                                          DSizes.borderRadiusMd,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        isRevealed ? note.body : '••••••••••••',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: isRevealed
-                                                  ? null
-                                                  : secondaryInk,
-                                              letterSpacing: isRevealed
-                                                  ? 0
-                                                  : 2.0,
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(DSizes.md),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                note.title,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleSmall
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                              ),
                                             ),
-                                      ),
-                                    ),
-                                  ],
-                                  const SizedBox(height: DSizes.sm),
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 2,
+                                            _VaultIconAction(
+                                              icon: isRevealed
+                                                  ? Icons
+                                                        .visibility_off_outlined
+                                                  : Icons.visibility_outlined,
+                                              tooltip: isRevealed
+                                                  ? 'Hide'
+                                                  : 'Reveal',
+                                              color: DColors.primary,
+                                              onPressed: () {
+                                                setState(() {
+                                                  if (isRevealed) {
+                                                    _revealedIds.remove(
+                                                      note.id,
+                                                    );
+                                                  } else {
+                                                    _revealedIds.add(note.id);
+                                                  }
+                                                });
+                                              },
+                                            ),
+                                            _VaultIconAction(
+                                              icon: Icons.copy_rounded,
+                                              tooltip: 'Copy',
+                                              color: secondaryInk,
+                                              onPressed: () {
+                                                Clipboard.setData(
+                                                  ClipboardData(
+                                                    text: plainBody,
+                                                  ),
+                                                );
+                                                DHelperFunctions.showSnackBar(
+                                                  title: 'Copied',
+                                                  message: 'Note copied to clipboard',
+                                                  icon: Icons.copy_rounded,
+                                                  context: context,
+                                                  bgColor: DColors.primary,
+                                                );
+                                              },
+                                            ),
+                                            _VaultIconAction(
+                                              icon: note.isPinned
+                                                  ? Icons.push_pin_rounded
+                                                  : Icons.push_pin_outlined,
+                                              tooltip: note.isPinned
+                                                  ? 'Unpin'
+                                                  : 'Pin',
+                                              color: note.isPinned
+                                                  ? DColors.warmAmber
+                                                  : secondaryInk,
+                                              onPressed: () => _togglePin(note),
+                                            ),
+                                            _VaultIconAction(
+                                              icon:
+                                                  Icons.delete_outline_rounded,
+                                              tooltip: 'Delete',
+                                              color: DColors.terracotta,
+                                              onPressed: () =>
+                                                  _deleteNote(note),
+                                            ),
+                                          ],
                                         ),
-                                        decoration: BoxDecoration(
-                                          color: DColors.primary.withValues(
-                                            alpha: 0.12,
+                                        if (plainBody.isNotEmpty) ...[
+                                          const SizedBox(height: DSizes.xs),
+                                          Container(
+                                            width: double.infinity,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: DSizes.sm + 2,
+                                              vertical: DSizes.xs + 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: isDark
+                                                  ? DColors.darkSurfaceSubtle
+                                                  : DColors.lightSurfaceSubtle,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    DSizes.borderRadiusMd,
+                                                  ),
+                                            ),
+                                            child: Text(
+                                              isRevealed
+                                                  ? plainBody
+                                                  : '••••••••••••',
+                                              maxLines: 3,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall
+                                                  ?.copyWith(
+                                                    color: isRevealed
+                                                        ? null
+                                                        : secondaryInk,
+                                                    letterSpacing: isRevealed
+                                                        ? 0
+                                                        : 2.0,
+                                                  ),
+                                            ),
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            DSizes.borderRadiusSm + 2,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          note.tag,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelSmall
-                                              ?.copyWith(
-                                                color: DColors.primary,
-                                                fontWeight: FontWeight.w600,
+                                        ],
+                                        const SizedBox(height: DSizes.sm),
+                                        Row(
+                                          children: [
+                                            if (category != null) ...[
+                                              Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 2,
+                                                    ),
+                                                decoration: BoxDecoration(
+                                                  color: catColor.withValues(
+                                                    alpha: 0.12,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        DSizes.borderRadiusSm +
+                                                            2,
+                                                      ),
+                                                ),
+                                                child: Text(
+                                                  category.name,
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .labelSmall
+                                                      ?.copyWith(
+                                                        color: catColor,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
+                                                ),
                                               ),
+                                              const Spacer(),
+                                            ] else
+                                              const Spacer(),
+                                            Text(
+                                              'Edited $editedLabel',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelSmall
+                                                  ?.copyWith(
+                                                    color: secondaryInk,
+                                                  ),
+                                            ),
+                                          ],
                                         ),
-                                      ),
-                                      const Spacer(),
-                                      Text(
-                                        'Edited $editedLabel',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(color: secondaryInk),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ],
+                                ),
                               ),
                             );
                           },
@@ -490,13 +589,13 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                   DSizes.md,
                 ),
                 child: DButton(
-                  btnTitle: 'New secret note',
+                  btnTitle: 'New note',
                   icon: Icons.add_rounded,
                   width: double.infinity,
                   btnColor: DColors.primary,
                   textColor: DColors.black,
                   iconColor: DColors.black,
-                  onTap: () => _openEditor(),
+                  onTap: () => _openEditor(categories: categories),
                 ),
               ),
             )
@@ -532,141 +631,564 @@ class _VaultIconAction extends StatelessWidget {
   }
 }
 
-class _SecretNoteFormSheet extends StatefulWidget {
-  const _SecretNoteFormSheet({this.existing});
+class _SecretEditorResult {
+  const _SecretEditorResult({
+    this.saved,
+    this.deleted = false,
+    this.lockedByBackground = false,
+  });
 
+  final SecretNote? saved;
+  final bool deleted;
+  final bool lockedByBackground;
+}
+
+/// Full-screen distraction-free editor for Secret Vault notes.
+class _SecretNoteEditorScreen extends StatefulWidget {
+  const _SecretNoteEditorScreen({required this.categories, this.existing});
+
+  final List<CategoryModel> categories;
   final SecretNote? existing;
 
   @override
-  State<_SecretNoteFormSheet> createState() => _SecretNoteFormSheetState();
+  State<_SecretNoteEditorScreen> createState() =>
+      _SecretNoteEditorScreenState();
 }
 
-class _SecretNoteFormSheetState extends State<_SecretNoteFormSheet> {
-  final _formKey = GlobalKey<FormState>();
+class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
+    with WidgetsBindingObserver {
   late final TextEditingController _titleController;
-  late final TextEditingController _bodyController;
-  late String _selectedTag;
+  late final QuillController _bodyController;
+
+  late Color _selectedColor;
+  CategoryModel? _selectedCategory;
   late bool _isPinned;
+  bool _showFormattingBar = true;
+  bool _showColorBar = false;
+  bool _maskBody = false;
+  bool _isClosing = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _titleController = TextEditingController(
       text: widget.existing?.title ?? '',
     );
-    _bodyController = TextEditingController(text: widget.existing?.body ?? '');
-    _selectedTag = widget.existing?.tag ?? 'Personal';
+    _bodyController = QuillController(
+      document: NoteRichText.decodeToDocument(widget.existing?.body ?? ''),
+      selection: const TextSelection.collapsed(offset: 0),
+    );
+    _selectedColor = Color(widget.existing?.color ?? SecretNote.defaultColor);
+    final matches = widget.categories
+        .where((c) => c.id == widget.existing?.categoryId)
+        .toList();
+    _selectedCategory = matches.isEmpty ? null : matches.first;
     _isPinned = widget.existing?.isPinned ?? false;
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _titleController.dispose();
     _bodyController.dispose();
     super.dispose();
   }
 
-  void _save() {
-    if (!_formKey.currentState!.validate()) return;
-    final now = DateTime.now().toIso8601String();
-    Navigator.pop(
-      context,
-      SecretNote(
-        id:
-            widget.existing?.id ??
-            DateTime.now().microsecondsSinceEpoch.toString(),
-        title: _titleController.text.trim(),
-        body: _bodyController.text.trim(),
-        updatedAt: now,
-        tag: _selectedTag,
-        isPinned: _isPinned,
-      ),
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if ((state == AppLifecycleState.paused ||
+            state == AppLifecycleState.hidden) &&
+        !_isClosing) {
+      _isClosing = true;
+      Navigator.pop(
+        context,
+        const _SecretEditorResult(lockedByBackground: true),
+      );
+    }
+  }
+
+  SecretNote? _buildIfValid() {
+    var title = _titleController.text.trim();
+    final plain = _bodyController.document.toPlainText().trim();
+    if (title.isEmpty && plain.isEmpty) return null;
+    if (title.isEmpty) {
+      title = plain.split('\n').first.trim();
+      if (title.length > 48) {
+        title = '${title.substring(0, 48)}…';
+      }
+    }
+    final encodedBody = NoteRichText.encodeDocument(_bodyController.document);
+    return SecretNote(
+      id:
+          widget.existing?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
+      title: title,
+      body: encodedBody,
+      updatedAt: DateTime.now().toIso8601String(),
+      color: _selectedColor.toARGB32(),
+      categoryId: _selectedCategory?.id,
+      isPinned: _isPinned,
     );
+  }
+
+  void _saveAndClose({bool requireContent = true}) {
+    if (_isClosing) return;
+    final built = _buildIfValid();
+    if (built == null) {
+      if (requireContent) {
+        DHelperFunctions.showSnackBar(
+          title: 'Empty note',
+          message: 'Write a title or note before saving.',
+          icon: Icons.info_outline_rounded,
+          context: context,
+          bgColor: DColors.warmAmber,
+        );
+        return;
+      }
+      _isClosing = true;
+      Navigator.pop(context);
+      return;
+    }
+    _isClosing = true;
+    Navigator.pop(context, _SecretEditorResult(saved: built));
+  }
+
+  Future<void> _pickCategory() async {
+    final result = await showCategoryPickerSheet(
+      context,
+      categories: widget.categories,
+      selectedCategory: _selectedCategory,
+      allowAllOption: true,
+      title: 'Select category',
+    );
+    if (!mounted) return;
+    if (result is CategoryModel) {
+      setState(() => _selectedCategory = result);
+    } else if (result == CategoryPickerAction.all) {
+      setState(() => _selectedCategory = null);
+    }
+  }
+
+  Future<void> _openCustomColorPicker() async {
+    final picked = await DColorPickerModal.show(
+      context: context,
+      initialColor: _selectedColor,
+    );
+    if (picked != null && mounted) {
+      setState(() => _selectedColor = picked);
+    }
+  }
+
+  Future<void> _confirmDelete() async {
+    if (widget.existing == null) return;
+    final confirmed = await DConfirmDialog.show(
+      context: context,
+      title: 'Delete note?',
+      message: '"${widget.existing!.title}" will be permanently erased.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+    );
+    if (confirmed && mounted && !_isClosing) {
+      _isClosing = true;
+      Navigator.pop(context, const _SecretEditorResult(deleted: true));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return DSheetBody(
-      title: widget.existing == null ? 'New secret note' : 'Edit secret note',
-      subtitle: 'Encrypted on this device using Android Keystore',
-      icon: Icons.enhanced_encryption_outlined,
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            DTextFormField(
-              controller: _titleController,
-              title: 'Title',
-              hintText: 'e.g. Recovery codes or Wi-Fi',
-              prefixIcon: Icons.title_rounded,
-              isRequired: true,
-              textCapitalization: TextCapitalization.sentences,
-              validator: (val) =>
-                  (val == null || val.trim().isEmpty) ? 'Enter a title' : null,
-            ),
-            DTextFormField(
-              controller: _bodyController,
-              title: 'Secret Note',
-              hintText: 'Write sensitive details...',
-              prefixIcon: Icons.notes_rounded,
-              maxlines: 4,
-              textCapitalization: TextCapitalization.sentences,
-            ),
-            Text(
-              'Tag',
-              style: Theme.of(context).textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: DSizes.xs),
-            Wrap(
-              spacing: DSizes.xs,
-              runSpacing: DSizes.xs,
-              children: SecretNote.vaultTags.map((tag) {
-                return DOptionChip(
-                  compact: true,
-                  label: tag,
-                  selected: _selectedTag == tag,
-                  onTap: () => setState(() => _selectedTag = tag),
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final secondaryInk = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
+    final baseBg = isDark ? DColors.bgDark : DColors.bgLight;
+    final tintedBg = Color.alphaBlend(
+      _selectedColor.withValues(alpha: isDark ? 0.06 : 0.04),
+      baseBg,
+    );
+    final categoryColor = _selectedCategory == null
+        ? secondaryInk
+        : Color(_selectedCategory!.color);
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _saveAndClose(requireContent: false);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: tintedBg,
+        appBar: DAppBar(
+          showBackArrow: true,
+          leadingOnPressed: () => _saveAndClose(requireContent: false),
+          actions: [
+            ListenableBuilder(
+              listenable: _bodyController,
+              builder: (_, _) {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Undo',
+                      icon: const Icon(Icons.undo_rounded),
+                      onPressed: _bodyController.hasUndo
+                          ? _bodyController.undo
+                          : null,
+                    ),
+                    IconButton(
+                      tooltip: 'Redo',
+                      icon: const Icon(Icons.redo_rounded),
+                      onPressed: _bodyController.hasRedo
+                          ? _bodyController.redo
+                          : null,
+                    ),
+                  ],
                 );
-              }).toList(),
+              },
             ),
-            const SizedBox(height: DSizes.md),
-            Row(
+            IconButton(
+              tooltip: _maskBody ? 'Show text' : 'Mask text',
+              icon: Icon(
+                _maskBody
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: _maskBody ? DColors.primary : null,
+              ),
+              onPressed: () => setState(() => _maskBody = !_maskBody),
+            ),
+            IconButton(
+              tooltip: _isPinned ? 'Unpin' : 'Pin',
+              icon: Icon(
+                _isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                color: _isPinned ? DColors.warmAmber : null,
+              ),
+              onPressed: () => setState(() => _isPinned = !_isPinned),
+            ),
+            IconButton(
+              tooltip: 'Save',
+              icon: const Icon(Icons.check_rounded, color: DColors.primary),
+              onPressed: () => _saveAndClose(requireContent: true),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: DSizes.defaultSpace,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.push_pin_outlined,
-                  size: 18,
-                  color: DColors.warmAmber,
-                ),
-                const SizedBox(width: DSizes.sm),
-                Expanded(
-                  child: Text(
-                    'Pin to top',
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                TextField(
+                  controller: _titleController,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  maxLines: null,
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                  decoration: InputDecoration(
+                    filled: false,
+                    fillColor: Colors.transparent,
+                    hintText: 'Title',
+                    hintStyle: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: secondaryInk.withValues(alpha: 0.55),
+                        ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
                   ),
                 ),
-                Switch(
-                  value: _isPinned,
-                  onChanged: (value) => setState(() => _isPinned = value),
+                const SizedBox(height: DSizes.xs),
+                InkWell(
+                  borderRadius: BorderRadius.circular(
+                    DSizes.borderRadiusSm + 2,
+                  ),
+                  onTap: _pickCategory,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: categoryColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(
+                        DSizes.borderRadiusSm + 2,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.folder_outlined,
+                          size: 13,
+                          color: categoryColor,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _selectedCategory?.name ?? 'No category',
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: categoryColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.arrow_drop_down_rounded,
+                          size: 15,
+                          color: categoryColor,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: DSizes.sm),
+                Expanded(
+                  child: _maskBody
+                      ? GestureDetector(
+                          onTap: () => setState(() => _maskBody = false),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(DSizes.md),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? DColors.darkSurfaceSubtle
+                                  : DColors.lightSurfaceSubtle,
+                              borderRadius: BorderRadius.circular(
+                                DSizes.borderRadiusMd,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.visibility_off_outlined,
+                                  size: 28,
+                                  color: secondaryInk,
+                                ),
+                                const SizedBox(height: DSizes.xs),
+                                Text(
+                                  'Content hidden — tap to view and edit',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: secondaryInk),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : QuillEditor.basic(
+                          controller: _bodyController,
+                          config: const QuillEditorConfig(
+                            placeholder: 'Start writing...',
+                            expands: true,
+                            padding: EdgeInsets.only(bottom: DSizes.lg),
+                          ),
+                        ),
                 ),
               ],
             ),
-            const SizedBox(height: DSizes.md),
-            DButton(
-              btnTitle: widget.existing == null
-                  ? 'Save secret'
-                  : 'Save changes',
-              icon: Icons.check_rounded,
-              width: double.infinity,
-              btnColor: DColors.primary,
-              textColor: DColors.black,
-              iconColor: DColors.black,
-              onTap: _save,
-            ),
-          ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_showColorBar && !_maskBody)
+                Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? DColors.darkSurfaceSubtle
+                        : DColors.lightSurfaceSubtle,
+                    border: Border(
+                      top: BorderSide(
+                        color: isDark
+                            ? DColors.darkBorder
+                            : DColors.lightBorder,
+                        width: DSizes.hairlineBorder,
+                      ),
+                    ),
+                  ),
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: DSizes.defaultSpace,
+                      vertical: 8,
+                    ),
+                    children: [
+                      GestureDetector(
+                        onTap: _openCustomColorPicker,
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          margin: const EdgeInsets.only(right: 10),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isDark
+                                  ? DColors.darkBorder
+                                  : DColors.lightBorder,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.colorize_rounded,
+                            size: 16,
+                            color: DColors.primary,
+                          ),
+                        ),
+                      ),
+                      for (final swatch in categoryColorSwatches) ...[
+                        GestureDetector(
+                          onTap: () => setState(() => _selectedColor = swatch),
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            margin: const EdgeInsets.only(right: 10),
+                            decoration: BoxDecoration(
+                              color: swatch,
+                              shape: BoxShape.circle,
+                              border:
+                                  _selectedColor.toARGB32() == swatch.toARGB32()
+                                  ? Border.all(
+                                      color: isDark
+                                          ? DColors.white
+                                          : DColors.black,
+                                      width: 2.2,
+                                    )
+                                  : null,
+                            ),
+                            child:
+                                _selectedColor.toARGB32() == swatch.toARGB32()
+                                ? Icon(
+                                    Icons.check_rounded,
+                                    size: 16,
+                                    color: swatch.computeLuminance() > 0.55
+                                        ? Colors.black
+                                        : Colors.white,
+                                  )
+                                : null,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              if (_showFormattingBar && !_showColorBar && !_maskBody)
+                Container(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? DColors.darkSurfaceSubtle
+                        : DColors.lightSurfaceSubtle,
+                    border: Border(
+                      top: BorderSide(
+                        color: isDark
+                            ? DColors.darkBorder
+                            : DColors.lightBorder,
+                        width: DSizes.hairlineBorder,
+                      ),
+                    ),
+                  ),
+                  child: QuillSimpleToolbar(
+                    controller: _bodyController,
+                    config: const QuillSimpleToolbarConfig(
+                      multiRowsDisplay: false,
+                      showFontFamily: false,
+                      showSearchButton: false,
+                      showSubscript: false,
+                      showSuperscript: false,
+                      showInlineCode: false,
+                      showCodeBlock: false,
+                      showLink: false,
+                      showUndo: false,
+                      showRedo: false,
+                      showAlignmentButtons: true,
+                      showColorButton: true,
+                      showBackgroundColorButton: true,
+                      showHeaderStyle: true,
+                      showListCheck: true,
+                      showClearFormat: true,
+                    ),
+                  ),
+                ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: DSizes.sm,
+                  vertical: DSizes.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: isDark ? DColors.cardDark : DColors.cardLight,
+                  border: Border(
+                    top: BorderSide(
+                      color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                      width: DSizes.hairlineBorder,
+                    ),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'Text formatting',
+                      icon: Icon(
+                        Icons.text_fields_rounded,
+                        color: (_showFormattingBar && !_showColorBar)
+                            ? DColors.primary
+                            : null,
+                      ),
+                      onPressed: () => setState(() {
+                        _showColorBar = false;
+                        _showFormattingBar = !_showFormattingBar;
+                      }),
+                    ),
+                    IconButton(
+                      tooltip: 'Note color',
+                      icon: Icon(
+                        Icons.palette_outlined,
+                        color: _showColorBar ? DColors.primary : _selectedColor,
+                      ),
+                      onPressed: () => setState(() {
+                        _showColorBar = !_showColorBar;
+                        if (_showColorBar) _showFormattingBar = false;
+                      }),
+                    ),
+                    IconButton(
+                      tooltip: 'Copy text',
+                      icon: const Icon(Icons.copy_rounded),
+                      onPressed: () {
+                        final plain = _bodyController.document
+                            .toPlainText()
+                            .trim();
+                        if (plain.isEmpty) return;
+                        Clipboard.setData(ClipboardData(text: plain));
+                        DHelperFunctions.showSnackBar(
+                          title: 'Copied',
+                          message: 'Note copied to clipboard',
+                          icon: Icons.copy_rounded,
+                          context: context,
+                          bgColor: DColors.primary,
+                        );
+                      },
+                    ),
+                    const Spacer(),
+                    if (widget.existing != null)
+                      IconButton(
+                        tooltip: 'Delete note',
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: DColors.terracotta,
+                        ),
+                        onPressed: _confirmDelete,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

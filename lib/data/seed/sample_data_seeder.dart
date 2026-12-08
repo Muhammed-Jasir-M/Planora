@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/data/models/category_model.dart';
@@ -113,22 +115,27 @@ class SampleDataSeeder {
       );
 
       // Seed categories
+      final existingCategoryIds = existingCategories.map((c) => c.id).toSet();
       for (final category in defaultCategories) {
-        final exists = existingCategories.any((c) => c.id == category.id);
-        if (!exists) {
+        if (!existingCategoryIds.contains(category.id)) {
           await categoryRepo.insertCategory(category);
         }
       }
 
-      // Define sample dates
+      // Define sample dates & ISO timestamps once
       final now = DateTime.now();
+      final nowIso = now.toIso8601String();
       final todayStr = DateFormat('dd/MM/yyyy').format(now);
       final yesterday = now.subtract(const Duration(days: 1));
+      final yesterdayIso = yesterday.toIso8601String();
       final yesterdayStr = DateFormat('dd/MM/yyyy').format(yesterday);
       final twoDaysAgo = now.subtract(const Duration(days: 2));
+      final twoDaysAgoIso = twoDaysAgo.toIso8601String();
       final twoDaysAgoStr = DateFormat('dd/MM/yyyy').format(twoDaysAgo);
-      final tomorrow = now.add(const Duration(days: 1));
-      final tomorrowStr = DateFormat('dd/MM/yyyy').format(tomorrow);
+      final tomorrowStr = DateFormat('dd/MM/yyyy')
+          .format(now.add(const Duration(days: 1)));
+      final sixtyDaysLaterStr = DateFormat('dd/MM/yyyy')
+          .format(now.add(const Duration(days: 60)));
 
       // Define sample tasks and recurring habits with initial completion dates
       final sampleTaskSpecs = <(TaskModel, List<String>)>[
@@ -218,8 +225,7 @@ class SampleDataSeeder {
             remind: 10,
             categoryId: 'work',
             recurrenceType: 'weekdays',
-            recurrenceEndDate: DateFormat('dd/MM/yyyy')
-                .format(now.add(const Duration(days: 60))),
+            recurrenceEndDate: sixtyDaysLaterStr,
             priority: 3,
             createdAt: twoDaysAgo.toIso8601String(),
             updatedAt: now.toIso8601String(),
@@ -412,17 +418,17 @@ class SampleDataSeeder {
         ),
       ];
 
+      final existingTaskIdsByTitle = <String, int>{
+        for (final task in existingTasks)
+          if (task.id != null) task.title: task.id!,
+      };
+
       for (final spec in sampleTaskSpecs) {
         final task = spec.$1;
         final completionDates = spec.$2;
 
-        final existing = existingTasks.where((t) => t.title == task.title);
-        final int taskId;
-        if (existing.isEmpty) {
-          taskId = await taskRepo.insertTask(task);
-        } else {
-          taskId = existing.first.id!;
-        }
+        final existingId = existingTaskIdsByTitle[task.title];
+        final taskId = existingId ?? await taskRepo.insertTask(task);
 
         // Populate sample completion check-ins for habits
         for (final completedDate in completionDates) {
@@ -445,45 +451,140 @@ class SampleDataSeeder {
         final sampleNotes = <NoteModel>[
           NoteModel(
             title: "This week's priorities",
-            body: 'Finish the offline-first sync proposal, prepare the design review deck, and block two hours for deep work each morning.',
+            body: jsonEncode([
+              {'insert': 'Top Focus'},
+              {
+                'insert': '\n',
+                'attributes': {'header': 2},
+              },
+              {
+                'insert': 'Finish offline-first sync proposal',
+                'attributes': {'bold': true},
+              },
+              {
+                'insert': '\n',
+                'attributes': {'list': 'unchecked'},
+              },
+              {'insert': 'Prepare design review deck'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'unchecked'},
+              },
+              {'insert': 'Block 2 hours for deep work every morning'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'checked'},
+              },
+            ]),
             color: 0xFF4B68FF,
             categoryId: 'work',
             isPinned: true,
-            createdAt: twoDaysAgo.toIso8601String(),
-            updatedAt: now.toIso8601String(),
+            createdAt: twoDaysAgoIso,
+            updatedAt: nowIso,
           ),
           NoteModel(
             title: 'Books to read next',
-            body: 'Atomic Habits, Deep Work, and The Almanack of Naval Ravikant. Add a short reflection after each chapter.',
+            body: jsonEncode([
+              {'insert': 'Reading List'},
+              {
+                'insert': '\n',
+                'attributes': {'header': 2},
+              },
+              {
+                'insert': 'Atomic Habits',
+                'attributes': {'bold': true},
+              },
+              {'insert': ' — James Clear'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'bullet'},
+              },
+              {
+                'insert': 'Deep Work',
+                'attributes': {'bold': true},
+              },
+              {'insert': ' — Cal Newport'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'bullet'},
+              },
+              {'insert': 'The Almanack of Naval Ravikant'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'bullet'},
+              },
+              {
+                'insert': 'Add a short reflection after each chapter.',
+                'attributes': {'italic': true},
+              },
+              {'insert': '\n'},
+            ]),
             color: 0xFF9C27B0,
             categoryId: 'study',
             isPinned: true,
-            createdAt: yesterday.toIso8601String(),
-            updatedAt: yesterday.toIso8601String(),
+            createdAt: yesterdayIso,
+            updatedAt: yesterdayIso,
           ),
           NoteModel(
             title: 'Grocery & meal ideas',
-            body: 'Greek yogurt, oats, berries, spinach, eggs, chicken, brown rice, and olive oil for the week.',
+            body: jsonEncode([
+              {'insert': 'Weekly Staples'},
+              {
+                'insert': '\n',
+                'attributes': {'header': 2},
+              },
+              {'insert': 'Breakfast: Greek yogurt, oats, and berries'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'bullet'},
+              },
+              {'insert': 'Protein: Eggs and grilled chicken'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'bullet'},
+              },
+              {'insert': 'Sides: Spinach, brown rice, and olive oil'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'bullet'},
+              },
+            ]),
             color: 0xFFE064F7,
             categoryId: 'shopping',
             isPinned: false,
-            createdAt: yesterday.toIso8601String(),
-            updatedAt: twoDaysAgo.toIso8601String(),
+            createdAt: twoDaysAgoIso,
+            updatedAt: yesterdayIso,
           ),
           NoteModel(
             title: 'Health check-in',
-            body: 'Book a dental appointment, refill vitamin D, and plan three workouts for next week.',
+            body: jsonEncode([
+              {'insert': 'Book dental appointment'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'unchecked'},
+              },
+              {'insert': 'Refill vitamin D'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'checked'},
+              },
+              {'insert': 'Plan three workouts for next week'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'unchecked'},
+              },
+            ]),
             color: 0xFF4CAF50,
             categoryId: 'health',
             isPinned: false,
-            createdAt: twoDaysAgo.toIso8601String(),
-            updatedAt: twoDaysAgo.toIso8601String(),
+            createdAt: twoDaysAgoIso,
+            updatedAt: twoDaysAgoIso,
           ),
         ];
 
+        final existingNoteTitles = existingNotes.map((n) => n.title).toSet();
         for (final note in sampleNotes) {
-          final exists = existingNotes.any((n) => n.title == note.title);
-          if (!exists) {
+          if (!existingNoteTitles.contains(note.title)) {
             await notesRepo.insertNote(note);
           }
         }
@@ -491,6 +592,31 @@ class SampleDataSeeder {
 
       // Seed sample reusable quick lists with quantities and categories.
       if (checklistsRepo != null) {
+        ChecklistItemModel item(
+          String title, {
+          double quantity = 1,
+          String unit = '',
+          String groupName = '',
+          String categoryId = 'shopping',
+          bool isChecked = false,
+          int position = 0,
+          String? timestamp,
+        }) {
+          final ts = timestamp ?? nowIso;
+          return ChecklistItemModel(
+            checklistId: 0,
+            title: title,
+            quantity: quantity,
+            unit: unit,
+            groupName: groupName,
+            categoryId: categoryId,
+            isChecked: isChecked,
+            position: position,
+            createdAt: ts,
+            updatedAt: ts,
+          );
+        }
+
         final sampleChecklists = <(ChecklistModel, List<ChecklistItemModel>)>[
           (
             ChecklistModel(
@@ -499,70 +625,52 @@ class SampleDataSeeder {
               color: 0xFFE064F7,
               categoryId: 'shopping',
               isPinned: true,
-              createdAt: twoDaysAgo.toIso8601String(),
-              updatedAt: now.toIso8601String(),
+              createdAt: twoDaysAgoIso,
+              updatedAt: nowIso,
             ),
             [
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Milk',
+              item(
+                'Milk',
                 quantity: 2,
                 unit: 'L',
                 groupName: 'Dairy',
-                categoryId: 'shopping',
-                createdAt: now.toIso8601String(),
-                updatedAt: now.toIso8601String(),
+                position: 0,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Eggs',
+              item(
+                'Eggs',
                 quantity: 12,
                 unit: 'pcs',
                 groupName: 'Dairy',
-                categoryId: 'shopping',
-                createdAt: now.toIso8601String(),
-                updatedAt: now.toIso8601String(),
+                position: 1,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Spinach',
+              item(
+                'Spinach',
                 quantity: 0.5,
                 unit: 'kg',
                 groupName: 'Vegetables',
-                categoryId: 'shopping',
-                createdAt: now.toIso8601String(),
-                updatedAt: now.toIso8601String(),
+                position: 2,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Tomatoes',
+              item(
+                'Tomatoes',
                 quantity: 1,
                 unit: 'kg',
                 groupName: 'Vegetables',
-                categoryId: 'shopping',
-                createdAt: now.toIso8601String(),
-                updatedAt: now.toIso8601String(),
+                position: 3,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Apples',
+              item(
+                'Apples',
                 quantity: 1,
                 unit: 'kg',
                 groupName: 'Fruits',
-                categoryId: 'shopping',
-                createdAt: now.toIso8601String(),
-                updatedAt: now.toIso8601String(),
+                position: 4,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Olive oil',
+              item(
+                'Olive oil',
                 quantity: 1,
                 unit: 'L',
                 groupName: 'Pantry',
-                categoryId: 'shopping',
                 isChecked: true,
-                createdAt: now.toIso8601String(),
-                updatedAt: now.toIso8601String(),
+                position: 5,
               ),
             ],
           ),
@@ -573,74 +681,72 @@ class SampleDataSeeder {
               color: 0xFF4B68FF,
               categoryId: 'personal',
               isPinned: false,
-              createdAt: yesterday.toIso8601String(),
-              updatedAt: yesterday.toIso8601String(),
+              createdAt: yesterdayIso,
+              updatedAt: yesterdayIso,
             ),
             [
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Passport',
+              item(
+                'Passport',
                 groupName: 'Documents',
                 categoryId: 'personal',
-                createdAt: yesterday.toIso8601String(),
-                updatedAt: yesterday.toIso8601String(),
+                position: 0,
+                timestamp: yesterdayIso,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Phone charger',
+              item(
+                'Phone charger',
                 quantity: 2,
                 unit: 'pcs',
                 groupName: 'Tech',
                 categoryId: 'personal',
-                createdAt: yesterday.toIso8601String(),
-                updatedAt: yesterday.toIso8601String(),
+                position: 1,
+                timestamp: yesterdayIso,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'T-shirts',
+              item(
+                'T-shirts',
                 quantity: 4,
                 unit: 'pcs',
                 groupName: 'Clothing',
                 categoryId: 'personal',
-                createdAt: yesterday.toIso8601String(),
-                updatedAt: yesterday.toIso8601String(),
+                position: 2,
+                timestamp: yesterdayIso,
               ),
-              ChecklistItemModel(
-                checklistId: 0,
-                title: 'Toothbrush',
+              item(
+                'Toothbrush',
                 groupName: 'Toiletries',
                 categoryId: 'health',
                 isChecked: true,
-                createdAt: yesterday.toIso8601String(),
-                updatedAt: yesterday.toIso8601String(),
+                position: 3,
+                timestamp: yesterdayIso,
               ),
             ],
           ),
         ];
 
+        final existingChecklistsByTitle = <String, ChecklistModel>{
+          for (final list in existingChecklists) list.title: list,
+        };
+
         for (final spec in sampleChecklists) {
           final checklist = spec.$1;
           final items = spec.$2;
-          final existing = existingChecklists
-              .where((list) => list.title == checklist.title)
-              .toList();
+          final existing = existingChecklistsByTitle[checklist.title];
 
           final int listId;
           final Set<String> existingItemTitles;
-          if (existing.isEmpty) {
+          if (existing == null) {
             listId = await checklistsRepo.insertChecklist(checklist);
             existingItemTitles = const <String>{};
           } else {
-            listId = existing.first.id!;
-            existingItemTitles = existing.first.items
-                .map((item) => item.title)
+            listId = existing.id!;
+            existingItemTitles = existing.items
+                .map((entry) => entry.title)
                 .toSet();
           }
 
-          for (final item in items) {
-            if (!existingItemTitles.contains(item.title)) {
+          for (final entry in items) {
+            if (!existingItemTitles.contains(entry.title)) {
               await checklistsRepo.insertItem(
-                item.copyWith(checklistId: listId),
+                entry.copyWith(checklistId: listId),
               );
             }
           }

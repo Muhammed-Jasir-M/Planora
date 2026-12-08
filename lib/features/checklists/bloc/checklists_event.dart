@@ -116,6 +116,15 @@ class ReorderChecklistItems extends ChecklistsEvent {
   List<Object?> get props => [checklistId, oldIndex, newIndex];
 }
 
+class DuplicateChecklist extends ChecklistsEvent {
+  const DuplicateChecklist(this.source);
+
+  final ChecklistModel source;
+
+  @override
+  List<Object?> get props => [source];
+}
+
 class ClearChecklists extends ChecklistsEvent {
   const ClearChecklists();
 }

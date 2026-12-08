@@ -420,6 +420,15 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
               showBackArrow: true,
               actions: [
                 IconButton(
+                  tooltip: 'Duplicate list',
+                  icon: const Icon(Icons.copy_all_rounded),
+                  onPressed: () {
+                    context.read<ChecklistsBloc>().add(
+                      DuplicateChecklist(checklist),
+                    );
+                  },
+                ),
+                IconButton(
                   tooltip: checklist.isPinned ? 'Unpin list' : 'Pin list',
                   icon: Icon(
                     checklist.isPinned

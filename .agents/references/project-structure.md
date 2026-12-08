@@ -66,7 +66,7 @@ lib/
 │   ├── insights/    insights, widgets/{category_breakdown_card, insights_kpi_grid, insights_skeleton,
 │   │                productivity_peak_badge, productivity_trend_card}
 │   ├── main/        main_page, widgets/bottom_navbar
-│   ├── notes/       notes, bloc/*, widgets/{note_card, note_form_sheet}
+│   ├── notes/       notes, note_editor_screen, secret_vault_screen, bloc/*, utils/{note_rich_text}, widgets/{note_card}
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
 │   ├── profile/     profile, widgets/{about_section, analytics, app_updates_section, auto_lock_delay_sheet, backup_reminder_sheet,
 │   │                lock_screen, pin_entry_sheet, pin_pad, profile_header, settings_section, stat_card,

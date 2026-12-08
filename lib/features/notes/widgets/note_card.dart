@@ -6,6 +6,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/note_model.dart';
+import 'package:planora/features/notes/utils/note_rich_text.dart';
 
 enum _NoteAction { togglePin, delete }
 
@@ -117,10 +118,10 @@ class DNoteCard extends StatelessWidget {
               _title(theme, _primaryInk(context)),
               const SizedBox(height: 6),
               _metaWrap(categoryColor, secondaryInk),
-              if (note.body.trim().isNotEmpty) ...[
+              if (NoteRichText.plainPreview(note.body).isNotEmpty) ...[
                 const SizedBox(height: 5),
                 Text(
-                  note.body,
+                  NoteRichText.plainPreview(note.body),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.bodySmall?.copyWith(color: secondaryInk),
@@ -194,10 +195,10 @@ class DNoteCard extends StatelessWidget {
               const SizedBox(height: 6),
               _metaWrap(categoryColor, secondaryInk),
             ],
-            if (note.body.trim().isNotEmpty) ...[
+            if (NoteRichText.plainPreview(note.body).isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(
-                note.body,
+                NoteRichText.plainPreview(note.body),
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: theme.bodySmall?.copyWith(color: secondaryInk),

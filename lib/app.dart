@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/services/lock_gate.dart';
 import 'package:planora/features/main/main_page.dart';
@@ -29,6 +30,13 @@ class MyApp extends StatelessWidget {
 
           // Define the dark theme configuration from custom DAppTheme
           darkTheme: DAppTheme.darkTheme,
+
+          // Editor LocalizationsQuill
+          localizationsDelegates: const [
+            DefaultMaterialLocalizations.delegate,
+            DefaultWidgetsLocalizations.delegate,
+            FlutterQuillLocalizations.delegate,
+          ],
 
           // Application title shown in OS task switcher and elsewhere
           title: DTexts.appName,

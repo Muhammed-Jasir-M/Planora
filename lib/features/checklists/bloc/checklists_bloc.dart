@@ -25,6 +25,7 @@ class ChecklistsBloc extends Bloc<ChecklistsEvent, ChecklistsState> {
     on<ClearCheckedItems>(_onClearCheckedItems);
     on<UncheckAllItems>(_onUncheckAllItems);
     on<ReorderChecklistItems>(_onReorderChecklistItems);
+    on<DuplicateChecklist>(_onDuplicateChecklist);
     on<ClearChecklists>(_onClearChecklists);
   }
 
@@ -264,6 +265,52 @@ class ChecklistsBloc extends Bloc<ChecklistsEvent, ChecklistsState> {
       await checklistsRepo.reorderItems(orderedIds);
     } catch (_) {
       emit(const ChecklistsError('Could not reorder items. Try again.'));
+    }
+  }
+
+  Future<void> _onDuplicateChecklist(
+    DuplicateChecklist event,
+    Emitter<ChecklistsState> emit,
+  ) async {
+    try {
+      final now = DateTime.now().toIso8601String();
+      final source = event.source;
+      final copy = ChecklistModel(
+        title: '${source.title} (Copy)',
+        note: source.note,
+        color: source.color,
+        categoryId: source.categoryId,
+        isPinned: false,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final newId = await checklistsRepo.insertChecklist(copy);
+      for (var i = 0; i < source.items.length; i++) {
+        final item = source.items[i];
+        await checklistsRepo.insertItem(
+          ChecklistItemModel(
+            checklistId: newId,
+            title: item.title,
+            quantity: item.quantity,
+            unit: item.unit,
+            groupName: item.groupName,
+            categoryId: item.categoryId,
+            isChecked: false,
+            position: i,
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+      }
+      await _reload();
+      emit(
+        ChecklistsSuccess(
+          checklists: _currentChecklists,
+          message: 'Quick list duplicated',
+        ),
+      );
+    } catch (_) {
+      emit(const ChecklistsError('Could not duplicate quick list. Try again.'));
     }
   }
 
