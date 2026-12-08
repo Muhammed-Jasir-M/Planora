@@ -136,35 +136,26 @@ class _QuickAddTaskSheetState extends State<_QuickAddTaskSheet> {
         }
 
         return DSheetBody(
-          header: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Quick Add',
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
+          title: 'Quick Add',
+          subtitle: 'Capture a task without leaving Home',
+          icon: Icons.bolt_rounded,
+          trailing: OutlinedButton.icon(
+            onPressed: _openFullForm,
+            icon: const Icon(Icons.open_in_full_rounded, size: 15),
+            label: const Text('Full form'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: DColors.primary,
+              backgroundColor: DColors.primary.withValues(alpha: 0.08),
+              side: BorderSide(color: DColors.primary.withValues(alpha: 0.45)),
+              padding: const EdgeInsets.symmetric(
+                horizontal: DSizes.sm + 2,
+                vertical: DSizes.xs,
               ),
-              OutlinedButton.icon(
-                onPressed: _openFullForm,
-                icon: const Icon(Icons.open_in_full_rounded, size: 15),
-                label: const Text('Full form'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: DColors.primary,
-                  backgroundColor: DColors.primary.withValues(alpha: 0.08),
-                  side: BorderSide(
-                    color: DColors.primary.withValues(alpha: 0.45),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: DSizes.sm + 2,
-                    vertical: DSizes.xs,
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
-                  ),
-                ),
+              visualDensity: VisualDensity.compact,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
               ),
-            ],
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

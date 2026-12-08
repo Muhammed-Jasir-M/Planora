@@ -145,16 +145,10 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
     final showAddAnother = widget.item == null && widget.onAddAnother != null;
 
     return DSheetBody(
-      header: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            widget.item == null ? 'Add item' : 'Edit item',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          if (_addedCount > 0)
-            Container(
+      title: widget.item == null ? 'Add item' : 'Edit item',
+      icon: Icons.shopping_bag_outlined,
+      trailing: _addedCount > 0
+          ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: DColors.primary.withValues(alpha: 0.14),
@@ -167,9 +161,8 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-        ],
-      ),
+            )
+          : null,
       child: Form(
         key: _formKey,
         child: Column(

@@ -54,6 +54,8 @@ class DSizes {
   static const double sheetHandleWidth = 36.0;
   static const double sheetHandleHeight = 4.0;
   static const double sheetMaxHeightFactor = 0.9;
+  static const double sheetIconBadge = 38.0;
+  static const double sheetIconBadgeRadius = 10.0;
 
   // Loading
   static const double loadingIndicatorSize = 36.0;

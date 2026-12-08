@@ -105,16 +105,11 @@ class _FocusTimerSheet extends StatelessWidget {
                 'No linked task';
 
             return DSheetBody(
-              header: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Focus Timer',
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  if (service.completedSessions > 0)
-                    Container(
+              title: 'Focus Timer',
+              subtitle: 'Work in focused blocks and finish one task at a time',
+              icon: Icons.timer_outlined,
+              trailing: service.completedSessions > 0
+                  ? Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 4,
@@ -131,9 +126,8 @@ class _FocusTimerSheet extends StatelessWidget {
                           color: DColors.forestSage,
                         ),
                       ),
-                    ),
-                ],
-              ),
+                    )
+                  : null,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -334,6 +328,8 @@ class _TaskPickerSheet extends StatelessWidget {
     final isDark = DHelperFunctions.isDarkMode(context);
     return DSheetBody(
       title: 'Link a Task',
+      subtitle: 'Focus timer sessions are tracked against the task you pick',
+      icon: Icons.link_rounded,
       scrollable: false,
       child: ListView(
         shrinkWrap: true,

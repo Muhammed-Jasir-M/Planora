@@ -116,6 +116,7 @@ class _NoteFormSheetState extends State<_NoteFormSheet> {
 
     return DSheetBody(
       title: widget.note == null ? 'New note' : 'Edit note',
+      icon: Icons.notes_rounded,
       child: Form(
         key: _formKey,
         child: Column(

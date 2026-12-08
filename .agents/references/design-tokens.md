@@ -71,7 +71,7 @@ Aliases (same value as a canonical token): `accent`, `primaryColor`, `buttonPrim
 
 ## 5. Category colors (VERIFIED / INCONSISTENT, KI-33)
 
-- `categoryColorSwatches` in `lib/core/constants/category_colors.dart` is the live set (26 swatches, includes `#00B2E7`, `#0096C7`, `#D97706`, `#264E36`, `#B3542B`, `#6366F1`). Used by `DColorSwatchPicker`, `DColorPickerModal`, and the category form sheet.
+- `categoryColorSwatches` in `lib/core/constants/category_colors.dart` is the live set (24 swatches, includes `#00B2E7`, `#0096C7`, `#D97706`, `#264E36`, `#B3542B`, `#6366F1`). `DColorSwatchPicker` shows the first 12 in a wrapping two-row palette; `DColorPickerModal` offers the full HSV spectrum; the category form sheet uses both.
 - `DColors.categoryColors` (six pastels) has no usage.
 - Category colors are **user data** stored as an integer in `categories.color` / `tasks.color`. They are not design tokens and must not be used for static UI chrome.
 - Icons come from `lib/core/constants/category_icons.dart` (`font_awesome_flutter`), stored as `categories.iconIndex`.
@@ -113,10 +113,10 @@ From `lib/core/constants/sizes.dart`.
 | Buttons | `buttonHeight` 48, `buttonWidth` 120, `buttonRadius` 12, `buttonElevation` 0 |
 | Radii | `borderRadiusSm` 4, `borderRadiusMd` 8, `borderRadiusLg` 12, `borderRadiusXl` 16, `cardRadius` 10, `inputFieldRadius` 10, `sheetRadius` 20 |
 | Borders and dividers | `dividerHeight` 1, `hairlineBorder` 1 |
-| Bottom sheets | `sheetRadius` 20, `sheetHandleWidth` 36, `sheetHandleHeight` 4, `sheetMaxHeightFactor` 0.9 |
+| Bottom sheets | `sheetRadius` 20, `sheetHandleWidth` 36, `sheetHandleHeight` 4, `sheetMaxHeightFactor` 0.9, `sheetIconBadge` 38, `sheetIconBadgeRadius` 10 |
 | Other | `appBarHeight` 60 (no consistent use), `formLabelSize` 15, `loadingIndicatorSize` 36 |
 
-Unused at audit time: `fontSize*`, `buttonWidth`, `borderRadiusXl`, `loadingIndicatorSize`, `gridViewSpacing`.
+Unused at audit time: `fontSize*`, `buttonWidth`, `loadingIndicatorSize`, `gridViewSpacing`.
 `spaceBtwSections` is 24, not 30. Any document saying 30 is wrong.
 
 ## 8. Component dimensions and theme configuration (VERIFIED)
@@ -131,7 +131,9 @@ Unused at audit time: `fontSize*`, `buttonWidth`, `borderRadiusXl`, `loadingIndi
 | `DEmptyState` | icon box 52/72, CTA 140×42 | `shared/widgets/empty_state.dart` |
 | `DSettings*` | padding/radius 14, icon box 38×38 | `shared/widgets/settings_section_card.dart` |
 | Bottom nav | height 72, top radius 24, FAB gap 56 | `features/main/widgets/bottom_navbar.dart` |
-| Bottom sheets | one `DSheetBody` contract: max height `sheetMaxHeightFactor` (0.9), side padding `md`, bottom `lg` + keyboard inset, native drag handle 36×4, top radius `sheetRadius` (20) | `shared/widgets/app_sheet.dart`, `theme.dart` `bottomSheetTheme` |
+| Bottom sheets | one `DSheetBody` contract: max height `sheetMaxHeightFactor` (0.9), side padding `md`, bottom `lg` + keyboard inset, native drag handle 36×4, top radius `sheetRadius` (20). Header = optional 38×38 icon badge (radius 10, accent at 14% tint) + `titleMedium`/Poppins-bold title + optional `labelMedium` subtitle in secondary ink + optional trailing action, closed by a hairline divider | `shared/widgets/app_sheet.dart`, `theme.dart` `bottomSheetTheme` |
+| Home welcome card | `DContainer` at `borderRadiusXl` (16), padding `md`/`sm + xs`, hairline border, light-mode shadow 4% / blur 10 / offset (0, 4); label `labelLarge` secondary, name `titleMedium` bold, right date chip (radius `cardRadius`, subtle surface, 12px calendar icon) | `features/home/home.dart` |
+| Schedule week strip | `DContainer` radius 16, day cells 56×56 radius `borderRadiusLg`; inactive neutral subtle fill + hairline border, today 10% primary tint + 55% primary border, selected solid `primary` with `black` text | `features/home/widgets/date_timeline.dart` |
 
 Theme (`DAppTheme.lightTheme`/`darkTheme`, Material 3, `fontFamily` Poppins) configures: divider, card (radius 10, 1px border, `CardThemeData`), input decoration (horizontal 16, vertical 14, radius 10), app bar, text, icon, color scheme, segmented button, FAB, list tile, and `bottomSheetTheme` (modal surface, drag handle, `sheetRadius`). It does **not** configure `buttonTheme`, `dialogTheme`, or `snackBarTheme`, and there is no `ThemeExtension` (KI-39). Theme mode is driven by `ThemeBloc` (`light`/`dark`/`system`).
 
@@ -144,7 +146,7 @@ Known leaks. These are **not precedent**.
 | `#4CAF50`, `#4B68FF` | `features/onboarding/widgets/onboarding_preview_cards.dart` (mockup accents) |
 | `#6366F1` | `features/insights/widgets/insights_kpi_grid.dart`, `features/profile/widgets/settings_section.dart` |
 | `Color.fromARGB(255, 230, 233, 255)` | `features/home/widgets/date_timeline.dart` |
-| `Colors.black/white/red/transparent/white24/black12/white10` and `.withValues(...)` | `main_page.dart`, `bottom_navbar.dart`, `task_list.dart`, `date_timeline.dart`, `lock_screen.dart`, `username_dialog.dart`, `todo_trend_chart.dart` |
+| `Colors.black/white/red/transparent/white24/black12/white10` and `.withValues(...)` | `main_page.dart`, `bottom_navbar.dart`, `task_list.dart`, `date_timeline.dart`, `lock_screen.dart`, `color_picker_modal.dart` (hue spectrum), `color_swatch_picker.dart` (check-mark contrast), `todo_trend_chart.dart` |
 | Literal font sizes, letter spacing, heights | `bottom_navbar.dart`, `onboarding_screen.dart`, `productivity_card.dart`, `todo_trend_chart.dart`, `settings_section_card.dart`, `task_tile.dart` |
 
 UNKNOWN: whether any of these are intentional design exceptions.

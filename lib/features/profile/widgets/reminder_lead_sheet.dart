@@ -54,6 +54,8 @@ Future<int?> showReminderLeadSheet(
       return DSheetBody(
         title: 'Default reminder',
         subtitle: 'Pre-selected lead time when you create a new task',
+        icon: Icons.alarm_outlined,
+        accentColor: DColors.warmAmber,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

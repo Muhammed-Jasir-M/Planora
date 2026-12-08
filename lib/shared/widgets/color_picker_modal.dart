@@ -1,4 +1,3 @@
-import 'package:planora/core/constants/category_colors.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -6,8 +5,8 @@ import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Bespoke Editorial Color Picker Modal with 24 curated swatches,
-/// interactive Hue/Lightness slider, and live preview.
+/// Bespoke Editorial Color Picker Modal: a saturation/brightness plane, a hue
+/// strip, and a live preview chip — no horizontal scrolling.
 class DColorPickerModal extends StatefulWidget {
   const DColorPickerModal({
     super.key,
@@ -38,6 +37,20 @@ class DColorPickerModal extends StatefulWidget {
 }
 
 class _DColorPickerModalState extends State<DColorPickerModal> {
+  static const double _planeHeight = 170;
+  static const double _hueBarHeight = 26;
+  static const double _thumbSize = 20;
+
+  static const List<Color> _hueColors = [
+    Color(0xFFFF0000),
+    Color(0xFFFFFF00),
+    Color(0xFF00FF00),
+    Color(0xFF00FFFF),
+    Color(0xFF0000FF),
+    Color(0xFFFF00FF),
+    Color(0xFFFF0000),
+  ];
+
   late Color _currentColor;
   late double _hue;
   late double _saturation;
@@ -53,7 +66,7 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
     _value = hsv.value;
   }
 
-  void _updateFromHSV() {
+  void _syncColor() {
     setState(() {
       _currentColor = HSVColor.fromAHSV(
         1.0,
@@ -65,6 +78,17 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
     widget.onColorSelected(_currentColor);
   }
 
+  void _handlePlane(Offset local, Size size) {
+    _saturation = (local.dx / size.width).clamp(0.0, 1.0);
+    _value = 1 - (local.dy / size.height).clamp(0.0, 1.0);
+    _syncColor();
+  }
+
+  void _handleHue(Offset local, Size size) {
+    _hue = (local.dx / size.width).clamp(0.0, 1.0) * 360;
+    _syncColor();
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
@@ -72,179 +96,201 @@ class _DColorPickerModalState extends State<DColorPickerModal> {
         '#${_currentColor.toARGB32().toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}';
 
     return DSheetBody(
-      header: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Choose Color',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.bold),
+      title: 'Custom Color',
+      subtitle: 'Pick a custom accent color',
+      icon: Icons.palette_outlined,
+      scrollable: false,
+      trailing: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: DSizes.sm + DSizes.xs,
+          vertical: DSizes.xs,
+        ),
+        decoration: BoxDecoration(
+          color: _currentColor,
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+          border: Border.all(
+            color: isDark ? DColors.darkBorder : DColors.lightBorder,
+            width: DSizes.hairlineBorder,
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: _currentColor,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
-                width: 1.0,
-              ),
-            ),
-            child: Text(
-              hexString,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: _currentColor.computeLuminance() > 0.5
-                    ? Colors.black
-                    : Colors.white,
-              ),
-            ),
+        ),
+        child: Text(
+          hexString,
+          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: _currentColor.computeLuminance() > 0.5
+                ? Colors.black
+                : Colors.white,
           ),
-        ],
+        ),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 24 Curated Swatches Grid
-          Text(
-            'Curated Palette',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isDark
-                  ? DColors.darkInkSecondary
-                  : DColors.lightInkSecondary,
-            ),
-          ),
-          const SizedBox(height: DSizes.sm),
-          SizedBox(
-            height: 110,
-            child: GridView.builder(
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 8,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              itemCount: categoryColorSwatches.length,
-              itemBuilder: (context, index) {
-                final color = categoryColorSwatches[index];
-                final isSelected = _currentColor.toARGB32() == color.toARGB32();
-
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _currentColor = color;
-                      final hsv = HSVColor.fromColor(color);
-                      _hue = hsv.hue;
-                      _saturation = hsv.saturation;
-                      _value = hsv.value;
-                    });
-                    widget.onColorSelected(color);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected
-                            ? (isDark ? Colors.white : Colors.black)
-                            : Colors.transparent,
-                        width: isSelected ? 2.5 : 0,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: color.withValues(alpha: 0.3),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: isSelected
-                        ? Icon(
-                            Icons.check,
-                            size: 16,
-                            color: color.computeLuminance() > 0.5
-                                ? Colors.black
-                                : Colors.white,
-                          )
-                        : null,
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: DSizes.sm),
-
-          // Custom Hue Slider
-          Text(
-            'Custom Hue',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isDark
-                  ? DColors.darkInkSecondary
-                  : DColors.lightInkSecondary,
-            ),
-          ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 6,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-            ),
-            child: Slider(
-              value: _hue,
-              min: 0.0,
-              max: 360.0,
-              activeColor: _currentColor,
-              onChanged: (val) {
-                _hue = val;
-                _updateFromHSV();
-              },
-            ),
-          ),
-
-          // Custom Saturation Slider
-          Text(
-            'Saturation & Intensity',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: isDark
-                  ? DColors.darkInkSecondary
-                  : DColors.lightInkSecondary,
-            ),
-          ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 6,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 10),
-            ),
-            child: Slider(
-              value: _saturation,
-              min: 0.2,
-              max: 1.0,
-              activeColor: _currentColor,
-              onChanged: (val) {
-                _saturation = val;
-                _updateFromHSV();
-              },
-            ),
-          ),
+          _buildPlane(context),
           const SizedBox(height: DSizes.md),
-
-          // Confirm Button
+          _buildHueBar(context),
+          const SizedBox(height: DSizes.lg),
           DButton(
-            btnTitle: 'Apply Color',
-            icon: Icons.palette_rounded,
+            btnTitle: 'Select Color',
+            icon: Icons.check_circle_outline,
             width: double.infinity,
-            height: 48,
-            btnColor: _currentColor,
-            textColor: _currentColor.computeLuminance() > 0.5
-                ? Colors.black
-                : Colors.white,
             onTap: () => Navigator.of(context).pop(_currentColor),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPlane(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final hueColor = HSVColor.fromAHSV(1.0, _hue, 1.0, 1.0).toColor();
+    final radius = BorderRadius.circular(DSizes.borderRadiusLg);
+
+    return Container(
+      height: _planeHeight,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(
+          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          width: DSizes.hairlineBorder,
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = Size(constraints.maxWidth, _planeHeight);
+          final thumbLeft = (_saturation * size.width).clamp(
+            _thumbSize / 2,
+            size.width - _thumbSize / 2,
+          );
+          final thumbTop = ((1 - _value) * size.height).clamp(
+            _thumbSize / 2,
+            size.height - _thumbSize / 2,
+          );
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (details) => _handlePlane(details.localPosition, size),
+            onPanUpdate: (details) => _handlePlane(details.localPosition, size),
+            child: ClipRRect(
+              borderRadius: radius,
+              child: Stack(
+                children: [
+                  Positioned.fill(child: ColoredBox(color: hueColor)),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Colors.white,
+                            Colors.white.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: thumbLeft - _thumbSize / 2,
+                    top: thumbTop - _thumbSize / 2,
+                    child: Container(
+                      width: _thumbSize,
+                      height: _thumbSize,
+                      decoration: BoxDecoration(
+                        color: _currentColor,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildHueBar(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final radius = BorderRadius.circular(_hueBarHeight / 2);
+
+    return SizedBox(
+      height: _hueBarHeight,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = Size(constraints.maxWidth, _hueBarHeight);
+          final thumbCenter = (_hue / 360 * size.width).clamp(
+            _hueBarHeight / 2,
+            size.width - _hueBarHeight / 2,
+          );
+
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (details) => _handleHue(details.localPosition, size),
+            onPanUpdate: (details) => _handleHue(details.localPosition, size),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.centerLeft,
+              children: [
+                Align(
+                  child: Container(
+                    height: DSizes.borderRadiusLg,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(colors: _hueColors),
+                      borderRadius: BorderRadius.circular(
+                        DSizes.borderRadiusSm,
+                      ),
+                      border: Border.all(
+                        color: isDark
+                            ? DColors.darkBorder
+                            : DColors.lightBorder,
+                        width: DSizes.hairlineBorder,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: thumbCenter - _hueBarHeight / 2,
+                  child: Container(
+                    width: _hueBarHeight,
+                    height: _hueBarHeight,
+                    decoration: BoxDecoration(
+                      color: HSVColor.fromAHSV(
+                        1.0,
+                        _hue,
+                        _saturation,
+                        _value,
+                      ).toColor(),
+                      borderRadius: radius,
+                      border: Border.all(
+                        color: isDark ? DColors.white : DColors.black,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

@@ -13,7 +13,8 @@ Verified map of the repository as audited. Update this file in the same change t
 | Version | `1.0.0+1` |
 | Dart SDK | `^3.14.0` |
 | Flutter SDK constraint | Not declared in `pubspec.yaml` |
-| CI Flutter version | 3.50.1 (`.github/workflows/android-build.yaml`) |
+| CI Flutter version | 3.50.1 (`.github/workflows/main.yaml`) |
+| CI JDK | Temurin 21 (`actions/setup-java@v5`); app bytecode target stays Java 17 |
 | Local Flutter version | UNKNOWN |
 | Lints | `flutter_lints` default set via `analysis_options.yaml`; no custom or strict rules |
 | UI | Material 3, light and dark |
@@ -69,7 +70,7 @@ lib/
 │   ├── onboarding/  onboarding_screen, widgets/onboarding_preview_cards
 │   ├── profile/     profile, widgets/{about_section, analytics, auto_lock_delay_sheet, lock_screen,
 │   │                pin_entry_sheet, pin_pad, profile_header, reminder_lead_sheet, settings_section, stat_card,
-│   │                statistics_section, trend_chart_section, username_dialog}
+│   │                statistics_section, trend_chart_section}
 │   ├── task/        add_task, edit_task, tasks_screen, bloc/*, widgets/{subtask_editor, task_detail_sheet,
 │   │                task_filter_sort_sheet, task_form, task_header}
 │   └── username/    username
@@ -111,7 +112,7 @@ Used runtime packages: `flutter_bloc ^9.1.0`, `equatable ^3.0.0`, `sqflite ^2.4.
 - Debug UI differentiation: `lib/app.dart` configures `debugShowCheckedModeBanner: kDebugMode` to display the Flutter debug watermark banner exclusively in debug builds; `lib/features/profile/widgets/about_section.dart` renders a terracotta `DEBUG` badge beside `v1.0.0` when running in `kDebugMode`.
 - iOS: background modes and usage descriptions in `Info.plist`; no `NSFaceIDUsageDescription` (KI-27).
 - Web: scaffold exists, default/`dedo` text remains (KI-30).
-- CI: Android build/release workflow triggered by `v*` tags only; runs `dart format`, `flutter analyze`, `flutter test`, and `flutter build apk --release` (KI-46 resolved).
+- CI: Android build/release workflow triggered by `v*` tags only; sets up Temurin JDK 21 + Flutter 3.50.1, decodes the keystore when secrets exist, and builds universal and `arm64-v8a` release APKs. It does **not** run `dart format`, `flutter analyze`, or `flutter test` (KI-46, accepted).
 
 ## 9. Core services (VERIFIED)
 
@@ -126,4 +127,4 @@ Used runtime packages: `flutter_bloc ^9.1.0`, `equatable ^3.0.0`, `sqflite ^2.4.
 
 ## 10. Other agent-related files (VERIFIED)
 
-`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` (proposed), `.agents/**`, `README.md`, `analysis_options.yaml`, `.github/workflows/android-build.yaml`, `test/widget_test.dart` (stale template, KI-45).
+`AGENTS.md`, `CLAUDE.md`, `GEMINI.md` (proposed), `.agents/**`, `README.md`, `analysis_options.yaml`, `.github/workflows/main.yaml`, `test/widget_test.dart` (stale template, KI-45).

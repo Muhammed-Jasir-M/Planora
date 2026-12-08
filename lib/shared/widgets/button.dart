@@ -18,6 +18,7 @@ class DButton extends StatelessWidget {
     this.icon,
     this.borderRadius,
     this.iconColor,
+    this.enabled = true,
   });
 
   final Function()? onTap; // Callback when button is tapped
@@ -28,16 +29,23 @@ class DButton extends StatelessWidget {
   final bool showBorder; // Whether to show a border around the button
   final IconData? icon; // Optional icon to show before the text
 
+  /// Disabled buttons keep their layout but drop the tap, haptics, and color.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    final effectiveBg = btnColor ?? DColors.primary;
+    final effectiveBg = enabled
+        ? (btnColor ?? DColors.primary)
+        : DColors.buttonDisabled;
     final isPrimaryCyan = effectiveBg == DColors.primary;
     final effectiveTextColor =
         textColor ??
-        (isPrimaryCyan
-            ? Colors.black
-            : (isDark ? DColors.white : Colors.white));
+        (enabled
+            ? (isPrimaryCyan
+                  ? Colors.black
+                  : (isDark ? DColors.white : Colors.white))
+            : DColors.black);
 
     return SizedBox(
       width: width,
@@ -49,10 +57,12 @@ class DButton extends StatelessWidget {
         ),
         elevation: 0,
         child: InkWell(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onTap?.call();
-          },
+          onTap: enabled
+              ? () {
+                  HapticFeedback.lightImpact();
+                  onTap?.call();
+                }
+              : null,
           borderRadius: BorderRadius.circular(
             borderRadius ?? DSizes.buttonRadius,
           ),

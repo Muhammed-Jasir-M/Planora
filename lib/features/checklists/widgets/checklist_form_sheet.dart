@@ -120,6 +120,7 @@ class _ChecklistFormSheetState extends State<_ChecklistFormSheet> {
 
     return DSheetBody(
       title: widget.checklist == null ? 'New quick list' : 'Edit quick list',
+      icon: Icons.checklist_rounded,
       child: Form(
         key: _formKey,
         child: Column(

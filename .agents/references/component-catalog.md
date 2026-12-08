@@ -10,8 +10,8 @@ Verified inventory of reusable UI. Open the widget file for its exact constructo
 
 | Widget | File | Purpose | Consumers (audit) |
 |---|---|---|---|
-| `DButton` | `button.dart` | Tactile button: icon, border, haptics. Default 48 high, radius 12 | username, category, onboarding, task detail/form, profile, username dialog |
-| `DTextFormField` | `text_form_field.dart` | Standard input with canonical label | username, category form, task filter sheet, tasks screen, task form, profile username dialog |
+| `DButton` | `button.dart` | Tactile button: icon, border, haptics, optional disabled state (`enabled: false` drops the tap, haptics, and uses `buttonDisabled`). Default 48 high, radius 12 | username, category, onboarding, task detail/form, profile, profile inline name editor |
+| `DTextFormField` | `text_form_field.dart` | Standard input with canonical label | username, category form, task filter sheet, tasks screen, task form, profile inline name editor |
 | `DContainer` | `container.dart` | Tactile card surface (hairline, card radius) | `date_timeline.dart` only (see §5) |
 | `DAppBar`, `tabScreenAppBar` | `appbar.dart` | Standard app bar and tab-screen app bar | home, category, insights, task, profile |
 | `DEmptyState` | `empty_state.dart` | Empty and error placeholder with optional CTA | insights, category, home, tasks |
@@ -24,10 +24,10 @@ Verified inventory of reusable UI. Open the widget file for its exact constructo
 | `DCategoryTileSkeleton`, `DCategoryListSkeleton`, `DCategoryCardSkeleton` | `shimmer_skeleton.dart` | Category loading placeholders (row, inline column, grouped Home card) | home category sections, categories screen |
 | `DCategoryTile`, `DCategoryGridTile` | `category_tile.dart` | Category list and grid tiles | category list sections, category form sheet |
 | `DSettingsSectionCard`, `DSettingsTile`, `DSettingsSwitchTile`, `DSettingsDivider` | `settings_section_card.dart` | Grouped settings UI | profile (mainly `settings_section.dart`) |
-| `showAppSheet`, `DSheetBody` | `app_sheet.dart` | The only modal bottom-sheet entry point: theme surface, native drag handle, `SafeArea`, capped height, keyboard inset, optional title/subtitle/header. Every sheet widget returns `DSheetBody` | task detail/subtask/filter-sort/quick-add, note form, checklist form/item, category form/picker, color picker, focus timer + task picker, auto-lock delay, PIN entry, profile clear-data |
+| `showAppSheet`, `DSheetBody` | `app_sheet.dart` | The only modal bottom-sheet entry point: theme surface, native drag handle, `SafeArea`, capped height, keyboard inset, and the shared header (optional tinted icon badge + title + optional subtitle + optional trailing action + hairline divider, or a custom `header`). Every sheet widget returns `DSheetBody` | task detail/subtask/filter-sort/quick-add, note form, checklist form/item, category form/picker, color picker, focus timer + task picker, auto-lock delay, PIN entry, profile clear-data, reminder lead |
 | `showCategoryPickerSheet` | `category_picker_sheet.dart` | Modal bottom sheet category picker | task form, task filter/sort sheet |
-| `DColorPickerModal` | `color_picker_modal.dart` | Full color picker modal | category form sheet, task form |
-| `DColorSwatchPicker` | `color_swatch_picker.dart` | Swatch row using `categoryColorSwatches` | category form sheet, task form |
+| `DColorPickerModal` | `color_picker_modal.dart` | Custom color sheet: saturation/value plane, hue strip, hex chip, full-width `Select Color` | category form sheet, task form |
+| `DColorSwatchPicker` | `color_swatch_picker.dart` | Wrapping two-row palette of the first 12 `categoryColorSwatches` (no horizontal scroll), optional Custom action | category form sheet, task form, note form sheet, checklist form sheet |
 | `DFloatingActionButton` | `floating_button.dart` | FAB (`onPressed` callback). **Unused** | none |
 | `DTodoTrendChart` | `todo_trend_chart.dart` | Weekly task completion trend bar chart | insights (`productivity_trend_card`), profile (`trend_chart_section`) |
 | `showCategoryFormSheet` | `category_form_sheet.dart` | Modal bottom sheet to create/edit category | category screen, task form |
@@ -47,10 +47,10 @@ Unused widgets are dormant, not deprecated. Do not delete or "clean up" in unrel
 | `LockScreen` (`features/profile/widgets/lock_screen.dart`) | PIN/biometric UI |
 | Task sheets (`features/task/widgets/`) | `task_detail_sheet` (includes `_CategoryPill` which renders the category-specific FontAwesome icon via `categoryIcons[iconIndex]`, and `_StatusPill`), `task_filter_sort_sheet`, `task_form`, `task_header` |
 | Category sheets (`features/category/widgets/`) | `all_category_list_section` |
-| Profile widgets | `profile_header`, `settings_section`, `statistics_section`, `stat_card`, `trend_chart_section`, `analytics`, `about_section` (renders terracotta `DEBUG` badge in `kDebugMode`), `username_dialog`, `auto_lock_delay_sheet`, `reminder_lead_sheet` (both `showAppSheet` + `DSheetBody` pickers) |
+| Profile widgets | `profile_header` (hosts the inline name editor: label, name, edit action, validated field, Cancel/Save), `settings_section`, `statistics_section`, `stat_card`, `trend_chart_section`, `analytics`, `about_section` (renders terracotta `DEBUG` badge in `kDebugMode`), `auto_lock_delay_sheet`, `reminder_lead_sheet` (both `showAppSheet` + `DSheetBody` pickers) |
 | Notes widgets | `note_card` (task-style tile with left color strap, title, meta pills and preview; list shows individual pin/delete actions, grid keeps a compact actions menu), `note_form_sheet` (create/edit sheet; category tag + color swatch) |
 | Insights widgets | `insights_kpi_grid` (uses `LayoutBuilder` for two equal columns), `category_breakdown_card`, `productivity_peak_badge`, `productivity_trend_card`, `insights_skeleton` |
-| Home widgets | `date_timeline` (`easy_date_timeline`), `priority_task_list`, `task_list`, `productivity_card`, `category_list_section`, `category_card_container`, `home_appbar`, `daily_routine_skeleton` |
+| Home widgets | `date_timeline` (`easy_date_timeline`, card-styled week strip), `priority_task_list`, `task_list`, `productivity_card`, `category_list_section`, `category_card_container`, `home_appbar`, `daily_routine_skeleton`; the bordered welcome card + date chip is inline in `home.dart` |
 | Onboarding | `onboarding_screen`, `onboarding_preview_cards` |
 
 ## 3. Loading, empty, and error patterns (VERIFIED)
@@ -61,8 +61,8 @@ Unused widgets are dormant, not deprecated. Do not delete or "clean up" in unrel
 
 ## 4. Dialogs, sheets, navigation
 
-- Centered confirmation: `DConfirmDialog.show`. Direct `showDialog` also exists (`profile_header.dart`).
-- Pickers, filters, forms: `showAppSheet`, with the sheet body wrapped in `DSheetBody` (height cap, padding, drag handle, title/header). Do not call `showModalBottomSheet` directly, do not draw a manual drag handle, and do not set a per-sheet radius — see `design-tokens.md` §8.
+- Centered confirmation: `DConfirmDialog.show`. Direct `showDialog` calls live only inside shared wrappers (`confirm_dialog.dart`, `app_update_dialog.dart`, `DHelperFunctions.showAlert`).
+- Pickers, filters, forms: `showAppSheet`, with the sheet body wrapped in `DSheetBody` (height cap, padding, drag handle, icon/title/subtitle header). Do not call `showModalBottomSheet` directly, do not draw a manual drag handle, and do not set a per-sheet radius — see `design-tokens.md` §8.
 - Navigation is `Navigator.push` (`DHelperFunctions.navigateToScreen`); there is no named-route table and no `Drawer` or Material `NavigationBar`.
 
 ## 5. Known duplicates (VERIFIED, KI-36)

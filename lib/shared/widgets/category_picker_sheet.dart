@@ -29,6 +29,7 @@ Future<Object?> showCategoryPickerSheet(
     context: context,
     builder: (sheetContext) => DSheetBody(
       title: title,
+      icon: Icons.category_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

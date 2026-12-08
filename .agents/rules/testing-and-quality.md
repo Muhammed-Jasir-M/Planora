@@ -5,8 +5,8 @@ What "done" means, what can and cannot be verified, and how to report it honestl
 ## 1. Current state (VERIFIED)
 
 - `test/widget_test.dart` is a real smoke test that pumps `PlanoraApp` with its providers (KI-45 resolved).
-- CI (`.github/workflows/android-build.yaml`) runs on `v*` tags only and runs `dart format`, `flutter analyze`, `flutter test`, and `flutter build apk --release` (KI-46 resolved).
-- The local Flutter version is recorded in `project-structure.md`; the analyzer output in CI is enforced by the workflow.
+- CI (`.github/workflows/main.yaml`) runs on `v*` tags only and builds universal and `arm64-v8a` release APKs. It does **not** run `dart format`, `flutter analyze`, or `flutter test` (KI-46, accepted), so those checks are only as strong as the agent's own honesty.
+- The local Flutter version is recorded in `project-structure.md`.
 
 ## 2. Definition of done
 

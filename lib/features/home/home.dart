@@ -15,6 +15,7 @@ import 'package:planora/features/home/widgets/overdue_task_list.dart';
 import 'package:planora/features/home/widgets/productivity_card.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
+import 'package:planora/shared/widgets/container.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 import 'package:material_ui/material_ui.dart';
@@ -127,29 +128,92 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Separated Greeting & Today's Date
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome back, $username',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: -0.5,
+                // 1. Welcome Card
+                DContainer(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: DSizes.md,
+                    vertical: DSizes.sm + DSizes.xs,
+                  ),
+                  borderRadius: BorderRadius.circular(DSizes.borderRadiusXl),
+                  boxShadow: isDark
+                      ? null
+                      : [
+                          BoxShadow(
+                            color: DColors.black.withValues(alpha: 0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      DateFormat('EEEE, d MMMM').format(DateTime.now()),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: isDark
-                            ? DColors.darkInkSecondary
-                            : DColors.lightInkSecondary,
-                        fontWeight: FontWeight.w500,
+                        ],
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Welcome back!',
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    color: isDark
+                                        ? DColors.darkInkSecondary
+                                        : DColors.lightInkSecondary,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                            ),
+                            const SizedBox(height: DSizes.xs),
+                            Text(
+                              username,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: DSizes.sm),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: DSizes.sm + DSizes.xs,
+                          vertical: DSizes.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? DColors.darkSurfaceSubtle
+                              : DColors.lightSurfaceSubtle,
+                          borderRadius: BorderRadius.circular(
+                            DSizes.cardRadius,
+                          ),
+                          border: Border.all(
+                            color: isDark
+                                ? DColors.darkBorder
+                                : DColors.lightBorder,
+                            width: DSizes.hairlineBorder,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: DSizes.iconXs,
+                              color: DColors.primary,
+                            ),
+                            const SizedBox(width: DSizes.xs),
+                            Text(
+                              DateFormat('EEE, d MMM').format(DateTime.now()),
+                              style: Theme.of(context).textTheme.labelLarge
+                                  ?.copyWith(
+                                    color: isDark
+                                        ? DColors.darkInkSecondary
+                                        : DColors.lightInkSecondary,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: DSizes.md),
 

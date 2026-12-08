@@ -7,6 +7,8 @@ import 'package:easy_date_timeline/easy_date_timeline.dart';
 import 'package:flutter/material.dart' as m;
 import 'package:material_ui/material_ui.dart';
 
+/// Card-styled weekly strip: neutral hairline day cells, a primary-tinted
+/// outline for today, and a solid primary fill for the selected day.
 class DDateTimeline extends StatelessWidget {
   // Optional callback function to handle date changes
   final Function(DateTime)? onDateChange;
@@ -18,8 +20,30 @@ class DDateTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     // Determine if dark mode is enabled
     final isDark = DHelperFunctions.isDarkMode(context);
+    final textTheme = Theme.of(context).textTheme;
+    final inkSecondary = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
+    final cellRadius = BorderRadius.circular(DSizes.borderRadiusLg);
+
+    TextStyle? dayNumberStyle({Color? color, FontWeight? weight}) {
+      return textTheme.titleMedium?.copyWith(color: color, fontWeight: weight);
+    }
+
+    TextStyle? dayLabelStyle({Color? color, FontWeight? weight}) {
+      return textTheme.labelMedium?.copyWith(
+        color: color,
+        fontWeight: weight,
+        letterSpacing: 0.6,
+      );
+    }
 
     return DContainer(
+      borderRadius: BorderRadius.circular(DSizes.borderRadiusXl),
+      padding: const EdgeInsets.symmetric(
+        horizontal: DSizes.xs,
+        vertical: DSizes.sm,
+      ),
       // easy_date_timeline still builds widgets from package:flutter/material.dart,
       // which need a legacy Material ancestor even though the app uses material_ui.
       child: m.Material(
@@ -40,10 +64,17 @@ class DDateTimeline extends StatelessWidget {
             monthPickerType: MonthPickerType.switcher,
 
             // Style for selected date in the header
-            selectedDateStyle: Theme.of(context).textTheme.titleSmall,
+            selectedDateStyle: textTheme.titleSmall,
 
             // Style for month text in the header
-            monthStyle: Theme.of(context).textTheme.titleSmall,
+            monthStyle: textTheme.titleSmall,
+
+            padding: const EdgeInsets.fromLTRB(
+              DSizes.sm,
+              0,
+              DSizes.sm,
+              DSizes.sm,
+            ),
           ),
 
           // Day styling and properties
@@ -51,16 +82,23 @@ class DDateTimeline extends StatelessWidget {
             // Structure to show day number and day string (e.g., 'Mon')
             dayStructure: DayStructure.dayNumDayStr,
 
+            // Fallback border for cells without an explicit decoration
+            borderColor: isDark ? DColors.darkBorder : DColors.lightBorder,
+
             // Style for inactive days (not selected)
             inactiveDayStyle: DayStyle(
-              dayNumStyle: Theme.of(context).textTheme.titleLarge,
-              dayStrStyle: Theme.of(context).textTheme.bodySmall,
+              borderRadius: DSizes.borderRadiusLg,
+              dayNumStyle: dayNumberStyle(weight: FontWeight.w600),
+              dayStrStyle: dayLabelStyle(color: inkSecondary),
               decoration: BoxDecoration(
-                // Background color depending on theme
                 color: isDark
-                    ? DColors.darkerGrey
-                    : DColors.primary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(DSizes.borderRadiusLg * 3),
+                    ? DColors.darkSurfaceSubtle
+                    : DColors.lightSurfaceSubtle,
+                borderRadius: cellRadius,
+                border: Border.all(
+                  color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                  width: DSizes.hairlineBorder,
+                ),
               ),
             ),
 
@@ -68,21 +106,32 @@ class DDateTimeline extends StatelessWidget {
             height: 56.0,
             width: 56.0,
 
-            // Style for active (selected) day
+            // Style for active (selected) day: solid primary fill
             activeDayStyle: DayStyle(
-              dayNumStyle: Theme.of(context).textTheme.titleLarge!
-                  .copyWith(color: DColors.black),
-              dayStrStyle: Theme.of(context).textTheme.bodySmall!
-                  .copyWith(color: DColors.black),
+              borderRadius: DSizes.borderRadiusLg,
+              dayNumStyle: dayNumberStyle(
+                color: DColors.black,
+                weight: FontWeight.w700,
+              ),
+              dayStrStyle: dayLabelStyle(
+                color: DColors.black.withValues(alpha: 0.72),
+                weight: FontWeight.w700,
+              ),
             ),
 
-            // Highlight color for today with opacity
-            todayHighlightColor: DColors.primary.withValues(alpha: 0.4),
-
-            // Style for today (current date)
+            // Style for today (current date): tinted outline
             todayStyle: DayStyle(
-              dayNumStyle: Theme.of(context).textTheme.titleLarge,
-              dayStrStyle: Theme.of(context).textTheme.bodySmall,
+              borderRadius: DSizes.borderRadiusLg,
+              dayNumStyle: dayNumberStyle(weight: FontWeight.w700),
+              dayStrStyle: dayLabelStyle(color: inkSecondary),
+              decoration: BoxDecoration(
+                color: DColors.primary.withValues(alpha: 0.10),
+                borderRadius: cellRadius,
+                border: Border.all(
+                  color: DColors.primary.withValues(alpha: 0.55),
+                  width: DSizes.hairlineBorder,
+                ),
+              ),
             ),
           ),
 

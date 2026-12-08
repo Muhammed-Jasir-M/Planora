@@ -402,6 +402,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return DSheetBody(
               title: 'Clear Data',
               subtitle: 'Select the items you want to permanently delete.',
+              icon: Icons.delete_sweep_outlined,
+              accentColor: DColors.terracotta,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

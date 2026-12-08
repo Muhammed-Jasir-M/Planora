@@ -142,6 +142,8 @@ class _CategoryFormSheetState extends State<CategoryFormSheet> {
 
     return DSheetBody(
       title: _isEditing ? 'Edit Category' : 'New Category',
+      subtitle: 'Name, color, and icon define how this category appears',
+      icon: Icons.category_outlined,
       child: Form(
         key: _formKey,
         child: Column(

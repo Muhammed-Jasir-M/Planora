@@ -5,9 +5,10 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-/// Horizontal curated color palette with an optional custom-color action.
+/// Curated color palette with an optional custom-color action.
 ///
-/// Shared by the task form, category form sheet and color picker entry points.
+/// The swatches wrap into two rows on phone widths instead of scrolling
+/// horizontally, matching the reference category form.
 class DColorSwatchPicker extends StatelessWidget {
   const DColorSwatchPicker({
     super.key,
@@ -16,6 +17,13 @@ class DColorSwatchPicker extends StatelessWidget {
     this.label = 'Color',
     this.onCustomTap,
   });
+
+  /// Twelve swatches keep the palette at two rows on a 320dp-wide screen.
+  static const int visibleSwatchCount = 12;
+
+  // one-off: the swatch size is tuned so 12 circles wrap into two rows.
+  static const double _swatchSize = 38;
+  static const double _swatchBorderWidth = 2;
 
   final Color selectedColor;
   final ValueChanged<Color> onColorSelected;
@@ -43,10 +51,12 @@ class DColorSwatchPicker extends StatelessWidget {
             if (onCustomTap != null)
               TextButton.icon(
                 onPressed: onCustomTap,
-                icon: const Icon(Icons.colorize_rounded, size: 16),
+                icon: const Icon(Icons.colorize_rounded, size: DSizes.iconSm),
                 label: const Text('Custom'),
                 style: TextButton.styleFrom(
-                  foregroundColor: DColors.primary,
+                  foregroundColor: isDark
+                      ? DColors.primary
+                      : DColors.lightInkSecondary,
                   padding: EdgeInsets.zero,
                   visualDensity: VisualDensity.compact,
                 ),
@@ -54,49 +64,60 @@ class DColorSwatchPicker extends StatelessWidget {
           ],
         ),
         const SizedBox(height: DSizes.xs),
-        SizedBox(
-          height: 38,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: categoryColorSwatches.length,
-            separatorBuilder: (_, _) => const SizedBox(width: DSizes.sm),
-            itemBuilder: (context, index) {
-              final color = categoryColorSwatches[index];
-              final isSelected = selectedColor.toARGB32() == color.toARGB32();
-
-              return GestureDetector(
+        Wrap(
+          spacing: DSizes.sm,
+          runSpacing: DSizes.sm,
+          children: [
+            for (final color in categoryColorSwatches.take(visibleSwatchCount))
+              _ColorSwatch(
+                color: color,
+                isSelected: selectedColor.toARGB32() == color.toARGB32(),
                 onTap: () {
                   HapticFeedback.selectionClick();
                   onColorSelected(color);
                 },
-                child: Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: color,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? (isDark ? DColors.white : DColors.black)
-                          : Colors.transparent,
-                      width: 2.0,
-                    ),
-                  ),
-                  child: isSelected
-                      ? Icon(
-                          Icons.check_rounded,
-                          size: 16,
-                          color: color.computeLuminance() > 0.5
-                              ? Colors.black
-                              : Colors.white,
-                        )
-                      : null,
-                ),
-              );
-            },
-          ),
+              ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({
+    required this.color,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final Color color;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final contrast = color.computeLuminance() > 0.5
+        ? Colors.black
+        : Colors.white;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: DColorSwatchPicker._swatchSize,
+        height: DColorSwatchPicker._swatchSize,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isSelected ? contrast : Colors.transparent,
+            width: DColorSwatchPicker._swatchBorderWidth,
+          ),
+        ),
+        child: isSelected
+            ? Icon(Icons.check_rounded, size: DSizes.iconSm, color: contrast)
+            : null,
+      ),
     );
   }
 }

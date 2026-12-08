@@ -39,6 +39,7 @@ Future<int?> showAutoLockDelaySheet(
       return DSheetBody(
         title: 'Auto-lock delay',
         subtitle: 'Choose when the app should require PIN or biometrics after leaving',
+        icon: Icons.lock_clock_outlined,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

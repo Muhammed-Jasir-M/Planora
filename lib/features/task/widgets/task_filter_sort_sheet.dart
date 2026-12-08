@@ -136,26 +136,17 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
         : selectedCategory.iconIndex.clamp(0, categoryIcons.length - 1);
 
     return DSheetBody(
-      header: Row(
-        children: [
-          Expanded(
-            child: Text(
-              'Filter & sort',
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-          ),
-          if (_filters.hasActiveFilters || widget.hasActiveSearch)
-            TextButton(
+      trailing: _filters.hasActiveFilters || widget.hasActiveSearch
+          ? TextButton.icon(
               onPressed: () {
                 HapticFeedback.selectionClick();
                 setState(() => _filters = const TaskFilters());
                 widget.onReset();
               },
-              child: const Text('Reset all'),
-            ),
-        ],
-      ),
+              icon: const Icon(Icons.restart_alt_rounded, size: 16),
+              label: const Text('Reset all'),
+            )
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

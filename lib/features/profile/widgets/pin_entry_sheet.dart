@@ -90,6 +90,7 @@ class _DPinEntrySheetState extends State<DPinEntrySheet> {
         : DColors.lightInkSecondary;
 
     return DSheetBody(
+      showDivider: false,
       header: Column(
         children: [
           Text(
