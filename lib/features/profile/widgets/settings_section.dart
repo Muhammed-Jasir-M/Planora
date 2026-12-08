@@ -30,6 +30,7 @@ class DSettingsSection extends StatelessWidget {
     required this.onBackupNow,
     required this.onOpenCalendar,
     required this.onOpenNotes,
+    required this.onOpenVault,
     required this.onOpenChecklists,
     required this.onOpenCategories,
     required this.onOpenFocusTimer,
@@ -60,6 +61,7 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onBackupNow;
   final VoidCallback onOpenCalendar;
   final VoidCallback onOpenNotes;
+  final VoidCallback onOpenVault;
   final VoidCallback onOpenChecklists;
   final VoidCallback onOpenCategories;
   final VoidCallback onOpenFocusTimer;
@@ -143,6 +145,14 @@ class DSettingsSection extends StatelessWidget {
               subtitle: 'Write, search, and pin your notes',
               iconColor: DColors.indigoAccent,
               onTap: onOpenNotes,
+            ),
+            const DSettingsDivider(),
+            DSettingsTile(
+              icon: Icons.lock_outline_rounded,
+              title: 'Secret vault',
+              subtitle: 'PIN-locked encrypted notes',
+              iconColor: DColors.primary,
+              onTap: onOpenVault,
             ),
             const DSettingsDivider(),
             DSettingsTile(

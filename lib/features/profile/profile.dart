@@ -11,6 +11,7 @@ import 'package:planora/features/category/category.dart';
 import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
 import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
 import 'package:planora/features/notes/bloc/notes_bloc.dart';
+import 'package:planora/features/notes/secret_vault_screen.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/profile/widgets/about_section.dart';
 import 'package:planora/features/profile/widgets/app_updates_section.dart';
@@ -20,6 +21,7 @@ import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
 import 'package:planora/features/profile/widgets/profile_header.dart';
 import 'package:planora/features/profile/widgets/settings_section.dart';
 import 'package:planora/core/services/permission_handler.dart';
+import 'package:planora/core/services/secret_vault_service.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
@@ -209,6 +211,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     try {
       await _lockService.clearPin();
+      await SecretVaultService().clearVault();
     } on LockException catch (e) {
       if (!mounted) return;
       DHelperFunctions.showSnackBar(
@@ -387,6 +390,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       widget.onClearChecklists();
       themeBloc.add(const ThemeChangedEvent(ThemeMode.system));
       await _lockService.clearPin();
+      await SecretVaultService().clearVault();
       final box = GetStorage();
       await box.erase();
       await NotificationService().cancelAllNotifications(
@@ -718,6 +722,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onBackupNow: _backupNow,
               onOpenCalendar: widget.onOpenCalendar,
               onOpenNotes: widget.onOpenNotes,
+              onOpenVault: () => DHelperFunctions.navigateToScreen(
+                context,
+                const SecretVaultScreen(),
+              ),
               onOpenChecklists: widget.onOpenChecklists,
               onOpenCategories: () => DHelperFunctions.navigateToScreen(
                 context,

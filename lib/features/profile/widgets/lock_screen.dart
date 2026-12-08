@@ -5,6 +5,7 @@ import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/lock_service.dart';
 import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/core/services/secret_vault_service.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/utils/helper_functions.dart';
@@ -206,6 +207,7 @@ class _LockScreenState extends State<LockScreen> {
     context.read<ThemeBloc>().add(const ThemeChangedEvent(ThemeMode.system));
 
     await widget.lockService.clearPin();
+    await SecretVaultService().clearVault();
     await GetStorage().erase();
     await NotificationService().cancelAllNotifications(
       keepBackupReminder: false,
