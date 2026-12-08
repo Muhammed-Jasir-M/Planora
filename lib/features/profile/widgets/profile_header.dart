@@ -109,20 +109,6 @@ class _DProfileHeaderState extends State<DProfileHeader> {
           ),
           child: Row(
             children: [
-              Container(
-                width: DSizes.buttonHeight,
-                height: DSizes.buttonHeight,
-                decoration: BoxDecoration(
-                  color: DColors.primary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
-                ),
-                child: const Icon(
-                  Icons.person_rounded,
-                  color: DColors.darkGrey,
-                  size: DSizes.iconMd,
-                ),
-              ),
-              const SizedBox(width: DSizes.sm + DSizes.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

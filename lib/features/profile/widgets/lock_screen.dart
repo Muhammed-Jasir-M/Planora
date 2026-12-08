@@ -1,10 +1,20 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:planora/core/constants/app_branding.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/lock_service.dart';
+import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/core/services/user_services.dart';
+import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/utils/helper_functions.dart';
+import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
+import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/profile/widgets/pin_pad.dart';
+import 'package:planora/features/task/bloc/task_bloc.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
+import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LockScreen extends StatefulWidget {
@@ -99,6 +109,113 @@ class _LockScreenState extends State<LockScreen> {
     }
   }
 
+  Future<void> _showForgotPinSheet() async {
+    await showAppSheet<void>(
+      context: context,
+      builder: (sheetContext) {
+        return DSheetBody(
+          title: 'Forgot PIN?',
+          subtitle:
+              '${AppBranding.displayName} stores all data offline on your device with no cloud PIN recovery.',
+          icon: Icons.help_outline_rounded,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                  onTap: () async {
+                    Navigator.pop(sheetContext);
+                    await _confirmResetAndRemovePin();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(DSizes.md),
+                    decoration: BoxDecoration(
+                      color: DColors.terracotta.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                      border: Border.all(
+                        color: DColors.terracotta.withValues(alpha: 0.35),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: DColors.terracotta.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(
+                              DSizes.borderRadiusMd,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.delete_forever_outlined,
+                            color: DColors.terracotta,
+                            size: DSizes.iconSm,
+                          ),
+                        ),
+                        const SizedBox(width: DSizes.sm + DSizes.xs),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Reset all data & remove PIN',
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(
+                                      color: DColors.terracotta,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Erase all tasks, categories, notes, and quick lists, and clear the PIN',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _confirmResetAndRemovePin() async {
+    final confirm = await DConfirmDialog.show(
+      context: context,
+      title: 'Reset All Data?',
+      message: 'This will permanently erase all tasks, categories, notes, quick lists, local settings, and your PIN.',
+      confirmLabel: 'Reset',
+      isDestructive: true,
+      icon: Icons.warning_amber_rounded,
+    );
+    if (confirm != true || !mounted) return;
+
+    context.read<TaskBloc>().add(const ClearTasks(completedOnly: false));
+    context.read<CategoryBloc>().add(ClearAllCategories());
+    context.read<NotesBloc>().add(const ClearNotes());
+    context.read<ChecklistsBloc>().add(const ClearChecklists());
+    context.read<ThemeBloc>().add(const ThemeChangedEvent(ThemeMode.system));
+
+    await widget.lockService.clearPin();
+    await GetStorage().erase();
+    await NotificationService().cancelAllNotifications(
+      keepBackupReminder: false,
+    );
+
+    if (mounted) {
+      widget.onUnlocked();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
@@ -182,7 +299,23 @@ class _LockScreenState extends State<LockScreen> {
                     ? _authenticateWithBiometrics
                     : null,
               ),
-              const SizedBox(height: DSizes.lg),
+              const SizedBox(height: DSizes.md),
+              TextButton.icon(
+                onPressed: _showForgotPinSheet,
+                icon: const Icon(
+                  Icons.help_outline_rounded,
+                  size: DSizes.iconSm,
+                  color: DColors.primary,
+                ),
+                label: Text(
+                  'Forgot PIN?',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: DColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: DSizes.sm),
             ],
           ),
         ),

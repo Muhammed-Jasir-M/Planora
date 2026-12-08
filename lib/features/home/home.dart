@@ -293,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // 5. Overdue Tasks (only appears when one-off overdue tasks exist)
                 const DOverdueTaskList(),
-                const SizedBox(height: 40),
+                const SizedBox(height: DSizes.lg),
               ],
             ),
           ),

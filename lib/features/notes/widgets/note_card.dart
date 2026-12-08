@@ -42,10 +42,14 @@ class DNoteCard extends StatelessWidget {
           ? EdgeInsets.zero
           : const EdgeInsets.only(bottom: DSizes.sm),
       decoration: BoxDecoration(
-        color: isDark ? DColors.cardDark : DColors.cardLight,
+        color: isGrid
+            ? accent.withValues(alpha: isDark ? 0.12 : 0.08)
+            : (isDark ? DColors.cardDark : DColors.cardLight),
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
         border: Border.all(
-          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          color: isGrid
+              ? accent.withValues(alpha: isDark ? 0.28 : 0.22)
+              : (isDark ? DColors.darkBorder : DColors.lightBorder),
           width: DSizes.hairlineBorder,
         ),
       ),
@@ -54,21 +58,26 @@ class DNoteCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: 3.5,
-                child: ColoredBox(color: accent),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(15.5, 12, 10, 12),
-                child: isGrid ? _buildGrid(context) : _buildList(context),
-              ),
-            ],
-          ),
+          child: isGrid
+              ? Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: _buildGrid(context),
+                )
+              : Stack(
+                  children: [
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 3.5,
+                      child: ColoredBox(color: accent),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(15.5, 12, 10, 12),
+                      child: _buildList(context),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

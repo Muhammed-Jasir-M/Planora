@@ -50,10 +50,10 @@ class DChecklistCard extends StatelessWidget {
           ? EdgeInsets.zero
           : const EdgeInsets.only(bottom: DSizes.sm),
       decoration: BoxDecoration(
-        color: isDark ? DColors.cardDark : DColors.cardLight,
+        color: accent.withValues(alpha: isDark ? 0.10 : 0.06),
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
         border: Border.all(
-          color: isDark ? DColors.darkBorder : DColors.lightBorder,
+          color: accent.withValues(alpha: isDark ? 0.25 : 0.20),
           width: DSizes.hairlineBorder,
         ),
       ),

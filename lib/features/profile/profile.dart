@@ -8,7 +8,9 @@ import 'package:planora/core/theme/bloc/theme_bloc.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
 import 'package:planora/features/category/category.dart';
+import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
 import 'package:planora/features/focus/widgets/focus_timer_sheet.dart';
+import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/profile/widgets/about_section.dart';
 import 'package:planora/features/profile/widgets/app_updates_section.dart';
@@ -366,6 +368,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _resetAllData() async {
     final taskBloc = context.read<TaskBloc>();
     final categoryBloc = context.read<CategoryBloc>();
+    final themeBloc = context.read<ThemeBloc>();
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Reset All Data?',
@@ -382,6 +385,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       categoryBloc.add(ClearAllCategories());
       widget.onClearNotes();
       widget.onClearChecklists();
+      themeBloc.add(const ThemeChangedEvent(ThemeMode.system));
       await _lockService.clearPin();
       final box = GetStorage();
       await box.erase();
@@ -409,6 +413,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _openClearDataDialog() async {
+    final taskState = context.read<TaskBloc>().state;
+    final tasks = taskState is TaskDataLoaded
+        ? taskState.tasks
+        : taskState is TaskSuccess
+        ? taskState.tasks
+        : const [];
+    final totalTasksCount = tasks.length;
+    final completedTasksCount = tasks.where((t) => t.isCompleted).length;
+
+    final catState = context.read<CategoryBloc>().state;
+    final categoriesCount = catState is CategoryLoaded
+        ? catState.categories.length
+        : catState is CategorySuccess
+        ? catState.categories.length
+        : 0;
+
+    final notesState = context.read<NotesBloc>().state;
+    final notesCount = notesState is NotesLoaded
+        ? notesState.notes.length
+        : notesState is NotesSuccess
+        ? notesState.notes.length
+        : 0;
+
+    final checklistsState = context.read<ChecklistsBloc>().state;
+    final checklistsCount = checklistsState is ChecklistsLoaded
+        ? checklistsState.checklists.length
+        : checklistsState is ChecklistsSuccess
+        ? checklistsState.checklists.length
+        : 0;
+
     bool clearCompleted = false;
     bool clearAllTasks = false;
     bool clearCategories = false;
@@ -429,35 +463,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             return DSheetBody(
               title: 'Clear Data',
-              subtitle: 'Select the items you want to permanently delete.',
+              subtitle: 'Select the specific areas of data you wish to delete',
               icon: Icons.delete_sweep_outlined,
               accentColor: DColors.terracotta,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CheckboxListTile(
+                  _ClearDataOptionTile(
+                    icon: Icons.task_alt_rounded,
+                    iconColor: DColors.terracotta,
+                    title: 'Completed tasks',
+                    subtitle: '$completedTasksCount completed tasks',
                     value: clearCompleted,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: DColors.terracotta,
-                    title: const Text('Completed tasks'),
-                    subtitle: const Text(
-                      'Delete all tasks marked as completed',
-                    ),
-                    onChanged: clearAllTasks
-                        ? null
-                        : (val) {
-                            setModalState(() => clearCompleted = val ?? false);
-                          },
+                    enabled: !clearAllTasks,
+                    onChanged: (val) =>
+                        setModalState(() => clearCompleted = val ?? false),
                   ),
-                  CheckboxListTile(
+                  _ClearDataOptionTile(
+                    icon: Icons.checklist_rtl_rounded,
+                    iconColor: DColors.warmAmber,
+                    title: 'All tasks',
+                    subtitle: '$totalTasksCount tasks recorded',
                     value: clearAllTasks,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: DColors.terracotta,
-                    title: const Text('All tasks'),
-                    subtitle: const Text(
-                      'Delete both pending and completed tasks',
-                    ),
                     onChanged: (val) {
                       setModalState(() {
                         clearAllTasks = val ?? false;
@@ -465,47 +493,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       });
                     },
                   ),
-                  CheckboxListTile(
+                  _ClearDataOptionTile(
+                    icon: Icons.category_outlined,
+                    iconColor: DColors.indigoAccent,
+                    title: 'Custom categories',
+                    subtitle: '$categoriesCount custom categories',
                     value: clearCategories,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: DColors.terracotta,
-                    title: const Text('Custom categories'),
-                    subtitle: const Text('Delete all custom categories'),
-                    onChanged: (val) {
-                      setModalState(() => clearCategories = val ?? false);
-                    },
+                    onChanged: (val) =>
+                        setModalState(() => clearCategories = val ?? false),
                   ),
-                  CheckboxListTile(
+                  _ClearDataOptionTile(
+                    icon: Icons.notes_rounded,
+                    iconColor: DColors.primary,
+                    title: 'Notes',
+                    subtitle: '$notesCount notes saved',
                     value: clearNotes,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: DColors.terracotta,
-                    title: const Text('Notes'),
-                    subtitle: const Text('Delete all saved notes'),
-                    onChanged: (val) {
-                      setModalState(() => clearNotes = val ?? false);
-                    },
+                    onChanged: (val) =>
+                        setModalState(() => clearNotes = val ?? false),
                   ),
-                  CheckboxListTile(
+                  _ClearDataOptionTile(
+                    icon: Icons.fact_check_outlined,
+                    iconColor: DColors.forestSage,
+                    title: 'Quick lists',
+                    subtitle: '$checklistsCount quick lists',
                     value: clearChecklists,
-                    contentPadding: EdgeInsets.zero,
-                    activeColor: DColors.terracotta,
-                    title: const Text('Quick lists'),
-                    subtitle: const Text(
-                      'Delete all shopping and checklist lists',
-                    ),
-                    onChanged: (val) {
-                      setModalState(() => clearChecklists = val ?? false);
-                    },
+                    onChanged: (val) =>
+                        setModalState(() => clearChecklists = val ?? false),
                   ),
                   const SizedBox(height: DSizes.md),
-                  DButton(
-                    width: double.infinity,
-                    btnTitle: 'Clear Selected Data',
-                    btnColor: hasSelection ? DColors.terracotta : null,
-                    icon: Icons.delete_outline_rounded,
-                    onTap: !hasSelection
-                        ? null
-                        : () async {
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DButton(
+                          width: double.infinity,
+                          btnTitle: 'Cancel',
+                          btnColor: DHelperFunctions.isDarkMode(context)
+                              ? DColors.darkSurfaceSubtle
+                              : DColors.lightSurfaceSubtle,
+                          textColor: DColors.primary,
+                          showBorder: true,
+                          onTap: () => Navigator.pop(sheetContext),
+                        ),
+                      ),
+                      const SizedBox(width: DSizes.sm),
+                      Expanded(
+                        child: DButton(
+                          width: double.infinity,
+                          btnTitle: 'Clear Selected',
+                          btnColor: hasSelection ? DColors.terracotta : null,
+                          enabled: hasSelection,
+                          onTap: () async {
                             Navigator.pop(sheetContext);
                             await _executeClearData(
                               clearAllTasks: clearAllTasks,
@@ -515,6 +552,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               clearChecklists: clearChecklists,
                             );
                           },
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -539,7 +579,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       title: 'Confirm Deletion',
       message: 'Are you sure you want to permanently delete the selected data? This cannot be undone.',
-      confirmLabel: 'Delete Selected',
+      confirmLabel: 'Delete',
       isDestructive: true,
       icon: Icons.delete_sweep_rounded,
     );
@@ -700,6 +740,81 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
             // About Planora
             const AboutSection(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ClearDataOptionTile extends StatelessWidget {
+  const _ClearDataOptionTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+    this.enabled = true,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final bool enabled;
+  final ValueChanged<bool?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final secondaryInk = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+      onTap: enabled ? () => onChanged(!value) : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: isDark ? 0.16 : 0.12),
+                borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+              ),
+              child: Icon(icon, color: iconColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: enabled ? null : secondaryInk,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: secondaryInk),
+                  ),
+                ],
+              ),
+            ),
+            Checkbox(
+              value: value,
+              activeColor: DColors.terracotta,
+              onChanged: enabled ? onChanged : null,
+            ),
           ],
         ),
       ),

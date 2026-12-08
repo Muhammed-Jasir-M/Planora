@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
-import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/note_model.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_picker_sheet.dart';
+import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/color_swatch_picker.dart';
-import 'package:planora/shared/widgets/settings_section_card.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
 
 /// Opens the create/edit sheet and returns the note to save, or null on cancel.
@@ -112,8 +111,6 @@ class _NoteFormSheetState extends State<_NoteFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = DHelperFunctions.isDarkMode(context);
-
     return DSheetBody(
       title: widget.note == null ? 'New note' : 'Edit note',
       subtitle: 'Capture a thought with an optional category and accent',
@@ -137,16 +134,16 @@ class _NoteFormSheetState extends State<_NoteFormSheet> {
             ),
             DTextFormField(
               controller: _bodyController,
-              title: 'Body',
+              title: 'Note',
               hintText: 'Write your note...',
               prefixIcon: Icons.notes_rounded,
-              maxlines: 5,
+              maxlines: 4,
               textCapitalization: TextCapitalization.sentences,
             ),
             DTextFormField(
               controller: _categoryController,
               title: 'Category',
-              hintText: 'Optional task category',
+              hintText: 'Optional category',
               prefixIcon: Icons.label_outline_rounded,
               suffixIcon: Icons.keyboard_arrow_down_rounded,
               readOnly: true,
@@ -157,24 +154,46 @@ class _NoteFormSheetState extends State<_NoteFormSheet> {
               selectedColor: _selectedColor,
               onColorSelected: (color) =>
                   setState(() => _selectedColor = color),
+              onCustomTap: () async {
+                final picked = await DColorPickerModal.show(
+                  context: context,
+                  initialColor: _selectedColor,
+                );
+                if (mounted && picked != null) {
+                  setState(() => _selectedColor = picked);
+                }
+              },
             ),
-            const SizedBox(height: DSizes.sm),
-            DSettingsSwitchTile(
-              icon: Icons.push_pin_outlined,
-              title: 'Pin to top',
-              subtitle: 'Keep this note at the top of the list',
-              iconColor: DColors.warmAmber,
-              value: _isPinned,
-              onChanged: (value) => setState(() => _isPinned = value),
+            const SizedBox(height: DSizes.md),
+            Row(
+              children: [
+                const Icon(
+                  Icons.push_pin_outlined,
+                  size: 18,
+                  color: DColors.warmAmber,
+                ),
+                const SizedBox(width: DSizes.sm),
+                Expanded(
+                  child: Text(
+                    'Pin to top',
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Switch(
+                  value: _isPinned,
+                  onChanged: (value) => setState(() => _isPinned = value),
+                ),
+              ],
             ),
             const SizedBox(height: DSizes.md),
             DButton(
               btnTitle: widget.note == null ? 'Create note' : 'Save changes',
               icon: Icons.check_rounded,
               width: double.infinity,
-              btnColor: isDark ? DColors.darkSurfaceSubtle : DColors.primary,
-              textColor: isDark ? DColors.darkInkPrimary : DColors.black,
-              iconColor: isDark ? DColors.primary : DColors.black,
+              btnColor: DColors.primary,
+              textColor: DColors.black,
+              iconColor: DColors.black,
               onTap: _save,
             ),
           ],

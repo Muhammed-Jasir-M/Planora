@@ -51,8 +51,6 @@ class _ChecklistItemFormSheet extends StatefulWidget {
 }
 
 class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
-  static const List<double> _qtyPresets = [0.5, 1, 2, 5];
-
   final _formKey = GlobalKey<FormState>();
   final _titleFocus = FocusNode();
   late final TextEditingController _titleController;
@@ -60,6 +58,7 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
   late final TextEditingController _groupController;
   late String _selectedUnit;
   int _addedCount = 0;
+  bool _showCustomGroup = false;
 
   @override
   void initState() {
@@ -67,9 +66,15 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
     _titleController = TextEditingController(text: widget.item?.title ?? '');
     final qty = widget.item?.quantity ?? 1.0;
     _qtyController = TextEditingController(text: _formatQty(qty));
-    _groupController = TextEditingController(
-      text: widget.item?.groupName ?? '',
-    );
+    final initialGroup = widget.item?.groupName ?? '';
+    _groupController = TextEditingController(text: initialGroup);
+    final knownGroups = <String>{
+      ...widget.existingGroups.map((g) => g.trim().toLowerCase()),
+      ...ChecklistItemModel.commonGroups.map((g) => g.toLowerCase()),
+    };
+    _showCustomGroup =
+        initialGroup.trim().isNotEmpty &&
+        !knownGroups.contains(initialGroup.trim().toLowerCase());
     _selectedUnit = widget.item?.unit ?? '';
   }
 
@@ -141,12 +146,12 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
-    final currentQty = double.tryParse(_qtyController.text.trim()) ?? 1.0;
     final showAddAnother = widget.item == null && widget.onAddAnother != null;
 
     return DSheetBody(
       title: widget.item == null ? 'Add item' : 'Edit item',
       subtitle: 'Add one item at a time to this list',
+      icon: _addedCount > 0 ? null : Icons.playlist_add_outlined,
       trailing: _addedCount > 0
           ? Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -188,19 +193,6 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
               'Quantity',
               style: Theme.of(context).textTheme.labelMedium
                   ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: DSizes.xs),
-            Wrap(
-              spacing: DSizes.xs,
-              runSpacing: DSizes.xs,
-              children: _qtyPresets.map((preset) {
-                return DOptionChip(
-                  compact: true,
-                  label: _formatQty(preset),
-                  selected: (currentQty - preset).abs() < 0.001,
-                  onTap: () => _setQuantity(preset),
-                );
-              }).toList(),
             ),
             const SizedBox(height: DSizes.xs),
             Container(
@@ -294,30 +286,49 @@ class _ChecklistItemFormSheetState extends State<_ChecklistItemFormSheet> {
                     DOptionChip(
                       compact: true,
                       label: 'None',
-                      selected: currentGroup.isEmpty,
-                      onTap: () => setState(() => _groupController.clear()),
+                      selected: currentGroup.isEmpty && !_showCustomGroup,
+                      onTap: () => setState(() {
+                        _groupController.clear();
+                        _showCustomGroup = false;
+                      }),
                     ),
                     ...groupOptions.map((g) {
                       return DOptionChip(
                         compact: true,
                         label: g,
                         selected: currentGroup.toLowerCase() == g.toLowerCase(),
-                        onTap: () => setState(() => _groupController.text = g),
+                        onTap: () => setState(() {
+                          _groupController.text = g;
+                          _showCustomGroup = false;
+                        }),
                       );
                     }),
+                    DOptionChip(
+                      compact: true,
+                      label: '+ Custom',
+                      selected: _showCustomGroup,
+                      onTap: () => setState(() {
+                        _showCustomGroup = !_showCustomGroup;
+                        if (!_showCustomGroup) {
+                          _groupController.clear();
+                        }
+                      }),
+                    ),
                   ],
                 );
               },
             ),
-            const SizedBox(height: DSizes.xs),
-            DTextFormField(
-              controller: _groupController,
-              title: 'Custom group',
-              hintText: 'e.g. Vegetables, Fruits, Dairy...',
-              prefixIcon: Icons.folder_outlined,
-              textCapitalization: TextCapitalization.words,
-              onChanged: (_) => setState(() {}),
-            ),
+            if (_showCustomGroup) ...[
+              const SizedBox(height: DSizes.xs),
+              DTextFormField(
+                controller: _groupController,
+                title: 'Custom group',
+                hintText: 'e.g. Vegetables, Fruits, Dairy...',
+                prefixIcon: Icons.folder_outlined,
+                textCapitalization: TextCapitalization.words,
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
             const SizedBox(height: DSizes.lg),
             if (showAddAnother)
               Row(

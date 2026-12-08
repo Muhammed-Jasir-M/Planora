@@ -35,7 +35,7 @@ class ChecklistDetailScreen extends StatefulWidget {
 }
 
 class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
-  bool _isHeaderExpanded = false;
+  bool _isHeaderExpanded = true;
 
   @override
   void initState() {
@@ -130,6 +130,22 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
     context.read<ChecklistsBloc>().add(UpdateChecklist(updated));
   }
 
+  Future<void> _clearChecked(ChecklistModel checklist) async {
+    final id = checklist.id;
+    if (id == null || checklist.checkedCount == 0) return;
+    final confirmed = await DConfirmDialog.show(
+      context: context,
+      title: 'Clear checked items?',
+      message: '${checklist.checkedCount} checked item(s) will be removed.',
+      confirmLabel: 'Clear',
+      isDestructive: true,
+      icon: Icons.delete_sweep_outlined,
+    );
+    if (confirmed && mounted) {
+      context.read<ChecklistsBloc>().add(ClearCheckedItems(id));
+    }
+  }
+
   Future<void> _deleteList(ChecklistModel checklist) async {
     final id = checklist.id;
     if (id == null) return;
@@ -169,9 +185,7 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
                     setState(() => _isHeaderExpanded = !_isHeaderExpanded),
                 onClearChecked: checklist.checkedCount == 0
                     ? null
-                    : () => context.read<ChecklistsBloc>().add(
-                        ClearCheckedItems(checklist.id!),
-                      ),
+                    : () => _clearChecked(checklist),
                 onUncheckAll: checklist.checkedCount == 0
                     ? null
                     : () => context.read<ChecklistsBloc>().add(
@@ -517,7 +531,6 @@ class _ProgressHeader extends StatelessWidget {
     final secondaryInk = isDark
         ? DColors.darkInkSecondary
         : DColors.lightInkSecondary;
-    final accent = Color(checklist.color);
 
     return Container(
       width: double.infinity,
@@ -652,18 +665,6 @@ class _ProgressHeader extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: DSizes.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(DSizes.borderRadiusSm),
-                child: LinearProgressIndicator(
-                  value: checklist.progress,
-                  minHeight: 8,
-                  backgroundColor: isDark
-                      ? DColors.darkSurfaceSubtle
-                      : DColors.lightSurfaceSubtle,
-                  color: checklist.isComplete ? DColors.forestSage : accent,
-                ),
-              ),
               if (checklist.checkedCount > 0) ...[
                 const SizedBox(height: DSizes.sm),
                 Row(

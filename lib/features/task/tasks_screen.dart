@@ -418,7 +418,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           DSizes.defaultSpace,
                           DSizes.xs,
                           DSizes.defaultSpace,
-                          40,
+                          DSizes.lg,
                         ),
                         itemCount: filteredTasks.length,
                         itemBuilder: (context, index) {

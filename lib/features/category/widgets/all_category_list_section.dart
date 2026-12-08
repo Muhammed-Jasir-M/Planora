@@ -150,7 +150,7 @@ class DAllCategoryListSection extends StatelessWidget {
       message: hasTasks
           ? 'This category has ${categoryTasks.length} assigned task(s). Deleting it will unassign them.'
           : 'Are you sure you want to delete this category?',
-      confirmLabel: 'Delete Category',
+      confirmLabel: 'Delete',
       isDestructive: true,
       icon: Icons.delete_forever_rounded,
     );

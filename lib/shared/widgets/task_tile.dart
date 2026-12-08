@@ -80,7 +80,7 @@ class DTaskTile extends StatelessWidget {
                 child: ColoredBox(color: categoryColor),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(15.5, 12, 10, 12),
+                padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

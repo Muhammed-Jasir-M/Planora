@@ -23,7 +23,7 @@ class DPinDots extends StatelessWidget {
         ? Theme.of(context).colorScheme.error
         : DColors.primary;
     final emptyBorder = isDark ? DColors.darkBorder : DColors.lightBorder;
-    final dotSize = DSizes.sm * 2 + (filledCount > 0 ? DSizes.xs : 0.0);
+    final dotSize = 14.0;
 
     return Semantics(
       label: 'PIN progress: $filledCount of $length digits entered',
@@ -35,17 +35,15 @@ class DPinDots extends StatelessWidget {
             duration: const Duration(
               milliseconds: 180,
             ), // one-off: PIN feedback
-            width: filled ? dotSize : DSizes.sm * 2,
-            height: filled ? dotSize : DSizes.sm * 2,
+            width: dotSize,
+            height: dotSize,
             margin: const EdgeInsets.symmetric(horizontal: DSizes.sm),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: filled ? accent : Colors.transparent,
               border: Border.all(
                 color: filled ? accent : emptyBorder,
-                width: filled
-                    ? DSizes.hairlineBorder
-                    : DSizes.hairlineBorder * 2,
+                width: 1.8,
               ),
             ),
           );
@@ -72,7 +70,7 @@ class DPinKeypad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final keySize = DSizes.buttonHeight + DSizes.md;
+    const double keySize = 74.0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -83,13 +81,13 @@ class DPinKeypad extends StatelessWidget {
           ['7', '8', '9'],
         ])
           Padding(
-            padding: const EdgeInsets.only(bottom: DSizes.sm),
+            padding: const EdgeInsets.only(bottom: DSizes.md),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 for (final digit in row)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: DSizes.xs),
+                    padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
                     child: _PinKey(label: digit, onTap: () => onDigit(digit)),
                   ),
               ],
@@ -99,7 +97,7 @@ class DPinKeypad extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DSizes.xs),
+              padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
               child: onBiometric != null
                   ? _PinKey(
                       icon: Icons.fingerprint_rounded,
@@ -112,14 +110,14 @@ class DPinKeypad extends StatelessWidget {
                       semanticLabel: 'Cancel PIN entry',
                       onTap: onCancel,
                     )
-                  : SizedBox(width: keySize, height: keySize),
+                  : const SizedBox(width: keySize, height: keySize),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DSizes.xs),
+              padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
               child: _PinKey(label: '0', onTap: () => onDigit('0')),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DSizes.xs),
+              padding: const EdgeInsets.symmetric(horizontal: DSizes.sm),
               child: _PinKey(
                 icon: Icons.backspace_outlined,
                 semanticLabel: 'Delete last digit',
@@ -149,7 +147,7 @@ class _PinKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final keySize = DSizes.buttonHeight + DSizes.md;
+    const double keySize = 74.0;
 
     return Semantics(
       button: true,
@@ -170,7 +168,8 @@ class _PinKey extends StatelessWidget {
               shape: BoxShape.circle,
               color: isDark ? DColors.cardDark : DColors.cardLight,
               border: Border.all(
-                color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                color: (isDark ? DColors.darkBorder : DColors.lightBorder)
+                    .withValues(alpha: 0.7),
                 width: DSizes.hairlineBorder,
               ),
             ),

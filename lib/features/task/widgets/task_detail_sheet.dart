@@ -72,7 +72,7 @@ class TaskDetailSheet extends StatelessWidget {
       message: current.isCompleted
           ? 'Do you want to change this task status back to pending?'
           : 'Do you want to mark this task as completed?',
-      confirmLabel: current.isCompleted ? 'Mark Pending' : 'Mark Completed',
+      confirmLabel: current.isCompleted ? 'Reopen' : 'Mark Done',
       icon: current.isCompleted ? Icons.undo_rounded : Icons.task_alt_rounded,
     );
     if (!confirm || !context.mounted) return;
