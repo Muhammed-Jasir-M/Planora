@@ -4,6 +4,9 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/shared/widgets/button.dart';
 
+/// Result for the 3-way unsaved changes dialog.
+enum UnsavedChangesAction { save, discard, cancel }
+
 /// Editorial confirmation and alert dialog.
 class DConfirmDialog extends StatelessWidget {
   const DConfirmDialog({
@@ -49,6 +52,132 @@ class DConfirmDialog extends StatelessWidget {
       ),
     );
     return result == true;
+  }
+
+  /// Shows a 3-way dialog for editors with unsaved changes.
+  static Future<UnsavedChangesAction> showUnsavedChanges({
+    required BuildContext context,
+    String title = 'Save changes?',
+    String message = 'You have unsaved edits. Save them before leaving?',
+  }) async {
+    final result = await showDialog<UnsavedChangesAction>(
+      context: context,
+      barrierDismissible: true,
+      builder: (ctx) {
+        final isDark = DHelperFunctions.isDarkMode(ctx);
+        final messageColor = Theme.of(ctx).textTheme.bodySmall?.color
+            ?.withValues(alpha: 0.75);
+        return Dialog(
+          backgroundColor: isDark ? DColors.cardDark : DColors.cardLight,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
+            side: isDark
+                ? BorderSide.none
+                : BorderSide(color: DColors.lightBorder.withValues(alpha: 0.35)),
+          ),
+          insetPadding: const EdgeInsets.symmetric(horizontal: DSizes.lg),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              DSizes.lg,
+              DSizes.lg,
+              DSizes.lg,
+              DSizes.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: DColors.primary.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.save_outlined,
+                    size: DSizes.iconMd,
+                    color: DColors.primary,
+                  ),
+                ),
+                const SizedBox(height: DSizes.md),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(ctx).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: DSizes.sm),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+                    color: messageColor,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: DSizes.lg),
+                DButton(
+                  btnTitle: 'Save & Exit',
+                  icon: Icons.check_rounded,
+                  width: double.infinity,
+                  height: 46,
+                  onTap: () => Navigator.of(ctx).pop(UnsavedChangesAction.save),
+                ),
+                const SizedBox(height: DSizes.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: DColors.terracotta,
+                          side: BorderSide(
+                            color: DColors.terracotta.withValues(alpha: 0.45),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              DSizes.buttonRadius,
+                            ),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: () =>
+                            Navigator.of(ctx).pop(UnsavedChangesAction.discard),
+                        child: const Text('Discard'),
+                      ),
+                    ),
+                    const SizedBox(width: DSizes.sm),
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: isDark
+                              ? DColors.white
+                              : DColors.lightInkPrimary,
+                          side: BorderSide(
+                            color: isDark
+                                ? DColors.darkBorder
+                                : DColors.lightBorder,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              DSizes.buttonRadius,
+                            ),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onPressed: () =>
+                            Navigator.of(ctx).pop(UnsavedChangesAction.cancel),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    return result ?? UnsavedChangesAction.cancel;
   }
 
   @override

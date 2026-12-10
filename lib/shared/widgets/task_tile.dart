@@ -80,7 +80,7 @@ class DTaskTile extends StatelessWidget {
                 child: ColoredBox(color: categoryColor),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+                padding: const EdgeInsets.fromLTRB(14, 9, 10, 9),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -99,9 +99,9 @@ class DTaskTile extends StatelessWidget {
                         children: [
                           Text(
                             task.title,
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w600,
                                   decoration: task.isCompleted
@@ -116,10 +116,10 @@ class DTaskTile extends StatelessWidget {
                                             : DColors.lightInkPrimary),
                                 ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 3),
                           Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
+                            spacing: 5,
+                            runSpacing: 2,
                             children: [
                               DPriorityBadge(priority: task.priorityLevel),
                               if (task.isRecurring)
@@ -178,11 +178,9 @@ class DTaskTile extends StatelessWidget {
                             ],
                           ),
                           if (task.note.isNotEmpty) ...[
-                            const SizedBox(height: 5),
+                            const SizedBox(height: 4),
                             Text(
                               task.note,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: isDark
@@ -378,23 +376,23 @@ class _MetaPill extends StatelessWidget {
         (isDark ? DColors.darkSurfaceSubtle : DColors.lightSurfaceSubtle);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
       decoration: BoxDecoration(
         color: effectiveBackground,
-        borderRadius: BorderRadius.circular(DSizes.borderRadiusSm + 2),
+        borderRadius: BorderRadius.circular(DSizes.borderRadiusSm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: iconSize, color: effectiveColor),
-          const SizedBox(width: 4),
+          Icon(icon, size: iconSize == 12 ? 10.5 : iconSize, color: effectiveColor),
+          const SizedBox(width: 3),
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w600,
                 color: effectiveColor,
               ),

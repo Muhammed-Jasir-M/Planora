@@ -53,6 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   late ThemeMode _selectedThemeMode;
   late bool _lockEnabled;
+  late bool _vaultLockEnabled;
   late bool _biometricEnabled;
   late int _autoLockDelaySeconds;
   late bool _remindersEnabled;
@@ -65,6 +66,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _selectedThemeMode = context.read<ThemeBloc>().state;
     _lockEnabled = UserService.lockEnabled;
+    _vaultLockEnabled = UserService.vaultLockEnabled;
     _biometricEnabled = UserService.biometricEnabled;
     _autoLockDelaySeconds = UserService.autoLockDelaySeconds;
     _remindersEnabled = UserService.remindersEnabled;
@@ -142,28 +144,105 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _createPinCode() async {
-    final created = await DPinEntrySheet.show(
-      context,
-      mode: DPinEntryMode.setup,
-      onCompleted: (pin) => _lockService.setPin(pin),
-    );
-    if (created != true || !mounted) return;
+    final hasPin = await _lockService.hasPin();
+    if (!mounted) return;
+    if (!hasPin) {
+      final created = await DPinEntrySheet.show(
+        context,
+        mode: DPinEntryMode.setup,
+        onCompleted: (pin) => _lockService.setPin(pin),
+      );
+      if (created != true || !mounted) return;
+    }
 
     setState(() {
       _lockEnabled = true;
       UserService.lockEnabled = true;
     });
     DHelperFunctions.showSnackBar(
-      title: 'Security Lock Enabled',
-      message: 'PIN passcode set up successfully.',
+      title: 'App Lock Enabled',
+      message: hasPin
+          ? 'App lock enabled using your existing PIN.'
+          : 'PIN passcode set up successfully.',
       icon: Icons.check_circle,
       context: context,
       bgColor: DColors.forestSage,
     );
   }
 
+  Future<void> _enableVaultLock() async {
+    final hasPin = await _lockService.hasPin();
+    if (!mounted) return;
+    if (!hasPin) {
+      final created = await DPinEntrySheet.show(
+        context,
+        mode: DPinEntryMode.setup,
+        onCompleted: (pin) => _lockService.setPin(pin),
+      );
+      if (created != true || !mounted) return;
+    }
+
+    setState(() {
+      _vaultLockEnabled = true;
+      UserService.vaultLockEnabled = true;
+    });
+    DHelperFunctions.showSnackBar(
+      title: 'Vault Lock Enabled',
+      message: hasPin
+          ? 'Secret Vault lock enabled using your existing PIN.'
+          : 'PIN passcode set up for Secret Vault.',
+      icon: Icons.check_circle,
+      context: context,
+      bgColor: DColors.forestSage,
+    );
+  }
+
+  Future<void> _disableVaultLock() async {
+    final verified = await DPinEntrySheet.show(
+      context,
+      mode: DPinEntryMode.verify,
+      verifyPin: _lockService.verifyPin,
+      verifyTitle: 'Enter PIN to disable vault lock',
+      verifySubtitle: 'Your PIN is required to turn off Secret Vault lock',
+    );
+    if (verified != true || !mounted) return;
+
+    if (!_lockEnabled) {
+      try {
+        await _lockService.clearPin();
+      } on LockException catch (e) {
+        if (!mounted) return;
+        DHelperFunctions.showSnackBar(
+          title: 'Could not disable vault lock',
+          message: e.message,
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+        return;
+      }
+    }
+    if (!mounted) return;
+
+    setState(() {
+      _vaultLockEnabled = false;
+      UserService.vaultLockEnabled = false;
+      if (!_lockEnabled) {
+        _biometricEnabled = false;
+        UserService.biometricEnabled = false;
+      }
+    });
+    DHelperFunctions.showSnackBar(
+      title: 'Vault Lock Disabled',
+      message: 'Secret Vault lock has been turned off.',
+      icon: Icons.info_outline,
+      context: context,
+      bgColor: DColors.warmAmber,
+    );
+  }
+
   Future<void> _changePinCode() async {
-    if (!_lockEnabled) return;
+    if (!_lockEnabled && !_vaultLockEnabled) return;
 
     final verified = await DPinEntrySheet.show(
       context,
@@ -200,31 +279,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
     if (verified != true || !mounted) return;
 
-    try {
-      await _lockService.clearPin();
-      await SecretVaultService().clearVault();
-    } on LockException catch (e) {
-      if (!mounted) return;
-      DHelperFunctions.showSnackBar(
-        title: 'Could not disable lock',
-        message: e.message,
-        icon: Icons.error_outline,
-        context: context,
-        bgColor: DColors.terracotta,
-      );
-      return;
+    if (!_vaultLockEnabled) {
+      try {
+        await _lockService.clearPin();
+      } on LockException catch (e) {
+        if (!mounted) return;
+        DHelperFunctions.showSnackBar(
+          title: 'Could not disable lock',
+          message: e.message,
+          icon: Icons.error_outline,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+        return;
+      }
     }
     if (!mounted) return;
 
     setState(() {
       _lockEnabled = false;
       UserService.lockEnabled = false;
-      _biometricEnabled = false;
-      UserService.biometricEnabled = false;
+      if (!_vaultLockEnabled) {
+        _biometricEnabled = false;
+        UserService.biometricEnabled = false;
+      }
     });
     DHelperFunctions.showSnackBar(
-      title: 'Security Lock Disabled',
-      message: 'Passcode lock has been removed.',
+      title: 'App Lock Disabled',
+      message: _vaultLockEnabled
+          ? 'App lock disabled. Secret Vault lock remains active.'
+          : 'Passcode lock has been removed.',
       icon: Icons.info_outline,
       context: context,
       bgColor: DColors.warmAmber,
@@ -694,6 +778,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   _createPinCode();
                 } else {
                   _disablePinCode();
+                }
+              },
+              vaultLockEnabled: _vaultLockEnabled,
+              onVaultLockChanged: (enabled) {
+                if (enabled) {
+                  _enableVaultLock();
+                } else {
+                  _disableVaultLock();
                 }
               },
               biometricEnabled: _biometricEnabled,

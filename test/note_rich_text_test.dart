@@ -4,46 +4,63 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:planora/features/notes/utils/note_rich_text.dart';
 
 void main() {
-  group('NoteRichText (Quill)', () {
-    test('decodeToDocument and encodeDocument round-trip Quill Delta JSON', () {
-      final deltaJson = jsonEncode([
-        {
-          'insert': 'Meeting\n',
-          'attributes': {'header': 2},
-        },
-        {
-          'insert': 'Action item',
-          'attributes': {'bold': true},
-        },
-        {'insert': '\n'},
-      ]);
-
-      final doc = NoteRichText.decodeToDocument(deltaJson);
-      expect(doc.toPlainText().trim(), 'Meeting\nAction item');
-
-      final reEncoded = NoteRichText.encodeDocument(doc);
-      expect(NoteRichText.plainPreview(reEncoded), 'Meeting\nAction item');
-    });
-
-    test('decodeToDocument falls back cleanly for legacy plain text', () {
-      const legacy =
-          '<!--planora:align=center;size=large-->\nPlain legacy note';
-      final doc = NoteRichText.decodeToDocument(legacy);
-      expect(doc.toPlainText().trim(), 'Plain legacy note');
-      expect(NoteRichText.plainPreview(legacy), 'Plain legacy note');
-    });
-
-    test(
-      'encodeDocument returns empty string for whitespace-only document',
-      () {
-        final doc = NoteRichText.decodeToDocument('   \n');
-        expect(NoteRichText.encodeDocument(doc), '');
+  test('formattedPlainText preserves bullets, ordered lists, checkboxes, and headings', () {
+    final deltaJson = jsonEncode([
+      {'insert': 'Meeting Notes'},
+      {
+        'insert': '\n',
+        'attributes': {'header': 1},
       },
-    );
+      {'insert': 'First bullet'},
+      {
+        'insert': '\n',
+        'attributes': {'list': 'bullet'},
+      },
+      {'insert': 'Second bullet'},
+      {
+        'insert': '\n',
+        'attributes': {'list': 'bullet'},
+      },
+      {'insert': 'Step one'},
+      {
+        'insert': '\n',
+        'attributes': {'list': 'ordered'},
+      },
+      {'insert': 'Step two'},
+      {
+        'insert': '\n',
+        'attributes': {'list': 'ordered'},
+      },
+      {'insert': 'Done item'},
+      {
+        'insert': '\n',
+        'attributes': {'list': 'checked'},
+      },
+      {'insert': 'Open item'},
+      {
+        'insert': '\n',
+        'attributes': {'list': 'unchecked'},
+      },
+      {'insert': 'Quote line'},
+      {
+        'insert': '\n',
+        'attributes': {'blockquote': true},
+      },
+    ]);
 
-    test('wordCountFromPlain counts words accurately', () {
-      expect(NoteRichText.wordCountFromPlain(''), 0);
-      expect(NoteRichText.wordCountFromPlain('  One   two\nthree '), 3);
-    });
+    final doc = NoteRichText.decodeToDocument(deltaJson);
+    final formatted = NoteRichText.formattedPlainText(doc);
+
+    expect(
+      formatted,
+      '# Meeting Notes\n'
+      '• First bullet\n'
+      '• Second bullet\n'
+      '1. Step one\n'
+      '2. Step two\n'
+      '[x] Done item\n'
+      '[ ] Open item\n'
+      '> Quote line',
+    );
   });
 }

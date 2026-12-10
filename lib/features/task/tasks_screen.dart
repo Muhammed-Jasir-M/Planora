@@ -469,7 +469,7 @@ class _TasksScreenState extends State<TasksScreen> {
       child: Row(
         children: [
           DOptionChip(
-            label: 'All ($totalCount)',
+            label: totalCount > 0 ? 'All ($totalCount)' : 'All',
             compact: true,
             selected:
                 _filters.status == TaskStatusFilter.all &&
@@ -478,7 +478,7 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
           const SizedBox(width: DSizes.xs + 2),
           DOptionChip(
-            label: 'Pending ($pendingCount)',
+            label: pendingCount > 0 ? 'Pending ($pendingCount)' : 'Pending',
             compact: true,
             selected: _filters.status == TaskStatusFilter.pending,
             accentColor: DColors.warmAmber,
@@ -486,7 +486,7 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
           const SizedBox(width: DSizes.xs + 2),
           DOptionChip(
-            label: 'Completed ($doneCount)',
+            label: doneCount > 0 ? 'Completed ($doneCount)' : 'Completed',
             compact: true,
             selected: _filters.status == TaskStatusFilter.completed,
             accentColor: DColors.forestSage,

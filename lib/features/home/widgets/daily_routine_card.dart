@@ -395,7 +395,7 @@ class _DailyRoutineCardState extends State<DailyRoutineCard>
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'No tasks scheduled for this day • Rest day 🌿',
+              'No tasks scheduled for this day',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: isDark
                     ? DColors.darkInkSecondary

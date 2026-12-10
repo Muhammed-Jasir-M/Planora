@@ -136,6 +136,11 @@ class DAppTheme {
       elevation: 0,
       backgroundColor: Colors.transparent,
     ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: DColors.primary,
+      selectionColor: DColors.primary.withValues(alpha: 0.25),
+      selectionHandleColor: DColors.primary,
+    ),
   );
 
   // Dark Theme configuration
@@ -236,6 +241,11 @@ class DAppTheme {
       behavior: SnackBarBehavior.floating,
       elevation: 0,
       backgroundColor: Colors.transparent,
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: DColors.primary,
+      selectionColor: DColors.primary.withValues(alpha: 0.30),
+      selectionHandleColor: DColors.primary,
     ),
   );
 }

@@ -90,7 +90,7 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
           mode: DPinEntryMode.setup,
           onCompleted: (pin) async {
             await _lockService.setPin(pin);
-            UserService.lockEnabled = true;
+            UserService.vaultLockEnabled = true;
           },
         );
         if (!mounted) return;
@@ -98,6 +98,11 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
           Navigator.pop(context);
           return;
         }
+        await _unlockAndLoad();
+        return;
+      }
+
+      if (!UserService.vaultLockEnabled && !UserService.lockEnabled) {
         await _unlockAndLoad();
         return;
       }
@@ -305,36 +310,58 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                     ),
                   ),
                 if (categories.isNotEmpty)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
+                  Padding(
                     padding: const EdgeInsets.fromLTRB(
                       DSizes.defaultSpace,
                       DSizes.xs,
                       DSizes.defaultSpace,
                       DSizes.sm,
                     ),
-                    child: Row(
-                      children: [
-                        DOptionChip(
-                          compact: true,
-                          label: 'All',
-                          selected: _selectedCategoryId == null,
-                          onTap: () =>
-                              setState(() => _selectedCategoryId = null),
-                        ),
-                        for (final cat in categories) ...[
-                          const SizedBox(width: DSizes.xs),
-                          DOptionChip(
-                            compact: true,
-                            label: cat.name,
-                            selected: _selectedCategoryId == cat.id,
-                            onTap: () => setState(
-                              () => _selectedCategoryId =
-                                  _selectedCategoryId == cat.id ? null : cat.id,
+                    child: Builder(
+                      builder: (context) {
+                        final selectedCat = _categoryFor(
+                          categories,
+                          _selectedCategoryId,
+                        );
+                        return Row(
+                          children: [
+                            DOptionChip(
+                              compact: true,
+                              label: 'All',
+                              selected: _selectedCategoryId == null,
+                              onTap: () =>
+                                  setState(() => _selectedCategoryId = null),
                             ),
-                          ),
-                        ],
-                      ],
+                            const SizedBox(width: DSizes.xs),
+                            DOptionChip(
+                              compact: true,
+                              icon: Icons.folder_outlined,
+                              label: selectedCat?.name ?? 'Category',
+                              selected: selectedCat != null,
+                              accentColor: selectedCat == null
+                                  ? null
+                                  : Color(selectedCat.color),
+                              onTap: () async {
+                                final result = await showCategoryPickerSheet(
+                                  context,
+                                  categories: categories,
+                                  selectedCategory: selectedCat,
+                                  allowAllOption: true,
+                                  title: 'Filter by category',
+                                );
+                                if (!mounted) return;
+                                if (result is CategoryModel) {
+                                  setState(
+                                    () => _selectedCategoryId = result.id,
+                                  );
+                                } else if (result == CategoryPickerAction.all) {
+                                  setState(() => _selectedCategoryId = null);
+                                }
+                              },
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 Expanded(
@@ -449,9 +476,17 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                                               tooltip: 'Copy',
                                               color: secondaryInk,
                                               onPressed: () {
+                                                final formatted =
+                                                    NoteRichText.formattedPlainText(
+                                                      NoteRichText.decodeToDocument(
+                                                        note.body,
+                                                      ),
+                                                    );
                                                 Clipboard.setData(
                                                   ClipboardData(
-                                                    text: plainBody,
+                                                    text: formatted.isEmpty
+                                                        ? plainBody
+                                                        : formatted,
                                                   ),
                                                 );
                                                 DHelperFunctions.showSnackBar(
@@ -659,6 +694,14 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
     with WidgetsBindingObserver {
   late final TextEditingController _titleController;
   late final QuillController _bodyController;
+  final FocusNode _bodyFocusNode = FocusNode();
+  final ScrollController _bodyScrollController = ScrollController();
+
+  late final String _initialTitle;
+  late final String _initialEncodedBody;
+  late final int _initialColor;
+  late final String? _initialCategoryId;
+  late final bool _initialIsPinned;
 
   late Color _selectedColor;
   CategoryModel? _selectedCategory;
@@ -685,6 +728,12 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
         .toList();
     _selectedCategory = matches.isEmpty ? null : matches.first;
     _isPinned = widget.existing?.isPinned ?? false;
+
+    _initialTitle = _titleController.text.trim();
+    _initialEncodedBody = NoteRichText.encodeDocument(_bodyController.document);
+    _initialColor = _selectedColor.toARGB32();
+    _initialCategoryId = _selectedCategory?.id;
+    _initialIsPinned = _isPinned;
   }
 
   @override
@@ -692,6 +741,8 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
     WidgetsBinding.instance.removeObserver(this);
     _titleController.dispose();
     _bodyController.dispose();
+    _bodyFocusNode.dispose();
+    _bodyScrollController.dispose();
     super.dispose();
   }
 
@@ -730,6 +781,37 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
       categoryId: _selectedCategory?.id,
       isPinned: _isPinned,
     );
+  }
+
+  bool _hasUnsavedChanges() {
+    final currentTitle = _titleController.text.trim();
+    final currentBody = NoteRichText.encodeDocument(_bodyController.document);
+    return currentTitle != _initialTitle ||
+        currentBody != _initialEncodedBody ||
+        _selectedColor.toARGB32() != _initialColor ||
+        _selectedCategory?.id != _initialCategoryId ||
+        _isPinned != _initialIsPinned;
+  }
+
+  Future<void> _handleExit() async {
+    if (_isClosing) return;
+    if (!_hasUnsavedChanges()) {
+      _isClosing = true;
+      Navigator.pop(context);
+      return;
+    }
+
+    final action = await DConfirmDialog.showUnsavedChanges(context: context);
+    if (!mounted || _isClosing) return;
+    switch (action) {
+      case UnsavedChangesAction.save:
+        _saveAndClose(requireContent: true);
+      case UnsavedChangesAction.discard:
+        _isClosing = true;
+        Navigator.pop(context);
+      case UnsavedChangesAction.cancel:
+        break;
+    }
   }
 
   void _saveAndClose({bool requireContent = true}) {
@@ -814,14 +896,14 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          _saveAndClose(requireContent: false);
+          _handleExit();
         }
       },
       child: Scaffold(
         backgroundColor: tintedBg,
         appBar: DAppBar(
           showBackArrow: true,
-          leadingOnPressed: () => _saveAndClose(requireContent: false),
+          leadingOnPressed: _handleExit,
           actions: [
             ListenableBuilder(
               listenable: _bodyController,
@@ -983,10 +1065,19 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
                         )
                       : QuillEditor.basic(
                           controller: _bodyController,
-                          config: const QuillEditorConfig(
+                          focusNode: _bodyFocusNode,
+                          scrollController: _bodyScrollController,
+                          config: QuillEditorConfig(
                             placeholder: 'Start writing...',
                             expands: true,
-                            padding: EdgeInsets.only(bottom: DSizes.lg),
+                            padding: const EdgeInsets.only(bottom: DSizes.lg),
+                            contextMenuBuilder: (context, rawEditorState) {
+                              return AdaptiveTextSelectionToolbar.buttonItems(
+                                anchors: rawEditorState.contextMenuAnchors,
+                                buttonItems:
+                                    rawEditorState.contextMenuButtonItems,
+                              );
+                            },
                           ),
                         ),
                 ),
@@ -1193,9 +1284,9 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
                       tooltip: 'Copy text',
                       icon: const Icon(Icons.copy_rounded),
                       onPressed: () {
-                        final plain = _bodyController.document
-                            .toPlainText()
-                            .trim();
+                        final plain = NoteRichText.formattedPlainText(
+                          _bodyController.document,
+                        );
                         if (plain.isEmpty) return;
                         Clipboard.setData(ClipboardData(text: plain));
                         DHelperFunctions.showSnackBar(

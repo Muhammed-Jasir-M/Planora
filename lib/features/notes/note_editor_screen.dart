@@ -37,6 +37,14 @@ class NoteEditorScreen extends StatefulWidget {
 class _NoteEditorScreenState extends State<NoteEditorScreen> {
   late final TextEditingController _titleController;
   late final QuillController _bodyController;
+  final FocusNode _bodyFocusNode = FocusNode();
+  final ScrollController _bodyScrollController = ScrollController();
+
+  late final String _initialTitle;
+  late final String _initialEncodedBody;
+  late final int _initialColor;
+  late final String? _initialCategoryId;
+  late final bool _initialIsPinned;
 
   late Color _selectedColor;
   CategoryModel? _selectedCategory;
@@ -59,12 +67,20 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         .toList();
     _selectedCategory = matches.isEmpty ? null : matches.first;
     _isPinned = widget.note?.isPinned ?? false;
+
+    _initialTitle = _titleController.text.trim();
+    _initialEncodedBody = NoteRichText.encodeDocument(_bodyController.document);
+    _initialColor = _selectedColor.toARGB32();
+    _initialCategoryId = _selectedCategory?.id;
+    _initialIsPinned = _isPinned;
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _bodyController.dispose();
+    _bodyFocusNode.dispose();
+    _bodyScrollController.dispose();
     super.dispose();
   }
 
@@ -106,6 +122,37 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       createdAt: widget.note?.createdAt ?? now,
       updatedAt: now,
     );
+  }
+
+  bool _hasUnsavedChanges() {
+    final currentTitle = _titleController.text.trim();
+    final currentBody = NoteRichText.encodeDocument(_bodyController.document);
+    return currentTitle != _initialTitle ||
+        currentBody != _initialEncodedBody ||
+        _selectedColor.toARGB32() != _initialColor ||
+        _selectedCategory?.id != _initialCategoryId ||
+        _isPinned != _initialIsPinned;
+  }
+
+  Future<void> _handleExit() async {
+    if (_isClosing) return;
+    if (!_hasUnsavedChanges()) {
+      _isClosing = true;
+      Navigator.pop(context);
+      return;
+    }
+
+    final action = await DConfirmDialog.showUnsavedChanges(context: context);
+    if (!mounted || _isClosing) return;
+    switch (action) {
+      case UnsavedChangesAction.save:
+        _saveAndClose(requireContent: true);
+      case UnsavedChangesAction.discard:
+        _isClosing = true;
+        Navigator.pop(context);
+      case UnsavedChangesAction.cancel:
+        break;
+    }
   }
 
   void _saveAndClose({bool requireContent = true}) {
@@ -164,7 +211,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
 
   String _combinedPlainText() {
     final title = _titleController.text.trim();
-    final body = _bodyController.document.toPlainText().trim();
+    final body = NoteRichText.formattedPlainText(_bodyController.document);
     return [
       if (title.isNotEmpty) title,
       if (body.isNotEmpty) body,
@@ -219,14 +266,14 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          _saveAndClose(requireContent: false);
+          _handleExit();
         }
       },
       child: Scaffold(
         backgroundColor: tintedBg,
         appBar: DAppBar(
           showBackArrow: true,
-          leadingOnPressed: () => _saveAndClose(requireContent: false),
+          leadingOnPressed: _handleExit,
           actions: [
             ListenableBuilder(
               listenable: _bodyController,
@@ -366,10 +413,18 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                 Expanded(
                   child: QuillEditor.basic(
                     controller: _bodyController,
-                    config: const QuillEditorConfig(
+                    focusNode: _bodyFocusNode,
+                    scrollController: _bodyScrollController,
+                    config: QuillEditorConfig(
                       placeholder: 'Start writing...',
                       expands: true,
-                      padding: EdgeInsets.only(bottom: DSizes.lg),
+                      padding: const EdgeInsets.only(bottom: DSizes.lg),
+                      contextMenuBuilder: (context, rawEditorState) {
+                        return AdaptiveTextSelectionToolbar.buttonItems(
+                          anchors: rawEditorState.contextMenuAnchors,
+                          buttonItems: rawEditorState.contextMenuButtonItems,
+                        );
+                      },
                     ),
                   ),
                 ),

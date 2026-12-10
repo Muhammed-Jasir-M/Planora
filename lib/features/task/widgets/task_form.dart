@@ -15,8 +15,6 @@ import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/features/task/widgets/subtask_editor.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_picker_sheet.dart';
-import 'package:planora/shared/widgets/color_picker_modal.dart';
-import 'package:planora/shared/widgets/color_swatch_picker.dart';
 import 'package:planora/shared/widgets/option_chip.dart';
 import 'package:planora/shared/widgets/text_form_field.dart';
 
@@ -290,16 +288,6 @@ class _DTaskFormState extends State<DTaskForm> {
         _categoryController.text = result.name;
         _selectedColor = Color(result.color);
       });
-    }
-  }
-
-  Future<void> _pickCustomColor() async {
-    final chosen = await DColorPickerModal.show(
-      context: context,
-      initialColor: _selectedColor,
-    );
-    if (chosen != null && mounted) {
-      setState(() => _selectedColor = chosen);
     }
   }
 
@@ -866,17 +854,6 @@ class _DTaskFormState extends State<DTaskForm> {
                     },
                   );
                 }).toList(),
-              ),
-              const SizedBox(height: DSizes.lg),
-
-              // Accent color
-              DColorSwatchPicker(
-                label: 'Color accent',
-                selectedColor: _selectedColor,
-                onColorSelected: (color) {
-                  setState(() => _selectedColor = color);
-                },
-                onCustomTap: _pickCustomColor,
               ),
               const SizedBox(height: DSizes.lg),
 

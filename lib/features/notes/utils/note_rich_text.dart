@@ -68,4 +68,72 @@ class NoteRichText {
     if (trimmed.isEmpty) return 0;
     return trimmed.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
   }
+
+  /// Exports a [quill.Document] as clean formatted plain text preserving
+  /// bullets (`• `), numbered lists (`1. `), checkboxes (`[x]` / `[ ]`),
+  /// blockquotes (`> `), and headings (`# `).
+  static String formattedPlainText(quill.Document doc) {
+    final ops = doc.toDelta().toJson();
+    final lines = <String>[];
+    final currentLine = StringBuffer();
+    var orderedIndex = 0;
+
+    void flushLine(Map<String, dynamic>? attrs) {
+      final text = currentLine.toString();
+      currentLine.clear();
+
+      final listType = attrs?['list'] as String?;
+      final header = attrs?['header'];
+      final isQuote = attrs?['blockquote'] == true;
+      final indent = (attrs?['indent'] as num?)?.toInt() ?? 0;
+      final pad = indent > 0 ? '  ' * indent : '';
+
+      if (listType == 'ordered') {
+        orderedIndex += 1;
+        lines.add('$pad$orderedIndex. $text');
+      } else {
+        orderedIndex = 0;
+        if (listType == 'bullet') {
+          lines.add('$pad• $text');
+        } else if (listType == 'checked') {
+          lines.add('$pad[x] $text');
+        } else if (listType == 'unchecked') {
+          lines.add('$pad[ ] $text');
+        } else if (isQuote) {
+          lines.add('$pad> $text');
+        } else if (header is int && header > 0) {
+          lines.add('${'#' * header.clamp(1, 3)} $text');
+        } else {
+          lines.add(text);
+        }
+      }
+    }
+
+    for (final rawOp in ops) {
+      if (rawOp is! Map) continue;
+      final insert = rawOp['insert'];
+      final attrs = rawOp['attributes'] is Map
+          ? Map<String, dynamic>.from(rawOp['attributes'] as Map)
+          : null;
+
+      if (insert is! String) continue;
+
+      final parts = insert.split('\n');
+      for (var i = 0; i < parts.length; i++) {
+        currentLine.write(parts[i]);
+        if (i < parts.length - 1) {
+          flushLine(attrs);
+        }
+      }
+    }
+
+    if (currentLine.isNotEmpty) {
+      flushLine(null);
+    }
+
+    while (lines.isNotEmpty && lines.last.trim().isEmpty) {
+      lines.removeLast();
+    }
+    return lines.join('\n').trimRight();
+  }
 }

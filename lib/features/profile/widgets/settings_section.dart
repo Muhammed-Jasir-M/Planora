@@ -15,6 +15,8 @@ class DSettingsSection extends StatelessWidget {
     required this.onThemeModeChanged,
     required this.lockEnabled,
     required this.onLockChanged,
+    required this.vaultLockEnabled,
+    required this.onVaultLockChanged,
     required this.biometricEnabled,
     required this.onBiometricChanged,
     required this.canUseBiometrics,
@@ -40,6 +42,8 @@ class DSettingsSection extends StatelessWidget {
   final ValueChanged<ThemeMode> onThemeModeChanged;
   final bool lockEnabled;
   final ValueChanged<bool> onLockChanged;
+  final bool vaultLockEnabled;
+  final ValueChanged<bool> onVaultLockChanged;
   final bool biometricEnabled;
   final ValueChanged<bool> onBiometricChanged;
   final bool canUseBiometrics;
@@ -128,7 +132,18 @@ class DSettingsSection extends StatelessWidget {
               value: lockEnabled,
               onChanged: onLockChanged,
             ),
-            if (lockEnabled) ...[
+            const DSettingsDivider(),
+            DSettingsSwitchTile(
+              icon: Icons.enhanced_encryption_outlined,
+              title: 'Vault lock',
+              iconColor: DColors.indigoAccent,
+              subtitle: vaultLockEnabled
+                  ? 'Require PIN to open Secret Vault'
+                  : 'Keep Secret Vault unlocked without PIN',
+              value: vaultLockEnabled,
+              onChanged: onVaultLockChanged,
+            ),
+            if (lockEnabled || vaultLockEnabled) ...[
               const DSettingsDivider(),
               if (canUseBiometrics)
                 DSettingsSwitchTile(
@@ -147,6 +162,8 @@ class DSettingsSection extends StatelessWidget {
                 subtitle: 'Update your 4-digit unlock PIN',
                 onTap: onChangePin,
               ),
+            ],
+            if (lockEnabled) ...[
               const DSettingsDivider(),
               DSettingsTile(
                 icon: Icons.timer_outlined,
@@ -285,9 +302,9 @@ class DSettingsSection extends StatelessWidget {
         ),
         const SizedBox(height: DSizes.md),
 
-        // 6. DATA MANAGEMENT
+        // 6. CLEAR & RESET
         DSettingsSectionCard(
-          title: 'Data Management',
+          title: 'Clear & Reset',
           children: [
             DSettingsTile(
               icon: Icons.delete_sweep_outlined,
