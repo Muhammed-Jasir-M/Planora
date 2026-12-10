@@ -181,7 +181,9 @@ class DTaskTile extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               task.note,
-                              style: Theme.of(context).textTheme.bodySmall
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     color: isDark
                                         ? DColors.darkInkSecondary

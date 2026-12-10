@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 /// Tactile card displaying task completion progress broken down by category.
-class DCategoryBreakdownCard extends StatelessWidget {
+class DCategoryBreakdownCard extends StatefulWidget {
   const DCategoryBreakdownCard({
     super.key,
     required this.categories,
@@ -19,14 +19,22 @@ class DCategoryBreakdownCard extends StatelessWidget {
   final List<TaskModel> tasks;
 
   @override
+  State<DCategoryBreakdownCard> createState() => _DCategoryBreakdownCardState();
+}
+
+class _DCategoryBreakdownCardState extends State<DCategoryBreakdownCard> {
+  static const int _initialCount = 3;
+  bool _isExpanded = false;
+
+  @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
 
-    // Compute progress per category
+    // Compute progress per category, sorted 100% first -> 0% last
     final breakdown =
-        categories
+        widget.categories
             .map((cat) {
-              final catTasks = tasks
+              final catTasks = widget.tasks
                   .where((t) => t.categoryId == cat.id)
                   .toList();
               final total = catTasks.length;
@@ -44,11 +52,17 @@ class DCategoryBreakdownCard extends StatelessWidget {
             .where((item) => item.total > 0)
             .toList()
           ..sort((a, b) {
-            // Prioritize categories with pending tasks (actionable priority)
-            final pendingComp = b.pending.compareTo(a.pending);
-            if (pendingComp != 0) return pendingComp;
+            final ratioComp = b.ratio.compareTo(a.ratio);
+            if (ratioComp != 0) return ratioComp;
+            final completedComp = b.completed.compareTo(a.completed);
+            if (completedComp != 0) return completedComp;
             return b.total.compareTo(a.total);
           });
+
+    final hasMore = breakdown.length > _initialCount;
+    final displayedBreakdown = (_isExpanded || !hasMore)
+        ? breakdown
+        : breakdown.take(_initialCount).toList();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -99,14 +113,14 @@ class DCategoryBreakdownCard extends StatelessWidget {
                 ),
               ),
             )
-          else
+          else ...[
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: breakdown.length,
+              itemCount: displayedBreakdown.length,
               separatorBuilder: (context, index) => const SizedBox(height: 14),
               itemBuilder: (context, index) {
-                final item = breakdown[index];
+                final item = displayedBreakdown[index];
                 final cat = item.category;
                 final catColor = Color(cat.color);
                 final icon = cat.iconIndex < categoryIcons.length
@@ -168,6 +182,49 @@ class DCategoryBreakdownCard extends StatelessWidget {
                 );
               },
             ),
+            if (hasMore) ...[
+              const SizedBox(height: 14),
+              Divider(
+                height: 1,
+                thickness: 0.8,
+                color: isDark
+                    ? DColors.darkBorder.withValues(alpha: 0.5)
+                    : DColors.lightBorder.withValues(alpha: 0.6),
+              ),
+              InkWell(
+                onTap: () => setState(() => _isExpanded = !_isExpanded),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(DSizes.cardRadius),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _isExpanded
+                            ? 'Show less'
+                            : 'Show more (${breakdown.length - _initialCount})',
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: DColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        _isExpanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        size: 18,
+                        color: DColors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
         ],
       ),
     );

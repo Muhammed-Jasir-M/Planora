@@ -110,7 +110,6 @@ class NoteRichText {
     }
 
     for (final rawOp in ops) {
-      if (rawOp is! Map) continue;
       final insert = rawOp['insert'];
       final attrs = rawOp['attributes'] is Map
           ? Map<String, dynamic>.from(rawOp['attributes'] as Map)
