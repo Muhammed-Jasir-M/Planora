@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/category_colors.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/core/services/permission_handler.dart';
+import 'package:planora/core/services/secret_vault_service.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/note_model.dart';
+import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/notes/utils/note_rich_text.dart';
+import 'package:planora/features/task/add_task.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/category_picker_sheet.dart';
 import 'package:planora/shared/widgets/color_picker_modal.dart';
@@ -37,25 +46,39 @@ class NoteEditorScreen extends StatefulWidget {
 class _NoteEditorScreenState extends State<NoteEditorScreen> {
   late final TextEditingController _titleController;
   late final QuillController _bodyController;
+  final TextEditingController _inNoteSearchController = TextEditingController();
   final FocusNode _bodyFocusNode = FocusNode();
   final ScrollController _bodyScrollController = ScrollController();
 
-  late final String _initialTitle;
-  late final String _initialEncodedBody;
-  late final int _initialColor;
-  late final String? _initialCategoryId;
-  late final bool _initialIsPinned;
+  Timer? _autoSaveTimer;
+  int? _noteId;
+  late String _createdAt;
+  late String _updatedAt;
+  late String _lastSavedTitle;
+  late String _lastSavedBody;
+  late int _lastSavedColor;
+  String? _lastSavedCategoryId;
+  late bool _lastSavedIsPinned;
 
   late Color _selectedColor;
   CategoryModel? _selectedCategory;
   late bool _isPinned;
   bool _showFormattingBar = true;
   bool _showColorBar = false;
+  bool _showInNoteSearch = false;
+  bool _isSaving = false;
   bool _isClosing = false;
+  List<int> _matchOffsets = const <int>[];
+  int _activeMatchIndex = 0;
 
   @override
   void initState() {
     super.initState();
+    _noteId = widget.note?.id;
+    final nowIso = DateTime.now().toIso8601String();
+    _createdAt = widget.note?.createdAt ?? nowIso;
+    _updatedAt = widget.note?.updatedAt ?? nowIso;
+
     _titleController = TextEditingController(text: widget.note?.title ?? '');
     _bodyController = QuillController(
       document: NoteRichText.decodeToDocument(widget.note?.body ?? ''),
@@ -68,27 +91,40 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     _selectedCategory = matches.isEmpty ? null : matches.first;
     _isPinned = widget.note?.isPinned ?? false;
 
-    _initialTitle = _titleController.text.trim();
-    _initialEncodedBody = NoteRichText.encodeDocument(_bodyController.document);
-    _initialColor = _selectedColor.toARGB32();
-    _initialCategoryId = _selectedCategory?.id;
-    _initialIsPinned = _isPinned;
+    _lastSavedTitle = _titleController.text.trim();
+    _lastSavedBody = NoteRichText.encodeDocument(_bodyController.document);
+    _lastSavedColor = _selectedColor.toARGB32();
+    _lastSavedCategoryId = _selectedCategory?.id;
+    _lastSavedIsPinned = _isPinned;
+
+    _titleController.addListener(_scheduleAutoSave);
+    _bodyController.addListener(_scheduleAutoSave);
   }
 
   @override
   void dispose() {
+    _autoSaveTimer?.cancel();
+    _titleController.removeListener(_scheduleAutoSave);
+    _bodyController.removeListener(_scheduleAutoSave);
     _titleController.dispose();
+    _inNoteSearchController.dispose();
     _bodyController.dispose();
     _bodyFocusNode.dispose();
     _bodyScrollController.dispose();
     super.dispose();
   }
 
+  void _scheduleAutoSave() {
+    if (_isClosing) return;
+    _autoSaveTimer?.cancel();
+    _autoSaveTimer = Timer(
+      const Duration(milliseconds: 1200),
+      () => _persistNote(showFeedback: false),
+    );
+  }
+
   String _timestampLabel() {
-    final parsed = widget.note == null
-        ? DateTime.now()
-        : (DateTime.tryParse(widget.note!.updatedAt)?.toLocal() ??
-              DateTime.now());
+    final parsed = DateTime.tryParse(_updatedAt)?.toLocal() ?? DateTime.now();
     final now = DateTime.now();
     final isToday =
         parsed.year == now.year &&
@@ -113,13 +149,13 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     final encodedBody = NoteRichText.encodeDocument(_bodyController.document);
     final now = DateTime.now().toIso8601String();
     return NoteModel(
-      id: widget.note?.id,
+      id: _noteId,
       title: title,
       body: encodedBody,
       color: _selectedColor.toARGB32(),
       categoryId: _selectedCategory?.id,
       isPinned: _isPinned,
-      createdAt: widget.note?.createdAt ?? now,
+      createdAt: _createdAt,
       updatedAt: now,
     );
   }
@@ -127,39 +163,18 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   bool _hasUnsavedChanges() {
     final currentTitle = _titleController.text.trim();
     final currentBody = NoteRichText.encodeDocument(_bodyController.document);
-    return currentTitle != _initialTitle ||
-        currentBody != _initialEncodedBody ||
-        _selectedColor.toARGB32() != _initialColor ||
-        _selectedCategory?.id != _initialCategoryId ||
-        _isPinned != _initialIsPinned;
+    return currentTitle != _lastSavedTitle ||
+        currentBody != _lastSavedBody ||
+        _selectedColor.toARGB32() != _lastSavedColor ||
+        _selectedCategory?.id != _lastSavedCategoryId ||
+        _isPinned != _lastSavedIsPinned;
   }
 
-  Future<void> _handleExit() async {
-    if (_isClosing) return;
-    if (!_hasUnsavedChanges()) {
-      _isClosing = true;
-      Navigator.pop(context);
-      return;
-    }
-
-    final action = await DConfirmDialog.showUnsavedChanges(context: context);
-    if (!mounted || _isClosing) return;
-    switch (action) {
-      case UnsavedChangesAction.save:
-        _saveAndClose(requireContent: true);
-      case UnsavedChangesAction.discard:
-        _isClosing = true;
-        Navigator.pop(context);
-      case UnsavedChangesAction.cancel:
-        break;
-    }
-  }
-
-  void _saveAndClose({bool requireContent = true}) {
-    if (_isClosing) return;
+  Future<void> _persistNote({required bool showFeedback}) async {
+    if (_isClosing || _isSaving) return;
     final built = _buildNoteIfValid();
     if (built == null) {
-      if (requireContent) {
+      if (showFeedback && mounted) {
         DHelperFunctions.showSnackBar(
           title: 'Empty note',
           message: 'Write a title or note before saving.',
@@ -167,14 +182,283 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
           context: context,
           bgColor: DColors.warmAmber,
         );
-        return;
       }
-      _isClosing = true;
-      Navigator.pop(context);
       return;
     }
+    if (!_hasUnsavedChanges()) {
+      if (showFeedback && mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Saved',
+          message: 'All changes are saved.',
+          icon: Icons.check_circle_outline_rounded,
+          context: context,
+          bgColor: DColors.forestSage,
+        );
+      }
+      return;
+    }
+
+    _isSaving = true;
+    try {
+      final repo = context.read<NotesBloc>().notesRepo;
+      if (_noteId == null) {
+        final newId = await repo.insertNote(built);
+        _noteId = newId;
+      } else {
+        await repo.updateNote(built.copyWith(id: _noteId));
+      }
+      if (!mounted) return;
+      setState(() {
+        _updatedAt = built.updatedAt;
+        _lastSavedTitle = _titleController.text.trim();
+        _lastSavedBody = built.body;
+        _lastSavedColor = built.color;
+        _lastSavedCategoryId = built.categoryId;
+        _lastSavedIsPinned = built.isPinned;
+      });
+      if (showFeedback) {
+        DHelperFunctions.showSnackBar(
+          title: 'Saved',
+          message: 'Note saved in place.',
+          icon: Icons.check_circle_outline_rounded,
+          context: context,
+          bgColor: DColors.forestSage,
+        );
+      }
+    } finally {
+      _isSaving = false;
+    }
+  }
+
+  Future<void> _handleExit() async {
+    if (_isClosing) return;
+    _autoSaveTimer?.cancel();
+    if (_hasUnsavedChanges()) {
+      await _persistNote(showFeedback: false);
+    }
+    if (!mounted) return;
     _isClosing = true;
-    Navigator.pop(context, NoteEditorResult(saved: built));
+    Navigator.pop(context);
+  }
+
+  void _toggleChecklistLine() {
+    final currentAttrs = _bodyController.getSelectionStyle().attributes;
+    final hasCheck =
+        currentAttrs.containsKey(Attribute.list.key) &&
+        (currentAttrs[Attribute.list.key]?.value == 'unchecked' ||
+            currentAttrs[Attribute.list.key]?.value == 'checked');
+    _bodyController.formatSelection(
+      hasCheck
+          ? Attribute.clone(Attribute.unchecked, null)
+          : Attribute.unchecked,
+    );
+  }
+
+  void _updateInNoteMatches(String query, {bool jump = true}) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) {
+      setState(() {
+        _matchOffsets = const <int>[];
+        _activeMatchIndex = 0;
+      });
+      return;
+    }
+    final plain = _bodyController.document.toPlainText().toLowerCase();
+    final found = <int>[];
+    var start = 0;
+    while (true) {
+      final idx = plain.indexOf(q, start);
+      if (idx == -1) break;
+      found.add(idx);
+      start = idx + q.length;
+    }
+    setState(() {
+      _matchOffsets = found;
+      _activeMatchIndex = 0;
+    });
+    if (jump && found.isNotEmpty) {
+      _jumpToMatch(0, q.length);
+    }
+  }
+
+  void _jumpToMatch(int index, int length) {
+    if (_matchOffsets.isEmpty) return;
+    final safeIdx = index % _matchOffsets.length;
+    final offset = _matchOffsets[safeIdx];
+    setState(() => _activeMatchIndex = safeIdx);
+    _bodyController.updateSelection(
+      TextSelection(baseOffset: offset, extentOffset: offset + length),
+      ChangeSource.local,
+    );
+  }
+
+  Future<void> _openReminderOrTaskSheet() async {
+    await showAppSheet<void>(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          DSizes.md,
+          DSizes.xs,
+          DSizes.md,
+          DSizes.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Remind or Convert',
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: DSizes.sm),
+            ListTile(
+              leading: const Icon(
+                Icons.notifications_active_outlined,
+                color: DColors.primary,
+              ),
+              title: const Text('Schedule quick reminder'),
+              subtitle: const Text('Pick date & time for a local notification'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _scheduleQuickReminder();
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.add_task_rounded,
+                color: DColors.forestSage,
+              ),
+              title: const Text('Convert to task'),
+              subtitle: const Text('Open New Task pre-filled with this note'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _convertToTask();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _scheduleQuickReminder() async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: now.add(const Duration(days: 365 * 3)),
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(now.add(const Duration(minutes: 10))),
+    );
+    if (time == null || !mounted) return;
+
+    final scheduled = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
+    if (!scheduled.isAfter(DateTime.now())) {
+      DHelperFunctions.showSnackBar(
+        title: 'Invalid time',
+        message: 'Choose a time in the future.',
+        icon: Icons.schedule_rounded,
+        context: context,
+        bgColor: DColors.warmAmber,
+      );
+      return;
+    }
+    final granted = await AppPermissions.requestNotificationPermissions();
+    if (!granted || !mounted) return;
+
+    final title = _titleController.text.trim().isEmpty
+        ? 'Note Reminder'
+        : _titleController.text.trim();
+    final body = _bodyController.document.toPlainText().trim();
+    final notifId =
+        (_noteId ?? DateTime.now().millisecondsSinceEpoch % 100000) + 500000;
+    await NotificationService().scheduleNotification(
+      id: notifId,
+      title: '📝 $title',
+      body: body.isEmpty ? 'Scheduled note reminder' : body,
+      scheduledTime: scheduled,
+    );
+    if (!mounted) return;
+    DHelperFunctions.showSnackBar(
+      title: 'Reminder Scheduled',
+      message: DateFormat('d MMM, h:mm a').format(scheduled),
+      icon: Icons.notifications_active_outlined,
+      context: context,
+      bgColor: DColors.forestSage,
+    );
+  }
+
+  void _convertToTask() {
+    final title = _titleController.text.trim();
+    final body = _bodyController.document.toPlainText().trim();
+    DHelperFunctions.navigateToScreen(
+      context,
+      AddTaskScreen(
+        initialTitle: title.isEmpty ? null : title,
+        initialNote: body.isEmpty ? null : body,
+        initialCategoryId: _selectedCategory?.id,
+      ),
+    );
+  }
+
+  Future<void> _moveToSecretVault() async {
+    final built = _buildNoteIfValid();
+    if (built == null) {
+      DHelperFunctions.showSnackBar(
+        title: 'Empty note',
+        message: 'Write something before moving to Secret Vault.',
+        icon: Icons.info_outline_rounded,
+        context: context,
+        bgColor: DColors.warmAmber,
+      );
+      return;
+    }
+    final confirmed = await DConfirmDialog.show(
+      context: context,
+      title: 'Move to Secret Vault?',
+      message: 'This note will be moved into your PIN-locked Secret Vault and removed from regular Notes.',
+      confirmLabel: 'Move',
+      icon: Icons.lock_outline_rounded,
+    );
+    if (!confirmed || !mounted) return;
+
+    _autoSaveTimer?.cancel();
+    final vault = SecretVaultService();
+    final moved = SecretNote(
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      title: built.title,
+      body: built.body,
+      updatedAt: built.updatedAt,
+      color: built.color,
+      categoryId: built.categoryId,
+      isPinned: built.isPinned,
+    );
+    await vault.saveNote(moved);
+
+    if (_noteId != null && mounted) {
+      await context.read<NotesBloc>().notesRepo.deleteNote(_noteId!);
+    }
+    if (!mounted) return;
+    _isClosing = true;
+    DHelperFunctions.showSnackBar(
+      title: 'Moved to Vault',
+      message: '"${built.title}" is now in Secret Vault.',
+      icon: Icons.lock_outline_rounded,
+      context: context,
+      bgColor: DColors.primary,
+    );
+    Navigator.pop(context);
   }
 
   Future<void> _pickCategory() async {
@@ -188,8 +472,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     if (!mounted) return;
     if (result is CategoryModel) {
       setState(() => _selectedCategory = result);
+      _scheduleAutoSave();
     } else if (result == CategoryPickerAction.all) {
       setState(() => _selectedCategory = null);
+      _scheduleAutoSave();
     }
   }
 
@@ -200,6 +486,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     );
     if (picked != null && mounted) {
       setState(() => _selectedColor = picked);
+      _scheduleAutoSave();
     }
   }
 
@@ -300,17 +587,36 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
               },
             ),
             IconButton(
+              tooltip: _showInNoteSearch ? 'Close find' : 'Find in note',
+              icon: Icon(
+                Icons.search_rounded,
+                color: _showInNoteSearch ? DColors.primary : null,
+              ),
+              onPressed: () {
+                setState(() {
+                  _showInNoteSearch = !_showInNoteSearch;
+                  if (!_showInNoteSearch) {
+                    _inNoteSearchController.clear();
+                    _matchOffsets = const <int>[];
+                  }
+                });
+              },
+            ),
+            IconButton(
               tooltip: _isPinned ? 'Unpin note' : 'Pin note',
               icon: Icon(
                 _isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
                 color: _isPinned ? DColors.warmAmber : null,
               ),
-              onPressed: () => setState(() => _isPinned = !_isPinned),
+              onPressed: () {
+                setState(() => _isPinned = !_isPinned);
+                _scheduleAutoSave();
+              },
             ),
             IconButton(
               tooltip: 'Save note',
               icon: const Icon(Icons.check_rounded, color: DColors.primary),
-              onPressed: () => _saveAndClose(requireContent: true),
+              onPressed: () => _persistNote(showFeedback: true),
             ),
           ],
         ),
@@ -323,6 +629,76 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (_showInNoteSearch)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: DSizes.sm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DSizes.sm,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark ? DColors.cardDark : DColors.cardLight,
+                        borderRadius: BorderRadius.circular(
+                          DSizes.borderRadiusMd,
+                        ),
+                        border: Border.all(
+                          color: isDark
+                              ? DColors.darkBorder
+                              : DColors.lightBorder,
+                          width: DSizes.hairlineBorder,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.search_rounded, size: 18),
+                          const SizedBox(width: DSizes.xs),
+                          Expanded(
+                            child: TextField(
+                              controller: _inNoteSearchController,
+                              autofocus: true,
+                              onChanged: (v) => _updateInNoteMatches(v),
+                              decoration: const InputDecoration(
+                                hintText: 'Find in note...',
+                                border: InputBorder.none,
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                          if (_matchOffsets.isNotEmpty) ...[
+                            Text(
+                              '${_activeMatchIndex + 1}/${_matchOffsets.length}',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Previous match',
+                              icon: const Icon(
+                                Icons.keyboard_arrow_up_rounded,
+                                size: 20,
+                              ),
+                              onPressed: () => _jumpToMatch(
+                                _activeMatchIndex - 1 + _matchOffsets.length,
+                                _inNoteSearchController.text.trim().length,
+                              ),
+                            ),
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Next match',
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 20,
+                              ),
+                              onPressed: () => _jumpToMatch(
+                                _activeMatchIndex + 1,
+                                _inNoteSearchController.text.trim().length,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
                 TextField(
                   controller: _titleController,
                   textCapitalization: TextCapitalization.sentences,
@@ -627,7 +1003,22 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                         if (_showColorBar) _showFormattingBar = false;
                       }),
                     ),
+                    IconButton(
+                      tooltip: 'Checklist',
+                      icon: const Icon(Icons.check_box_outlined),
+                      onPressed: _toggleChecklistLine,
+                    ),
+                    IconButton(
+                      tooltip: 'Remind or convert to task',
+                      icon: const Icon(Icons.notifications_active_outlined),
+                      onPressed: _openReminderOrTaskSheet,
+                    ),
                     const Spacer(),
+                    IconButton(
+                      tooltip: 'Move to Secret Vault',
+                      icon: const Icon(Icons.lock_outline_rounded),
+                      onPressed: _moveToSecretVault,
+                    ),
                     IconButton(
                       tooltip: 'Copy note',
                       icon: const Icon(Icons.copy_rounded),
@@ -638,7 +1029,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                       icon: const Icon(Icons.share_outlined),
                       onPressed: _shareNote,
                     ),
-                    if (widget.note != null)
+                    if (_noteId != null)
                       IconButton(
                         tooltip: 'Delete note',
                         icon: const Icon(

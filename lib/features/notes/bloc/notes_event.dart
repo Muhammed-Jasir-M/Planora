@@ -47,6 +47,15 @@ class ToggleNotePin extends NotesEvent {
   List<Object?> get props => [noteId];
 }
 
+class DuplicateNote extends NotesEvent {
+  const DuplicateNote(this.noteId);
+
+  final int noteId;
+
+  @override
+  List<Object?> get props => [noteId];
+}
+
 class ClearNotes extends NotesEvent {
   const ClearNotes();
 }

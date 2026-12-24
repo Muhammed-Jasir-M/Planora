@@ -11,7 +11,9 @@ import 'package:planora/core/services/secret_vault_service.dart';
 import 'package:planora/core/services/user_services.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/note_model.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/notes/utils/note_rich_text.dart';
 import 'package:planora/features/profile/widgets/pin_entry_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
@@ -36,11 +38,11 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
   final SecretVaultService _vaultService = SecretVaultService();
   final LockService _lockService = LockService();
   final TextEditingController _searchController = TextEditingController();
-  final Set<String> _revealedIds = <String>{};
 
   bool _isUnlocked = false;
   bool _isLoading = true;
   bool _isAuthenticating = false;
+  bool _canUseBiometrics = false;
   bool _isSearchVisible = false;
   String _query = '';
   String? _selectedCategoryId;
@@ -55,6 +57,34 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
       catBloc.add(LoadCategories());
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _authenticate());
+  }
+
+  Future<void> _authenticateWithFingerprint() async {
+    if (_isAuthenticating) return;
+    _isAuthenticating = true;
+    try {
+      final supported = await _lockService.canUseBiometrics();
+      if (mounted) setState(() => _canUseBiometrics = supported);
+      if (!supported) return;
+      final ok = await _lockService.authenticateWithBiometrics(
+        reason: 'Unlock Secret Vault',
+      );
+      if (ok && mounted) {
+        await _unlockAndLoad();
+      }
+    } on LockException catch (e) {
+      if (mounted) {
+        DHelperFunctions.showSnackBar(
+          title: 'Biometric Failed',
+          message: e.message,
+          icon: Icons.fingerprint_rounded,
+          context: context,
+          bgColor: DColors.terracotta,
+        );
+      }
+    } finally {
+      _isAuthenticating = false;
+    }
   }
 
   @override
@@ -72,7 +102,6 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
         !_isAuthenticating) {
       setState(() {
         _isUnlocked = false;
-        _revealedIds.clear();
       });
     }
   }
@@ -107,8 +136,10 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
         return;
       }
 
-      if (UserService.biometricEnabled &&
-          await _lockService.canUseBiometrics()) {
+      final supported = await _lockService.canUseBiometrics();
+      if (mounted) setState(() => _canUseBiometrics = supported);
+
+      if (UserService.biometricEnabled && supported) {
         try {
           final ok = await _lockService.authenticateWithBiometrics(
             reason: 'Unlock Secret Vault',
@@ -201,14 +232,12 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
     if (result.lockedByBackground) {
       setState(() {
         _isUnlocked = false;
-        _revealedIds.clear();
       });
       return;
     }
 
     if (result.deleted && existing != null) {
       await _vaultService.deleteNote(existing.id);
-      _revealedIds.remove(existing.id);
       final updated = await _vaultService.getNotes();
       if (mounted) setState(() => _notes = updated);
       return;
@@ -242,9 +271,45 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
     );
     if (confirm != true || !mounted) return;
     await _vaultService.deleteNote(note.id);
-    _revealedIds.remove(note.id);
     final updated = await _vaultService.getNotes();
     if (mounted) setState(() => _notes = updated);
+  }
+
+  Future<void> _moveNoteToRegularNotes(SecretNote note) async {
+    final confirm = await DConfirmDialog.show(
+      context: context,
+      title: 'Move to Notes?',
+      message:
+          '"${note.title}" will be moved out of Secret Vault into regular Notes.',
+      confirmLabel: 'Move',
+      icon: Icons.lock_open_rounded,
+    );
+    if (confirm != true || !mounted) return;
+    final nowIso = DateTime.now().toIso8601String();
+    context.read<NotesBloc>().add(
+      AddNote(
+        NoteModel(
+          title: note.title,
+          body: note.body,
+          color: note.color,
+          categoryId: note.categoryId,
+          isPinned: note.isPinned,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        ),
+      ),
+    );
+    await _vaultService.deleteNote(note.id);
+    final updated = await _vaultService.getNotes();
+    if (!mounted) return;
+    setState(() => _notes = updated);
+    DHelperFunctions.showSnackBar(
+      title: 'Moved to Notes',
+      message: '"${note.title}" is now in regular Notes.',
+      icon: Icons.lock_open_rounded,
+      context: context,
+      bgColor: DColors.primary,
+    );
   }
 
   @override
@@ -282,12 +347,30 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
         ],
       ),
       body: !_isUnlocked
-          ? DEmptyState(
-              icon: Icons.lock_outline_rounded,
-              title: 'Vault locked',
-              subtitle: 'Authenticate to view your encrypted notes.',
-              actionLabel: 'Unlock Vault',
-              onAction: _authenticate,
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(DSizes.defaultSpace),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DEmptyState(
+                      icon: Icons.lock_outline_rounded,
+                      title: 'Vault locked',
+                      subtitle: 'Authenticate to view your private notes.',
+                      actionLabel: 'Unlock with PIN',
+                      onAction: _authenticate,
+                    ),
+                    if (_canUseBiometrics) ...[
+                      const SizedBox(height: DSizes.sm),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.fingerprint_rounded),
+                        label: const Text('Unlock with Fingerprint'),
+                        onPressed: _authenticateWithFingerprint,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             )
           : _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -387,7 +470,6 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                               const SizedBox(height: DSizes.sm),
                           itemBuilder: (context, index) {
                             final note = filtered[index];
-                            final isRevealed = _revealedIds.contains(note.id);
                             final plainBody = NoteRichText.plainPreview(
                               note.body,
                             );
@@ -451,25 +533,11 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                                               ),
                                             ),
                                             _VaultIconAction(
-                                              icon: isRevealed
-                                                  ? Icons
-                                                        .visibility_off_outlined
-                                                  : Icons.visibility_outlined,
-                                              tooltip: isRevealed
-                                                  ? 'Hide'
-                                                  : 'Reveal',
+                                              icon: Icons.lock_open_rounded,
+                                              tooltip: 'Move to Notes',
                                               color: DColors.primary,
-                                              onPressed: () {
-                                                setState(() {
-                                                  if (isRevealed) {
-                                                    _revealedIds.remove(
-                                                      note.id,
-                                                    );
-                                                  } else {
-                                                    _revealedIds.add(note.id);
-                                                  }
-                                                });
-                                              },
+                                              onPressed: () =>
+                                                  _moveNoteToRegularNotes(note),
                                             ),
                                             _VaultIconAction(
                                               icon: Icons.copy_rounded,
@@ -538,22 +606,12 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                                                   ),
                                             ),
                                             child: Text(
-                                              isRevealed
-                                                  ? plainBody
-                                                  : '••••••••••••',
+                                              plainBody,
                                               maxLines: 3,
                                               overflow: TextOverflow.ellipsis,
                                               style: Theme.of(context)
                                                   .textTheme
-                                                  .bodySmall
-                                                  ?.copyWith(
-                                                    color: isRevealed
-                                                        ? null
-                                                        : secondaryInk,
-                                                    letterSpacing: isRevealed
-                                                        ? 0
-                                                        : 2.0,
-                                                  ),
+                                                  .bodySmall,
                                             ),
                                           ),
                                         ],
@@ -708,7 +766,6 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
   late bool _isPinned;
   bool _showFormattingBar = true;
   bool _showColorBar = false;
-  bool _maskBody = false;
   bool _isClosing = false;
 
   @override
@@ -930,16 +987,6 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
               },
             ),
             IconButton(
-              tooltip: _maskBody ? 'Show text' : 'Mask text',
-              icon: Icon(
-                _maskBody
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                color: _maskBody ? DColors.primary : null,
-              ),
-              onPressed: () => setState(() => _maskBody = !_maskBody),
-            ),
-            IconButton(
               tooltip: _isPinned ? 'Unpin' : 'Pin',
               icon: Icon(
                 _isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
@@ -1031,55 +1078,22 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
                 ),
                 const SizedBox(height: DSizes.sm),
                 Expanded(
-                  child: _maskBody
-                      ? GestureDetector(
-                          onTap: () => setState(() => _maskBody = false),
-                          child: Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(DSizes.md),
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? DColors.darkSurfaceSubtle
-                                  : DColors.lightSurfaceSubtle,
-                              borderRadius: BorderRadius.circular(
-                                DSizes.borderRadiusMd,
-                              ),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.visibility_off_outlined,
-                                  size: 28,
-                                  color: secondaryInk,
-                                ),
-                                const SizedBox(height: DSizes.xs),
-                                Text(
-                                  'Content hidden — tap to view and edit',
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: secondaryInk),
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      : QuillEditor.basic(
-                          controller: _bodyController,
-                          focusNode: _bodyFocusNode,
-                          scrollController: _bodyScrollController,
-                          config: QuillEditorConfig(
-                            placeholder: 'Start writing...',
-                            expands: true,
-                            padding: const EdgeInsets.only(bottom: DSizes.lg),
-                            contextMenuBuilder: (context, rawEditorState) {
-                              return AdaptiveTextSelectionToolbar.buttonItems(
-                                anchors: rawEditorState.contextMenuAnchors,
-                                buttonItems:
-                                    rawEditorState.contextMenuButtonItems,
-                              );
-                            },
-                          ),
-                        ),
+                  child: QuillEditor.basic(
+                    controller: _bodyController,
+                    focusNode: _bodyFocusNode,
+                    scrollController: _bodyScrollController,
+                    config: QuillEditorConfig(
+                      placeholder: 'Start writing...',
+                      expands: true,
+                      padding: const EdgeInsets.only(bottom: DSizes.lg),
+                      contextMenuBuilder: (context, rawEditorState) {
+                        return AdaptiveTextSelectionToolbar.buttonItems(
+                          anchors: rawEditorState.contextMenuAnchors,
+                          buttonItems: rawEditorState.contextMenuButtonItems,
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -1089,7 +1103,7 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_showColorBar && !_maskBody)
+              if (_showColorBar)
                 Container(
                   height: 48,
                   decoration: BoxDecoration(
@@ -1170,7 +1184,7 @@ class _SecretNoteEditorScreenState extends State<_SecretNoteEditorScreen>
                     ],
                   ),
                 ),
-              if (_showFormattingBar && !_showColorBar && !_maskBody)
+              if (_showFormattingBar && !_showColorBar)
                 Container(
                   decoration: BoxDecoration(
                     color: isDark

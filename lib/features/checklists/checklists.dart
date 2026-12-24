@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -11,14 +13,19 @@ import 'package:planora/features/checklists/widgets/checklist_card.dart';
 import 'package:planora/features/checklists/widgets/checklist_form_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/category_picker_sheet.dart';
+import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/item_filter_sort_sheet.dart';
+import 'package:planora/shared/widgets/masonry_two_column.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 
 enum _ChecklistsViewMode { list, grid }
 
-/// Dedicated overview for reusable shopping / quick checklist lists.
+/// Dedicated overview for reusable shopping / quick checklist lists with
+/// Keep-style masonry grid, multi-select AppBar, swipe actions, reorder, and filter/sort.
 class ChecklistsScreen extends StatefulWidget {
   const ChecklistsScreen({super.key, required this.categories});
 
@@ -29,10 +36,19 @@ class ChecklistsScreen extends StatefulWidget {
 }
 
 class _ChecklistsScreenState extends State<ChecklistsScreen> {
+  static const String _orderKey = 'checklists_order_ids';
+
   final _searchController = TextEditingController();
+  final _box = GetStorage();
+
   String _query = '';
   bool _isSearchVisible = false;
-  _ChecklistsViewMode _viewMode = _ChecklistsViewMode.list;
+  bool _isReordering = false;
+  _ChecklistsViewMode _viewMode = _ChecklistsViewMode.grid;
+  ItemFilterSortSelection _filterSort = const ItemFilterSortSelection();
+  final Set<int> _selectedIds = <int>{};
+
+  bool get _isSelecting => _selectedIds.isNotEmpty;
 
   @override
   void initState() {
@@ -46,16 +62,57 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     super.dispose();
   }
 
-  List<ChecklistModel> _matchingLists(List<ChecklistModel> lists) {
+  List<int> _savedOrder() {
+    final raw = _box.read<List<dynamic>>(_orderKey);
+    if (raw == null) return const <int>[];
+    return raw.map((e) => int.tryParse('$e')).whereType<int>().toList();
+  }
+
+  void _saveOrder(List<ChecklistModel> ordered) {
+    final ids = ordered.map((l) => l.id).whereType<int>().toList();
+    _box.write(_orderKey, ids);
+  }
+
+  List<ChecklistModel> _filteredAndSorted(List<ChecklistModel> lists) {
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return lists;
-    return lists.where((l) {
+    final filtered = lists.where((l) {
+      if (_filterSort.categoryId != null &&
+          l.categoryId != _filterSort.categoryId) {
+        return false;
+      }
+      if (q.isEmpty) return true;
       if (l.title.toLowerCase().contains(q)) return true;
       if (l.note.toLowerCase().contains(q)) return true;
       if (l.items.any((i) => i.title.toLowerCase().contains(q))) return true;
       final cat = _categoryFor(l.categoryId);
       return cat != null && cat.name.toLowerCase().contains(q);
     }).toList();
+
+    switch (_filterSort.sortOrder) {
+      case ItemSortOrder.manual:
+        final order = _savedOrder();
+        if (order.isNotEmpty) {
+          final rank = <int, int>{
+            for (var i = 0; i < order.length; i++) order[i]: i,
+          };
+          filtered.sort((a, b) {
+            final ra = a.id != null ? (rank[a.id!] ?? 999999) : 999999;
+            final rb = b.id != null ? (rank[b.id!] ?? 999999) : 999999;
+            if (ra != rb) return ra.compareTo(rb);
+            return b.updatedAt.compareTo(a.updatedAt);
+          });
+        }
+      case ItemSortOrder.newest:
+        filtered.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      case ItemSortOrder.oldest:
+        filtered.sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
+      case ItemSortOrder.titleAsc:
+        filtered.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
+    }
+
+    return filtered;
   }
 
   CategoryModel? _categoryFor(String? id) {
@@ -104,6 +161,113 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     );
   }
 
+  void _toggleSelection(ChecklistModel checklist) {
+    final id = checklist.id;
+    if (id == null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_selectedIds.contains(id)) {
+        _selectedIds.remove(id);
+      } else {
+        _selectedIds.add(id);
+      }
+    });
+  }
+
+  List<ChecklistModel> _selectedListsFrom(List<ChecklistModel> all) =>
+      all.where((l) => l.id != null && _selectedIds.contains(l.id)).toList();
+
+  void _pinSelected(List<ChecklistModel> selected) {
+    if (selected.isEmpty) return;
+    final bloc = context.read<ChecklistsBloc>();
+    final shouldPin = selected.any((l) => !l.isPinned);
+    for (final l in selected) {
+      if (l.isPinned != shouldPin) {
+        bloc.add(
+          UpdateChecklist(
+            l.copyWith(
+              isPinned: shouldPin,
+              updatedAt: DateTime.now().toIso8601String(),
+            ),
+          ),
+        );
+      }
+    }
+    setState(_selectedIds.clear);
+  }
+
+  Future<void> _recolorSelected(List<ChecklistModel> selected) async {
+    if (selected.isEmpty) return;
+    final picked = await DColorPickerModal.show(
+      context: context,
+      initialColor: Color(selected.first.color),
+    );
+    if (picked == null || !mounted) return;
+    final bloc = context.read<ChecklistsBloc>();
+    final nowIso = DateTime.now().toIso8601String();
+    for (final l in selected) {
+      bloc.add(
+        UpdateChecklist(
+          l.copyWith(color: picked.toARGB32(), updatedAt: nowIso),
+        ),
+      );
+    }
+    setState(_selectedIds.clear);
+  }
+
+  Future<void> _categorizeSelected(List<ChecklistModel> selected) async {
+    if (selected.isEmpty) return;
+    final result = await showCategoryPickerSheet(
+      context,
+      categories: widget.categories,
+      selectedCategory: _categoryFor(selected.first.categoryId),
+      allowAllOption: true,
+      title: 'Select category',
+    );
+    if (result == null || !mounted) return;
+    final bloc = context.read<ChecklistsBloc>();
+    final nowIso = DateTime.now().toIso8601String();
+    for (final l in selected) {
+      bloc.add(
+        UpdateChecklist(
+          result == CategoryPickerAction.all
+              ? l.copyWith(categoryId: null, updatedAt: nowIso)
+              : l.copyWith(
+                  categoryId: (result as CategoryModel).id,
+                  updatedAt: nowIso,
+                ),
+        ),
+      );
+    }
+    setState(_selectedIds.clear);
+  }
+
+  void _duplicateSelected(List<ChecklistModel> selected) {
+    final bloc = context.read<ChecklistsBloc>();
+    for (final l in selected) {
+      bloc.add(DuplicateChecklist(l));
+    }
+    setState(_selectedIds.clear);
+  }
+
+  Future<void> _deleteSelected(List<ChecklistModel> selected) async {
+    if (selected.isEmpty) return;
+    final confirmed = await DConfirmDialog.show(
+      context: context,
+      title: 'Delete ${selected.length} lists?',
+      message: 'Selected lists and their items will be permanently removed.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
+    );
+    if (!confirmed || !mounted) return;
+    final bloc = context.read<ChecklistsBloc>();
+    for (final l in selected) {
+      if (l.id != null) bloc.add(DeleteChecklist(l.id!));
+    }
+    setState(_selectedIds.clear);
+  }
+
   Widget _searchField() {
     final isDark = DHelperFunctions.isDarkMode(context);
     return TextField(
@@ -118,40 +282,30 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
         ),
         prefixIcon: Icon(
           Icons.search_rounded,
-          size: DSizes.iconSm,
+          size: DSizes.iconMd,
           color: isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
         ),
         suffixIcon: _query.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear search',
-                icon: Icon(
-                  Icons.clear_rounded,
-                  size: DSizes.iconSm,
-                  color: isDark
-                      ? DColors.darkInkSecondary
-                      : DColors.lightInkSecondary,
-                ),
+                icon: const Icon(Icons.close_rounded, size: DSizes.iconSm),
                 onPressed: () {
                   _searchController.clear();
                   setState(() => _query = '');
                 },
               ),
+        isDense: true,
         filled: true,
         fillColor: isDark ? DColors.cardDark : DColors.cardLight,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: DSizes.md,
-          vertical: DSizes.sm,
-        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+          borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
           borderSide: BorderSide(
             color: isDark ? DColors.darkBorder : DColors.lightBorder,
             width: DSizes.hairlineBorder,
           ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+          borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
           borderSide: BorderSide(
             color: isDark ? DColors.darkBorder : DColors.lightBorder,
             width: DSizes.hairlineBorder,
@@ -165,39 +319,75 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     List<ChecklistModel> lists, {
     required bool isGrid,
   }) {
-    return [
-      if (isGrid)
+    if (isGrid) {
+      return [
         SliverToBoxAdapter(
-          child: _ChecklistsUniformGrid(
-            lists: lists,
-            cardBuilder: (list) => _card(list, isGrid: true),
+          child: DMasonryTwoColumn(
+            children: [for (final list in lists) _card(list, isGrid: true)],
           ),
-        )
-      else
-        SliverList.builder(
-          itemCount: lists.length,
-          itemBuilder: (context, index) => _card(lists[index], isGrid: false),
         ),
+      ];
+    }
+    return [
+      SliverList.builder(
+        itemCount: lists.length,
+        itemBuilder: (context, index) => _card(lists[index], isGrid: false),
+      ),
     ];
   }
 
+  Widget _reorderContent(List<ChecklistModel> lists) {
+    return ReorderableListView.builder(
+      padding: const EdgeInsets.only(top: DSizes.xs, bottom: DSizes.md),
+      itemCount: lists.length,
+      onReorderItem: (oldIndex, newIndex) {
+        final copy = List<ChecklistModel>.from(lists);
+        final item = copy.removeAt(oldIndex);
+        copy.insert(newIndex, item);
+        _saveOrder(copy);
+        setState(() {});
+      },
+      itemBuilder: (context, index) {
+        final list = lists[index];
+        return Padding(
+          key: ValueKey('reorder_list_${list.id ?? index}'),
+          padding: const EdgeInsets.only(bottom: DSizes.xs),
+          child: Row(
+            children: [
+              const Icon(Icons.drag_handle_rounded),
+              const SizedBox(width: DSizes.xs),
+              Expanded(child: _card(list, isGrid: false)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _content(List<ChecklistModel> lists) {
-    final isSearching = _query.trim().isNotEmpty;
+    final isFiltered = _query.trim().isNotEmpty || _filterSort.hasActiveFilters;
     if (lists.isEmpty) {
       return DEmptyState(
-        icon: isSearching ? Icons.search_off_rounded : Icons.checklist_rounded,
-        title: isSearching ? 'No matching lists' : 'No quick lists yet',
-        subtitle: isSearching
-            ? 'Try a different list name, note, item, or category.'
+        icon: isFiltered ? Icons.search_off_rounded : Icons.checklist_rounded,
+        title: isFiltered ? 'No matching lists' : 'No quick lists yet',
+        subtitle: isFiltered
+            ? 'Try a different search, category, or sort option.'
             : 'Create a reusable list for groceries, packing, or anything you check off again and again.',
-        actionLabel: isSearching ? 'Clear search' : 'Create list',
-        onAction: isSearching
+        actionLabel: isFiltered ? 'Clear filters' : 'Create list',
+        onAction: isFiltered
             ? () {
                 _searchController.clear();
-                setState(() => _query = '');
+                setState(() {
+                  _query = '';
+                  _filterSort = const ItemFilterSortSelection();
+                });
               }
             : () => _openForm(),
       );
+    }
+
+    if (_isReordering) {
+      return _reorderContent(lists);
     }
 
     final pinned = lists.where((list) => list.isPinned).toList();
@@ -241,192 +431,288 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
   }
 
   Widget _card(ChecklistModel checklist, {required bool isGrid}) {
-    return DChecklistCard(
+    final id = checklist.id;
+    final selected = id != null && _selectedIds.contains(id);
+
+    final card = DChecklistCard(
       checklist: checklist,
       category: _categoryFor(checklist.categoryId),
       isGrid: isGrid,
-      onTap: () => _openDetail(checklist),
+      isSelected: selected,
+      onTap: () {
+        if (_isSelecting) {
+          _toggleSelection(checklist);
+        } else {
+          _openDetail(checklist);
+        }
+      },
+      onLongPress: () => _toggleSelection(checklist),
       onEdit: () => _openForm(checklist: checklist),
       onTogglePin: () {
-        final id = checklist.id;
         if (id != null) {
           context.read<ChecklistsBloc>().add(ToggleChecklistPin(id));
         }
       },
       onDelete: () => _confirmDelete(checklist),
     );
-  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: tabScreenAppBar(
-        context,
-        title: 'Quick Lists',
-        showBackArrow: true,
-        actions: [
-          IconButton(
-            tooltip: _isSearchVisible ? 'Hide search' : 'Search quick lists',
-            onPressed: () {
-              setState(() {
-                _isSearchVisible = !_isSearchVisible;
-                if (!_isSearchVisible) {
-                  _searchController.clear();
-                  _query = '';
-                }
-              });
-            },
-            icon: Icon(
-              _isSearchVisible ? Icons.search_rounded : Icons.search_outlined,
-              color: _isSearchVisible ? DColors.primary : null,
-            ),
-          ),
-          IconButton(
-            tooltip: _viewMode == _ChecklistsViewMode.grid
-                ? 'Switch to list view'
-                : 'Switch to grid view',
-            onPressed: () {
-              setState(() {
-                _viewMode = _viewMode == _ChecklistsViewMode.grid
-                    ? _ChecklistsViewMode.list
-                    : _ChecklistsViewMode.grid;
-              });
-            },
-            icon: Icon(
-              _viewMode == _ChecklistsViewMode.grid
-                  ? Icons.view_list_rounded
-                  : Icons.grid_view_rounded,
-            ),
-          ),
-        ],
-      ),
-      body: BlocListener<ChecklistsBloc, ChecklistsState>(
-        listenWhen: (previous, current) =>
-            current is ChecklistsError || current is ChecklistsSuccess,
-        listener: (context, state) {
-          if (state is ChecklistsError) {
-            DHelperFunctions.showSnackBar(
-              title: 'Quick Lists',
-              message: state.message,
-              icon: Icons.error_outline_rounded,
-              context: context,
-              bgColor: DColors.terracotta,
-            );
-          } else if (state is ChecklistsSuccess) {
-            DHelperFunctions.showSnackBar(
-              title: 'Quick Lists',
-              message: state.message,
-              icon: Icons.check_circle_outline_rounded,
-              context: context,
-              bgColor: DColors.forestSage,
-            );
-          }
-        },
-        child: BlocBuilder<ChecklistsBloc, ChecklistsState>(
-          buildWhen: (previous, current) => previous != current,
-          builder: (context, state) {
-            if (state is ChecklistsInitial || state is ChecklistsLoading) {
-              return const _ChecklistsSkeleton();
-            }
-            if (state is ChecklistsError) {
-              return DEmptyState(
-                icon: Icons.error_outline_rounded,
-                title: 'Could not load quick lists',
-                subtitle: state.message,
-                actionLabel: 'Try again',
-                onAction: () =>
-                    context.read<ChecklistsBloc>().add(const LoadChecklists()),
-              );
-            }
+    if (isGrid || _isSelecting || _isReordering || id == null) return card;
 
-            final lists = state is ChecklistsLoaded
-                ? state.checklists
-                : state is ChecklistsSuccess
-                ? state.checklists
-                : const <ChecklistModel>[];
-
-            return SafeArea(
-              child: Column(
-                children: [
-                  if (_isSearchVisible)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        DSizes.defaultSpace,
-                        DSizes.sm,
-                        DSizes.defaultSpace,
-                        DSizes.xs,
-                      ),
-                      child: _searchField(),
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DSizes.defaultSpace,
-                      ),
-                      child: _content(_matchingLists(lists)),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+    return Dismissible(
+      key: ValueKey('checklist_swipe_$id'),
+      background: Container(
+        margin: const EdgeInsets.only(bottom: DSizes.sm),
+        padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+        decoration: BoxDecoration(
+          color: DColors.primary.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        ),
+        alignment: Alignment.centerLeft,
+        child: Icon(
+          checklist.isPinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
+          color: DColors.primary,
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(
-          DSizes.defaultSpace,
-          DSizes.sm,
-          DSizes.defaultSpace,
-          DSizes.md,
+      secondaryBackground: Container(
+        margin: const EdgeInsets.only(bottom: DSizes.sm),
+        padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+        decoration: BoxDecoration(
+          color: DColors.terracotta.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
         ),
-        child: DButton(
-          btnTitle: 'New list',
-          icon: Icons.add_rounded,
-          width: double.infinity,
-          onTap: () => _openForm(),
+        alignment: Alignment.centerRight,
+        child: const Icon(
+          Icons.delete_outline_rounded,
+          color: DColors.terracotta,
         ),
       ),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          context.read<ChecklistsBloc>().add(ToggleChecklistPin(id));
+          return false;
+        }
+        await _confirmDelete(checklist);
+        return false;
+      },
+      child: card,
     );
   }
-}
 
-class _ChecklistsUniformGrid extends StatelessWidget {
-  const _ChecklistsUniformGrid({
-    required this.lists,
-    required this.cardBuilder,
-  });
-
-  final List<ChecklistModel> lists;
-  final Widget Function(ChecklistModel list) cardBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < lists.length; i += 2) {
-      final first = lists[i];
-      final second = i + 1 < lists.length ? lists[i + 1] : null;
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: DSizes.sm),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: cardBuilder(first)),
-                const SizedBox(width: DSizes.sm),
-                Expanded(
-                  child: second == null
-                      ? const SizedBox.shrink()
-                      : cardBuilder(second),
-                ),
-              ],
-            ),
-          ),
+  PreferredSizeWidget _buildAppBar(List<ChecklistModel> allLists) {
+    if (_isSelecting) {
+      final selected = _selectedListsFrom(allLists);
+      final anyUnpinned = selected.any((l) => !l.isPinned);
+      return AppBar(
+        leading: IconButton(
+          tooltip: 'Clear selection',
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => setState(_selectedIds.clear),
         ),
+        title: Text('${_selectedIds.length}'),
+        actions: [
+          IconButton(
+            tooltip: anyUnpinned ? 'Pin' : 'Unpin',
+            icon: Icon(
+              anyUnpinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
+            ),
+            onPressed: () => _pinSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'Color',
+            icon: const Icon(Icons.palette_outlined),
+            onPressed: () => _recolorSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'Category',
+            icon: const Icon(Icons.label_outline_rounded),
+            onPressed: () => _categorizeSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'Duplicate',
+            icon: const Icon(Icons.copy_rounded),
+            onPressed: () => _duplicateSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'Delete',
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: DColors.terracotta,
+            ),
+            onPressed: () => _deleteSelected(selected),
+          ),
+        ],
       );
     }
 
-    return Column(mainAxisSize: MainAxisSize.min, children: rows);
+    return tabScreenAppBar(
+      context,
+      title: 'Quick Lists',
+      showBackArrow: true,
+      actions: [
+        IconButton(
+          tooltip: _isSearchVisible ? 'Hide search' : 'Search quick lists',
+          onPressed: () {
+            setState(() {
+              _isSearchVisible = !_isSearchVisible;
+              if (!_isSearchVisible) {
+                _searchController.clear();
+                _query = '';
+              }
+            });
+          },
+          icon: Icon(
+            _isSearchVisible ? Icons.search_rounded : Icons.search_outlined,
+            color: _isSearchVisible ? DColors.primary : null,
+          ),
+        ),
+        IconButton(
+          tooltip: 'Filter & sort',
+          onPressed: () => showItemFilterSortSheet(
+            context,
+            current: _filterSort,
+            categories: widget.categories,
+            onChanged: (next) => setState(() => _filterSort = next),
+          ),
+          icon: Badge(
+            isLabelVisible: _filterSort.hasActiveFilters,
+            smallSize: 8,
+            child: const Icon(Icons.tune_rounded),
+          ),
+        ),
+        IconButton(
+          tooltip: _isReordering ? 'Done reordering' : 'Reorder lists',
+          onPressed: () => setState(() {
+            _isReordering = !_isReordering;
+            if (_isReordering) {
+              _filterSort = _filterSort.copyWith(
+                sortOrder: ItemSortOrder.manual,
+              );
+            }
+          }),
+          icon: Icon(
+            _isReordering ? Icons.check_rounded : Icons.swap_vert_rounded,
+            color: _isReordering ? DColors.primary : null,
+          ),
+        ),
+        IconButton(
+          tooltip: _viewMode == _ChecklistsViewMode.grid
+              ? 'Switch to list view'
+              : 'Switch to grid view',
+          onPressed: () {
+            setState(() {
+              _isReordering = false;
+              _viewMode = _viewMode == _ChecklistsViewMode.grid
+                  ? _ChecklistsViewMode.list
+                  : _ChecklistsViewMode.grid;
+            });
+          },
+          icon: Icon(
+            _viewMode == _ChecklistsViewMode.grid
+                ? Icons.view_list_rounded
+                : Icons.grid_view_rounded,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<ChecklistsBloc, ChecklistsState>(
+      listenWhen: (previous, current) =>
+          current is ChecklistsError || current is ChecklistsSuccess,
+      listener: (context, state) {
+        if (state is ChecklistsError) {
+          DHelperFunctions.showSnackBar(
+            title: 'Quick Lists',
+            message: state.message,
+            icon: Icons.error_outline_rounded,
+            context: context,
+            bgColor: DColors.terracotta,
+          );
+        } else if (state is ChecklistsSuccess) {
+          DHelperFunctions.showSnackBar(
+            title: 'Quick Lists',
+            message: state.message,
+            icon: Icons.check_circle_outline_rounded,
+            context: context,
+            bgColor: DColors.forestSage,
+          );
+        }
+      },
+      buildWhen: (previous, current) => previous != current,
+      builder: (context, state) {
+        final lists = state is ChecklistsLoaded
+            ? state.checklists
+            : state is ChecklistsSuccess
+            ? state.checklists
+            : const <ChecklistModel>[];
+
+        return PopScope(
+          canPop: !_isSelecting,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _isSelecting) {
+              setState(_selectedIds.clear);
+            }
+          },
+          child: Scaffold(
+            appBar: _buildAppBar(lists),
+            body: (state is ChecklistsInitial || state is ChecklistsLoading)
+                ? const _ChecklistsSkeleton()
+                : state is ChecklistsError
+                ? DEmptyState(
+                    icon: Icons.error_outline_rounded,
+                    title: 'Could not load quick lists',
+                    subtitle: state.message,
+                    actionLabel: 'Try again',
+                    onAction: () => context.read<ChecklistsBloc>().add(
+                      const LoadChecklists(),
+                    ),
+                  )
+                : SafeArea(
+                    child: Column(
+                      children: [
+                        if (_isSearchVisible)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              DSizes.defaultSpace,
+                              DSizes.sm,
+                              DSizes.defaultSpace,
+                              DSizes.xs,
+                            ),
+                            child: _searchField(),
+                          ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: DSizes.defaultSpace,
+                            ),
+                            child: _content(_filteredAndSorted(lists)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            bottomNavigationBar: _isSelecting
+                ? null
+                : SafeArea(
+                    minimum: const EdgeInsets.fromLTRB(
+                      DSizes.defaultSpace,
+                      DSizes.sm,
+                      DSizes.defaultSpace,
+                      DSizes.md,
+                    ),
+                    child: DButton(
+                      btnTitle: 'New list',
+                      icon: Icons.add_rounded,
+                      width: double.infinity,
+                      onTap: () => _openForm(),
+                    ),
+                  ),
+          ),
+        );
+      },
+    );
   }
 }
 

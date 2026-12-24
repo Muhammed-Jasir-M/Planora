@@ -26,6 +26,7 @@ class DTaskForm extends StatefulWidget {
     required this.isEditing,
     this.initialRecurrenceType,
     this.initialTitle,
+    this.initialNote,
     this.initialDate,
     this.initialCategoryId,
     this.initialPriority,
@@ -35,6 +36,7 @@ class DTaskForm extends StatefulWidget {
   final bool isEditing;
   final String? initialRecurrenceType;
   final String? initialTitle;
+  final String? initialNote;
   final DateTime? initialDate;
   final String? initialCategoryId;
   final int? initialPriority;
@@ -131,6 +133,9 @@ class _DTaskFormState extends State<DTaskForm> {
     } else {
       if (widget.initialTitle != null) {
         _titleController.text = widget.initialTitle!;
+      }
+      if (widget.initialNote != null) {
+        _noteController.text = widget.initialNote!;
       }
       _taskDate = widget.initialDate ?? DateTime.now();
       _startTime = TimeOfDay.now();

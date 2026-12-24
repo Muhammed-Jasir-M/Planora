@@ -1,7 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/services/secret_vault_service.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/note_model.dart';
@@ -9,16 +12,22 @@ import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/notes/note_editor_screen.dart';
 import 'package:planora/features/notes/utils/note_rich_text.dart';
 import 'package:planora/features/notes/widgets/note_card.dart';
+import 'package:planora/features/task/add_task.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/category_picker_sheet.dart';
+import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
+import 'package:planora/shared/widgets/item_filter_sort_sheet.dart';
+import 'package:planora/shared/widgets/masonry_two_column.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
 
 enum _NotesViewMode { list, grid }
 
-/// Dedicated notes screen with search, grid/list views and pinned notes first.
+/// Dedicated notes screen with Keep-style masonry grid, multi-select contextual
+/// AppBar, swipe actions, reorder mode, category filter & sort, and vault move.
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key, required this.categories});
 
@@ -29,15 +38,23 @@ class NotesScreen extends StatefulWidget {
 }
 
 class _NotesScreenState extends State<NotesScreen> {
+  static const String _orderKey = 'notes_order_ids';
+
   final _searchController = TextEditingController();
+  final _box = GetStorage();
+
   String _query = '';
   bool _isSearchVisible = false;
-  _NotesViewMode _viewMode = _NotesViewMode.list;
+  bool _isReordering = false;
+  _NotesViewMode _viewMode = _NotesViewMode.grid;
+  ItemFilterSortSelection _filterSort = const ItemFilterSortSelection();
+  final Set<int> _selectedIds = <int>{};
+
+  bool get _isSelecting => _selectedIds.isNotEmpty;
 
   @override
   void initState() {
     super.initState();
-    // Always reload so notes seeded or restored elsewhere are fresh.
     context.read<NotesBloc>().add(const LoadNotes());
   }
 
@@ -47,21 +64,58 @@ class _NotesScreenState extends State<NotesScreen> {
     super.dispose();
   }
 
-  List<NoteModel> _matchingNotes(List<NoteModel> notes) {
-    final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return notes;
+  List<int> _savedOrder() {
+    final raw = _box.read<List<dynamic>>(_orderKey);
+    if (raw == null) return const <int>[];
+    return raw.map((e) => int.tryParse('$e')).whereType<int>().toList();
+  }
 
-    return notes.where((note) {
+  void _saveOrder(List<NoteModel> ordered) {
+    final ids = ordered.map((n) => n.id).whereType<int>().toList();
+    _box.write(_orderKey, ids);
+  }
+
+  List<NoteModel> _filteredAndSorted(List<NoteModel> notes) {
+    final query = _query.trim().toLowerCase();
+    final filtered = notes.where((note) {
+      if (_filterSort.categoryId != null &&
+          note.categoryId != _filterSort.categoryId) {
+        return false;
+      }
+      if (query.isEmpty) return true;
       if (note.title.toLowerCase().contains(query)) return true;
       if (NoteRichText.plainPreview(note.body).toLowerCase().contains(query)) {
         return true;
       }
-      final category = widget.categories
-          .where((c) => c.id == note.categoryId)
-          .toList();
-      return category.isNotEmpty &&
-          category.first.name.toLowerCase().contains(query);
+      final cat = _categoryFor(note.categoryId);
+      return cat != null && cat.name.toLowerCase().contains(query);
     }).toList();
+
+    switch (_filterSort.sortOrder) {
+      case ItemSortOrder.manual:
+        final order = _savedOrder();
+        if (order.isNotEmpty) {
+          final rank = <int, int>{
+            for (var i = 0; i < order.length; i++) order[i]: i,
+          };
+          filtered.sort((a, b) {
+            final ra = a.id != null ? (rank[a.id!] ?? 999999) : 999999;
+            final rb = b.id != null ? (rank[b.id!] ?? 999999) : 999999;
+            if (ra != rb) return ra.compareTo(rb);
+            return b.updatedAt.compareTo(a.updatedAt);
+          });
+        }
+      case ItemSortOrder.newest:
+        filtered.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      case ItemSortOrder.oldest:
+        filtered.sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
+      case ItemSortOrder.titleAsc:
+        filtered.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
+    }
+
+    return filtered;
   }
 
   CategoryModel? _categoryFor(String? id) {
@@ -77,19 +131,12 @@ class _NotesScreenState extends State<NotesScreen> {
             NoteEditorScreen(categories: widget.categories, note: note),
       ),
     );
-    if (result == null || !mounted) return;
-
+    if (!mounted) return;
+    context.read<NotesBloc>().add(const LoadNotes());
+    if (result == null) return;
     final bloc = context.read<NotesBloc>();
     if (result.deleted && note?.id != null) {
       bloc.add(DeleteNote(note!.id!));
-      return;
-    }
-    final saved = result.saved;
-    if (saved == null) return;
-    if (saved.id == null) {
-      bloc.add(AddNote(saved));
-    } else {
-      bloc.add(UpdateNote(saved));
     }
   }
 
@@ -109,6 +156,170 @@ class _NotesScreenState extends State<NotesScreen> {
     }
   }
 
+  void _toggleSelection(NoteModel note) {
+    final id = note.id;
+    if (id == null) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (_selectedIds.contains(id)) {
+        _selectedIds.remove(id);
+      } else {
+        _selectedIds.add(id);
+      }
+    });
+  }
+
+  List<NoteModel> _selectedNotesFrom(List<NoteModel> all) =>
+      all.where((n) => n.id != null && _selectedIds.contains(n.id)).toList();
+
+  Future<void> _pinSelected(List<NoteModel> selected) async {
+    if (selected.isEmpty) return;
+    final bloc = context.read<NotesBloc>();
+    final shouldPin = selected.any((n) => !n.isPinned);
+    for (final n in selected) {
+      if (n.isPinned != shouldPin) {
+        bloc.add(
+          UpdateNote(
+            n.copyWith(
+              isPinned: shouldPin,
+              updatedAt: DateTime.now().toIso8601String(),
+            ),
+          ),
+        );
+      }
+    }
+    setState(_selectedIds.clear);
+  }
+
+  Future<void> _recolorSelected(List<NoteModel> selected) async {
+    if (selected.isEmpty) return;
+    final picked = await DColorPickerModal.show(
+      context: context,
+      initialColor: Color(selected.first.color),
+    );
+    if (picked == null || !mounted) return;
+    final bloc = context.read<NotesBloc>();
+    final nowIso = DateTime.now().toIso8601String();
+    for (final n in selected) {
+      bloc.add(
+        UpdateNote(n.copyWith(color: picked.toARGB32(), updatedAt: nowIso)),
+      );
+    }
+    setState(_selectedIds.clear);
+  }
+
+  Future<void> _categorizeSelected(List<NoteModel> selected) async {
+    if (selected.isEmpty) return;
+    final result = await showCategoryPickerSheet(
+      context,
+      categories: widget.categories,
+      selectedCategory: _categoryFor(selected.first.categoryId),
+      allowAllOption: true,
+      title: 'Select category',
+    );
+    if (result == null || !mounted) return;
+    final bloc = context.read<NotesBloc>();
+    final nowIso = DateTime.now().toIso8601String();
+    for (final n in selected) {
+      bloc.add(
+        UpdateNote(
+          result == CategoryPickerAction.all
+              ? n.copyWith(categoryId: null, updatedAt: nowIso)
+              : n.copyWith(
+                  categoryId: (result as CategoryModel).id,
+                  updatedAt: nowIso,
+                ),
+        ),
+      );
+    }
+    setState(_selectedIds.clear);
+  }
+
+  void _duplicateSelected(List<NoteModel> selected) {
+    final bloc = context.read<NotesBloc>();
+    for (final n in selected) {
+      if (n.id != null) bloc.add(DuplicateNote(n.id!));
+    }
+    setState(_selectedIds.clear);
+  }
+
+  void _convertSelectedToTask(List<NoteModel> selected) {
+    if (selected.isEmpty) return;
+    final note = selected.first;
+    setState(_selectedIds.clear);
+    DHelperFunctions.navigateToScreen(
+      context,
+      AddTaskScreen(
+        initialTitle: note.title,
+        initialNote: NoteRichText.plainPreview(note.body),
+        initialCategoryId: note.categoryId,
+      ),
+    );
+  }
+
+  Future<void> _moveSelectedToVault(List<NoteModel> selected) async {
+    if (selected.isEmpty) return;
+    final confirmed = await DConfirmDialog.show(
+      context: context,
+      title: 'Move to Secret Vault?',
+      message:
+          '${selected.length} ${selected.length == 1 ? 'note' : 'notes'} will be moved into your encrypted Secret Vault.',
+      confirmLabel: 'Move',
+      icon: Icons.lock_outline_rounded,
+    );
+    if (!confirmed || !mounted) return;
+
+    final vault = SecretVaultService();
+    final nowIso = DateTime.now().toIso8601String();
+    for (var i = 0; i < selected.length; i++) {
+      final n = selected[i];
+      await vault.saveNote(
+        SecretNote(
+          id: '${DateTime.now().microsecondsSinceEpoch}_$i',
+          title: n.title,
+          body: n.body,
+          updatedAt: nowIso,
+          color: n.color,
+          categoryId: n.categoryId,
+          isPinned: n.isPinned,
+        ),
+      );
+    }
+
+    if (!mounted) return;
+    final bloc = context.read<NotesBloc>();
+    for (final n in selected) {
+      if (n.id != null) bloc.add(DeleteNote(n.id!));
+    }
+    setState(_selectedIds.clear);
+    DHelperFunctions.showSnackBar(
+      title: 'Moved to Vault',
+      message:
+          '${selected.length} ${selected.length == 1 ? 'note' : 'notes'} moved.',
+      icon: Icons.lock_outline_rounded,
+      context: context,
+      bgColor: DColors.primary,
+    );
+  }
+
+  Future<void> _deleteSelected(List<NoteModel> selected) async {
+    if (selected.isEmpty) return;
+    final confirmed = await DConfirmDialog.show(
+      context: context,
+      title: 'Delete ${selected.length} notes?',
+      message: 'Selected notes will be permanently removed.',
+      confirmLabel: 'Delete',
+      isDestructive: true,
+      icon: Icons.delete_outline_rounded,
+    );
+    if (!confirmed || !mounted) return;
+    final bloc = context.read<NotesBloc>();
+    for (final n in selected) {
+      if (n.id != null) bloc.add(DeleteNote(n.id!));
+    }
+    setState(_selectedIds.clear);
+  }
+
   Widget _searchField() {
     final isDark = DHelperFunctions.isDarkMode(context);
     return TextField(
@@ -123,40 +334,30 @@ class _NotesScreenState extends State<NotesScreen> {
         ),
         prefixIcon: Icon(
           Icons.search_rounded,
-          size: DSizes.iconSm,
+          size: DSizes.iconMd,
           color: isDark ? DColors.darkInkSecondary : DColors.lightInkSecondary,
         ),
         suffixIcon: _query.isEmpty
             ? null
             : IconButton(
-                tooltip: 'Clear search',
-                icon: Icon(
-                  Icons.clear_rounded,
-                  size: DSizes.iconSm,
-                  color: isDark
-                      ? DColors.darkInkSecondary
-                      : DColors.lightInkSecondary,
-                ),
+                icon: const Icon(Icons.close_rounded, size: DSizes.iconSm),
                 onPressed: () {
                   _searchController.clear();
                   setState(() => _query = '');
                 },
               ),
+        isDense: true,
         filled: true,
         fillColor: isDark ? DColors.cardDark : DColors.cardLight,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: DSizes.md,
-          vertical: DSizes.sm,
-        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+          borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
           borderSide: BorderSide(
             color: isDark ? DColors.darkBorder : DColors.lightBorder,
             width: DSizes.hairlineBorder,
           ),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+          borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
           borderSide: BorderSide(
             color: isDark ? DColors.darkBorder : DColors.lightBorder,
             width: DSizes.hairlineBorder,
@@ -167,60 +368,145 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Widget _noteCard(NoteModel note, {required bool isGrid}) {
-    return DNoteCard(
+    final id = note.id;
+    final selected = id != null && _selectedIds.contains(id);
+
+    final card = DNoteCard(
       note: note,
       category: _categoryFor(note.categoryId),
       isGrid: isGrid,
-      onTap: () => _openForm(note: note),
-      onTogglePin: () {
-        final id = note.id;
-        if (id != null) {
-          context.read<NotesBloc>().add(ToggleNotePin(id));
+      isSelected: selected,
+      onTap: () {
+        if (_isSelecting) {
+          _toggleSelection(note);
+        } else {
+          _openForm(note: note);
         }
       },
+      onLongPress: () => _toggleSelection(note),
+      onTogglePin: () {
+        if (id != null) context.read<NotesBloc>().add(ToggleNotePin(id));
+      },
       onDelete: () => _confirmDelete(note),
+    );
+
+    if (isGrid || _isSelecting || _isReordering || id == null) return card;
+
+    return Dismissible(
+      key: ValueKey('note_swipe_$id'),
+      background: Container(
+        margin: const EdgeInsets.only(bottom: DSizes.sm),
+        padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+        decoration: BoxDecoration(
+          color: DColors.primary.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        ),
+        alignment: Alignment.centerLeft,
+        child: Icon(
+          note.isPinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
+          color: DColors.primary,
+        ),
+      ),
+      secondaryBackground: Container(
+        margin: const EdgeInsets.only(bottom: DSizes.sm),
+        padding: const EdgeInsets.symmetric(horizontal: DSizes.md),
+        decoration: BoxDecoration(
+          color: DColors.terracotta.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(DSizes.cardRadius),
+        ),
+        alignment: Alignment.centerRight,
+        child: const Icon(
+          Icons.delete_outline_rounded,
+          color: DColors.terracotta,
+        ),
+      ),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          context.read<NotesBloc>().add(ToggleNotePin(id));
+          return false;
+        }
+        await _confirmDelete(note);
+        return false;
+      },
+      child: card,
     );
   }
 
   List<Widget> _noteSlivers(List<NoteModel> notes, {required bool isGrid}) {
-    return [
-      if (isGrid)
+    if (isGrid) {
+      return [
         SliverToBoxAdapter(
-          child: _NotesUniformGrid(
-            notes: notes,
-            cardBuilder: (note) => _noteCard(note, isGrid: true),
+          child: DMasonryTwoColumn(
+            children: [for (final note in notes) _noteCard(note, isGrid: true)],
           ),
-        )
-      else
-        SliverList.builder(
-          itemCount: notes.length,
-          itemBuilder: (context, index) =>
-              _noteCard(notes[index], isGrid: false),
         ),
+      ];
+    }
+    return [
+      SliverList.builder(
+        itemCount: notes.length,
+        itemBuilder: (context, index) => _noteCard(notes[index], isGrid: false),
+      ),
     ];
   }
 
+  Widget _reorderContent(List<NoteModel> notes) {
+    return ReorderableListView.builder(
+      padding: const EdgeInsets.only(top: DSizes.xs, bottom: DSizes.md),
+      itemCount: notes.length,
+      onReorderItem: (oldIndex, newIndex) {
+        final list = List<NoteModel>.from(notes);
+        final item = list.removeAt(oldIndex);
+        list.insert(newIndex, item);
+        _saveOrder(list);
+        setState(() {});
+      },
+      itemBuilder: (context, index) {
+        final note = notes[index];
+        return Padding(
+          key: ValueKey('reorder_note_${note.id ?? index}'),
+          padding: const EdgeInsets.only(bottom: DSizes.xs),
+          child: Row(
+            children: [
+              const Icon(Icons.drag_handle_rounded),
+              const SizedBox(width: DSizes.xs),
+              Expanded(child: _noteCard(note, isGrid: false)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _notesContent(List<NoteModel> notes) {
-    final isSearching = _query.trim().isNotEmpty;
+    final isFiltered = _query.trim().isNotEmpty || _filterSort.hasActiveFilters;
     if (notes.isEmpty) {
       return DEmptyState(
-        icon: isSearching ? Icons.search_off_rounded : Icons.notes_rounded,
-        title: isSearching ? 'No matching notes' : 'No notes yet',
-        subtitle: isSearching
-            ? 'Try a different title, body text, or category.'
+        icon: isFiltered ? Icons.search_off_rounded : Icons.notes_rounded,
+        title: isFiltered ? 'No matching notes' : 'No notes yet',
+        subtitle: isFiltered
+            ? 'Try a different search, category, or sort option.'
             : 'Create your first note using the button below.',
-        actionLabel: isSearching ? 'Clear search' : 'Create note',
-        onAction: isSearching
+        actionLabel: isFiltered ? 'Clear filters' : 'Create note',
+        onAction: isFiltered
             ? () {
                 _searchController.clear();
-                setState(() => _query = '');
+                setState(() {
+                  _query = '';
+                  _filterSort = const ItemFilterSortSelection();
+                });
               }
             : () => _openForm(),
       );
     }
 
+    if (_isReordering) {
+      return _reorderContent(notes);
+    }
+
     final pinned = notes.where((n) => n.isPinned).toList();
     final others = notes.where((n) => !n.isPinned).toList();
+    final isGrid = _viewMode == _NotesViewMode.grid;
 
     return Padding(
       padding: const EdgeInsets.only(top: DSizes.xs),
@@ -236,7 +522,7 @@ class _NotesScreenState extends State<NotesScreen> {
                 ),
               ),
             ),
-            ..._noteSlivers(pinned, isGrid: _viewMode == _NotesViewMode.grid),
+            ..._noteSlivers(pinned, isGrid: isGrid),
             const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
           ],
           if (others.isNotEmpty) ...[
@@ -250,7 +536,7 @@ class _NotesScreenState extends State<NotesScreen> {
                   ),
                 ),
               ),
-            ..._noteSlivers(others, isGrid: _viewMode == _NotesViewMode.grid),
+            ..._noteSlivers(others, isGrid: isGrid),
           ],
           const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
         ],
@@ -258,175 +544,231 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: tabScreenAppBar(
-        context,
-        title: 'Notes',
-        showBackArrow: true,
+  PreferredSizeWidget _buildAppBar(List<NoteModel> allNotes) {
+    if (_isSelecting) {
+      final selected = _selectedNotesFrom(allNotes);
+      final anyUnpinned = selected.any((n) => !n.isPinned);
+      return AppBar(
+        leading: IconButton(
+          tooltip: 'Clear selection',
+          icon: const Icon(Icons.close_rounded),
+          onPressed: () => setState(_selectedIds.clear),
+        ),
+        title: Text('${_selectedIds.length}'),
         actions: [
           IconButton(
-            tooltip: _isSearchVisible ? 'Hide search' : 'Search notes',
-            onPressed: () {
-              setState(() {
-                _isSearchVisible = !_isSearchVisible;
-                if (!_isSearchVisible) {
-                  _searchController.clear();
-                  _query = '';
-                }
-              });
-            },
+            tooltip: anyUnpinned ? 'Pin' : 'Unpin',
             icon: Icon(
-              _isSearchVisible ? Icons.search_rounded : Icons.search_outlined,
-              color: _isSearchVisible ? DColors.primary : null,
+              anyUnpinned ? Icons.push_pin_outlined : Icons.push_pin_rounded,
             ),
+            onPressed: () => _pinSelected(selected),
+          ),
+          if (selected.length == 1)
+            IconButton(
+              tooltip: 'Convert to task',
+              icon: const Icon(Icons.add_task_rounded),
+              onPressed: () => _convertSelectedToTask(selected),
+            ),
+          IconButton(
+            tooltip: 'Color',
+            icon: const Icon(Icons.palette_outlined),
+            onPressed: () => _recolorSelected(selected),
           ),
           IconButton(
-            tooltip: _viewMode == _NotesViewMode.grid
-                ? 'Switch to list view'
-                : 'Switch to grid view',
-            onPressed: () {
-              setState(() {
-                _viewMode = _viewMode == _NotesViewMode.grid
-                    ? _NotesViewMode.list
-                    : _NotesViewMode.grid;
-              });
-            },
-            icon: Icon(
-              _viewMode == _NotesViewMode.grid
-                  ? Icons.view_list_rounded
-                  : Icons.grid_view_rounded,
+            tooltip: 'Category',
+            icon: const Icon(Icons.label_outline_rounded),
+            onPressed: () => _categorizeSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'Duplicate',
+            icon: const Icon(Icons.copy_rounded),
+            onPressed: () => _duplicateSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'Move to vault',
+            icon: const Icon(Icons.lock_outline_rounded),
+            onPressed: () => _moveSelectedToVault(selected),
+          ),
+          IconButton(
+            tooltip: 'Delete',
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: DColors.terracotta,
             ),
+            onPressed: () => _deleteSelected(selected),
           ),
         ],
-      ),
-      body: BlocListener<NotesBloc, NotesState>(
-        listenWhen: (previous, current) =>
-            current is NotesError || current is NotesSuccess,
-        listener: (context, state) {
-          if (state is NotesError) {
-            DHelperFunctions.showSnackBar(
-              title: 'Notes',
-              message: state.message,
-              icon: Icons.error_outline_rounded,
-              context: context,
-              bgColor: DColors.terracotta,
-            );
-          } else if (state is NotesSuccess) {
-            DHelperFunctions.showSnackBar(
-              title: 'Notes',
-              message: state.message,
-              icon: Icons.check_circle_outline_rounded,
-              context: context,
-              bgColor: DColors.forestSage,
-            );
-          }
-        },
-        child: BlocBuilder<NotesBloc, NotesState>(
-          buildWhen: (previous, current) => previous != current,
-          builder: (context, state) {
-            if (state is NotesInitial || state is NotesLoading) {
-              return const _NotesSkeleton();
-            }
-            if (state is NotesError) {
-              return DEmptyState(
-                icon: Icons.error_outline_rounded,
-                title: 'Could not load notes',
-                subtitle: state.message,
-                actionLabel: 'Try again',
-                onAction: () =>
-                    context.read<NotesBloc>().add(const LoadNotes()),
-              );
-            }
-
-            final notes = state is NotesLoaded
-                ? state.notes
-                : state is NotesSuccess
-                ? state.notes
-                : const <NoteModel>[];
-
-            return SafeArea(
-              child: Column(
-                children: [
-                  if (_isSearchVisible)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        DSizes.defaultSpace,
-                        DSizes.sm,
-                        DSizes.defaultSpace,
-                        DSizes.xs,
-                      ),
-                      child: _searchField(),
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: DSizes.defaultSpace,
-                      ),
-                      child: _notesContent(_matchingNotes(notes)),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.fromLTRB(
-          DSizes.defaultSpace,
-          DSizes.sm,
-          DSizes.defaultSpace,
-          DSizes.md,
-        ),
-        child: DButton(
-          btnTitle: 'New note',
-          icon: Icons.add_rounded,
-          width: double.infinity,
-          onTap: () => _openForm(),
-        ),
-      ),
-    );
-  }
-}
-
-/// Uniform two-column grid where paired cards in each row match height
-/// cleanly without leaving uneven empty space.
-class _NotesUniformGrid extends StatelessWidget {
-  const _NotesUniformGrid({required this.notes, required this.cardBuilder});
-
-  final List<NoteModel> notes;
-  final Widget Function(NoteModel note) cardBuilder;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <Widget>[];
-    for (var i = 0; i < notes.length; i += 2) {
-      final first = notes[i];
-      final second = i + 1 < notes.length ? notes[i + 1] : null;
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: DSizes.sm),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: cardBuilder(first)),
-                const SizedBox(width: DSizes.sm),
-                Expanded(
-                  child: second == null
-                      ? const SizedBox.shrink()
-                      : cardBuilder(second),
-                ),
-              ],
-            ),
-          ),
-        ),
       );
     }
 
-    return Column(mainAxisSize: MainAxisSize.min, children: rows);
+    return tabScreenAppBar(
+      context,
+      title: 'Notes',
+      showBackArrow: true,
+      actions: [
+        IconButton(
+          tooltip: _isSearchVisible ? 'Hide search' : 'Search notes',
+          onPressed: () {
+            setState(() {
+              _isSearchVisible = !_isSearchVisible;
+              if (!_isSearchVisible) {
+                _searchController.clear();
+                _query = '';
+              }
+            });
+          },
+          icon: Icon(
+            _isSearchVisible ? Icons.search_rounded : Icons.search_outlined,
+            color: _isSearchVisible ? DColors.primary : null,
+          ),
+        ),
+        IconButton(
+          tooltip: 'Filter & sort',
+          onPressed: () => showItemFilterSortSheet(
+            context,
+            current: _filterSort,
+            categories: widget.categories,
+            onChanged: (next) => setState(() => _filterSort = next),
+          ),
+          icon: Badge(
+            isLabelVisible: _filterSort.hasActiveFilters,
+            smallSize: 8,
+            child: const Icon(Icons.tune_rounded),
+          ),
+        ),
+        IconButton(
+          tooltip: _isReordering ? 'Done reordering' : 'Reorder notes',
+          onPressed: () => setState(() {
+            _isReordering = !_isReordering;
+            if (_isReordering) {
+              _filterSort = _filterSort.copyWith(
+                sortOrder: ItemSortOrder.manual,
+              );
+            }
+          }),
+          icon: Icon(
+            _isReordering ? Icons.check_rounded : Icons.swap_vert_rounded,
+            color: _isReordering ? DColors.primary : null,
+          ),
+        ),
+        IconButton(
+          tooltip: _viewMode == _NotesViewMode.grid
+              ? 'Switch to list view'
+              : 'Switch to grid view',
+          onPressed: () {
+            setState(() {
+              _isReordering = false;
+              _viewMode = _viewMode == _NotesViewMode.grid
+                  ? _NotesViewMode.list
+                  : _NotesViewMode.grid;
+            });
+          },
+          icon: Icon(
+            _viewMode == _NotesViewMode.grid
+                ? Icons.view_list_rounded
+                : Icons.grid_view_rounded,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<NotesBloc, NotesState>(
+      listenWhen: (previous, current) =>
+          current is NotesError || current is NotesSuccess,
+      listener: (context, state) {
+        if (state is NotesError) {
+          DHelperFunctions.showSnackBar(
+            title: 'Notes',
+            message: state.message,
+            icon: Icons.error_outline_rounded,
+            context: context,
+            bgColor: DColors.terracotta,
+          );
+        } else if (state is NotesSuccess) {
+          DHelperFunctions.showSnackBar(
+            title: 'Notes',
+            message: state.message,
+            icon: Icons.check_circle_outline_rounded,
+            context: context,
+            bgColor: DColors.forestSage,
+          );
+        }
+      },
+      buildWhen: (previous, current) => previous != current,
+      builder: (context, state) {
+        final notes = state is NotesLoaded
+            ? state.notes
+            : state is NotesSuccess
+            ? state.notes
+            : const <NoteModel>[];
+
+        return PopScope(
+          canPop: !_isSelecting,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _isSelecting) {
+              setState(_selectedIds.clear);
+            }
+          },
+          child: Scaffold(
+            appBar: _buildAppBar(notes),
+            body: (state is NotesInitial || state is NotesLoading)
+                ? const _NotesSkeleton()
+                : state is NotesError
+                ? DEmptyState(
+                    icon: Icons.error_outline_rounded,
+                    title: 'Could not load notes',
+                    subtitle: state.message,
+                    actionLabel: 'Try again',
+                    onAction: () =>
+                        context.read<NotesBloc>().add(const LoadNotes()),
+                  )
+                : SafeArea(
+                    child: Column(
+                      children: [
+                        if (_isSearchVisible)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              DSizes.defaultSpace,
+                              DSizes.sm,
+                              DSizes.defaultSpace,
+                              DSizes.xs,
+                            ),
+                            child: _searchField(),
+                          ),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: DSizes.defaultSpace,
+                            ),
+                            child: _notesContent(_filteredAndSorted(notes)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            bottomNavigationBar: _isSelecting
+                ? null
+                : SafeArea(
+                    minimum: const EdgeInsets.fromLTRB(
+                      DSizes.defaultSpace,
+                      DSizes.sm,
+                      DSizes.defaultSpace,
+                      DSizes.md,
+                    ),
+                    child: DButton(
+                      btnTitle: 'New note',
+                      icon: Icons.add_rounded,
+                      width: double.infinity,
+                      onTap: () => _openForm(),
+                    ),
+                  ),
+          ),
+        );
+      },
+    );
   }
 }
 

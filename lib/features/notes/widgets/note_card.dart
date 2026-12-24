@@ -22,14 +22,18 @@ class DNoteCard extends StatelessWidget {
     required this.onTap,
     required this.onTogglePin,
     required this.onDelete,
+    this.onLongPress,
     this.category,
     this.isGrid = false,
+    this.isSelected = false,
   });
 
   final NoteModel note;
   final CategoryModel? category;
   final bool isGrid;
+  final bool isSelected;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final VoidCallback onTogglePin;
   final VoidCallback onDelete;
 
@@ -48,10 +52,12 @@ class DNoteCard extends StatelessWidget {
             : (isDark ? DColors.cardDark : DColors.cardLight),
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
         border: Border.all(
-          color: isGrid
-              ? accent.withValues(alpha: isDark ? 0.28 : 0.22)
-              : (isDark ? DColors.darkBorder : DColors.lightBorder),
-          width: DSizes.hairlineBorder,
+          color: isSelected
+              ? DColors.primary
+              : (isGrid
+                    ? accent.withValues(alpha: isDark ? 0.28 : 0.22)
+                    : (isDark ? DColors.darkBorder : DColors.lightBorder)),
+          width: isSelected ? 2.0 : DSizes.hairlineBorder,
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -59,6 +65,7 @@ class DNoteCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
+          onLongPress: onLongPress,
           child: isGrid
               ? Padding(
                   padding: const EdgeInsets.all(12),

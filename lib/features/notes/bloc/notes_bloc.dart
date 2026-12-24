@@ -16,6 +16,7 @@ class NotesBloc extends Bloc<NotesEvent, NotesState> {
     on<UpdateNote>(_onUpdateNote);
     on<DeleteNote>(_onDeleteNote);
     on<ToggleNotePin>(_onToggleNotePin);
+    on<DuplicateNote>(_onDuplicateNote);
     on<ClearNotes>(_onClearNotes);
   }
 
@@ -93,6 +94,32 @@ class NotesBloc extends Bloc<NotesEvent, NotesState> {
       );
     } catch (_) {
       emit(const NotesError('Could not update the note. Please try again.'));
+    }
+  }
+
+  Future<void> _onDuplicateNote(
+    DuplicateNote event,
+    Emitter<NotesState> emit,
+  ) async {
+    try {
+      final note = _currentNotes.firstWhere((n) => n.id == event.noteId);
+      final nowIso = DateTime.now().toIso8601String();
+      final copy = NoteModel(
+        title: note.title.trim().isEmpty
+            ? 'Copy of note'
+            : '${note.title} (Copy)',
+        body: note.body,
+        color: note.color,
+        categoryId: note.categoryId,
+        isPinned: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      );
+      await notesRepo.insertNote(copy);
+      await _reloadNotes();
+      emit(NotesSuccess(notes: _currentNotes, message: 'Note duplicated'));
+    } catch (_) {
+      emit(const NotesError('Could not duplicate the note. Please try again.'));
     }
   }
 

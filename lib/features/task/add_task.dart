@@ -7,6 +7,7 @@ class AddTaskScreen extends StatelessWidget {
     super.key,
     this.initialRecurrenceType,
     this.initialTitle,
+    this.initialNote,
     this.initialDate,
     this.initialCategoryId,
     this.initialPriority,
@@ -14,6 +15,7 @@ class AddTaskScreen extends StatelessWidget {
 
   final String? initialRecurrenceType;
   final String? initialTitle;
+  final String? initialNote;
   final DateTime? initialDate;
   final String? initialCategoryId;
   final int? initialPriority;
@@ -33,6 +35,7 @@ class AddTaskScreen extends StatelessWidget {
         isEditing: false,
         initialRecurrenceType: initialRecurrenceType,
         initialTitle: initialTitle,
+        initialNote: initialNote,
         initialDate: initialDate,
         initialCategoryId: initialCategoryId,
         initialPriority: initialPriority,
