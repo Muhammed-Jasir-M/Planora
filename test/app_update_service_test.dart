@@ -17,33 +17,39 @@ void main() {
       expect(AppUpdateService.compareVersions('1.2', '1.1.9'), greaterThan(0));
     });
 
-    test('parseReleasePayload prefers universal APK asset over html_url', () {
-      final info = AppUpdateService.parseReleasePayload({
-        'tag_name': 'v1.2.0',
-        'body': 'Added quick list grouping and app updates.',
-        'html_url':
-            'https://github.com/Muhammed-Jasir-M/Planora/releases/tag/v1.2.0',
-        'assets': [
-          {
-            'name': 'Planora-v1.2.0-arm64-v8a.apk',
-            'browser_download_url': 'https://github.com/Muhammed-Jasir-M/Planora/releases/download/v1.2.0/Planora-v1.2.0-arm64-v8a.apk',
-          },
-          {
-            'name': 'Planora-v1.2.0-universal.apk',
-            'browser_download_url': 'https://github.com/Muhammed-Jasir-M/Planora/releases/download/v1.2.0/Planora-v1.2.0-universal.apk',
-          },
-        ],
-      }, currentVersion: '1.0.0');
+    test(
+      'parseReleasePayload prefers arm64 APK asset over universal and html_url',
+      () {
+        final info = AppUpdateService.parseReleasePayload({
+          'tag_name': 'v1.2.0',
+          'body': 'Added quick list grouping and app updates.',
+          'html_url':
+              'https://github.com/Muhammed-Jasir-M/Planora/releases/tag/v1.2.0',
+          'assets': [
+            {
+              'name': 'Planora-v1.2.0-universal.apk',
+              'size': 69940019,
+              'browser_download_url': 'https://github.com/Muhammed-Jasir-M/Planora/releases/download/v1.2.0/Planora-v1.2.0-universal.apk',
+            },
+            {
+              'name': 'Planora-v1.2.0-arm64-v8a.apk',
+              'size': 27472691,
+              'browser_download_url': 'https://github.com/Muhammed-Jasir-M/Planora/releases/download/v1.2.0/Planora-v1.2.0-arm64-v8a.apk',
+            },
+          ],
+        }, currentVersion: '1.0.0');
 
-      expect(info.hasUpdate, isTrue);
-      expect(info.latestVersion, '1.2.0');
-      expect(info.currentVersion, '1.0.0');
-      expect(info.releaseNotes, 'Added quick list grouping and app updates.');
-      expect(
-        info.downloadUrl,
-        'https://github.com/Muhammed-Jasir-M/Planora/releases/download/v1.2.0/Planora-v1.2.0-universal.apk',
-      );
-    });
+        expect(info.hasUpdate, isTrue);
+        expect(info.latestVersion, '1.2.0');
+        expect(info.currentVersion, '1.0.0');
+        expect(info.releaseNotes, 'Added quick list grouping and app updates.');
+        expect(
+          info.downloadUrl,
+          'https://github.com/Muhammed-Jasir-M/Planora/releases/download/v1.2.0/Planora-v1.2.0-arm64-v8a.apk',
+        );
+        expect(info.formattedSize, '26.2 MB');
+      },
+    );
 
     test('buildInfoFromTag marks equal tag as up to date', () {
       final info = AppUpdateService.buildInfoFromTag(

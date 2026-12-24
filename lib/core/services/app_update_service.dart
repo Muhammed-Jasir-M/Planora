@@ -13,6 +13,8 @@ class AppUpdateInfo {
     required this.releaseNotes,
     required this.downloadUrl,
     required this.checkedAt,
+    this.assetName,
+    this.assetSizeBytes,
   });
 
   final String currentVersion;
@@ -21,6 +23,15 @@ class AppUpdateInfo {
   final String releaseNotes;
   final String downloadUrl;
   final DateTime checkedAt;
+  final String? assetName;
+  final int? assetSizeBytes;
+
+  String? get formattedSize {
+    final bytes = assetSizeBytes;
+    if (bytes == null || bytes <= 0) return null;
+    final mb = bytes / (1024 * 1024);
+    return '${mb.toStringAsFixed(1)} MB';
+  }
 }
 
 /// Checks GitHub Releases (falling back to Tags) for newer Planora builds.
@@ -119,21 +130,30 @@ class AppUpdateService {
     final assets = json['assets'];
 
     String downloadUrl = htmlUrl.isEmpty ? releasesPageUrl : htmlUrl;
+    String? selectedAssetName;
+    int? selectedAssetSize;
     if (assets is List) {
-      String? universalApk;
-      String? anyApk;
+      Map<String, dynamic>? arm64Asset;
+      Map<String, dynamic>? universalAsset;
+      Map<String, dynamic>? anyAsset;
       for (final item in assets) {
         if (item is! Map<String, dynamic>) continue;
         final name = (item['name'] as String? ?? '').toLowerCase();
         final url = (item['browser_download_url'] as String? ?? '').trim();
         if (url.isEmpty || !name.endsWith('.apk')) continue;
-        anyApk ??= url;
-        if (name.contains('universal')) {
-          universalApk = url;
-          break;
+        anyAsset ??= item;
+        if (name.contains('arm64')) {
+          arm64Asset ??= item;
+        } else if (name.contains('universal')) {
+          universalAsset ??= item;
         }
       }
-      downloadUrl = universalApk ?? anyApk ?? downloadUrl;
+      final chosen = arm64Asset ?? universalAsset ?? anyAsset;
+      if (chosen != null) {
+        downloadUrl = (chosen['browser_download_url'] as String).trim();
+        selectedAssetName = (chosen['name'] as String?)?.trim();
+        selectedAssetSize = chosen['size'] as int?;
+      }
     }
 
     return AppUpdateInfo(
@@ -143,6 +163,8 @@ class AppUpdateService {
       releaseNotes: notes,
       downloadUrl: downloadUrl,
       checkedAt: checkedAt ?? DateTime.now(),
+      assetName: selectedAssetName,
+      assetSizeBytes: selectedAssetSize,
     );
   }
 
