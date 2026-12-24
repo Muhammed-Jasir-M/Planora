@@ -48,7 +48,14 @@ void main() async {
   final notesRepo = NotesRepository(dbHelper);
   final checklistsRepo = ChecklistsRepository(dbHelper);
 
-  // Seed default categories if database has no categories yet
+  // Auto-seed sample data only when the database is completely empty;
+  // otherwise ensure default categories exist if categories table is empty.
+  await SampleDataSeeder.seedIfDatabaseEmpty(
+    categoryRepo: categoryRepo,
+    taskRepo: taskRepo,
+    notesRepo: notesRepo,
+    checklistsRepo: checklistsRepo,
+  );
   await SampleDataSeeder.seedDefaultCategoriesIfEmpty(categoryRepo);
 
   // Initialize notification service safely so startup never aborts on plugin/tz errors

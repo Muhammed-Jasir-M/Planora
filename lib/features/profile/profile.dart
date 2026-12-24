@@ -337,9 +337,113 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<String?> _promptVaultBackupPassphrase({
+    required bool isRestore,
+  }) async {
+    final controller = TextEditingController();
+    final hasPin = await _lockService.hasPin();
+    if (!mounted) return null;
+
+    var obscure = true;
+    final result = await showDialog<String?>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(
+            isRestore ? 'Decrypt Secret Vault' : 'Encrypt Secret Vault Backup',
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isRestore
+                    ? 'This backup contains encrypted Secret Vault items. Enter the backup passphrase or your app PIN used when creating it.'
+                    : hasPin
+                    ? 'Enter a passphrase to encrypt your Secret Vault items, or leave blank to encrypt with your current app PIN.'
+                    : 'Enter a passphrase to encrypt your Secret Vault items in this backup.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: DSizes.md),
+              TextField(
+                controller: controller,
+                obscureText: obscure,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: isRestore
+                      ? 'Passphrase or PIN'
+                      : 'Backup passphrase',
+                  hintText: !isRestore && hasPin
+                      ? 'Leave blank to use app PIN'
+                      : 'Enter passphrase',
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      obscure
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                    ),
+                    onPressed: () => setDialogState(() => obscure = !obscure),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx, null),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                final text = controller.text.trim();
+                if (text.isEmpty && !isRestore && hasPin) {
+                  Navigator.pop(dialogCtx, '__USE_APP_PIN__');
+                  return;
+                }
+                if (text.isEmpty) return;
+                Navigator.pop(dialogCtx, text);
+              },
+              child: Text(isRestore ? 'Decrypt' : 'Continue'),
+            ),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+
+    if (result == null || !mounted) return null;
+    if (result == '__USE_APP_PIN__') {
+      String? verifiedPin;
+      final ok = await DPinEntrySheet.show(
+        context,
+        mode: DPinEntryMode.verify,
+        verifyPin: (pin) async {
+          final valid = await _lockService.verifyPin(pin);
+          if (valid) verifiedPin = pin;
+          return valid;
+        },
+        verifyTitle: 'Confirm App PIN',
+        verifySubtitle: 'Used to encrypt Secret Vault items in your backup',
+      );
+      if (ok == true && verifiedPin != null) return verifiedPin;
+      return null;
+    }
+    return result;
+  }
+
+  Future<String?> _resolveExportVaultPassphrase() async {
+    final vaultNotes = await SecretVaultService().getNotes();
+    if (vaultNotes.isEmpty) return '';
+    return _promptVaultBackupPassphrase(isRestore: false);
+  }
+
   Future<void> _exportBackup() async {
     try {
-      await _backupService.exportAndShareBackup();
+      final passphrase = await _resolveExportVaultPassphrase();
+      if (passphrase == null) return;
+      await _backupService.exportAndShareBackup(
+        vaultPassphrase: passphrase.isEmpty ? null : passphrase,
+      );
       if (mounted) {
         setState(() => _isBackupDue = UserService.isBackupDue);
       }
@@ -358,7 +462,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _exportBackupToFile() async {
     try {
-      final saved = await _backupService.exportBackupToFile();
+      final passphrase = await _resolveExportVaultPassphrase();
+      if (passphrase == null) return;
+      final saved = await _backupService.exportBackupToFile(
+        vaultPassphrase: passphrase.isEmpty ? null : passphrase,
+      );
       if (saved == null || !mounted) return;
       setState(() => _isBackupDue = UserService.isBackupDue);
       DHelperFunctions.showSnackBar(
@@ -406,12 +514,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (result == null || result.path == null) return;
 
       final filePath = result.path!;
+      final data = await _backupService.readBackupFile(filePath);
+      BackupService.validateBackupPayload(data);
 
       if (!mounted) return;
       final confirm = await DConfirmDialog.show(
         context: context,
         title: 'Restore Database Backup?',
-        message: 'This will replace all current tasks, categories, notes, and quick lists with the backup data.',
+        message: BackupService.hasEncryptedVault(data)
+            ? 'This will replace all current tasks, categories, notes, quick lists, and Secret Vault items with the backup data.'
+            : 'This will replace all current tasks, categories, notes, and quick lists with the backup data.',
         confirmLabel: 'Restore',
         isDestructive: true,
         icon: Icons.restore_page_rounded,
@@ -419,7 +531,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (confirm != true) return;
 
-      await _backupService.restoreFromBackupFile(filePath);
+      String? vaultPassphrase;
+      if (BackupService.hasEncryptedVault(data)) {
+        vaultPassphrase = await _promptVaultBackupPassphrase(isRestore: true);
+        if (vaultPassphrase == null) return;
+      }
+
+      await _backupService.restoreFromBackupData(
+        data,
+        vaultPassphrase: vaultPassphrase,
+      );
 
       if (mounted) {
         final taskBloc = context.read<TaskBloc>();
@@ -726,12 +847,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  bool _isWorkspaceEmpty() {
+    final taskState = context.watch<TaskBloc>().state;
+    final hasTasks = taskState is TaskDataLoaded && taskState.tasks.isNotEmpty;
+    final notesState = context.watch<NotesBloc>().state;
+    final hasNotes = notesState is NotesLoaded
+        ? notesState.notes.isNotEmpty
+        : notesState is NotesSuccess && notesState.notes.isNotEmpty;
+    final listsState = context.watch<ChecklistsBloc>().state;
+    final hasLists = listsState is ChecklistsLoaded
+        ? listsState.checklists.isNotEmpty
+        : listsState is ChecklistsSuccess && listsState.checklists.isNotEmpty;
+    return !hasTasks && !hasNotes && !hasLists;
+  }
+
   Future<void> _loadSampleData() async {
     final confirm = await DConfirmDialog.show(
       context: context,
       title: 'Load Sample Data?',
-      message:
-          'This will populate demo tasks and categories into your workspace.',
+      message: 'This will populate demo tasks, categories, notes, and quick lists into your workspace.',
       confirmLabel: 'Load',
       icon: Icons.science_outlined,
     );
@@ -740,7 +874,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final taskBloc = context.read<TaskBloc>();
       final categoryBloc = context.read<CategoryBloc>();
-
       taskBloc.add(const SeedSampleData(force: false));
       await taskBloc.stream.firstWhere(
         (state) => state is TaskSuccess || state is TaskError,
@@ -833,6 +966,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onClearData: _openClearDataDialog,
               onResetAllData: _resetAllData,
               onLoadSampleData: _loadSampleData,
+              showLoadSampleData: _isWorkspaceEmpty(),
             ),
             const SizedBox(height: DSizes.md),
 

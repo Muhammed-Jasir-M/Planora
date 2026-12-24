@@ -172,11 +172,12 @@ class ClearTasks extends TaskEvent {
 /// Event to seed sample data via [SampleDataSeeder].
 class SeedSampleData extends TaskEvent {
   final bool force;
+  final bool clearExisting;
 
-  const SeedSampleData({this.force = false});
+  const SeedSampleData({this.force = false, this.clearExisting = false});
 
   @override
-  List<Object> get props => [force];
+  List<Object> get props => [force, clearExisting];
 }
 
 /// Event to cancel all scheduled notifications and reschedule pending tasks.

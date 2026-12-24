@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as m;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -1005,9 +1007,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
               },
             ),
             IconButton(
-              tooltip: 'Save note',
+              tooltip: 'Save & close',
               icon: const Icon(Icons.check_rounded, color: DColors.primary),
-              onPressed: () => _persistNote(showFeedback: true),
+              onPressed: _handleExit,
             ),
           ],
         ),
@@ -1324,12 +1326,16 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                       ),
                     ),
                   ),
-                  child: Theme(
-                    data: Theme.of(context).copyWith(
+                  child: m.Theme(
+                    data: m.ThemeData(
+                      useMaterial3: true,
+                      brightness: isDark ? Brightness.dark : Brightness.light,
                       colorScheme:
-                          ColorScheme.fromSeed(
+                          m.ColorScheme.fromSeed(
                             seedColor: DColors.primary,
-                            brightness: Theme.of(context).brightness,
+                            brightness: isDark
+                                ? Brightness.dark
+                                : Brightness.light,
                           ).copyWith(
                             primary: DColors.primary,
                             onPrimary: DColors.dark,
@@ -1374,12 +1380,39 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                         ),
                         iconTheme: QuillIconTheme(
                           iconButtonSelectedData: IconButtonData(
-                            color: DColors.white,
+                            color: DColors.dark,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 32,
+                              height: 32,
+                            ),
+                            padding: EdgeInsets.zero,
+                            style: const m.ButtonStyle(
+                              backgroundColor: m.WidgetStatePropertyAll(
+                                DColors.primary,
+                              ),
+                              foregroundColor: m.WidgetStatePropertyAll(
+                                DColors.dark,
+                              ),
+                              minimumSize: m.WidgetStatePropertyAll(
+                                Size(32, 32),
+                              ),
+                              maximumSize: m.WidgetStatePropertyAll(
+                                Size(32, 32),
+                              ),
+                              padding: m.WidgetStatePropertyAll(
+                                EdgeInsets.zero,
+                              ),
+                            ),
                           ),
                           iconButtonUnselectedData: IconButtonData(
                             color: isDark
                                 ? DColors.darkInkPrimary
                                 : DColors.lightInkPrimary,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 32,
+                              height: 32,
+                            ),
+                            padding: EdgeInsets.zero,
                           ),
                         ),
                         showFontFamily: false,

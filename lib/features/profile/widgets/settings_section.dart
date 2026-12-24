@@ -37,6 +37,7 @@ class DSettingsSection extends StatelessWidget {
     required this.onClearData,
     required this.onResetAllData,
     required this.onLoadSampleData,
+    this.showLoadSampleData = false,
   });
 
   final ThemeMode themeMode;
@@ -65,6 +66,7 @@ class DSettingsSection extends StatelessWidget {
   final VoidCallback onClearData;
   final VoidCallback onResetAllData;
   final VoidCallback onLoadSampleData;
+  final bool showLoadSampleData;
 
   @override
   Widget build(BuildContext context) {
@@ -335,12 +337,12 @@ class DSettingsSection extends StatelessWidget {
               destructive: true,
               onTap: onResetAllData,
             ),
-            if (!kReleaseMode) ...[
+            if (showLoadSampleData) ...[
               const DSettingsDivider(),
               DSettingsTile(
                 icon: Icons.science_outlined,
                 title: 'Load sample data',
-                subtitle: 'Populate demo tasks and categories for testing',
+                subtitle: 'Populate demo tasks, categories, notes, and lists',
                 iconColor: DColors.primary,
                 onTap: onLoadSampleData,
               ),

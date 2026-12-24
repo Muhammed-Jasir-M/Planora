@@ -84,14 +84,58 @@ class SampleDataSeeder {
     }
   }
 
+  /// Seeds full sample data on startup ONLY when the database has no existing
+  /// categories, tasks, notes, or checklists (works in both debug & release).
+  static Future<void> seedIfDatabaseEmpty({
+    required CategoryRepository categoryRepo,
+    required TaskRepository taskRepo,
+    required NotesRepository notesRepo,
+    required ChecklistsRepository checklistsRepo,
+  }) async {
+    try {
+      final hasCategories = (await categoryRepo.getAllCategories()).isNotEmpty;
+      final hasTasks = (await taskRepo.getAllTasks()).isNotEmpty;
+      final hasNotes = (await notesRepo.getAllNotes()).isNotEmpty;
+      final hasChecklists =
+          (await checklistsRepo.getAllChecklists()).isNotEmpty;
+      if (hasCategories || hasTasks || hasNotes || hasChecklists) {
+        return;
+      }
+      await seed(
+        categoryRepo: categoryRepo,
+        taskRepo: taskRepo,
+        notesRepo: notesRepo,
+        checklistsRepo: checklistsRepo,
+        force: true,
+      );
+    } catch (e) {
+      debugPrint('Error auto-seeding empty database: $e');
+    }
+  }
+
   static Future<void> seed({
     required CategoryRepository categoryRepo,
     required TaskRepository taskRepo,
     NotesRepository? notesRepo,
     ChecklistsRepository? checklistsRepo,
     bool force = false,
+    bool clearExisting = false,
   }) async {
     try {
+      if (clearExisting) {
+        await taskRepo.restoreBackupSnapshot(
+          categories: const [],
+          tasks: const [],
+          taskCompletions: const [],
+          subtasks: const [],
+          subtaskCompletions: const [],
+          focusSessions: const [],
+          notes: const [],
+          checklists: const [],
+          checklistItems: const [],
+        );
+      }
+
       final existingCategories = await categoryRepo.getAllCategories();
       final existingTasks = await taskRepo.getAllTasks();
       final existingNotes = notesRepo == null

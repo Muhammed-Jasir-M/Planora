@@ -114,6 +114,14 @@ class SecretVaultService {
     await _storage.delete(key: _vaultKey);
   }
 
+  Future<void> replaceAllNotes(List<SecretNote> notes) async {
+    if (notes.isEmpty) {
+      await clearVault();
+      return;
+    }
+    await _storage.write(key: _vaultKey, value: encodeNotes(sortNotes(notes)));
+  }
+
   static List<SecretNote> sortNotes(List<SecretNote> notes) {
     final sorted = List<SecretNote>.from(notes);
     sorted.sort((a, b) {

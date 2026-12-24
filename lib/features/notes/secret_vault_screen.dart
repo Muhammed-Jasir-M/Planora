@@ -928,6 +928,7 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
     final categories = _categoriesFromState(
       context.watch<CategoryBloc>().state,
     );
@@ -947,31 +948,7 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
       child: Scaffold(
         appBar: _buildAppBar(categories),
         body: !_isUnlocked
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(DSizes.defaultSpace),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      DEmptyState(
-                        icon: Icons.lock_outline_rounded,
-                        title: 'Vault locked',
-                        subtitle: 'Authenticate to view your private notes.',
-                        actionLabel: 'Unlock with PIN',
-                        onAction: _authenticate,
-                      ),
-                      if (_canUseBiometrics) ...[
-                        const SizedBox(height: DSizes.sm),
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.fingerprint_rounded),
-                          label: const Text('Unlock with Fingerprint'),
-                          onPressed: _authenticateWithFingerprint,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              )
+            ? _lockedVaultView(isDark)
             : _isLoading
             ? const Center(child: CircularProgressIndicator())
             : SafeArea(
@@ -1090,6 +1067,81 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                 ),
               )
             : null,
+      ),
+    );
+  }
+
+  Widget _lockedVaultView(bool isDark) {
+    final secondaryInk = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(DSizes.defaultSpace),
+        child: Container(
+          width: double.infinity,
+          constraints: const BoxConstraints(maxWidth: 400),
+          padding: const EdgeInsets.all(DSizes.lg),
+          decoration: BoxDecoration(
+            color: isDark ? DColors.cardDark : DColors.cardLight,
+            borderRadius: BorderRadius.circular(DSizes.cardRadius),
+            border: Border.all(
+              color: isDark ? DColors.darkBorder : DColors.lightBorder,
+              width: DSizes.hairlineBorder,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 68,
+                height: 68,
+                decoration: BoxDecoration(
+                  color: DColors.primary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 32,
+                  color: DColors.primary,
+                ),
+              ),
+              const SizedBox(height: DSizes.md),
+              Text(
+                'Vault locked',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: DSizes.xs),
+              Text(
+                'Authenticate to view your private notes.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: secondaryInk),
+              ),
+              const SizedBox(height: DSizes.lg),
+              DButton(
+                btnTitle: 'Unlock with PIN',
+                icon: Icons.pin_outlined,
+                width: double.infinity,
+                onTap: _authenticate,
+              ),
+              if (_canUseBiometrics) ...[
+                const SizedBox(height: DSizes.sm),
+                SizedBox(
+                  width: double.infinity,
+                  height: 46,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.fingerprint_rounded),
+                    label: const Text('Unlock with Fingerprint'),
+                    onPressed: _authenticateWithFingerprint,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -587,12 +587,18 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
   ) async {
     emit(TaskLoading());
     try {
+      if (event.clearExisting) {
+        await NotificationService().cancelAllNotifications(
+          keepBackupReminder: true,
+        );
+      }
       await SampleDataSeeder.seed(
         categoryRepo: CategoryRepository(taskRepo.dbHelper),
         taskRepo: taskRepo,
         notesRepo: NotesRepository(taskRepo.dbHelper),
         checklistsRepo: ChecklistsRepository(taskRepo.dbHelper),
         force: event.force,
+        clearExisting: event.clearExisting,
       );
       await _refreshAllData();
       emit(
