@@ -1,3 +1,4 @@
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:planora/core/services/notification_service.dart';
@@ -58,6 +59,11 @@ class TaskNotificationHelper {
           ? _parseTime(task.endTime, taskDate)
           : null;
 
+      final repeatDaily =
+          task.recurrenceType == 'daily' &&
+          (task.recurrenceEndDate == null || task.recurrenceEndDate!.isEmpty);
+      final matchComponents = repeatDaily ? DateTimeComponents.time : null;
+
       // Schedule reminder notification if remind time is greater than 0
       if (task.remind > 0) {
         final reminderTime = startTime.subtract(Duration(minutes: task.remind));
@@ -71,6 +77,7 @@ class TaskNotificationHelper {
             scheduledTime: reminderTime,
             payload: '${task.id}',
             includeTaskActions: true,
+            matchDateTimeComponents: matchComponents,
           );
         }
       }
@@ -86,6 +93,7 @@ class TaskNotificationHelper {
           scheduledTime: startTime,
           payload: '${task.id}',
           includeTaskActions: true,
+          matchDateTimeComponents: matchComponents,
         );
       }
 
@@ -97,6 +105,7 @@ class TaskNotificationHelper {
             title: '✅ ${task.title}',
             body: 'Task is ending now',
             scheduledTime: endTime,
+            matchDateTimeComponents: matchComponents,
           );
         }
       }
@@ -122,10 +131,15 @@ class TaskNotificationHelper {
     }
   }
 
-  // Helper method to parse time string (e.g., "10:30 AM") into DateTime combined with given date
+  // Helper method to parse time string (e.g., "10:30 AM" or "14:30") into DateTime combined with given date
   DateTime _parseTime(String timeString, DateTime date) {
-    final format = DateFormat('hh:mm a');
-    final time = format.parse(timeString);
+    final trimmed = timeString.trim();
+    DateTime time;
+    try {
+      time = DateFormat('hh:mm a').parse(trimmed);
+    } catch (_) {
+      time = DateFormat('HH:mm').parse(trimmed);
+    }
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 

@@ -347,39 +347,43 @@ class _TasksScreenState extends State<TasksScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Collapsible Search Field
-              AnimatedCrossFade(
-                firstChild: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    DSizes.defaultSpace,
-                    DSizes.xs,
-                    DSizes.defaultSpace,
-                    DSizes.xs,
-                  ),
-                  child: DTextFormField(
-                    controller: _searchController,
-                    focusNode: _searchFocusNode,
-                    title: 'Search',
-                    hintText: 'Search title or note...',
-                    prefixIcon: Icons.search_rounded,
-                    suffixWidget: _searchQuery.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Clear',
-                            icon: const Icon(Icons.close_rounded, size: 18),
-                            onPressed: () {
-                              _searchController.clear();
-                              setState(() => _searchQuery = '');
-                            },
-                          ),
-                    onChanged: (value) =>
-                        setState(() => _searchQuery = value.trim()),
-                  ),
-                ),
-                secondChild: const SizedBox.shrink(),
-                crossFadeState: _isSearchVisible
-                    ? CrossFadeState.showFirst
-                    : CrossFadeState.showSecond,
-                duration: const Duration(milliseconds: 200),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeInOut,
+                alignment: Alignment.topCenter,
+                clipBehavior: Clip.hardEdge,
+                child: _isSearchVisible
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          DSizes.defaultSpace,
+                          DSizes.xs,
+                          DSizes.defaultSpace,
+                          DSizes.xs,
+                        ),
+                        child: DTextFormField(
+                          controller: _searchController,
+                          focusNode: _searchFocusNode,
+                          title: 'Search',
+                          hintText: 'Search title or note...',
+                          prefixIcon: Icons.search_rounded,
+                          suffixWidget: _searchQuery.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: 'Clear',
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() => _searchQuery = '');
+                                  },
+                                ),
+                          onChanged: (value) =>
+                              setState(() => _searchQuery = value.trim()),
+                        ),
+                      )
+                    : const SizedBox(width: double.infinity),
               ),
 
               // Status Filter Chips (Order: All, Pending, Completed, Habits)

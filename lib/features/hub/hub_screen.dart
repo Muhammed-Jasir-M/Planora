@@ -111,10 +111,7 @@ class HubScreen extends StatelessWidget {
               const SizedBox(height: DSizes.sm),
               _HubTwoColumnGrid(items: focusAndSecurityItems),
               const SizedBox(height: DSizes.md),
-              const DSectionHeading(
-                title: 'System',
-                showActionbutton: false,
-              ),
+              const DSectionHeading(title: 'System', showActionbutton: false),
               const SizedBox(height: DSizes.sm),
               _HubToolCard(item: systemItem, isWide: true),
             ],
@@ -276,18 +273,16 @@ class _HubToolCard extends StatelessWidget {
                         item.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: DSizes.xs),
                       Text(
                         item.subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: secondaryInk,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: secondaryInk),
                       ),
                     ],
                   ),

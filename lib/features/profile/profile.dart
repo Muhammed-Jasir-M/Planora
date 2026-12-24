@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/backup_service.dart';
@@ -72,12 +73,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _remindersEnabled = UserService.remindersEnabled;
     _backupReminderFrequency = UserService.backupReminderFrequency;
     _isBackupDue = UserService.isBackupDue;
+    _canUseBiometrics = _lockService.cachedCanUseBiometrics ?? false;
     _checkBiometricSupport();
   }
 
   Future<void> _checkBiometricSupport() async {
     final supported = await _lockService.canUseBiometrics();
-    if (mounted) {
+    if (mounted && supported != _canUseBiometrics) {
       setState(() => _canUseBiometrics = supported);
     }
   }
@@ -141,6 +143,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (mounted) {
       setState(() => _isBackupDue = UserService.isBackupDue);
     }
+  }
+
+  Future<void> _sendTestNotification() async {
+    final granted = await AppPermissions.requestNotificationPermissions();
+    if (!granted) {
+      if (!mounted) return;
+      DHelperFunctions.showSnackBar(
+        title: 'Permission Needed',
+        message: 'Enable notification permission in system settings.',
+        icon: Icons.notifications_off_outlined,
+        context: context,
+        bgColor: DColors.terracotta,
+      );
+      return;
+    }
+    await NotificationService().showImmediateNotification(
+      id: 999901,
+      title: 'Planora Test Notification',
+      body: 'Notifications are working on this device.',
+    );
   }
 
   Future<void> _createPinCode() async {
@@ -803,6 +825,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               isBackupDue: _isBackupDue,
               onBackupReminderTap: _pickBackupReminder,
               onBackupNow: _backupNow,
+              onSendTestNotification: kDebugMode ? _sendTestNotification : null,
               onExportBackup: _exportBackup,
               onExportBackupFile: _exportBackupToFile,
               onExportCsv: _exportCsv,

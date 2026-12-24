@@ -16,6 +16,7 @@ import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
 import 'package:planora/features/notes/bloc/notes_bloc.dart';
 import 'package:planora/features/onboarding/onboarding_screen.dart';
 import 'package:planora/features/username/username.dart';
+import 'package:planora/core/services/lock_service.dart';
 import 'package:planora/core/services/notification_helper.dart';
 import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/core/services/permission_handler.dart';
@@ -59,6 +60,9 @@ void main() async {
   } catch (e) {
     debugPrint('Notification initialization failed: $e');
   }
+
+  // Pre-warm biometric capability cache without blocking startup
+  LockService().canUseBiometrics().ignore();
 
   // Create helper to manage task notifications using the notification service
   final taskNotificationHelper = TaskNotificationHelper(notificationService);

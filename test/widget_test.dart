@@ -111,41 +111,42 @@ void main() {
     },
   );
 
-  testWidgets('HubScreen renders grouped sections and all 7 tools without overflow', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'HubScreen renders grouped sections and all 7 tools without overflow',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: DAppTheme.lightTheme,
-        home: HubScreen(
-          onOpenCalendar: () {},
-          onOpenNotes: () {},
-          onOpenVault: () {},
-          onOpenChecklists: () {},
-          onOpenCategories: () {},
-          onOpenFocusTimer: () {},
-          onOpenSettings: () {},
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: DAppTheme.lightTheme,
+          home: HubScreen(
+            onOpenCalendar: () {},
+            onOpenNotes: () {},
+            onOpenVault: () {},
+            onOpenChecklists: () {},
+            onOpenCategories: () {},
+            onOpenFocusTimer: () {},
+            onOpenSettings: () {},
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Workspace'), findsOneWidget);
-    expect(find.text('Focus & Security'), findsOneWidget);
-    expect(find.text('System'), findsOneWidget);
-    expect(find.text('Calendar'), findsOneWidget);
-    expect(find.text('Notes'), findsOneWidget);
-    expect(find.text('Quick Lists'), findsOneWidget);
-    expect(find.text('Categories'), findsOneWidget);
-    expect(find.text('Focus Timer'), findsOneWidget);
-    expect(find.text('Secret Vault'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Workspace'), findsOneWidget);
+      expect(find.text('Focus & Security'), findsOneWidget);
+      expect(find.text('System'), findsOneWidget);
+      expect(find.text('Calendar'), findsOneWidget);
+      expect(find.text('Notes'), findsOneWidget);
+      expect(find.text('Quick Lists'), findsOneWidget);
+      expect(find.text('Categories'), findsOneWidget);
+      expect(find.text('Focus Timer'), findsOneWidget);
+      expect(find.text('Secret Vault'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'DCategoryBreakdownCard sorts 100% first -> 0% last and collapses beyond 3',
@@ -158,14 +159,78 @@ void main() {
         CategoryModel(id: 'c25', name: 'QuarterCat', color: 0xFF9C27B0),
       ];
       final tasks = [
-        TaskModel(id: 1, title: 'Z1', note: '', date: today, color: 0xFF00B2E7, categoryId: 'c0', isCompleted: false),
-        TaskModel(id: 2, title: 'F1', note: '', date: today, color: 0xFF4CAF50, categoryId: 'c100', isCompleted: true),
-        TaskModel(id: 3, title: 'H1', note: '', date: today, color: 0xFFFF9800, categoryId: 'c50', isCompleted: true),
-        TaskModel(id: 4, title: 'H2', note: '', date: today, color: 0xFFFF9800, categoryId: 'c50', isCompleted: false),
-        TaskModel(id: 5, title: 'Q1', note: '', date: today, color: 0xFF9C27B0, categoryId: 'c25', isCompleted: true),
-        TaskModel(id: 6, title: 'Q2', note: '', date: today, color: 0xFF9C27B0, categoryId: 'c25', isCompleted: false),
-        TaskModel(id: 7, title: 'Q3', note: '', date: today, color: 0xFF9C27B0, categoryId: 'c25', isCompleted: false),
-        TaskModel(id: 8, title: 'Q4', note: '', date: today, color: 0xFF9C27B0, categoryId: 'c25', isCompleted: false),
+        TaskModel(
+          id: 1,
+          title: 'Z1',
+          note: '',
+          date: today,
+          color: 0xFF00B2E7,
+          categoryId: 'c0',
+          isCompleted: false,
+        ),
+        TaskModel(
+          id: 2,
+          title: 'F1',
+          note: '',
+          date: today,
+          color: 0xFF4CAF50,
+          categoryId: 'c100',
+          isCompleted: true,
+        ),
+        TaskModel(
+          id: 3,
+          title: 'H1',
+          note: '',
+          date: today,
+          color: 0xFFFF9800,
+          categoryId: 'c50',
+          isCompleted: true,
+        ),
+        TaskModel(
+          id: 4,
+          title: 'H2',
+          note: '',
+          date: today,
+          color: 0xFFFF9800,
+          categoryId: 'c50',
+          isCompleted: false,
+        ),
+        TaskModel(
+          id: 5,
+          title: 'Q1',
+          note: '',
+          date: today,
+          color: 0xFF9C27B0,
+          categoryId: 'c25',
+          isCompleted: true,
+        ),
+        TaskModel(
+          id: 6,
+          title: 'Q2',
+          note: '',
+          date: today,
+          color: 0xFF9C27B0,
+          categoryId: 'c25',
+          isCompleted: false,
+        ),
+        TaskModel(
+          id: 7,
+          title: 'Q3',
+          note: '',
+          date: today,
+          color: 0xFF9C27B0,
+          categoryId: 'c25',
+          isCompleted: false,
+        ),
+        TaskModel(
+          id: 8,
+          title: 'Q4',
+          note: '',
+          date: today,
+          color: 0xFF9C27B0,
+          categoryId: 'c25',
+          isCompleted: false,
+        ),
       ];
 
       await tester.pumpWidget(

@@ -40,6 +40,10 @@ class LockService {
 
   final FlutterSecureStorage _secureStorage;
   final LocalAuthentication _localAuth;
+  bool? _cachedCanUseBiometrics;
+
+  /// Most recent cached result of [canUseBiometrics], if already checked.
+  bool? get cachedCanUseBiometrics => _cachedCanUseBiometrics;
 
   /// Checks if a PIN passcode is set in the secure storage.
   Future<bool> hasPin() async {
@@ -83,21 +87,23 @@ class LockService {
 
   /// Checks if biometrics are supported and set up on this device.
   Future<bool> canUseBiometrics() async {
+    bool result = false;
     try {
       final isSupported = await _localAuth.isDeviceSupported();
-      if (!isSupported) return false;
-
-      final canCheck = await _localAuth.canCheckBiometrics;
-      if (canCheck) {
-        final available = await _localAuth.getAvailableBiometrics();
-        if (available.isNotEmpty) return true;
+      if (isSupported) {
+        final canCheck = await _localAuth.canCheckBiometrics;
+        if (canCheck) {
+          final available = await _localAuth.getAvailableBiometrics();
+          result = available.isNotEmpty || canCheck;
+        }
       }
-      return isSupported && canCheck;
     } on MissingPluginException {
-      return false;
+      result = false;
     } on PlatformException {
-      return false;
+      result = false;
     }
+    _cachedCanUseBiometrics = result;
+    return result;
   }
 
   /// Triggers biometric authentication (fingerprint/face ID unlock).

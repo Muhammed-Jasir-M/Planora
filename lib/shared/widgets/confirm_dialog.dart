@@ -73,7 +73,9 @@ class DConfirmDialog extends StatelessWidget {
             borderRadius: BorderRadius.circular(DSizes.borderRadiusLg),
             side: isDark
                 ? BorderSide.none
-                : BorderSide(color: DColors.lightBorder.withValues(alpha: 0.35)),
+                : BorderSide(
+                    color: DColors.lightBorder.withValues(alpha: 0.35),
+                  ),
           ),
           insetPadding: const EdgeInsets.symmetric(horizontal: DSizes.lg),
           child: Padding(
@@ -110,10 +112,8 @@ class DConfirmDialog extends StatelessWidget {
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                    color: messageColor,
-                    height: 1.4,
-                  ),
+                  style: Theme.of(ctx).textTheme.bodyMedium
+                      ?.copyWith(color: messageColor, height: 1.4),
                 ),
                 const SizedBox(height: DSizes.lg),
                 DButton(

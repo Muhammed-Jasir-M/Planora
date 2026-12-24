@@ -6,6 +6,7 @@ import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/services/app_update_service.dart';
 import 'package:planora/core/services/launcher_bridge_service.dart';
 import 'package:planora/core/services/notification_service.dart';
+import 'package:planora/core/services/user_services.dart';
 import 'package:planora/shared/widgets/app_update_dialog.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
@@ -60,6 +61,9 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkForAppUpdateSilently();
       LauncherBridgeService.init(onAction: _handleLauncherAction);
+      if (UserService.remindersEnabled) {
+        context.read<TaskBloc>().add(ResyncTaskNotifications());
+      }
     });
   }
 

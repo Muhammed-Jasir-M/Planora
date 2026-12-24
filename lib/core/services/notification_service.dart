@@ -148,6 +148,12 @@ class NotificationService {
       ),
     );
 
+    // Request notification & exact alarm permissions on Android 13+/14+ when needed
+    final canExact = await androidPlugin?.canScheduleExactNotifications();
+    if (canExact == false) {
+      await androidPlugin?.requestExactAlarmsPermission();
+    }
+
     _isInitialized = true;
   }
 
@@ -288,7 +294,9 @@ class NotificationService {
     required DateTime scheduledTime,
     String? payload,
     bool includeTaskActions = false,
+    DateTimeComponents? matchDateTimeComponents,
   }) async {
+    await init();
     final tzTime = tz.TZDateTime.from(scheduledTime, tz.local);
 
     // Avoid scheduling past notifications
@@ -307,6 +315,7 @@ class NotificationService {
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         payload: payload,
+        matchDateTimeComponents: matchDateTimeComponents,
       );
     } catch (e) {
       debugPrint('Exact alarm scheduling failed, falling back to inexact: $e');
@@ -318,6 +327,7 @@ class NotificationService {
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
+        matchDateTimeComponents: matchDateTimeComponents,
       );
     }
   }

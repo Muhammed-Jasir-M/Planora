@@ -29,6 +29,7 @@ class DSettingsSection extends StatelessWidget {
     required this.isBackupDue,
     required this.onBackupReminderTap,
     required this.onBackupNow,
+    this.onSendTestNotification,
     required this.onExportBackup,
     required this.onExportBackupFile,
     required this.onExportCsv,
@@ -56,6 +57,7 @@ class DSettingsSection extends StatelessWidget {
   final bool isBackupDue;
   final VoidCallback onBackupReminderTap;
   final VoidCallback onBackupNow;
+  final VoidCallback? onSendTestNotification;
   final VoidCallback onExportBackup;
   final VoidCallback onExportBackupFile;
   final VoidCallback onExportCsv;
@@ -259,6 +261,16 @@ class DSettingsSection extends StatelessWidget {
                   : '${backupReminderFrequency.label} · local notification',
               onTap: onBackupReminderTap,
             ),
+            if (kDebugMode && onSendTestNotification != null) ...[
+              const DSettingsDivider(),
+              DSettingsTile(
+                icon: Icons.notifications_active_outlined,
+                title: 'Send test notification',
+                iconColor: DColors.primary,
+                subtitle: 'Debug only · verify alerts on this device',
+                onTap: onSendTestNotification!,
+              ),
+            ],
           ],
         ),
         const SizedBox(height: DSizes.md),

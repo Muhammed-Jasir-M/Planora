@@ -386,7 +386,11 @@ class _MetaPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: iconSize == 12 ? 10.5 : iconSize, color: effectiveColor),
+          Icon(
+            icon,
+            size: iconSize == 12 ? 10.5 : iconSize,
+            color: effectiveColor,
+          ),
           const SizedBox(width: 3),
           Flexible(
             child: Text(
