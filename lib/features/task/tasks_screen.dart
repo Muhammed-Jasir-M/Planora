@@ -417,37 +417,47 @@ class _TasksScreenState extends State<TasksScreen> {
                               )
                             : null,
                       )
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(
-                          DSizes.defaultSpace,
-                          DSizes.xs,
-                          DSizes.defaultSpace,
-                          DSizes.lg,
-                        ),
-                        itemCount: filteredTasks.length,
-                        itemBuilder: (context, index) {
-                          final task = filteredTasks[index];
-                          final id = task.id;
-                          return DTaskTile(
-                            task: task,
-                            category: _categoryFor(task),
-                            showDate: true,
-                            onEdit: () => DHelperFunctions.navigateToScreen(
-                              context,
-                              EditTaskScreen(task: task),
-                            ),
-                            onDelete: id == null
-                                ? null
-                                : () => context.read<TaskBloc>().add(
-                                    DeleteTask(taskId: id),
-                                  ),
-                            onToggle: id == null
-                                ? null
-                                : () => context.read<TaskBloc>().add(
-                                    ToggleTaskCompletion(id, task.isCompleted),
-                                  ),
-                          );
+                    : RefreshIndicator(
+                        onRefresh: () async {
+                          context.read<TaskBloc>().add(RefreshAllData());
+                          context.read<CategoryBloc>().add(LoadCategories());
                         },
+                        child: ListView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(
+                            DSizes.defaultSpace,
+                            DSizes.xs,
+                            DSizes.defaultSpace,
+                            DSizes.lg,
+                          ),
+                          itemCount: filteredTasks.length,
+                          itemBuilder: (context, index) {
+                            final task = filteredTasks[index];
+                            final id = task.id;
+                            return DTaskTile(
+                              task: task,
+                              category: _categoryFor(task),
+                              showDate: true,
+                              onEdit: () => DHelperFunctions.navigateToScreen(
+                                context,
+                                EditTaskScreen(task: task),
+                              ),
+                              onDelete: id == null
+                                  ? null
+                                  : () => context.read<TaskBloc>().add(
+                                      DeleteTask(taskId: id),
+                                    ),
+                              onToggle: id == null
+                                  ? null
+                                  : () => context.read<TaskBloc>().add(
+                                      ToggleTaskCompletion(
+                                        id,
+                                        task.isCompleted,
+                                      ),
+                                    ),
+                            );
+                          },
+                        ),
                       ),
               ),
             ],

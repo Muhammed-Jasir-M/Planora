@@ -510,36 +510,42 @@ class _NotesScreenState extends State<NotesScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(top: DSizes.xs),
-      child: CustomScrollView(
-        slivers: [
-          if (pinned.isNotEmpty) ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: DSizes.xs),
-                child: DSectionHeading(
-                  title: 'Pinned',
-                  showActionbutton: false,
-                ),
-              ),
-            ),
-            ..._noteSlivers(pinned, isGrid: isGrid),
-            const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
-          ],
-          if (others.isNotEmpty) ...[
-            if (pinned.isNotEmpty)
+      child: RefreshIndicator(
+        onRefresh: () async {
+          context.read<NotesBloc>().add(const LoadNotes());
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (pinned.isNotEmpty) ...[
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: DSizes.xs),
                   child: DSectionHeading(
-                    title: 'All notes',
+                    title: 'Pinned',
                     showActionbutton: false,
                   ),
                 ),
               ),
-            ..._noteSlivers(others, isGrid: isGrid),
+              ..._noteSlivers(pinned, isGrid: isGrid),
+              const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
+            ],
+            if (others.isNotEmpty) ...[
+              if (pinned.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: DSizes.xs),
+                    child: DSectionHeading(
+                      title: 'All notes',
+                      showActionbutton: false,
+                    ),
+                  ),
+                ),
+              ..._noteSlivers(others, isGrid: isGrid),
+            ],
+            const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
           ],
-          const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
-        ],
+        ),
       ),
     );
   }

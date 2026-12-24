@@ -1,4 +1,80 @@
+import 'dart:convert';
+
 import 'package:equatable/equatable.dart';
+
+/// Supported media attachment types for a [NoteModel].
+enum NoteAttachmentType {
+  image('image'),
+  drawing('drawing'),
+  audio('audio');
+
+  const NoteAttachmentType(this.value);
+  final String value;
+
+  static NoteAttachmentType fromValue(String raw) {
+    return NoteAttachmentType.values.firstWhere(
+      (e) => e.value == raw,
+      orElse: () => NoteAttachmentType.image,
+    );
+  }
+}
+
+/// Local file attachment (image, drawing PNG, or audio clip) linked to a note.
+class NoteAttachment extends Equatable {
+  const NoteAttachment({
+    required this.id,
+    required this.type,
+    required this.path,
+    required this.createdAt,
+    this.durationMs,
+  });
+
+  final String id;
+  final NoteAttachmentType type;
+  final String path;
+  final String createdAt;
+  final int? durationMs;
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'type': type.value,
+    'path': path,
+    'createdAt': createdAt,
+    if (durationMs != null) 'durationMs': durationMs,
+  };
+
+  factory NoteAttachment.fromMap(Map<String, dynamic> map) {
+    return NoteAttachment(
+      id: (map['id'] as String?) ?? '',
+      type: NoteAttachmentType.fromValue((map['type'] as String?) ?? 'image'),
+      path: (map['path'] as String?) ?? '',
+      createdAt: (map['createdAt'] as String?) ?? '',
+      durationMs: map['durationMs'] as int?,
+    );
+  }
+
+  static List<NoteAttachment> decodeList(dynamic raw) {
+    if (raw == null) return const [];
+    try {
+      final decoded = raw is String ? jsonDecode(raw) : raw;
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map((e) => NoteAttachment.fromMap(Map<String, dynamic>.from(e)))
+          .where((a) => a.path.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static String encodeList(List<NoteAttachment> items) {
+    return jsonEncode(items.map((e) => e.toMap()).toList());
+  }
+
+  @override
+  List<Object?> get props => [id, type, path, createdAt, durationMs];
+}
 
 /// A data model representing a user note.
 ///
@@ -14,6 +90,7 @@ class NoteModel extends Equatable {
   final int color;
   final String? categoryId;
   final bool isPinned;
+  final List<NoteAttachment> attachments;
   final String createdAt;
   final String updatedAt;
 
@@ -24,6 +101,7 @@ class NoteModel extends Equatable {
     required this.color,
     this.categoryId,
     required this.isPinned,
+    this.attachments = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -35,6 +113,7 @@ class NoteModel extends Equatable {
     int? color,
     Object? categoryId = _sentinel,
     bool? isPinned,
+    List<NoteAttachment>? attachments,
     String? createdAt,
     String? updatedAt,
   }) {
@@ -47,6 +126,7 @@ class NoteModel extends Equatable {
           ? this.categoryId
           : categoryId as String?,
       isPinned: isPinned ?? this.isPinned,
+      attachments: attachments ?? this.attachments,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -60,6 +140,7 @@ class NoteModel extends Equatable {
       'color': color,
       'categoryId': categoryId,
       'isPinned': isPinned ? 1 : 0,
+      'attachments': NoteAttachment.encodeList(attachments),
       'createdAt': createdAt,
       'updatedAt': updatedAt,
     };
@@ -73,6 +154,7 @@ class NoteModel extends Equatable {
       color: (map['color'] as int?) ?? defaultColor,
       categoryId: map['categoryId'] as String?,
       isPinned: (map['isPinned'] as int? ?? 0) == 1,
+      attachments: NoteAttachment.decodeList(map['attachments']),
       createdAt: (map['createdAt'] as String?) ?? '',
       updatedAt: (map['updatedAt'] as String?) ?? '',
     );
@@ -86,6 +168,7 @@ class NoteModel extends Equatable {
     color,
     categoryId,
     isPinned,
+    attachments,
     createdAt,
     updatedAt,
   ];

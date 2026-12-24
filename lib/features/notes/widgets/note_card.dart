@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/category_icons.dart';
@@ -211,6 +213,10 @@ class DNoteCard extends StatelessWidget {
                 style: theme.bodySmall?.copyWith(color: secondaryInk),
               ),
             ],
+            if (note.attachments.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              _attachmentSummary(context, secondaryInk),
+            ],
           ],
         ),
         Column(
@@ -238,6 +244,61 @@ class DNoteCard extends StatelessWidget {
             ),
           ],
         ),
+      ],
+    );
+  }
+
+  Widget _attachmentSummary(BuildContext context, Color secondaryInk) {
+    final firstVisual = note.attachments
+        .where((a) => a.type != NoteAttachmentType.audio)
+        .firstOrNull;
+    final audioCount = note.attachments
+        .where((a) => a.type == NoteAttachmentType.audio)
+        .length;
+    final visualCount = note.attachments.length - audioCount;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (firstVisual != null)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(DSizes.borderRadiusMd),
+            child: Image.file(
+              File(firstVisual.path),
+              height: 76,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+          ),
+        if (visualCount > 1 || audioCount > 0) ...[
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 6,
+            children: [
+              if (visualCount > 1)
+                Text(
+                  '+${visualCount - 1} media',
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: secondaryInk),
+                ),
+              if (audioCount > 0)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.mic_rounded, size: 13, color: secondaryInk),
+                    const SizedBox(width: 2),
+                    Text(
+                      '$audioCount',
+                      style: Theme.of(context).textTheme.labelSmall
+                          ?.copyWith(color: secondaryInk),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
       ],
     );
   }

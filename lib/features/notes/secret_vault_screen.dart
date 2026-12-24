@@ -458,216 +458,228 @@ class _SecretVaultScreenState extends State<SecretVaultScreen>
                               ? 'Notes added here are encrypted on this device and excluded from plain backups.'
                               : 'Try clearing your search or category filter.',
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(
-                            DSizes.defaultSpace,
-                            DSizes.xs,
-                            DSizes.defaultSpace,
-                            DSizes.lg,
-                          ),
-                          itemCount: filtered.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: DSizes.sm),
-                          itemBuilder: (context, index) {
-                            final note = filtered[index];
-                            final plainBody = NoteRichText.plainPreview(
-                              note.body,
-                            );
-                            final category = _categoryFor(
-                              categories,
-                              note.categoryId,
-                            );
-                            final catColor = category == null
-                                ? DColors.primary
-                                : Color(category.color);
-                            final editedAt = DateTime.tryParse(note.updatedAt);
-                            final editedLabel = editedAt == null
-                                ? 'Just now'
-                                : DateFormat('d MMM')
-                                      .format(editedAt.toLocal());
+                      : RefreshIndicator(
+                          onRefresh: _unlockAndLoad,
+                          child: ListView.separated(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(
+                              DSizes.defaultSpace,
+                              DSizes.xs,
+                              DSizes.defaultSpace,
+                              DSizes.lg,
+                            ),
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: DSizes.sm),
+                            itemBuilder: (context, index) {
+                              final note = filtered[index];
+                              final plainBody = NoteRichText.plainPreview(
+                                note.body,
+                              );
+                              final category = _categoryFor(
+                                categories,
+                                note.categoryId,
+                              );
+                              final catColor = category == null
+                                  ? DColors.primary
+                                  : Color(category.color);
+                              final editedAt = DateTime.tryParse(
+                                note.updatedAt,
+                              );
+                              final editedLabel = editedAt == null
+                                  ? 'Just now'
+                                  : DateFormat('d MMM')
+                                        .format(editedAt.toLocal());
 
-                            final noteAccent = Color(note.color);
-                            return Container(
-                              decoration: BoxDecoration(
-                                color: isDark
-                                    ? DColors.cardDark
-                                    : DColors.cardLight,
-                                borderRadius: BorderRadius.circular(
-                                  DSizes.cardRadius,
-                                ),
-                                border: Border.all(
-                                  color: noteAccent.withValues(
-                                    alpha: isDark ? 0.35 : 0.25,
+                              final noteAccent = Color(note.color);
+                              return Container(
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? DColors.cardDark
+                                      : DColors.cardLight,
+                                  borderRadius: BorderRadius.circular(
+                                    DSizes.cardRadius,
                                   ),
-                                  width: DSizes.hairlineBorder,
-                                ),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () => _openEditor(
-                                    categories: categories,
-                                    existing: note,
+                                  border: Border.all(
+                                    color: noteAccent.withValues(
+                                      alpha: isDark ? 0.35 : 0.25,
+                                    ),
+                                    width: DSizes.hairlineBorder,
                                   ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(DSizes.md),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                note.title,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .titleSmall
-                                                    ?.copyWith(
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                    ),
-                                              ),
-                                            ),
-                                            _VaultIconAction(
-                                              icon: Icons.lock_open_rounded,
-                                              tooltip: 'Move to Notes',
-                                              color: DColors.primary,
-                                              onPressed: () =>
-                                                  _moveNoteToRegularNotes(note),
-                                            ),
-                                            _VaultIconAction(
-                                              icon: Icons.copy_rounded,
-                                              tooltip: 'Copy',
-                                              color: secondaryInk,
-                                              onPressed: () {
-                                                final formatted =
-                                                    NoteRichText.formattedPlainText(
-                                                      NoteRichText.decodeToDocument(
-                                                        note.body,
-                                                      ),
-                                                    );
-                                                Clipboard.setData(
-                                                  ClipboardData(
-                                                    text: formatted.isEmpty
-                                                        ? plainBody
-                                                        : formatted,
-                                                  ),
-                                                );
-                                                DHelperFunctions.showSnackBar(
-                                                  title: 'Copied',
-                                                  message: 'Note copied to clipboard',
-                                                  icon: Icons.copy_rounded,
-                                                  context: context,
-                                                  bgColor: DColors.primary,
-                                                );
-                                              },
-                                            ),
-                                            _VaultIconAction(
-                                              icon: note.isPinned
-                                                  ? Icons.push_pin_rounded
-                                                  : Icons.push_pin_outlined,
-                                              tooltip: note.isPinned
-                                                  ? 'Unpin'
-                                                  : 'Pin',
-                                              color: note.isPinned
-                                                  ? DColors.warmAmber
-                                                  : secondaryInk,
-                                              onPressed: () => _togglePin(note),
-                                            ),
-                                            _VaultIconAction(
-                                              icon:
-                                                  Icons.delete_outline_rounded,
-                                              tooltip: 'Delete',
-                                              color: DColors.terracotta,
-                                              onPressed: () =>
-                                                  _deleteNote(note),
-                                            ),
-                                          ],
-                                        ),
-                                        if (plainBody.isNotEmpty) ...[
-                                          const SizedBox(height: DSizes.xs),
-                                          Container(
-                                            width: double.infinity,
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: DSizes.sm + 2,
-                                              vertical: DSizes.xs + 2,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: isDark
-                                                  ? DColors.darkSurfaceSubtle
-                                                  : DColors.lightSurfaceSubtle,
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    DSizes.borderRadiusMd,
-                                                  ),
-                                            ),
-                                            child: Text(
-                                              plainBody,
-                                              maxLines: 3,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall,
-                                            ),
-                                          ),
-                                        ],
-                                        const SizedBox(height: DSizes.sm),
-                                        Row(
-                                          children: [
-                                            if (category != null) ...[
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                      horizontal: 8,
-                                                      vertical: 2,
-                                                    ),
-                                                decoration: BoxDecoration(
-                                                  color: catColor.withValues(
-                                                    alpha: 0.12,
-                                                  ),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        DSizes.borderRadiusSm +
-                                                            2,
-                                                      ),
-                                                ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => _openEditor(
+                                      categories: categories,
+                                      existing: note,
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(DSizes.md),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Expanded(
                                                 child: Text(
-                                                  category.name,
+                                                  note.title,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   style: Theme.of(context)
                                                       .textTheme
-                                                      .labelSmall
+                                                      .titleSmall
                                                       ?.copyWith(
-                                                        color: catColor,
                                                         fontWeight:
                                                             FontWeight.w600,
                                                       ),
                                                 ),
                                               ),
-                                              const Spacer(),
-                                            ] else
-                                              const Spacer(),
-                                            Text(
-                                              'Edited $editedLabel',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .labelSmall
-                                                  ?.copyWith(
-                                                    color: secondaryInk,
+                                              _VaultIconAction(
+                                                icon: Icons.lock_open_rounded,
+                                                tooltip: 'Move to Notes',
+                                                color: DColors.primary,
+                                                onPressed: () =>
+                                                    _moveNoteToRegularNotes(
+                                                      note,
+                                                    ),
+                                              ),
+                                              _VaultIconAction(
+                                                icon: Icons.copy_rounded,
+                                                tooltip: 'Copy',
+                                                color: secondaryInk,
+                                                onPressed: () {
+                                                  final formatted =
+                                                      NoteRichText.formattedPlainText(
+                                                        NoteRichText.decodeToDocument(
+                                                          note.body,
+                                                        ),
+                                                      );
+                                                  Clipboard.setData(
+                                                    ClipboardData(
+                                                      text: formatted.isEmpty
+                                                          ? plainBody
+                                                          : formatted,
+                                                    ),
+                                                  );
+                                                  DHelperFunctions.showSnackBar(
+                                                    title: 'Copied',
+                                                    message: 'Note copied to clipboard',
+                                                    icon: Icons.copy_rounded,
+                                                    context: context,
+                                                    bgColor: DColors.primary,
+                                                  );
+                                                },
+                                              ),
+                                              _VaultIconAction(
+                                                icon: note.isPinned
+                                                    ? Icons.push_pin_rounded
+                                                    : Icons.push_pin_outlined,
+                                                tooltip: note.isPinned
+                                                    ? 'Unpin'
+                                                    : 'Pin',
+                                                color: note.isPinned
+                                                    ? DColors.warmAmber
+                                                    : secondaryInk,
+                                                onPressed: () =>
+                                                    _togglePin(note),
+                                              ),
+                                              _VaultIconAction(
+                                                icon: Icons
+                                                    .delete_outline_rounded,
+                                                tooltip: 'Delete',
+                                                color: DColors.terracotta,
+                                                onPressed: () =>
+                                                    _deleteNote(note),
+                                              ),
+                                            ],
+                                          ),
+                                          if (plainBody.isNotEmpty) ...[
+                                            const SizedBox(height: DSizes.xs),
+                                            Container(
+                                              width: double.infinity,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: DSizes.sm + 2,
+                                                    vertical: DSizes.xs + 2,
                                                   ),
+                                              decoration: BoxDecoration(
+                                                color: isDark
+                                                    ? DColors.darkSurfaceSubtle
+                                                    : DColors
+                                                          .lightSurfaceSubtle,
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      DSizes.borderRadiusMd,
+                                                    ),
+                                              ),
+                                              child: Text(
+                                                plainBody,
+                                                maxLines: 3,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall,
+                                              ),
                                             ),
                                           ],
-                                        ),
-                                      ],
+                                          const SizedBox(height: DSizes.sm),
+                                          Row(
+                                            children: [
+                                              if (category != null) ...[
+                                                Container(
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 8,
+                                                        vertical: 2,
+                                                      ),
+                                                  decoration: BoxDecoration(
+                                                    color: catColor.withValues(
+                                                      alpha: 0.12,
+                                                    ),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          DSizes.borderRadiusSm +
+                                                              2,
+                                                        ),
+                                                  ),
+                                                  child: Text(
+                                                    category.name,
+                                                    style: Theme.of(context)
+                                                        .textTheme
+                                                        .labelSmall
+                                                        ?.copyWith(
+                                                          color: catColor,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                  ),
+                                                ),
+                                                const Spacer(),
+                                              ] else
+                                                const Spacer(),
+                                              Text(
+                                                'Edited $editedLabel',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .labelSmall
+                                                    ?.copyWith(
+                                                      color: secondaryInk,
+                                                    ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                 ),
               ],

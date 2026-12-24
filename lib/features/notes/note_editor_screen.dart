@@ -1,13 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/category_colors.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
+import 'package:planora/core/services/note_media_service.dart';
 import 'package:planora/core/services/notification_service.dart';
 import 'package:planora/core/services/permission_handler.dart';
 import 'package:planora/core/services/secret_vault_service.dart';
@@ -15,7 +18,9 @@ import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/note_model.dart';
 import 'package:planora/features/notes/bloc/notes_bloc.dart';
+import 'package:planora/features/notes/note_drawing_screen.dart';
 import 'package:planora/features/notes/utils/note_rich_text.dart';
+import 'package:planora/features/notes/widgets/note_attachments_strip.dart';
 import 'package:planora/features/task/add_task.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
@@ -59,10 +64,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   late int _lastSavedColor;
   String? _lastSavedCategoryId;
   late bool _lastSavedIsPinned;
+  late List<NoteAttachment> _lastSavedAttachments;
 
   late Color _selectedColor;
   CategoryModel? _selectedCategory;
   late bool _isPinned;
+  late List<NoteAttachment> _attachments;
   bool _showFormattingBar = true;
   bool _showColorBar = false;
   bool _showInNoteSearch = false;
@@ -90,12 +97,16 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         .toList();
     _selectedCategory = matches.isEmpty ? null : matches.first;
     _isPinned = widget.note?.isPinned ?? false;
+    _attachments = List<NoteAttachment>.from(
+      widget.note?.attachments ?? const [],
+    );
 
     _lastSavedTitle = _titleController.text.trim();
     _lastSavedBody = NoteRichText.encodeDocument(_bodyController.document);
     _lastSavedColor = _selectedColor.toARGB32();
     _lastSavedCategoryId = _selectedCategory?.id;
     _lastSavedIsPinned = _isPinned;
+    _lastSavedAttachments = List<NoteAttachment>.from(_attachments);
 
     _titleController.addListener(_scheduleAutoSave);
     _bodyController.addListener(_scheduleAutoSave);
@@ -139,9 +150,9 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   NoteModel? _buildNoteIfValid() {
     var title = _titleController.text.trim();
     final plain = _bodyController.document.toPlainText().trim();
-    if (title.isEmpty && plain.isEmpty) return null;
+    if (title.isEmpty && plain.isEmpty && _attachments.isEmpty) return null;
     if (title.isEmpty) {
-      title = plain.split('\n').first.trim();
+      title = plain.isNotEmpty ? plain.split('\n').first.trim() : 'Media Note';
       if (title.length > 48) {
         title = '${title.substring(0, 48)}…';
       }
@@ -155,6 +166,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       color: _selectedColor.toARGB32(),
       categoryId: _selectedCategory?.id,
       isPinned: _isPinned,
+      attachments: List<NoteAttachment>.unmodifiable(_attachments),
       createdAt: _createdAt,
       updatedAt: now,
     );
@@ -167,7 +179,8 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         currentBody != _lastSavedBody ||
         _selectedColor.toARGB32() != _lastSavedColor ||
         _selectedCategory?.id != _lastSavedCategoryId ||
-        _isPinned != _lastSavedIsPinned;
+        _isPinned != _lastSavedIsPinned ||
+        !listEquals(_attachments, _lastSavedAttachments);
   }
 
   Future<void> _persistNote({required bool showFeedback}) async {
@@ -215,6 +228,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         _lastSavedColor = built.color;
         _lastSavedCategoryId = built.categoryId;
         _lastSavedIsPinned = built.isPinned;
+        _lastSavedAttachments = List<NoteAttachment>.from(built.attachments);
       });
       if (showFeedback) {
         DHelperFunctions.showSnackBar(
@@ -239,6 +253,142 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     if (!mounted) return;
     _isClosing = true;
     Navigator.pop(context);
+  }
+
+  Future<void> _openMediaSheet() async {
+    await showAppSheet<void>(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          DSizes.md,
+          DSizes.xs,
+          DSizes.md,
+          DSizes.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Add to Note',
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: DSizes.sm),
+            ListTile(
+              leading: const Icon(
+                Icons.photo_library_outlined,
+                color: DColors.primary,
+              ),
+              title: const Text('Add image from gallery'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.photo_camera_outlined,
+                color: DColors.indigoAccent,
+              ),
+              title: const Text('Take a photo'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickImage(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.brush_outlined,
+                color: DColors.warmAmber,
+              ),
+              title: const Text('Drawing'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _openDrawingCanvas();
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.mic_none_rounded,
+                color: DColors.forestSage,
+              ),
+              title: const Text('Voice recording'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _recordVoiceClip();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    try {
+      final picker = ImagePicker();
+      final picked = await picker.pickImage(source: source, imageQuality: 85);
+      if (picked == null || !mounted) return;
+      final savedPath = await NoteMediaService().saveImageFile(picked.path);
+      if (!mounted) return;
+      setState(() {
+        _attachments = [
+          ..._attachments,
+          NoteAttachment(
+            id: DateTime.now().microsecondsSinceEpoch.toString(),
+            type: NoteAttachmentType.image,
+            path: savedPath,
+            createdAt: DateTime.now().toIso8601String(),
+          ),
+        ];
+      });
+      _scheduleAutoSave();
+    } catch (_) {
+      if (!mounted) return;
+      DHelperFunctions.showSnackBar(
+        title: 'Image',
+        message: 'Could not attach image.',
+        icon: Icons.error_outline_rounded,
+        context: context,
+        bgColor: DColors.terracotta,
+      );
+    }
+  }
+
+  Future<void> _openDrawingCanvas() async {
+    final path = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const NoteDrawingScreen()),
+    );
+    if (path == null || !mounted) return;
+    setState(() {
+      _attachments = [
+        ..._attachments,
+        NoteAttachment(
+          id: DateTime.now().microsecondsSinceEpoch.toString(),
+          type: NoteAttachmentType.drawing,
+          path: path,
+          createdAt: DateTime.now().toIso8601String(),
+        ),
+      ];
+    });
+    _scheduleAutoSave();
+  }
+
+  Future<void> _recordVoiceClip() async {
+    final clip = await showVoiceRecorderSheet(context);
+    if (clip == null || !mounted) return;
+    setState(() => _attachments = [..._attachments, clip]);
+    _scheduleAutoSave();
+  }
+
+  void _removeAttachment(NoteAttachment item) {
+    setState(() {
+      _attachments = _attachments.where((a) => a.id != item.id).toList();
+    });
+    NoteMediaService().deleteFileIfExists(item.path);
+    _scheduleAutoSave();
   }
 
   void _toggleChecklistLine() {
@@ -786,6 +936,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                   ],
                 ),
                 const SizedBox(height: DSizes.sm),
+                NoteAttachmentsStrip(
+                  attachments: _attachments,
+                  onRemove: _removeAttachment,
+                ),
                 Expanded(
                   child: QuillEditor.basic(
                     controller: _bodyController,
@@ -979,6 +1133,11 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                 ),
                 child: Row(
                   children: [
+                    IconButton(
+                      tooltip: 'Add image, drawing or audio',
+                      icon: const Icon(Icons.add_box_outlined),
+                      onPressed: _openMediaSheet,
+                    ),
                     IconButton(
                       tooltip: 'Text formatting',
                       icon: Icon(

@@ -126,54 +126,105 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
             _loadTasksForDate(_selectedDate);
           }
         },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(
-            DSizes.defaultSpace,
-            DSizes.xs,
-            DSizes.defaultSpace,
-            DSizes.defaultSpace,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SegmentedButton<_CalendarViewMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: _CalendarViewMode.week,
-                    label: Text('Week'),
-                    icon: Icon(Icons.view_week_rounded, size: 16),
-                  ),
-                  ButtonSegment(
-                    value: _CalendarViewMode.month,
-                    label: Text('Month'),
-                    icon: Icon(Icons.calendar_month_rounded, size: 16),
-                  ),
-                ],
-                selected: {_viewMode},
-                onSelectionChanged: (selection) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _viewMode = selection.first);
-                },
-              ),
-              const SizedBox(height: DSizes.md),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            if (isToday) {
+              context.read<TaskBloc>().add(RefreshAllData());
+            } else {
+              await _loadTasksForDate(_selectedDate);
+            }
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(
+              DSizes.defaultSpace,
+              DSizes.xs,
+              DSizes.defaultSpace,
+              DSizes.defaultSpace,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SegmentedButton<_CalendarViewMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: _CalendarViewMode.week,
+                      label: Text('Week'),
+                      icon: Icon(Icons.view_week_rounded, size: 16),
+                    ),
+                    ButtonSegment(
+                      value: _CalendarViewMode.month,
+                      label: Text('Month'),
+                      icon: Icon(Icons.calendar_month_rounded, size: 16),
+                    ),
+                  ],
+                  selected: {_viewMode},
+                  onSelectionChanged: (selection) {
+                    HapticFeedback.selectionClick();
+                    setState(() => _viewMode = selection.first);
+                  },
+                ),
+                const SizedBox(height: DSizes.md),
 
-              // 1. Weekly Horizontal Timeline or Monthly Calendar Grid
-              if (_viewMode == _CalendarViewMode.week)
-                DDateTimeline(
-                  key: ValueKey(_selectedDate.toIso8601String().split('T')[0]),
-                  initialDate: _selectedDate,
-                  onDateChange: _onDateChanged,
-                )
-              else
+                // 1. Weekly Horizontal Timeline or Monthly Calendar Grid
+                if (_viewMode == _CalendarViewMode.week)
+                  DDateTimeline(
+                    key: ValueKey(
+                      _selectedDate.toIso8601String().split('T')[0],
+                    ),
+                    initialDate: _selectedDate,
+                    onDateChange: _onDateChanged,
+                  )
+                else
+                  BlocBuilder<TaskBloc, TaskState>(
+                    builder: (context, taskState) {
+                      List<TaskModel> calendarTasks = [];
+                      if (taskState is TaskDataLoaded) {
+                        calendarTasks = taskState.tasks;
+                      } else if (taskState is TaskSuccess) {
+                        calendarTasks = taskState.tasks;
+                      }
+                      return BlocBuilder<CategoryBloc, CategoryState>(
+                        builder: (context, catState) {
+                          List<CategoryModel> categories = [];
+                          if (catState is CategoryLoaded) {
+                            categories = catState.categories;
+                          } else if (catState is CategorySuccess) {
+                            categories = catState.categories;
+                          }
+                          return DMonthlyCalendarGrid(
+                            focusedMonth: _focusedMonth,
+                            selectedDate: _selectedDate,
+                            tasks: calendarTasks,
+                            categories: categories,
+                            onDateSelected: _onDateChanged,
+                            onMonthChanged: (month) =>
+                                setState(() => _focusedMonth = month),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                const SizedBox(height: DSizes.md),
+
+                // 2. Selected Day's Unified Schedule Checklist
                 BlocBuilder<TaskBloc, TaskState>(
                   builder: (context, taskState) {
-                    List<TaskModel> calendarTasks = [];
-                    if (taskState is TaskDataLoaded) {
-                      calendarTasks = taskState.tasks;
-                    } else if (taskState is TaskSuccess) {
-                      calendarTasks = taskState.tasks;
+                    if (_isLoadingDate) {
+                      return const DDailyRoutineSkeleton();
                     }
+
+                    List<TaskModel> allTasks = [];
+                    if (isToday) {
+                      if (taskState is TaskDataLoaded) {
+                        allTasks = taskState.tasks;
+                      } else if (taskState is TaskSuccess) {
+                        allTasks = taskState.tasks;
+                      }
+                    } else {
+                      allTasks = _dateTasks ?? [];
+                    }
+
                     return BlocBuilder<CategoryBloc, CategoryState>(
                       builder: (context, catState) {
                         List<CategoryModel> categories = [];
@@ -182,62 +233,22 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
                         } else if (catState is CategorySuccess) {
                           categories = catState.categories;
                         }
-                        return DMonthlyCalendarGrid(
-                          focusedMonth: _focusedMonth,
+
+                        return DailyRoutineCard(
+                          key: ValueKey(
+                            '${_selectedDate.toIso8601String().split('T')[0]}_${allTasks.length}',
+                          ),
                           selectedDate: _selectedDate,
-                          tasks: calendarTasks,
+                          tasks: allTasks,
                           categories: categories,
-                          onDateSelected: _onDateChanged,
-                          onMonthChanged: (month) =>
-                              setState(() => _focusedMonth = month),
                         );
                       },
                     );
                   },
                 ),
-              const SizedBox(height: DSizes.md),
-
-              // 2. Selected Day's Unified Schedule Checklist
-              BlocBuilder<TaskBloc, TaskState>(
-                builder: (context, taskState) {
-                  if (_isLoadingDate) {
-                    return const DDailyRoutineSkeleton();
-                  }
-
-                  List<TaskModel> allTasks = [];
-                  if (isToday) {
-                    if (taskState is TaskDataLoaded) {
-                      allTasks = taskState.tasks;
-                    } else if (taskState is TaskSuccess) {
-                      allTasks = taskState.tasks;
-                    }
-                  } else {
-                    allTasks = _dateTasks ?? [];
-                  }
-
-                  return BlocBuilder<CategoryBloc, CategoryState>(
-                    builder: (context, catState) {
-                      List<CategoryModel> categories = [];
-                      if (catState is CategoryLoaded) {
-                        categories = catState.categories;
-                      } else if (catState is CategorySuccess) {
-                        categories = catState.categories;
-                      }
-
-                      return DailyRoutineCard(
-                        key: ValueKey(
-                          '${_selectedDate.toIso8601String().split('T')[0]}_${allTasks.length}',
-                        ),
-                        selectedDate: _selectedDate,
-                        tasks: allTasks,
-                        categories: categories,
-                      );
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 32),
-            ],
+                const SizedBox(height: 32),
+              ],
+            ),
           ),
         ),
       ),

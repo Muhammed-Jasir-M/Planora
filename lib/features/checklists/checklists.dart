@@ -396,36 +396,42 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(top: DSizes.xs),
-      child: CustomScrollView(
-        slivers: [
-          if (pinned.isNotEmpty) ...[
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: DSizes.xs),
-                child: DSectionHeading(
-                  title: 'Pinned',
-                  showActionbutton: false,
-                ),
-              ),
-            ),
-            ..._listSlivers(pinned, isGrid: isGrid),
-            const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
-          ],
-          if (others.isNotEmpty) ...[
-            if (pinned.isNotEmpty)
+      child: RefreshIndicator(
+        onRefresh: () async {
+          context.read<ChecklistsBloc>().add(const LoadChecklists());
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (pinned.isNotEmpty) ...[
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: DSizes.xs),
                   child: DSectionHeading(
-                    title: 'All lists',
+                    title: 'Pinned',
                     showActionbutton: false,
                   ),
                 ),
               ),
-            ..._listSlivers(others, isGrid: isGrid),
+              ..._listSlivers(pinned, isGrid: isGrid),
+              const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
+            ],
+            if (others.isNotEmpty) ...[
+              if (pinned.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: DSizes.xs),
+                    child: DSectionHeading(
+                      title: 'All lists',
+                      showActionbutton: false,
+                    ),
+                  ),
+                ),
+              ..._listSlivers(others, isGrid: isGrid),
+            ],
+            const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
           ],
-          const SliverToBoxAdapter(child: SizedBox(height: DSizes.md)),
-        ],
+        ),
       ),
     );
   }

@@ -69,68 +69,120 @@ class DAllCategoryListSection extends StatelessWidget {
               tasks = taskState.tasks;
             }
 
-            return ListView.builder(
-              padding: const EdgeInsets.only(bottom: DSizes.sm),
-              itemCount: categories.length,
-              itemBuilder: (context, index) {
-                final category = categories[index];
-                final categoryTasks = tasks
-                    .where((task) => task.categoryId == category.id)
-                    .toList();
-                final completed = categoryTasks
-                    .where((task) => task.isCompleted)
-                    .length;
-
-                return DCategoryTile(
-                  category: category,
-                  taskCount: categoryTasks.length,
-                  completedCount: completed,
-                  onTap: () => DHelperFunctions.navigateToScreen(
-                    context,
-                    CategoryDetailScreen(category: category),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'Edit category',
-                        iconSize: 19,
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
-                        ),
-                        icon: Icon(
-                          Icons.edit_outlined,
-                          color: isDark
-                              ? DColors.darkInkSecondary
-                              : DColors.lightInkSecondary,
-                        ),
-                        onPressed: () =>
-                            showCategoryFormSheet(context, category: category),
-                      ),
-                      const SizedBox(width: 4),
-                      IconButton(
-                        tooltip: 'Delete category',
-                        iconSize: 19,
-                        visualDensity: VisualDensity.compact,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
-                        ),
-                        icon: const Icon(
-                          Icons.delete_outline_rounded,
-                          color: DColors.terracotta,
-                        ),
-                        onPressed: () =>
-                            _confirmDelete(context, category, categoryTasks),
-                      ),
-                    ],
-                  ),
-                );
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<CategoryBloc>().add(LoadCategories());
+                context.read<TaskBloc>().add(RefreshAllData());
               },
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: DSizes.sm),
+                itemCount: categories.length,
+                itemBuilder: (context, index) {
+                  final category = categories[index];
+                  final categoryTasks = tasks
+                      .where((task) => task.categoryId == category.id)
+                      .toList();
+                  final completed = categoryTasks
+                      .where((task) => task.isCompleted)
+                      .length;
+
+                  final tile = DCategoryTile(
+                    category: category,
+                    taskCount: categoryTasks.length,
+                    completedCount: completed,
+                    onTap: () => DHelperFunctions.navigateToScreen(
+                      context,
+                      CategoryDetailScreen(category: category),
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Edit category',
+                          iconSize: 19,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          icon: Icon(
+                            Icons.edit_outlined,
+                            color: isDark
+                                ? DColors.darkInkSecondary
+                                : DColors.lightInkSecondary,
+                          ),
+                          onPressed: () => showCategoryFormSheet(
+                            context,
+                            category: category,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        IconButton(
+                          tooltip: 'Delete category',
+                          iconSize: 19,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          icon: const Icon(
+                            Icons.delete_outline_rounded,
+                            color: DColors.terracotta,
+                          ),
+                          onPressed: () =>
+                              _confirmDelete(context, category, categoryTasks),
+                        ),
+                      ],
+                    ),
+                  );
+
+                  return Dismissible(
+                    key: ValueKey('category_swipe_${category.id}'),
+                    background: Container(
+                      margin: const EdgeInsets.only(bottom: DSizes.sm),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DSizes.md,
+                      ),
+                      decoration: BoxDecoration(
+                        color: DColors.primary.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: const Icon(
+                        Icons.edit_outlined,
+                        color: DColors.primary,
+                      ),
+                    ),
+                    secondaryBackground: Container(
+                      margin: const EdgeInsets.only(bottom: DSizes.sm),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: DSizes.md,
+                      ),
+                      decoration: BoxDecoration(
+                        color: DColors.terracotta.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                      ),
+                      alignment: Alignment.centerRight,
+                      child: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: DColors.terracotta,
+                      ),
+                    ),
+                    confirmDismiss: (direction) async {
+                      if (direction == DismissDirection.startToEnd) {
+                        showCategoryFormSheet(context, category: category);
+                        return false;
+                      }
+                      await _confirmDelete(context, category, categoryTasks);
+                      return false;
+                    },
+                    child: tile,
+                  );
+                },
+              ),
             );
           },
         );

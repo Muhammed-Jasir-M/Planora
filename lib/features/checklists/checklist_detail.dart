@@ -650,27 +650,13 @@ class _ProgressHeader extends StatelessWidget {
                       width: DSizes.hairlineBorder,
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.notes_rounded,
-                        size: 15,
-                        color: DColors.primary,
-                      ),
-                      const SizedBox(width: DSizes.xs),
-                      Expanded(
-                        child: Text(
-                          checklist.note.trim(),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.bodySmall?.copyWith(
-                            color: isDark
-                                ? DColors.darkInkPrimary
-                                : DColors.lightInkPrimary,
-                          ),
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    checklist.note.trim(),
+                    style: theme.bodySmall?.copyWith(
+                      color: isDark
+                          ? DColors.darkInkPrimary
+                          : DColors.lightInkPrimary,
+                    ),
                   ),
                 ),
               ],

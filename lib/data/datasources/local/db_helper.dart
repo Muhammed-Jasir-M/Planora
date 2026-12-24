@@ -35,7 +35,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 13,
+      version: 14,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -136,6 +136,7 @@ class DBHelper {
         color INTEGER NOT NULL,
         categoryId TEXT,
         isPinned INTEGER NOT NULL DEFAULT 0,
+        attachments TEXT NOT NULL DEFAULT '[]',
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
@@ -151,6 +152,7 @@ class DBHelper {
         color INTEGER NOT NULL,
         categoryId TEXT,
         isPinned INTEGER NOT NULL DEFAULT 0,
+        attachments TEXT NOT NULL DEFAULT '[]',
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
@@ -402,6 +404,25 @@ class DBHelper {
         if (!colNames.contains('groupName')) {
           await db.execute(
             "ALTER TABLE checklist_items ADD COLUMN groupName TEXT NOT NULL DEFAULT ''",
+          );
+        }
+      } catch (e) {
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
+    }
+
+    if (oldVersion < 14) {
+      try {
+        final cols = await db.rawQuery('PRAGMA table_info(notes)');
+        final colNames = cols
+            .map((c) => c['name']?.toString())
+            .whereType<String>()
+            .toSet();
+        if (!colNames.contains('attachments')) {
+          await db.execute(
+            "ALTER TABLE notes ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'",
           );
         }
       } catch (e) {

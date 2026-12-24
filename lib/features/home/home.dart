@@ -83,14 +83,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.category_outlined),
-            tooltip: 'Manage Categories',
-            onPressed: () => DHelperFunctions.navigateToScreen(
-              context,
-              const CategoryScreen(),
-            ),
-          ),
-          IconButton(
             icon: const Icon(Icons.checklist_rounded),
             tooltip: 'Quick Lists',
             onPressed: widget.onOpenChecklists,

@@ -18,7 +18,7 @@ Hive is a declared dependency with **no usage**. Do not use Hive (KI-47).
 
 ## 2. Connection (VERIFIED)
 
-- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 13**.
+- `DBHelper` is a singleton (`DBHelper.instance`); file name `task_manager.db`; **schema version 14**.
 - `onCreate` → `_createDatabase`; `onUpgrade` → `_upgradeDatabase`; `onConfigure` runs `PRAGMA foreign_keys = ON`. No `onDowngrade`.
 
 ## 3. Schema (VERIFIED)
@@ -93,6 +93,7 @@ CREATE TABLE notes (
   color INTEGER NOT NULL,
   categoryId TEXT,
   isPinned INTEGER NOT NULL DEFAULT 0,
+  attachments TEXT NOT NULL DEFAULT '[]',
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL,
   FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
@@ -123,6 +124,7 @@ Notes:
 | 10 → 11 | Add `checklists.note` | `PRAGMA table_info(checklists)` check, then `ALTER TABLE checklists ADD COLUMN note TEXT NOT NULL DEFAULT ''` |
 | 11 → 12 | Add `checklist_items.unit` | `PRAGMA table_info(checklist_items)` check, then `ALTER TABLE checklist_items ADD COLUMN unit TEXT NOT NULL DEFAULT ''` |
 | 12 → 13 | Add `checklist_items.groupName` | `PRAGMA table_info(checklist_items)` check, then `ALTER TABLE checklist_items ADD COLUMN groupName TEXT NOT NULL DEFAULT ''` |
+| 13 → 14 | Add `notes.attachments` | `PRAGMA table_info(notes)` check, then `ALTER TABLE notes ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'` |
 
 ## 5. Models (VERIFIED)
 
