@@ -771,7 +771,17 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       return;
     }
     final granted = await AppPermissions.requestNotificationPermissions();
-    if (!granted || !mounted) return;
+    if (!mounted) return;
+    if (!granted) {
+      DHelperFunctions.showSnackBar(
+        title: 'Notifications disabled',
+        message: 'Enable notification permission in Settings to get reminders.',
+        icon: Icons.notifications_off_outlined,
+        context: context,
+        bgColor: DColors.warmAmber,
+      );
+      return;
+    }
 
     final title = _titleController.text.trim().isEmpty
         ? 'Note Reminder'

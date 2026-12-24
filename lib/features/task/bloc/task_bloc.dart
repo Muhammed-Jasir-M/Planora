@@ -601,6 +601,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         clearExisting: event.clearExisting,
       );
       await _refreshAllData();
+      await _resyncPendingTaskNotifications();
       emit(
         TaskSuccess(
           tasks: List<TaskModel>.unmodifiable(_currentTasks),
@@ -619,6 +620,10 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     ResyncTaskNotifications event,
     Emitter<TaskState> emit,
   ) async {
+    await _resyncPendingTaskNotifications();
+  }
+
+  Future<void> _resyncPendingTaskNotifications() async {
     try {
       await NotificationService().cancelAllNotifications();
       final tasks = await taskRepo.getAllTasks();
@@ -628,7 +633,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
         }
       }
     } catch (_) {
-      // Non-fatal; tasks are already restored.
+      // Non-fatal; tasks are already stored.
     }
   }
 
