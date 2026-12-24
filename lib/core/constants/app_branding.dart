@@ -7,7 +7,7 @@ class AppBranding {
   /// Android applicationId / iOS bundle id.
   static const applicationId = 'com.example.planora';
 
-  static const version = '1.2.0';
+  static const version = '1.5.0';
 
   static const primaryColorHex = '#00B2E7';
 }
