@@ -57,7 +57,9 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<NotesBloc>().add(const LoadNotes());
+    context.read<NotesBloc>().add(
+      LoadNotes(includeDailyNotes: _filterSort.includeDailyNotes),
+    );
   }
 
   @override
@@ -134,7 +136,9 @@ class _NotesScreenState extends State<NotesScreen> {
       ),
     );
     if (!mounted) return;
-    context.read<NotesBloc>().add(const LoadNotes());
+    context.read<NotesBloc>().add(
+      LoadNotes(includeDailyNotes: _filterSort.includeDailyNotes),
+    );
     if (result == null) return;
     final bloc = context.read<NotesBloc>();
     if (result.deleted && note?.id != null) {
@@ -546,7 +550,9 @@ class _NotesScreenState extends State<NotesScreen> {
       padding: const EdgeInsets.only(top: DSizes.xs),
       child: RefreshIndicator(
         onRefresh: () async {
-          context.read<NotesBloc>().add(const LoadNotes());
+          context.read<NotesBloc>().add(
+            LoadNotes(includeDailyNotes: _filterSort.includeDailyNotes),
+          );
         },
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -742,7 +748,17 @@ class _NotesScreenState extends State<NotesScreen> {
             context,
             current: _filterSort,
             categories: widget.categories,
-            onChanged: (next) => setState(() => _filterSort = next),
+            showDailyNotesToggle: true,
+            onChanged: (next) {
+              final dailyChanged =
+                  next.includeDailyNotes != _filterSort.includeDailyNotes;
+              setState(() => _filterSort = next);
+              if (dailyChanged) {
+                context.read<NotesBloc>().add(
+                  LoadNotes(includeDailyNotes: next.includeDailyNotes),
+                );
+              }
+            },
           ),
           icon: Badge(
             isLabelVisible: _filterSort.hasActiveFilters,
@@ -821,8 +837,11 @@ class _NotesScreenState extends State<NotesScreen> {
                     title: 'Could not load notes',
                     subtitle: state.message,
                     actionLabel: 'Try again',
-                    onAction: () =>
-                        context.read<NotesBloc>().add(const LoadNotes()),
+                    onAction: () => context.read<NotesBloc>().add(
+                      LoadNotes(
+                        includeDailyNotes: _filterSort.includeDailyNotes,
+                      ),
+                    ),
                   )
                 : SafeArea(
                     child: Column(

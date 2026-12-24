@@ -340,76 +340,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<String?> _promptVaultBackupPassphrase({
     required bool isRestore,
   }) async {
-    final controller = TextEditingController();
     final hasPin = await _lockService.hasPin();
     if (!mounted) return null;
 
-    var obscure = true;
-    final result = await showDialog<String?>(
+    final result = await showAppSheet<String?>(
       context: context,
-      builder: (dialogCtx) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(
-            isRestore ? 'Decrypt Secret Vault' : 'Encrypt Secret Vault Backup',
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isRestore
-                    ? 'This backup contains encrypted Secret Vault items. Enter the backup passphrase or your app PIN used when creating it.'
-                    : hasPin
-                    ? 'Enter a passphrase to encrypt your Secret Vault items, or leave blank to encrypt with your current app PIN.'
-                    : 'Enter a passphrase to encrypt your Secret Vault items in this backup.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: DSizes.md),
-              TextField(
-                controller: controller,
-                obscureText: obscure,
-                autofocus: true,
-                decoration: InputDecoration(
-                  labelText: isRestore
-                      ? 'Passphrase or PIN'
-                      : 'Backup passphrase',
-                  hintText: !isRestore && hasPin
-                      ? 'Leave blank to use app PIN'
-                      : 'Enter passphrase',
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      obscure
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                    ),
-                    onPressed: () => setDialogState(() => obscure = !obscure),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogCtx, null),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                final text = controller.text.trim();
-                if (text.isEmpty && !isRestore && hasPin) {
-                  Navigator.pop(dialogCtx, '__USE_APP_PIN__');
-                  return;
-                }
-                if (text.isEmpty) return;
-                Navigator.pop(dialogCtx, text);
-              },
-              child: Text(isRestore ? 'Decrypt' : 'Continue'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) =>
+          _VaultBackupPassphraseSheet(isRestore: isRestore, hasPin: hasPin),
     );
-    controller.dispose();
 
     if (result == null || !mounted) return null;
     if (result == '__USE_APP_PIN__') {
@@ -978,6 +916,145 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const AboutSection(),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _VaultBackupPassphraseSheet extends StatefulWidget {
+  const _VaultBackupPassphraseSheet({
+    required this.isRestore,
+    required this.hasPin,
+  });
+
+  final bool isRestore;
+  final bool hasPin;
+
+  @override
+  State<_VaultBackupPassphraseSheet> createState() =>
+      _VaultBackupPassphraseSheetState();
+}
+
+class _VaultBackupPassphraseSheetState
+    extends State<_VaultBackupPassphraseSheet> {
+  final TextEditingController _controller = TextEditingController();
+  bool _obscure = true;
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final text = _controller.text.trim();
+    if (text.isEmpty) {
+      if (!widget.isRestore && widget.hasPin) {
+        Navigator.pop(context, '__USE_APP_PIN__');
+        return;
+      }
+      setState(() => _errorText = 'Please enter a passphrase');
+      return;
+    }
+    Navigator.pop(context, text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = DHelperFunctions.isDarkMode(context);
+    final secondaryInk = isDark
+        ? DColors.darkInkSecondary
+        : DColors.lightInkSecondary;
+
+    return DSheetBody(
+      title: widget.isRestore ? 'Decrypt Secret Vault' : 'Encrypt Secret Vault',
+      subtitle: widget.isRestore
+          ? 'Enter the backup passphrase or app PIN used when creating this backup.'
+          : widget.hasPin
+          ? 'Protect your Secret Vault notes with a passphrase, or use your app PIN.'
+          : 'Enter a passphrase to encrypt your Secret Vault notes in this backup.',
+      icon: Icons.enhanced_encryption_outlined,
+      accentColor: DColors.primary,
+      scrollable: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _controller,
+            obscureText: _obscure,
+            autofocus: true,
+            onChanged: (_) {
+              if (_errorText != null) setState(() => _errorText = null);
+            },
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: widget.isRestore
+                  ? 'Passphrase or PIN'
+                  : 'Backup passphrase',
+              hintText: !widget.isRestore && widget.hasPin
+                  ? 'Optional if using app PIN'
+                  : 'Enter passphrase',
+              errorText: _errorText,
+              filled: true,
+              fillColor: isDark ? DColors.cardDark : DColors.cardLight,
+              prefixIcon: const Icon(Icons.key_rounded, size: 18),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+                borderSide: BorderSide(
+                  color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                  width: DSizes.hairlineBorder,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(DSizes.inputFieldRadius),
+                borderSide: BorderSide(
+                  color: isDark ? DColors.darkBorder : DColors.lightBorder,
+                  width: DSizes.hairlineBorder,
+                ),
+              ),
+              suffixIcon: IconButton(
+                tooltip: _obscure ? 'Show' : 'Hide',
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  size: 18,
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+          ),
+          if (!widget.isRestore && widget.hasPin) ...[
+            const SizedBox(height: DSizes.sm),
+            Text(
+              'Tip: Leave blank and tap Continue, or tap "Use my App PIN" below.',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: secondaryInk),
+            ),
+          ],
+          const SizedBox(height: DSizes.lg),
+          DButton(
+            btnTitle: widget.isRestore ? 'Decrypt & Restore' : 'Continue',
+            icon: widget.isRestore
+                ? Icons.lock_open_rounded
+                : Icons.shield_outlined,
+            width: double.infinity,
+            onTap: _submit,
+          ),
+          if (!widget.isRestore && widget.hasPin) ...[
+            const SizedBox(height: DSizes.sm),
+            SizedBox(
+              height: 46,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.pin_outlined, size: 18),
+                label: const Text('Use my App PIN'),
+                onPressed: () => Navigator.pop(context, '__USE_APP_PIN__'),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

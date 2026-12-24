@@ -23,11 +23,15 @@ class NotesBloc extends Bloc<NotesEvent, NotesState> {
   final NotesRepository notesRepo;
 
   List<NoteModel> _currentNotes = const [];
+  bool _includeDailyNotes = false;
 
   Future<void> _onLoadNotes(LoadNotes event, Emitter<NotesState> emit) async {
+    _includeDailyNotes = event.includeDailyNotes;
     emit(NotesLoading());
     try {
-      final notes = await notesRepo.getAllNotes();
+      final notes = await notesRepo.getAllNotes(
+        includeDailyNotes: _includeDailyNotes,
+      );
       _currentNotes = List.unmodifiable(notes);
       emit(NotesLoaded(_currentNotes));
     } catch (_) {
@@ -36,7 +40,9 @@ class NotesBloc extends Bloc<NotesEvent, NotesState> {
   }
 
   Future<void> _reloadNotes() async {
-    final notes = await notesRepo.getAllNotes();
+    final notes = await notesRepo.getAllNotes(
+      includeDailyNotes: _includeDailyNotes,
+    );
     _currentNotes = List.unmodifiable(notes);
   }
 

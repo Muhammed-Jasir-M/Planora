@@ -632,6 +632,61 @@ class SampleDataSeeder {
             await notesRepo.insertNote(note);
           }
         }
+
+        // Seed sample Timeline-only Daily Notes for Today and Yesterday.
+        final todayDailyKey = DateFormat('yyyy-MM-dd').format(now);
+        final yesterdayDailyKey = DateFormat('yyyy-MM-dd').format(yesterday);
+        final sampleDailyNotes = [
+          NoteModel(
+            title: DateFormat('d MMM yyyy').format(now),
+            body: jsonEncode([
+              {
+                'insert': 'Today Focus & Log\n',
+                'attributes': {'header': 2},
+              },
+              {'insert': 'Review sprint tasks and wrap up design polish.'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'checked'},
+              },
+              {'insert': 'Write end-of-day reflection before 8 PM.'},
+              {
+                'insert': '\n',
+                'attributes': {'list': 'unchecked'},
+              },
+            ]),
+            color: 0xFF00B2E7,
+            isPinned: false,
+            dailyDate: todayDailyKey,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          ),
+          NoteModel(
+            title: DateFormat('d MMM yyyy').format(yesterday),
+            body: jsonEncode([
+              {
+                'insert': 'Yesterday Summary\n',
+                'attributes': {'header': 2},
+              },
+              {
+                'insert':
+                    'Completed morning routine and cleared backlog items.\n',
+              },
+            ]),
+            color: 0xFF4CAF50,
+            isPinned: false,
+            dailyDate: yesterdayDailyKey,
+            createdAt: yesterdayIso,
+            updatedAt: yesterdayIso,
+          ),
+        ];
+
+        for (final dailyNote in sampleDailyNotes) {
+          final key = dailyNote.dailyDate;
+          if (key != null && await notesRepo.getDailyNoteForDate(key) == null) {
+            await notesRepo.insertNote(dailyNote);
+          }
+        }
       }
 
       // Seed sample reusable quick lists with quantities and categories.

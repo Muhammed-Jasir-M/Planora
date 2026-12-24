@@ -47,6 +47,8 @@ class NoteEditorScreen extends StatefulWidget {
     super.key,
     required this.categories,
     this.note,
+    this.dailyDate,
+    this.initialTitle,
     this.vaultNote,
     this.onSaveVaultNote,
     this.onDeleteVaultNote,
@@ -55,6 +57,8 @@ class NoteEditorScreen extends StatefulWidget {
 
   final List<CategoryModel> categories;
   final NoteModel? note;
+  final String? dailyDate;
+  final String? initialTitle;
   final SecretNote? vaultNote;
   final Future<void> Function(SecretNote saved)? onSaveVaultNote;
   final Future<void> Function(String id)? onDeleteVaultNote;
@@ -108,7 +112,10 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
         widget.note?.updatedAt ?? widget.vaultNote?.updatedAt ?? nowIso;
 
     final initialTitleText =
-        widget.note?.title ?? widget.vaultNote?.title ?? '';
+        widget.note?.title ??
+        widget.vaultNote?.title ??
+        widget.initialTitle ??
+        '';
     final initialBodyRaw = widget.note?.body ?? widget.vaultNote?.body ?? '';
     final initialColorValue =
         widget.note?.color ?? widget.vaultNote?.color ?? NoteModel.defaultColor;
@@ -198,6 +205,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
       categoryId: _selectedCategory?.id,
       isPinned: _isPinned,
       attachments: List<NoteAttachment>.unmodifiable(_attachments),
+      dailyDate: widget.note?.dailyDate ?? widget.dailyDate,
       createdAt: _createdAt,
       updatedAt: now,
     );

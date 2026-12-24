@@ -9,13 +9,27 @@ class NotesRepository {
 
   NotesRepository(this.dbHelper);
 
-  Future<List<NoteModel>> getAllNotes() async {
+  Future<List<NoteModel>> getAllNotes({bool includeDailyNotes = false}) async {
     final db = await dbHelper.database;
     final results = await db.query(
       'notes',
+      where: includeDailyNotes ? null : "dailyDate IS NULL OR dailyDate = ''",
       orderBy: 'isPinned DESC, updatedAt DESC, id DESC',
     );
     return results.map(NoteModel.fromMap).toList();
+  }
+
+  Future<NoteModel?> getDailyNoteForDate(String dailyDate) async {
+    final db = await dbHelper.database;
+    final results = await db.query(
+      'notes',
+      where: 'dailyDate = ?',
+      whereArgs: [dailyDate],
+      orderBy: 'updatedAt DESC, id DESC',
+      limit: 1,
+    );
+    if (results.isEmpty) return null;
+    return NoteModel.fromMap(results.first);
   }
 
   Future<int> insertNote(NoteModel note) async {

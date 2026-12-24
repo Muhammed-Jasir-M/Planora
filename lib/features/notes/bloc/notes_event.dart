@@ -8,7 +8,12 @@ abstract class NotesEvent extends Equatable {
 }
 
 class LoadNotes extends NotesEvent {
-  const LoadNotes();
+  const LoadNotes({this.includeDailyNotes = false});
+
+  final bool includeDailyNotes;
+
+  @override
+  List<Object?> get props => [includeDailyNotes];
 }
 
 class AddNote extends NotesEvent {

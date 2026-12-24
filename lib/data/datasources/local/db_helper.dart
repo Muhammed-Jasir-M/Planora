@@ -35,7 +35,7 @@ class DBHelper {
     // Open the database and create tables if necessary.
     return await openDatabase(
       path,
-      version: 14,
+      version: 15,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -137,6 +137,7 @@ class DBHelper {
         categoryId TEXT,
         isPinned INTEGER NOT NULL DEFAULT 0,
         attachments TEXT NOT NULL DEFAULT '[]',
+        dailyDate TEXT,
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
@@ -153,6 +154,7 @@ class DBHelper {
         categoryId TEXT,
         isPinned INTEGER NOT NULL DEFAULT 0,
         attachments TEXT NOT NULL DEFAULT '[]',
+        dailyDate TEXT,
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL,
         FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
@@ -424,6 +426,23 @@ class DBHelper {
           await db.execute(
             "ALTER TABLE notes ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'",
           );
+        }
+      } catch (e) {
+        if (!e.toString().contains('duplicate column name')) {
+          rethrow;
+        }
+      }
+    }
+
+    if (oldVersion < 15) {
+      try {
+        final cols = await db.rawQuery('PRAGMA table_info(notes)');
+        final colNames = cols
+            .map((c) => c['name']?.toString())
+            .whereType<String>()
+            .toSet();
+        if (!colNames.contains('dailyDate')) {
+          await db.execute('ALTER TABLE notes ADD COLUMN dailyDate TEXT');
         }
       } catch (e) {
         if (!e.toString().contains('duplicate column name')) {

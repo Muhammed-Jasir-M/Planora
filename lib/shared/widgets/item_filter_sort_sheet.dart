@@ -27,22 +27,28 @@ class ItemFilterSortSelection {
   const ItemFilterSortSelection({
     this.categoryId,
     this.sortOrder = ItemSortOrder.manual,
+    this.includeDailyNotes = false,
   });
 
   final String? categoryId;
   final ItemSortOrder sortOrder;
+  final bool includeDailyNotes;
 
   bool get hasActiveFilters =>
-      categoryId != null || sortOrder != ItemSortOrder.manual;
+      categoryId != null ||
+      sortOrder != ItemSortOrder.manual ||
+      includeDailyNotes;
 
   ItemFilterSortSelection copyWith({
     String? categoryId,
     bool clearCategory = false,
     ItemSortOrder? sortOrder,
+    bool? includeDailyNotes,
   }) {
     return ItemFilterSortSelection(
       categoryId: clearCategory ? null : (categoryId ?? this.categoryId),
       sortOrder: sortOrder ?? this.sortOrder,
+      includeDailyNotes: includeDailyNotes ?? this.includeDailyNotes,
     );
   }
 }
@@ -53,6 +59,7 @@ Future<void> showItemFilterSortSheet(
   required ItemFilterSortSelection current,
   required List<CategoryModel> categories,
   required ValueChanged<ItemFilterSortSelection> onChanged,
+  bool showDailyNotesToggle = false,
 }) {
   return showAppSheet<void>(
     context: context,
@@ -60,6 +67,7 @@ Future<void> showItemFilterSortSheet(
       initial: current,
       categories: categories,
       onChanged: onChanged,
+      showDailyNotesToggle: showDailyNotesToggle,
     ),
   );
 }
@@ -69,11 +77,13 @@ class _ItemFilterSortContent extends StatefulWidget {
     required this.initial,
     required this.categories,
     required this.onChanged,
+    required this.showDailyNotesToggle,
   });
 
   final ItemFilterSortSelection initial;
   final List<CategoryModel> categories;
   final ValueChanged<ItemFilterSortSelection> onChanged;
+  final bool showDailyNotesToggle;
 
   @override
   State<_ItemFilterSortContent> createState() => _ItemFilterSortContentState();
@@ -190,6 +200,28 @@ class _ItemFilterSortContentState extends State<_ItemFilterSortContent> {
               );
             }).toList(),
           ),
+          if (widget.showDailyNotesToggle) ...[
+            const SizedBox(height: DSizes.md),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              activeTrackColor: DColors.primary,
+              title: Text(
+                'Show Daily Notes',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              subtitle: Text(
+                'Include date-linked Timeline notes in this list',
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: secondaryInk),
+              ),
+              value: _selection.includeDailyNotes,
+              onChanged: (value) {
+                HapticFeedback.selectionClick();
+                _update(_selection.copyWith(includeDailyNotes: value));
+              },
+            ),
+          ],
         ],
       ),
     );

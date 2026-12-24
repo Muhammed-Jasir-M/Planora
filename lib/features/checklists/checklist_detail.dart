@@ -418,34 +418,6 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
               context,
               title: checklist.title,
               showBackArrow: true,
-              actions: [
-                IconButton(
-                  tooltip: 'Duplicate list',
-                  icon: const Icon(Icons.copy_all_rounded),
-                  onPressed: () {
-                    context.read<ChecklistsBloc>().add(
-                      DuplicateChecklist(checklist),
-                    );
-                  },
-                ),
-                IconButton(
-                  tooltip: checklist.isPinned ? 'Unpin list' : 'Pin list',
-                  icon: Icon(
-                    checklist.isPinned
-                        ? Icons.push_pin_rounded
-                        : Icons.push_pin_outlined,
-                    color: checklist.isPinned ? DColors.warmAmber : null,
-                  ),
-                  onPressed: () {
-                    final id = checklist.id;
-                    if (id != null) {
-                      context.read<ChecklistsBloc>().add(
-                        ToggleChecklistPin(id),
-                      );
-                    }
-                  },
-                ),
-              ],
             ),
             body: _buildBody(checklist),
             bottomNavigationBar: SafeArea(

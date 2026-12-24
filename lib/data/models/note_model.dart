@@ -91,6 +91,7 @@ class NoteModel extends Equatable {
   final String? categoryId;
   final bool isPinned;
   final List<NoteAttachment> attachments;
+  final String? dailyDate;
   final String createdAt;
   final String updatedAt;
 
@@ -102,6 +103,7 @@ class NoteModel extends Equatable {
     this.categoryId,
     required this.isPinned,
     this.attachments = const [],
+    this.dailyDate,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -114,6 +116,7 @@ class NoteModel extends Equatable {
     Object? categoryId = _sentinel,
     bool? isPinned,
     List<NoteAttachment>? attachments,
+    Object? dailyDate = _sentinel,
     String? createdAt,
     String? updatedAt,
   }) {
@@ -127,6 +130,7 @@ class NoteModel extends Equatable {
           : categoryId as String?,
       isPinned: isPinned ?? this.isPinned,
       attachments: attachments ?? this.attachments,
+      dailyDate: dailyDate == _sentinel ? this.dailyDate : dailyDate as String?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -141,12 +145,14 @@ class NoteModel extends Equatable {
       'categoryId': categoryId,
       'isPinned': isPinned ? 1 : 0,
       'attachments': NoteAttachment.encodeList(attachments),
+      'dailyDate': dailyDate,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
     };
   }
 
   factory NoteModel.fromMap(Map<String, dynamic> map) {
+    final rawDaily = (map['dailyDate'] as String?)?.trim();
     return NoteModel(
       id: map['id'] as int?,
       title: (map['title'] as String?) ?? '',
@@ -155,6 +161,7 @@ class NoteModel extends Equatable {
       categoryId: map['categoryId'] as String?,
       isPinned: (map['isPinned'] as int? ?? 0) == 1,
       attachments: NoteAttachment.decodeList(map['attachments']),
+      dailyDate: (rawDaily == null || rawDaily.isEmpty) ? null : rawDaily,
       createdAt: (map['createdAt'] as String?) ?? '',
       updatedAt: (map['updatedAt'] as String?) ?? '',
     );
@@ -169,6 +176,7 @@ class NoteModel extends Equatable {
     categoryId,
     isPinned,
     attachments,
+    dailyDate,
     createdAt,
     updatedAt,
   ];

@@ -94,6 +94,7 @@ CREATE TABLE notes (
   categoryId TEXT,
   isPinned INTEGER NOT NULL DEFAULT 0,
   attachments TEXT NOT NULL DEFAULT '[]',
+  dailyDate TEXT,
   createdAt TEXT NOT NULL,
   updatedAt TEXT NOT NULL,
   FOREIGN KEY (categoryId) REFERENCES categories (id) ON DELETE SET NULL
@@ -125,6 +126,7 @@ Notes:
 | 11 → 12 | Add `checklist_items.unit` | `PRAGMA table_info(checklist_items)` check, then `ALTER TABLE checklist_items ADD COLUMN unit TEXT NOT NULL DEFAULT ''` |
 | 12 → 13 | Add `checklist_items.groupName` | `PRAGMA table_info(checklist_items)` check, then `ALTER TABLE checklist_items ADD COLUMN groupName TEXT NOT NULL DEFAULT ''` |
 | 13 → 14 | Add `notes.attachments` | `PRAGMA table_info(notes)` check, then `ALTER TABLE notes ADD COLUMN attachments TEXT NOT NULL DEFAULT '[]'` |
+| 14 → 15 | Add `notes.dailyDate` | `PRAGMA table_info(notes)` check, then `ALTER TABLE notes ADD COLUMN dailyDate TEXT` (Timeline-only daily notes) |
 
 ## 5. Models (VERIFIED)
 

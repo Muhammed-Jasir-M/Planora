@@ -5,12 +5,17 @@ import 'package:intl/intl.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/data/models/category_model.dart';
+import 'package:planora/data/models/note_model.dart';
 import 'package:planora/data/models/task_model.dart';
+import 'package:planora/data/repositories/notes_repository.dart';
 import 'package:planora/features/category/bloc/category_bloc.dart';
+import 'package:planora/features/home/widgets/daily_note_card.dart';
 import 'package:planora/features/home/widgets/daily_routine_card.dart';
 import 'package:planora/features/home/widgets/daily_routine_skeleton.dart';
 import 'package:planora/features/home/widgets/date_timeline.dart';
 import 'package:planora/features/home/widgets/monthly_calendar_grid.dart';
+import 'package:planora/features/notes/note_editor_screen.dart';
+import 'package:planora/features/notes/utils/note_rich_text.dart';
 import 'package:planora/features/task/bloc/task_bloc.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 
@@ -36,15 +41,56 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
   _CalendarViewMode _viewMode = _CalendarViewMode.week;
   List<TaskModel>? _dateTasks;
   bool _isLoadingDate = false;
+  NoteModel? _dailyNote;
+  bool _isLoadingDailyNote = false;
 
   @override
   void initState() {
     super.initState();
     _loadTasksForDate(_selectedDate);
+    _loadDailyNote(_selectedDate);
   }
 
   bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+
+  String _dailyDateKey(DateTime date) => DateFormat('yyyy-MM-dd').format(date);
+
+  Future<void> _loadDailyNote(DateTime date) async {
+    if (mounted) setState(() => _isLoadingDailyNote = true);
+    try {
+      final notesRepo = NotesRepository(
+        context.read<TaskBloc>().taskRepo.dbHelper,
+      );
+      final note = await notesRepo.getDailyNoteForDate(_dailyDateKey(date));
+      if (!mounted) return;
+      if (_isSameDay(date, _selectedDate)) {
+        setState(() {
+          _dailyNote = note;
+          _isLoadingDailyNote = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoadingDailyNote = false);
+    }
+  }
+
+  Future<void> _openDailyNoteEditor(List<CategoryModel> categories) async {
+    final key = _dailyDateKey(_selectedDate);
+    final title = DateFormat('d MMM yyyy').format(_selectedDate);
+    await Navigator.of(context).push<NoteEditorResult>(
+      MaterialPageRoute(
+        builder: (_) => NoteEditorScreen(
+          categories: categories,
+          note: _dailyNote,
+          dailyDate: key,
+          initialTitle: title,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _loadDailyNote(_selectedDate);
+  }
 
   Future<void> _loadTasksForDate(DateTime date) async {
     final now = DateTime.now();
@@ -84,6 +130,7 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
       _focusedMonth = DateTime(date.year, date.month, 1);
     });
     _loadTasksForDate(date);
+    _loadDailyNote(date);
   }
 
   void _jumpToToday() {
@@ -95,6 +142,7 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
       _focusedMonth = DateTime(now.year, now.month, 1);
     });
     _loadTasksForDate(now);
+    _loadDailyNote(now);
   }
 
   @override
@@ -234,13 +282,28 @@ class _ScheduleTimelineScreenState extends State<ScheduleTimelineScreen> {
                           categories = catState.categories;
                         }
 
-                        return DailyRoutineCard(
-                          key: ValueKey(
-                            '${_selectedDate.toIso8601String().split('T')[0]}_${allTasks.length}',
-                          ),
-                          selectedDate: _selectedDate,
-                          tasks: allTasks,
-                          categories: categories,
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            DailyNoteCard(
+                              selectedDate: _selectedDate,
+                              note: _dailyNote,
+                              previewText: _dailyNote == null
+                                  ? ''
+                                  : NoteRichText.plainPreview(_dailyNote!.body),
+                              isLoading: _isLoadingDailyNote,
+                              onTap: () => _openDailyNoteEditor(categories),
+                            ),
+                            const SizedBox(height: DSizes.md),
+                            DailyRoutineCard(
+                              key: ValueKey(
+                                '${_selectedDate.toIso8601String().split('T')[0]}_${allTasks.length}',
+                              ),
+                              selectedDate: _selectedDate,
+                              tasks: allTasks,
+                              categories: categories,
+                            ),
+                          ],
                         );
                       },
                     );
