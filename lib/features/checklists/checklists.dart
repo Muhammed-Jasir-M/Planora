@@ -11,6 +11,7 @@ import 'package:planora/features/checklists/bloc/checklists_bloc.dart';
 import 'package:planora/features/checklists/checklist_detail.dart';
 import 'package:planora/features/checklists/widgets/checklist_card.dart';
 import 'package:planora/features/checklists/widgets/checklist_form_sheet.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_picker_sheet.dart';
@@ -18,6 +19,7 @@ import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/item_filter_sort_sheet.dart';
+import 'package:planora/shared/widgets/sheet_option_card.dart';
 import 'package:planora/shared/widgets/masonry_two_column.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
@@ -43,10 +45,10 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
 
   String _query = '';
   bool _isSearchVisible = false;
-  bool _isReordering = false;
   _ChecklistsViewMode _viewMode = _ChecklistsViewMode.grid;
   ItemFilterSortSelection _filterSort = const ItemFilterSortSelection();
   final Set<int> _selectedIds = <int>{};
+  List<ChecklistModel> _latestLists = const <ChecklistModel>[];
 
   bool get _isSelecting => _selectedIds.isNotEmpty;
 
@@ -336,34 +338,6 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     ];
   }
 
-  Widget _reorderContent(List<ChecklistModel> lists) {
-    return ReorderableListView.builder(
-      padding: const EdgeInsets.only(top: DSizes.xs, bottom: DSizes.md),
-      itemCount: lists.length,
-      onReorderItem: (oldIndex, newIndex) {
-        final copy = List<ChecklistModel>.from(lists);
-        final item = copy.removeAt(oldIndex);
-        copy.insert(newIndex, item);
-        _saveOrder(copy);
-        setState(() {});
-      },
-      itemBuilder: (context, index) {
-        final list = lists[index];
-        return Padding(
-          key: ValueKey('reorder_list_${list.id ?? index}'),
-          padding: const EdgeInsets.only(bottom: DSizes.xs),
-          child: Row(
-            children: [
-              const Icon(Icons.drag_handle_rounded),
-              const SizedBox(width: DSizes.xs),
-              Expanded(child: _card(list, isGrid: false)),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   Widget _content(List<ChecklistModel> lists) {
     final isFiltered = _query.trim().isNotEmpty || _filterSort.hasActiveFilters;
     if (lists.isEmpty) {
@@ -384,10 +358,6 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
               }
             : () => _openForm(),
       );
-    }
-
-    if (_isReordering) {
-      return _reorderContent(lists);
     }
 
     final pinned = lists.where((list) => list.isPinned).toList();
@@ -439,8 +409,9 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
   Widget _card(ChecklistModel checklist, {required bool isGrid}) {
     final id = checklist.id;
     final selected = id != null && _selectedIds.contains(id);
+    final canDragSelected = _selectedIds.length == 1 && selected;
 
-    final card = DChecklistCard(
+    final baseCard = DChecklistCard(
       checklist: checklist,
       category: _categoryFor(checklist.categoryId),
       isGrid: isGrid,
@@ -452,7 +423,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
           _openDetail(checklist);
         }
       },
-      onLongPress: () => _toggleSelection(checklist),
+      onLongPress: canDragSelected ? null : () => _toggleSelection(checklist),
       onEdit: () => _openForm(checklist: checklist),
       onTogglePin: () {
         if (id != null) {
@@ -462,7 +433,43 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
       onDelete: () => _confirmDelete(checklist),
     );
 
-    if (isGrid || _isSelecting || _isReordering || id == null) return card;
+    if (_isSelecting && id != null) {
+      return DragTarget<int>(
+        onWillAcceptWithDetails: (details) => details.data != id,
+        onAcceptWithDetails: (details) => _reorderListsById(details.data, id),
+        builder: (context, candidateData, _) {
+          final isDropTarget = candidateData.isNotEmpty;
+          final targetCard = isDropTarget
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                    border: Border.all(color: DColors.primary, width: 2),
+                  ),
+                  child: baseCard,
+                )
+              : baseCard;
+          if (canDragSelected) {
+            return LongPressDraggable<int>(
+              data: id,
+              delay: const Duration(milliseconds: 220),
+              hapticFeedbackOnStart: true,
+              feedback: Material(
+                color: Colors.transparent,
+                child: SizedBox(
+                  width: 220,
+                  child: Opacity(opacity: 0.85, child: baseCard),
+                ),
+              ),
+              childWhenDragging: Opacity(opacity: 0.35, child: baseCard),
+              child: targetCard,
+            );
+          }
+          return targetCard;
+        },
+      );
+    }
+
+    if (isGrid || id == null) return baseCard;
 
     return Dismissible(
       key: ValueKey('checklist_swipe_$id'),
@@ -500,7 +507,103 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
         await _confirmDelete(checklist);
         return false;
       },
-      child: card,
+      child: baseCard,
+    );
+  }
+
+  void _reorderListsById(int draggedId, int targetId) {
+    final current = _filteredAndSorted(_latestLists);
+    final oldIndex = current.indexWhere((l) => l.id == draggedId);
+    final newIndex = current.indexWhere((l) => l.id == targetId);
+    if (oldIndex == -1 || newIndex == -1) return;
+    final moved = current.removeAt(oldIndex);
+    current.insert(newIndex, moved);
+    _saveOrder(current);
+    setState(() {
+      _filterSort = _filterSort.copyWith(sortOrder: ItemSortOrder.manual);
+    });
+  }
+
+  void _moveSelectedByStep(int listId, int delta) {
+    final current = _filteredAndSorted(_latestLists);
+    final oldIndex = current.indexWhere((l) => l.id == listId);
+    if (oldIndex == -1) return;
+    final newIndex = (oldIndex + delta).clamp(0, current.length - 1);
+    if (newIndex == oldIndex) return;
+    final moved = current.removeAt(oldIndex);
+    current.insert(newIndex, moved);
+    _saveOrder(current);
+    setState(() {
+      _filterSort = _filterSort.copyWith(sortOrder: ItemSortOrder.manual);
+    });
+  }
+
+  Future<void> _openSelectionMoreSheet(List<ChecklistModel> selected) async {
+    final visibleLists = _filteredAndSorted(_latestLists);
+    final singleId = selected.length == 1 ? selected.first.id : null;
+    final singleIndex = singleId == null
+        ? -1
+        : visibleLists.indexWhere((l) => l.id == singleId);
+    final canMove = visibleLists.length > 1 && singleIndex != -1;
+    await showAppSheet<void>(
+      context: context,
+      builder: (ctx) => DSheetBody(
+        title: '${selected.length} Selected',
+        subtitle: 'Choose an action for selected lists',
+        scrollable: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DSheetOptionCard(
+              icon: Icons.label_outline_rounded,
+              iconColor: DColors.primary,
+              title: 'Change category',
+              subtitle: 'Assign a category to selected lists',
+              onTap: () {
+                Navigator.pop(ctx);
+                _categorizeSelected(selected);
+              },
+            ),
+            const SizedBox(height: DSizes.sm),
+            DSheetOptionCard(
+              icon: Icons.copy_rounded,
+              iconColor: DColors.indigoAccent,
+              title: 'Duplicate',
+              subtitle: 'Create a copy of selected lists',
+              onTap: () {
+                Navigator.pop(ctx);
+                _duplicateSelected(selected);
+              },
+            ),
+            if (canMove && singleIndex > 0) ...[
+              const SizedBox(height: DSizes.sm),
+              DSheetOptionCard(
+                icon: Icons.arrow_upward_rounded,
+                iconColor: DColors.primary,
+                title: 'Move earlier',
+                subtitle: 'Shift this list one position earlier',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _moveSelectedByStep(singleId!, -1);
+                },
+              ),
+            ],
+            if (canMove && singleIndex < visibleLists.length - 1) ...[
+              const SizedBox(height: DSizes.sm),
+              DSheetOptionCard(
+                icon: Icons.arrow_downward_rounded,
+                iconColor: DColors.primary,
+                title: 'Move later',
+                subtitle: 'Shift this list one position later',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _moveSelectedByStep(singleId!, 1);
+                },
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -508,12 +611,9 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     if (_isSelecting) {
       final selected = _selectedListsFrom(allLists);
       final anyUnpinned = selected.any((l) => !l.isPinned);
-      return AppBar(
-        leading: IconButton(
-          tooltip: 'Clear selection',
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => setState(_selectedIds.clear),
-        ),
+      return DAppBar(
+        leadingIcon: Icons.close_rounded,
+        leadingOnPressed: () => setState(_selectedIds.clear),
         title: Text('${_selectedIds.length}'),
         actions: [
           IconButton(
@@ -529,22 +629,17 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
             onPressed: () => _recolorSelected(selected),
           ),
           IconButton(
-            tooltip: 'Category',
-            icon: const Icon(Icons.label_outline_rounded),
-            onPressed: () => _categorizeSelected(selected),
-          ),
-          IconButton(
-            tooltip: 'Duplicate',
-            icon: const Icon(Icons.copy_rounded),
-            onPressed: () => _duplicateSelected(selected),
-          ),
-          IconButton(
             tooltip: 'Delete',
             icon: const Icon(
               Icons.delete_outline_rounded,
               color: DColors.terracotta,
             ),
             onPressed: () => _deleteSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'More actions',
+            icon: const Icon(Icons.more_vert_rounded),
+            onPressed: () => _openSelectionMoreSheet(selected),
           ),
         ],
       );
@@ -586,27 +681,11 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
           ),
         ),
         IconButton(
-          tooltip: _isReordering ? 'Done reordering' : 'Reorder lists',
-          onPressed: () => setState(() {
-            _isReordering = !_isReordering;
-            if (_isReordering) {
-              _filterSort = _filterSort.copyWith(
-                sortOrder: ItemSortOrder.manual,
-              );
-            }
-          }),
-          icon: Icon(
-            _isReordering ? Icons.check_rounded : Icons.swap_vert_rounded,
-            color: _isReordering ? DColors.primary : null,
-          ),
-        ),
-        IconButton(
           tooltip: _viewMode == _ChecklistsViewMode.grid
               ? 'Switch to list view'
               : 'Switch to grid view',
           onPressed: () {
             setState(() {
-              _isReordering = false;
               _viewMode = _viewMode == _ChecklistsViewMode.grid
                   ? _ChecklistsViewMode.list
                   : _ChecklistsViewMode.grid;
@@ -653,6 +732,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
             : state is ChecklistsSuccess
             ? state.checklists
             : const <ChecklistModel>[];
+        _latestLists = lists;
 
         return PopScope(
           canPop: !_isSelecting,

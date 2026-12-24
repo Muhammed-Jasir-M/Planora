@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
@@ -28,34 +29,48 @@ class NoteAttachmentsStrip extends StatefulWidget {
 }
 
 class _NoteAttachmentsStripState extends State<NoteAttachmentsStrip> {
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _player;
   String? _playingId;
   StreamSubscription<void>? _completeSub;
 
-  @override
-  void initState() {
-    super.initState();
-    _completeSub = _player.onPlayerComplete.listen((_) {
+  AudioPlayer _ensurePlayer() {
+    if (_player != null) return _player!;
+    final p = AudioPlayer();
+    _completeSub = p.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _playingId = null);
     });
+    _player = p;
+    return p;
   }
 
   @override
   void dispose() {
     _completeSub?.cancel();
-    _player.dispose();
+    _player?.dispose();
     super.dispose();
   }
 
   Future<void> _toggleAudio(NoteAttachment item) async {
-    if (_playingId == item.id) {
-      await _player.stop();
-      if (mounted) setState(() => _playingId = null);
-      return;
+    try {
+      final player = _ensurePlayer();
+      if (_playingId == item.id) {
+        await player.stop();
+        if (mounted) setState(() => _playingId = null);
+        return;
+      }
+      await player.stop();
+      await player.play(DeviceFileSource(item.path));
+      if (mounted) setState(() => _playingId = item.id);
+    } on MissingPluginException {
+      if (!mounted) return;
+      DHelperFunctions.showSnackBar(
+        title: 'Audio Player',
+        message: 'Restart the app cleanly to activate audio playback.',
+        icon: Icons.mic_none_rounded,
+        context: context,
+        bgColor: DColors.warmAmber,
+      );
     }
-    await _player.stop();
-    await _player.play(DeviceFileSource(item.path));
-    if (mounted) setState(() => _playingId = item.id);
   }
 
   void _previewImage(NoteAttachment item) {

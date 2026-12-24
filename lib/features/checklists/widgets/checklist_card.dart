@@ -69,174 +69,129 @@ class DChecklistCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          child: Stack(
-            children: [
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: 3.5,
-                child: ColoredBox(color: accent),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: isGrid ? MainAxisSize.max : MainAxisSize.min,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: isGrid ? MainAxisSize.max : MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            checklist.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+                    Expanded(
+                      child: Text(
+                        checklist.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
-                        if (isGrid) ...[
-                          if (checklist.isPinned) ...[
-                            const SizedBox(width: DSizes.xs),
-                            const Padding(
-                              padding: EdgeInsets.only(top: 2),
-                              child: Icon(
-                                Icons.push_pin_rounded,
-                                size: 15,
-                                color: DColors.warmAmber,
-                              ),
-                            ),
-                          ],
-                        ] else ...[
-                          if (onEdit != null)
-                            _ChecklistIconAction(
-                              icon: Icons.edit_outlined,
-                              tooltip: 'Edit list',
-                              color: secondaryInk,
-                              onPressed: onEdit!,
-                            ),
-                          _ChecklistIconAction(
-                            icon: checklist.isPinned
-                                ? Icons.push_pin_rounded
-                                : Icons.push_pin_outlined,
-                            tooltip: checklist.isPinned
-                                ? 'Unpin list'
-                                : 'Pin list',
-                            color: checklist.isPinned
-                                ? DColors.warmAmber
-                                : secondaryInk,
-                            onPressed: onTogglePin,
+                      ),
+                    ),
+                    if (checklist.isPinned) ...[
+                      const SizedBox(width: DSizes.xs),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 2),
+                        child: Icon(
+                          Icons.push_pin_rounded,
+                          size: 15,
+                          color: DColors.warmAmber,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                if (checklist.note.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    checklist.note.trim(),
+                    maxLines: isGrid ? 2 : 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.bodySmall?.copyWith(
+                      color: secondaryInk,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ],
+                if (previewItems.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  for (final item in previewItems)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.radio_button_unchecked_rounded,
+                            size: 12,
+                            color: accent,
                           ),
-                          _ChecklistIconAction(
-                            icon: Icons.delete_outline_rounded,
-                            tooltip: 'Delete list',
-                            color: DColors.terracotta,
-                            onPressed: onDelete,
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              item.formattedQuantity.isNotEmpty
+                                  ? '${item.title} (${item.formattedQuantity})'
+                                  : item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.bodySmall,
+                            ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                    if (checklist.note.trim().isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        checklist.note.trim(),
-                        maxLines: isGrid ? 2 : 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.bodySmall?.copyWith(
-                          color: secondaryInk,
-                          fontStyle: FontStyle.italic,
-                        ),
+                  if (unchecked.length > previewItems.length)
+                    Text(
+                      '+${unchecked.length - previewItems.length} more',
+                      style: theme.labelSmall?.copyWith(color: secondaryInk),
+                    ),
+                ] else if (checklist.items.isEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'No items yet',
+                    style: theme.bodySmall?.copyWith(color: secondaryInk),
+                  ),
+                ] else ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'All items checked',
+                    style: theme.bodySmall?.copyWith(
+                      color: DColors.forestSage,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+                if (isGrid) const SizedBox(height: 2),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    if (category != null)
+                      _MetaPill(
+                        icon:
+                            categoryIcons[category!.iconIndex.clamp(
+                                  0,
+                                  categoryIcons.length - 1,
+                                )]
+                                .data,
+                        iconSize: 9,
+                        label: category!.name,
+                        color: categoryColor,
+                        background: categoryColor.withValues(alpha: 0.12),
                       ),
-                    ],
-                    if (previewItems.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      for (final item in previewItems)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 2),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.radio_button_unchecked_rounded,
-                                size: 12,
-                                color: accent,
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  item.formattedQuantity.isNotEmpty
-                                      ? '${item.title} (${item.formattedQuantity})'
-                                      : item.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.bodySmall,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      if (unchecked.length > previewItems.length)
-                        Text(
-                          '+${unchecked.length - previewItems.length} more',
-                          style: theme.labelSmall?.copyWith(
-                            color: secondaryInk,
-                          ),
-                        ),
-                    ] else if (checklist.items.isEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'No items yet',
-                        style: theme.bodySmall?.copyWith(color: secondaryInk),
-                      ),
-                    ] else ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        'All items checked',
-                        style: theme.bodySmall?.copyWith(
-                          color: DColors.forestSage,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                    if (isGrid) const Spacer(),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        if (category != null)
-                          _MetaPill(
-                            icon:
-                                categoryIcons[category!.iconIndex.clamp(
-                                      0,
-                                      categoryIcons.length - 1,
-                                    )]
-                                    .data,
-                            iconSize: 9,
-                            label: category!.name,
-                            color: categoryColor,
-                            background: categoryColor.withValues(alpha: 0.12),
-                          ),
-                        _MetaPill(
-                          icon: Icons.checklist_rounded,
-                          label:
-                              '${checklist.checkedCount}/${checklist.totalCount}',
-                          color: checklist.isComplete
-                              ? DColors.forestSage
-                              : accent,
-                          background:
-                              (checklist.isComplete
-                                      ? DColors.forestSage
-                                      : accent)
-                                  .withValues(alpha: 0.12),
-                        ),
-                      ],
+                    _MetaPill(
+                      icon: Icons.checklist_rounded,
+                      label:
+                          '${checklist.checkedCount}/${checklist.totalCount}',
+                      color: checklist.isComplete ? DColors.forestSage : accent,
+                      background:
+                          (checklist.isComplete ? DColors.forestSage : accent)
+                              .withValues(alpha: 0.12),
                     ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -286,33 +241,6 @@ class _MetaPill extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ChecklistIconAction extends StatelessWidget {
-  const _ChecklistIconAction({
-    required this.icon,
-    required this.tooltip,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: Icon(icon, size: DSizes.iconSm, color: color),
-      padding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-      splashRadius: 18,
     );
   }
 }

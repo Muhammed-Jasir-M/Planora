@@ -136,6 +136,7 @@ class _TaskFilterSortSheetState extends State<TaskFilterSortSheet> {
         : selectedCategory.iconIndex.clamp(0, categoryIcons.length - 1);
 
     return DSheetBody(
+      title: 'Filter & Sort',
       icon: (_filters.hasActiveFilters || widget.hasActiveSearch)
           ? null
           : Icons.tune_rounded,

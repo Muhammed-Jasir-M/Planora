@@ -64,20 +64,39 @@ class DColorSwatchPicker extends StatelessWidget {
           ],
         ),
         const SizedBox(height: DSizes.xs),
-        Wrap(
-          spacing: DSizes.sm,
-          runSpacing: DSizes.sm,
-          children: [
-            for (final color in categoryColorSwatches.take(visibleSwatchCount))
-              _ColorSwatch(
-                color: color,
-                isSelected: selectedColor.toARGB32() == color.toARGB32(),
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  onColorSelected(color);
-                },
-              ),
-          ],
+        Builder(
+          builder: (context) {
+            final presets = categoryColorSwatches
+                .take(visibleSwatchCount)
+                .toList();
+            final isCustomColor = !presets.any(
+              (c) => c.toARGB32() == selectedColor.toARGB32(),
+            );
+            final displaySwatches = isCustomColor
+                ? [selectedColor, ...presets]
+                : presets;
+            return Wrap(
+              spacing: DSizes.sm,
+              runSpacing: DSizes.sm,
+              children: [
+                for (final color in displaySwatches)
+                  _ColorSwatch(
+                    color: color,
+                    isSelected: selectedColor.toARGB32() == color.toARGB32(),
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      if (isCustomColor &&
+                          color.toARGB32() == selectedColor.toARGB32() &&
+                          onCustomTap != null) {
+                        onCustomTap!();
+                      } else {
+                        onColorSelected(color);
+                      }
+                    },
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );

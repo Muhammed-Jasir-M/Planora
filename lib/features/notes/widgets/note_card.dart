@@ -10,13 +10,10 @@ import 'package:planora/data/models/category_model.dart';
 import 'package:planora/data/models/note_model.dart';
 import 'package:planora/features/notes/utils/note_rich_text.dart';
 
-enum _NoteAction { togglePin, delete }
-
 /// Editorial note tile styled after [DTaskTile].
 ///
-/// List mode mirrors a task row: color strap, title, meta pills, preview and
-/// individual pin/delete actions. Grid mode keeps the same anatomy but ends
-/// with a compact actions menu so narrow cards never overflow.
+/// Both list and grid modes share full accent tinting and clean surfaces
+/// without inline action clutter.
 class DNoteCard extends StatelessWidget {
   const DNoteCard({
     super.key,
@@ -49,16 +46,12 @@ class DNoteCard extends StatelessWidget {
           ? EdgeInsets.zero
           : const EdgeInsets.only(bottom: DSizes.sm),
       decoration: BoxDecoration(
-        color: isGrid
-            ? accent.withValues(alpha: isDark ? 0.12 : 0.08)
-            : (isDark ? DColors.cardDark : DColors.cardLight),
+        color: accent.withValues(alpha: isDark ? 0.12 : 0.08),
         borderRadius: BorderRadius.circular(DSizes.cardRadius),
         border: Border.all(
           color: isSelected
               ? DColors.primary
-              : (isGrid
-                    ? accent.withValues(alpha: isDark ? 0.28 : 0.22)
-                    : (isDark ? DColors.darkBorder : DColors.lightBorder)),
+              : accent.withValues(alpha: isDark ? 0.28 : 0.22),
           width: isSelected ? 2.0 : DSizes.hairlineBorder,
         ),
       ),
@@ -68,26 +61,10 @@ class DNoteCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          child: isGrid
-              ? Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: _buildGrid(context),
-                )
-              : Stack(
-                  children: [
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: 3.5,
-                      child: ColoredBox(color: accent),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(15.5, 12, 10, 12),
-                      child: _buildList(context),
-                    ),
-                  ],
-                ),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: isGrid ? _buildGrid(context) : _buildList(context),
+          ),
         ),
       ),
     );
@@ -117,48 +94,41 @@ class DNoteCard extends StatelessWidget {
         ? DColors.primary
         : Color(category!.color);
 
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _title(theme, _primaryInk(context)),
-              const SizedBox(height: 6),
-              _metaWrap(categoryColor, secondaryInk),
-              if (NoteRichText.plainPreview(note.body).isNotEmpty) ...[
-                const SizedBox(height: 5),
-                Text(
-                  NoteRichText.plainPreview(note.body),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.bodySmall?.copyWith(color: secondaryInk),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(width: DSizes.xs),
-        Column(
-          mainAxisSize: MainAxisSize.min,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _NoteIconAction(
-              icon: note.isPinned
-                  ? Icons.push_pin_rounded
-                  : Icons.push_pin_outlined,
-              tooltip: note.isPinned ? 'Unpin note' : 'Pin note',
-              color: note.isPinned ? DColors.warmAmber : secondaryInk,
-              onPressed: onTogglePin,
-            ),
-            _NoteIconAction(
-              icon: Icons.delete_outline_rounded,
-              tooltip: 'Delete note',
-              color: DColors.terracotta,
-              onPressed: onDelete,
-            ),
+            Expanded(child: _title(theme, _primaryInk(context))),
+            if (note.isPinned) ...[
+              const SizedBox(width: DSizes.xs),
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.push_pin_rounded,
+                  size: 15,
+                  color: DColors.warmAmber,
+                ),
+              ),
+            ],
           ],
         ),
+        const SizedBox(height: 6),
+        _metaWrap(categoryColor, secondaryInk),
+        if (NoteRichText.plainPreview(note.body).isNotEmpty) ...[
+          const SizedBox(height: 5),
+          Text(
+            NoteRichText.plainPreview(note.body),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.bodySmall?.copyWith(color: secondaryInk),
+          ),
+        ],
+        if (note.attachments.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          _attachmentSummary(context, secondaryInk),
+        ],
       ],
     );
   }
@@ -169,81 +139,45 @@ class DNoteCard extends StatelessWidget {
     final categoryColor = category == null
         ? DColors.primary
         : Color(category!.color);
-    final editedAt = DateTime.tryParse(note.updatedAt);
-    final editedLabel = editedAt == null
-        ? 'Edited just now'
-        : 'Edited ${DateFormat('d MMM').format(editedAt.toLocal())}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Column(
+        Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _title(theme, _primaryInk(context))),
-                if (note.isPinned) ...[
-                  const SizedBox(width: DSizes.xs),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: Icon(
-                      Icons.push_pin_rounded,
-                      size: 15,
-                      color: DColors.warmAmber,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-            if (category != null) ...[
-              const SizedBox(height: 6),
-              _metaWrap(categoryColor, secondaryInk),
-            ],
-            if (NoteRichText.plainPreview(note.body).isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Text(
-                NoteRichText.plainPreview(note.body),
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: theme.bodySmall?.copyWith(color: secondaryInk),
+            Expanded(child: _title(theme, _primaryInk(context))),
+            if (note.isPinned) ...[
+              const SizedBox(width: DSizes.xs),
+              const Padding(
+                padding: EdgeInsets.only(top: 2),
+                child: Icon(
+                  Icons.push_pin_rounded,
+                  size: 15,
+                  color: DColors.warmAmber,
+                ),
               ),
             ],
-            if (note.attachments.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              _attachmentSummary(context, secondaryInk),
-            ],
           ],
         ),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: DSizes.xs),
-            Row(
-              children: [
-                Icon(
-                  Icons.schedule_rounded,
-                  size: DSizes.iconXs,
-                  color: secondaryInk,
-                ),
-                const SizedBox(width: DSizes.xs),
-                Expanded(
-                  child: Text(
-                    editedLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.labelSmall?.copyWith(color: secondaryInk),
-                  ),
-                ),
-                _gridActionsMenu(secondaryInk),
-              ],
-            ),
-          ],
-        ),
+        if (category != null) ...[
+          const SizedBox(height: 6),
+          _metaWrap(categoryColor, secondaryInk),
+        ],
+        if (NoteRichText.plainPreview(note.body).isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            NoteRichText.plainPreview(note.body),
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: theme.bodySmall?.copyWith(color: secondaryInk),
+          ),
+        ],
+        if (note.attachments.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          _attachmentSummary(context, secondaryInk),
+        ],
       ],
     );
   }
@@ -347,57 +281,6 @@ class DNoteCard extends StatelessWidget {
       ],
     );
   }
-
-  Widget _gridActionsMenu(Color secondaryInk) {
-    return PopupMenuButton<_NoteAction>(
-      tooltip: 'Note actions',
-      iconSize: DSizes.iconSm,
-      padding: const EdgeInsets.all(DSizes.xs),
-      icon: Icon(Icons.more_horiz_rounded, color: secondaryInk),
-      onSelected: (action) {
-        switch (action) {
-          case _NoteAction.togglePin:
-            onTogglePin();
-            break;
-          case _NoteAction.delete:
-            onDelete();
-            break;
-        }
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: _NoteAction.togglePin,
-          child: Row(
-            children: [
-              Icon(
-                note.isPinned
-                    ? Icons.push_pin_outlined
-                    : Icons.push_pin_rounded,
-                size: DSizes.iconSm,
-                color: DColors.warmAmber,
-              ),
-              const SizedBox(width: DSizes.sm),
-              Text(note.isPinned ? 'Unpin' : 'Pin'),
-            ],
-          ),
-        ),
-        PopupMenuItem(
-          value: _NoteAction.delete,
-          child: Row(
-            children: [
-              const Icon(
-                Icons.delete_outline_rounded,
-                size: DSizes.iconSm,
-                color: DColors.terracotta,
-              ),
-              const SizedBox(width: DSizes.sm),
-              Text('Delete', style: TextStyle(color: DColors.terracotta)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// Small tinted metadata pill used inside note tiles.
@@ -451,34 +334,6 @@ class _NoteMetaPill extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Compact individual action button used on list tiles.
-class _NoteIconAction extends StatelessWidget {
-  const _NoteIconAction({
-    required this.icon,
-    required this.tooltip,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: Icon(icon, size: DSizes.iconSm, color: color),
-      padding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-      splashRadius: 18,
     );
   }
 }

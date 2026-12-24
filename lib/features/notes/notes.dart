@@ -13,6 +13,7 @@ import 'package:planora/features/notes/note_editor_screen.dart';
 import 'package:planora/features/notes/utils/note_rich_text.dart';
 import 'package:planora/features/notes/widgets/note_card.dart';
 import 'package:planora/features/task/add_task.dart';
+import 'package:planora/shared/widgets/app_sheet.dart';
 import 'package:planora/shared/widgets/appbar.dart';
 import 'package:planora/shared/widgets/button.dart';
 import 'package:planora/shared/widgets/category_picker_sheet.dart';
@@ -20,6 +21,7 @@ import 'package:planora/shared/widgets/color_picker_modal.dart';
 import 'package:planora/shared/widgets/confirm_dialog.dart';
 import 'package:planora/shared/widgets/empty_state.dart';
 import 'package:planora/shared/widgets/item_filter_sort_sheet.dart';
+import 'package:planora/shared/widgets/sheet_option_card.dart';
 import 'package:planora/shared/widgets/masonry_two_column.dart';
 import 'package:planora/shared/widgets/section_heading.dart';
 import 'package:planora/shared/widgets/shimmer_skeleton.dart';
@@ -45,10 +47,10 @@ class _NotesScreenState extends State<NotesScreen> {
 
   String _query = '';
   bool _isSearchVisible = false;
-  bool _isReordering = false;
   _NotesViewMode _viewMode = _NotesViewMode.grid;
   ItemFilterSortSelection _filterSort = const ItemFilterSortSelection();
   final Set<int> _selectedIds = <int>{};
+  List<NoteModel> _latestNotes = const <NoteModel>[];
 
   bool get _isSelecting => _selectedIds.isNotEmpty;
 
@@ -370,8 +372,9 @@ class _NotesScreenState extends State<NotesScreen> {
   Widget _noteCard(NoteModel note, {required bool isGrid}) {
     final id = note.id;
     final selected = id != null && _selectedIds.contains(id);
+    final canDragSelected = _selectedIds.length == 1 && selected;
 
-    final card = DNoteCard(
+    final baseCard = DNoteCard(
       note: note,
       category: _categoryFor(note.categoryId),
       isGrid: isGrid,
@@ -383,14 +386,50 @@ class _NotesScreenState extends State<NotesScreen> {
           _openForm(note: note);
         }
       },
-      onLongPress: () => _toggleSelection(note),
+      onLongPress: canDragSelected ? null : () => _toggleSelection(note),
       onTogglePin: () {
         if (id != null) context.read<NotesBloc>().add(ToggleNotePin(id));
       },
       onDelete: () => _confirmDelete(note),
     );
 
-    if (isGrid || _isSelecting || _isReordering || id == null) return card;
+    if (_isSelecting && id != null) {
+      return DragTarget<int>(
+        onWillAcceptWithDetails: (details) => details.data != id,
+        onAcceptWithDetails: (details) => _reorderNotesById(details.data, id),
+        builder: (context, candidateData, _) {
+          final isDropTarget = candidateData.isNotEmpty;
+          final targetCard = isDropTarget
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(DSizes.cardRadius),
+                    border: Border.all(color: DColors.primary, width: 2),
+                  ),
+                  child: baseCard,
+                )
+              : baseCard;
+          if (canDragSelected) {
+            return LongPressDraggable<int>(
+              data: id,
+              delay: const Duration(milliseconds: 220),
+              hapticFeedbackOnStart: true,
+              feedback: Material(
+                color: Colors.transparent,
+                child: SizedBox(
+                  width: 220,
+                  child: Opacity(opacity: 0.85, child: baseCard),
+                ),
+              ),
+              childWhenDragging: Opacity(opacity: 0.35, child: baseCard),
+              child: targetCard,
+            );
+          }
+          return targetCard;
+        },
+      );
+    }
+
+    if (isGrid || id == null) return baseCard;
 
     return Dismissible(
       key: ValueKey('note_swipe_$id'),
@@ -428,8 +467,35 @@ class _NotesScreenState extends State<NotesScreen> {
         await _confirmDelete(note);
         return false;
       },
-      child: card,
+      child: baseCard,
     );
+  }
+
+  void _reorderNotesById(int draggedId, int targetId) {
+    final current = _filteredAndSorted(_latestNotes);
+    final oldIndex = current.indexWhere((n) => n.id == draggedId);
+    final newIndex = current.indexWhere((n) => n.id == targetId);
+    if (oldIndex == -1 || newIndex == -1) return;
+    final moved = current.removeAt(oldIndex);
+    current.insert(newIndex, moved);
+    _saveOrder(current);
+    setState(() {
+      _filterSort = _filterSort.copyWith(sortOrder: ItemSortOrder.manual);
+    });
+  }
+
+  void _moveSelectedByStep(int noteId, int delta) {
+    final current = _filteredAndSorted(_latestNotes);
+    final oldIndex = current.indexWhere((n) => n.id == noteId);
+    if (oldIndex == -1) return;
+    final newIndex = (oldIndex + delta).clamp(0, current.length - 1);
+    if (newIndex == oldIndex) return;
+    final moved = current.removeAt(oldIndex);
+    current.insert(newIndex, moved);
+    _saveOrder(current);
+    setState(() {
+      _filterSort = _filterSort.copyWith(sortOrder: ItemSortOrder.manual);
+    });
   }
 
   List<Widget> _noteSlivers(List<NoteModel> notes, {required bool isGrid}) {
@@ -448,34 +514,6 @@ class _NotesScreenState extends State<NotesScreen> {
         itemBuilder: (context, index) => _noteCard(notes[index], isGrid: false),
       ),
     ];
-  }
-
-  Widget _reorderContent(List<NoteModel> notes) {
-    return ReorderableListView.builder(
-      padding: const EdgeInsets.only(top: DSizes.xs, bottom: DSizes.md),
-      itemCount: notes.length,
-      onReorderItem: (oldIndex, newIndex) {
-        final list = List<NoteModel>.from(notes);
-        final item = list.removeAt(oldIndex);
-        list.insert(newIndex, item);
-        _saveOrder(list);
-        setState(() {});
-      },
-      itemBuilder: (context, index) {
-        final note = notes[index];
-        return Padding(
-          key: ValueKey('reorder_note_${note.id ?? index}'),
-          padding: const EdgeInsets.only(bottom: DSizes.xs),
-          child: Row(
-            children: [
-              const Icon(Icons.drag_handle_rounded),
-              const SizedBox(width: DSizes.xs),
-              Expanded(child: _noteCard(note, isGrid: false)),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   Widget _notesContent(List<NoteModel> notes) {
@@ -498,10 +536,6 @@ class _NotesScreenState extends State<NotesScreen> {
               }
             : () => _openForm(),
       );
-    }
-
-    if (_isReordering) {
-      return _reorderContent(notes);
     }
 
     final pinned = notes.where((n) => n.isPinned).toList();
@@ -550,16 +584,106 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
+  Future<void> _openSelectionMoreSheet(List<NoteModel> selected) async {
+    final visibleNotes = _filteredAndSorted(_latestNotes);
+    final singleId = selected.length == 1 ? selected.first.id : null;
+    final singleIndex = singleId == null
+        ? -1
+        : visibleNotes.indexWhere((n) => n.id == singleId);
+    final canMove = visibleNotes.length > 1 && singleIndex != -1;
+    await showAppSheet<void>(
+      context: context,
+      builder: (ctx) => DSheetBody(
+        title: '${selected.length} Selected',
+        subtitle: 'Choose an action for selected notes',
+        scrollable: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DSheetOptionCard(
+              icon: Icons.label_outline_rounded,
+              iconColor: DColors.primary,
+              title: 'Change category',
+              subtitle: 'Assign a category to selected notes',
+              onTap: () {
+                Navigator.pop(ctx);
+                _categorizeSelected(selected);
+              },
+            ),
+            const SizedBox(height: DSizes.sm),
+            DSheetOptionCard(
+              icon: Icons.copy_rounded,
+              iconColor: DColors.indigoAccent,
+              title: 'Duplicate',
+              subtitle: 'Create a copy of selected notes',
+              onTap: () {
+                Navigator.pop(ctx);
+                _duplicateSelected(selected);
+              },
+            ),
+            if (selected.length == 1) ...[
+              const SizedBox(height: DSizes.sm),
+              DSheetOptionCard(
+                icon: Icons.add_task_rounded,
+                iconColor: DColors.forestSage,
+                title: 'Convert to task',
+                subtitle: 'Create a task prefilled from this note',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _convertSelectedToTask(selected);
+                },
+              ),
+              if (canMove && singleIndex > 0) ...[
+                const SizedBox(height: DSizes.sm),
+                DSheetOptionCard(
+                  icon: Icons.arrow_upward_rounded,
+                  iconColor: DColors.primary,
+                  title: 'Move earlier',
+                  subtitle: 'Shift this note one position earlier',
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _moveSelectedByStep(singleId!, -1);
+                  },
+                ),
+              ],
+              if (canMove && singleIndex < visibleNotes.length - 1) ...[
+                const SizedBox(height: DSizes.sm),
+                DSheetOptionCard(
+                  icon: Icons.arrow_downward_rounded,
+                  iconColor: DColors.primary,
+                  title: 'Move later',
+                  subtitle: 'Shift this note one position later',
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _moveSelectedByStep(singleId!, 1);
+                  },
+                ),
+              ],
+            ],
+            const SizedBox(height: DSizes.sm),
+            DSheetOptionCard(
+              icon: Icons.lock_outline_rounded,
+              iconColor: DColors.warmAmber,
+              title: 'Move to Secret Vault',
+              subtitle: 'Protect selected notes behind your PIN',
+              onTap: () {
+                Navigator.pop(ctx);
+                _moveSelectedToVault(selected);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   PreferredSizeWidget _buildAppBar(List<NoteModel> allNotes) {
     if (_isSelecting) {
       final selected = _selectedNotesFrom(allNotes);
       final anyUnpinned = selected.any((n) => !n.isPinned);
-      return AppBar(
-        leading: IconButton(
-          tooltip: 'Clear selection',
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => setState(_selectedIds.clear),
-        ),
+      return DAppBar(
+        leadingIcon: Icons.close_rounded,
+        leadingOnPressed: () => setState(_selectedIds.clear),
         title: Text('${_selectedIds.length}'),
         actions: [
           IconButton(
@@ -569,31 +693,10 @@ class _NotesScreenState extends State<NotesScreen> {
             ),
             onPressed: () => _pinSelected(selected),
           ),
-          if (selected.length == 1)
-            IconButton(
-              tooltip: 'Convert to task',
-              icon: const Icon(Icons.add_task_rounded),
-              onPressed: () => _convertSelectedToTask(selected),
-            ),
           IconButton(
             tooltip: 'Color',
             icon: const Icon(Icons.palette_outlined),
             onPressed: () => _recolorSelected(selected),
-          ),
-          IconButton(
-            tooltip: 'Category',
-            icon: const Icon(Icons.label_outline_rounded),
-            onPressed: () => _categorizeSelected(selected),
-          ),
-          IconButton(
-            tooltip: 'Duplicate',
-            icon: const Icon(Icons.copy_rounded),
-            onPressed: () => _duplicateSelected(selected),
-          ),
-          IconButton(
-            tooltip: 'Move to vault',
-            icon: const Icon(Icons.lock_outline_rounded),
-            onPressed: () => _moveSelectedToVault(selected),
           ),
           IconButton(
             tooltip: 'Delete',
@@ -602,6 +705,11 @@ class _NotesScreenState extends State<NotesScreen> {
               color: DColors.terracotta,
             ),
             onPressed: () => _deleteSelected(selected),
+          ),
+          IconButton(
+            tooltip: 'More actions',
+            icon: const Icon(Icons.more_vert_rounded),
+            onPressed: () => _openSelectionMoreSheet(selected),
           ),
         ],
       );
@@ -643,27 +751,11 @@ class _NotesScreenState extends State<NotesScreen> {
           ),
         ),
         IconButton(
-          tooltip: _isReordering ? 'Done reordering' : 'Reorder notes',
-          onPressed: () => setState(() {
-            _isReordering = !_isReordering;
-            if (_isReordering) {
-              _filterSort = _filterSort.copyWith(
-                sortOrder: ItemSortOrder.manual,
-              );
-            }
-          }),
-          icon: Icon(
-            _isReordering ? Icons.check_rounded : Icons.swap_vert_rounded,
-            color: _isReordering ? DColors.primary : null,
-          ),
-        ),
-        IconButton(
           tooltip: _viewMode == _NotesViewMode.grid
               ? 'Switch to list view'
               : 'Switch to grid view',
           onPressed: () {
             setState(() {
-              _isReordering = false;
               _viewMode = _viewMode == _NotesViewMode.grid
                   ? _NotesViewMode.list
                   : _NotesViewMode.grid;
@@ -710,6 +802,7 @@ class _NotesScreenState extends State<NotesScreen> {
             : state is NotesSuccess
             ? state.notes
             : const <NoteModel>[];
+        _latestNotes = notes;
 
         return PopScope(
           canPop: !_isSelecting,

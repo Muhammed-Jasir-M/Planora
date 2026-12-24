@@ -1,12 +1,16 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:planora/core/constants/category_icons.dart';
 import 'package:planora/core/constants/colors.dart';
 import 'package:planora/core/constants/sizes.dart';
 import 'package:planora/core/utils/helper_functions.dart';
 import 'package:planora/data/models/category_model.dart';
 import 'package:planora/shared/widgets/app_sheet.dart';
-import 'package:planora/shared/widgets/button.dart';
+import 'package:planora/shared/widgets/category_picker_sheet.dart';
+import 'package:planora/shared/widgets/option_chip.dart';
+import 'package:planora/shared/widgets/text_form_field.dart';
 
-/// Shared sort order options for Notes and Quick Lists.
+/// Shared sort order options for Notes, Secret Vault, and Quick Lists.
 enum ItemSortOrder {
   manual('Manual'),
   newest('Newest'),
@@ -18,7 +22,7 @@ enum ItemSortOrder {
   final String label;
 }
 
-/// Filter and sort selection for Notes and Quick Lists.
+/// Filter and sort selection for Notes, Secret Vault, and Quick Lists.
 class ItemFilterSortSelection {
   const ItemFilterSortSelection({
     this.categoryId,
@@ -89,106 +93,102 @@ class _ItemFilterSortContentState extends State<_ItemFilterSortContent> {
     widget.onChanged(next);
   }
 
+  CategoryModel? get _selectedCategory {
+    if (_selection.categoryId == null) return null;
+    for (final cat in widget.categories) {
+      if (cat.id == _selection.categoryId) return cat;
+    }
+    return null;
+  }
+
+  Future<void> _openCategoryPicker() async {
+    final result = await showCategoryPickerSheet(
+      context,
+      categories: widget.categories,
+      selectedCategory: _selectedCategory,
+      allowAllOption: true,
+      title: 'Filter by category',
+    );
+    if (!mounted) return;
+    if (result == CategoryPickerAction.all) {
+      _update(_selection.copyWith(clearCategory: true));
+    } else if (result is CategoryModel) {
+      _update(_selection.copyWith(categoryId: result.id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = DHelperFunctions.isDarkMode(context);
     final secondaryInk = isDark
         ? DColors.darkInkSecondary
         : DColors.lightInkSecondary;
+    final selectedCategory = _selectedCategory;
+    final iconIndex = selectedCategory == null
+        ? 0
+        : selectedCategory.iconIndex.clamp(0, categoryIcons.length - 1);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        DSizes.md,
-        DSizes.xs,
-        DSizes.md,
-        DSizes.lg,
-      ),
+    return DSheetBody(
+      title: 'Filter & Sort',
+      icon: _selection.hasActiveFilters ? null : Icons.tune_rounded,
+      trailing: _selection.hasActiveFilters
+          ? TextButton.icon(
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                _update(const ItemFilterSortSelection());
+              },
+              icon: const Icon(Icons.restart_alt_rounded, size: 16),
+              label: const Text('Reset all'),
+            )
+          : null,
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Filter & Sort',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              if (_selection.hasActiveFilters)
-                TextButton(
-                  onPressed: () {
-                    _update(const ItemFilterSortSelection());
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Reset'),
-                ),
-            ],
-          ),
-          const SizedBox(height: DSizes.sm),
+          if (widget.categories.isNotEmpty) ...[
+            DTextFormField(
+              title: 'Category',
+              hintText: 'All categories',
+              prefixIcon: selectedCategory == null
+                  ? Icons.category_outlined
+                  : categoryIcons[iconIndex].data,
+              readOnly: true,
+              onTap: _openCategoryPicker,
+              suffixWidget: selectedCategory == null
+                  ? const Padding(
+                      padding: EdgeInsets.only(right: 12),
+                      child: Icon(Icons.chevron_right_rounded, size: 20),
+                    )
+                  : IconButton(
+                      tooltip: 'Clear category',
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                      onPressed: () =>
+                          _update(_selection.copyWith(clearCategory: true)),
+                    ),
+            ),
+            const SizedBox(height: DSizes.md),
+          ],
           Text(
             'Sort by',
-            style: Theme.of(context).textTheme.labelLarge
-                ?.copyWith(color: secondaryInk),
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: secondaryInk,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
           ),
-          const SizedBox(height: DSizes.xs),
+          const SizedBox(height: DSizes.sm),
           Wrap(
-            spacing: DSizes.xs,
-            runSpacing: DSizes.xs,
+            spacing: DSizes.sm,
+            runSpacing: DSizes.sm,
             children: ItemSortOrder.values.map((order) {
-              final selected = _selection.sortOrder == order;
-              return ChoiceChip(
-                label: Text(order.label),
-                selected: selected,
-                onSelected: (_) =>
-                    _update(_selection.copyWith(sortOrder: order)),
+              return DOptionChip(
+                label: order.label,
+                selected: _selection.sortOrder == order,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  _update(_selection.copyWith(sortOrder: order));
+                },
               );
             }).toList(),
-          ),
-          if (widget.categories.isNotEmpty) ...[
-            const SizedBox(height: DSizes.md),
-            Text(
-              'Category',
-              style: Theme.of(context).textTheme.labelLarge
-                  ?.copyWith(color: secondaryInk),
-            ),
-            const SizedBox(height: DSizes.xs),
-            Wrap(
-              spacing: DSizes.xs,
-              runSpacing: DSizes.xs,
-              children: [
-                ChoiceChip(
-                  label: const Text('All'),
-                  selected: _selection.categoryId == null,
-                  onSelected: (_) =>
-                      _update(_selection.copyWith(clearCategory: true)),
-                ),
-                ...widget.categories.map((cat) {
-                  final selected = _selection.categoryId == cat.id;
-                  return ChoiceChip(
-                    avatar: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: Color(cat.color),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    label: Text(cat.name),
-                    selected: selected,
-                    onSelected: (_) =>
-                        _update(_selection.copyWith(categoryId: cat.id)),
-                  );
-                }),
-              ],
-            ),
-          ],
-          const SizedBox(height: DSizes.lg),
-          DButton(
-            btnTitle: 'Done',
-            width: double.infinity,
-            onTap: () => Navigator.pop(context),
           ),
         ],
       ),

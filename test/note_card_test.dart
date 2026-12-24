@@ -107,22 +107,23 @@ void main() {
     expect(longHeight, greaterThan(shortHeight));
   });
 
-  testWidgets('list view shows individual pin and delete actions', (
+  testWidgets('list view shows pin indicator without inline action buttons', (
     tester,
   ) async {
     await tester.pumpWidget(
       buildCard(note: longNote, isGrid: false, width: 360),
     );
 
-    expect(find.byTooltip('Unpin note'), findsOneWidget);
-    expect(find.byTooltip('Delete note'), findsOneWidget);
+    expect(find.byIcon(Icons.push_pin_rounded), findsOneWidget);
+    expect(find.byTooltip('Delete note'), findsNothing);
   });
 
-  testWidgets('grid view keeps a compact actions menu', (tester) async {
+  testWidgets('grid view hides date and 3-dot actions menu', (tester) async {
     await tester.pumpWidget(
       buildCard(note: longNote, isGrid: true, width: 160),
     );
 
-    expect(find.byTooltip('Note actions'), findsOneWidget);
+    expect(find.byTooltip('Note actions'), findsNothing);
+    expect(find.byIcon(Icons.more_horiz_rounded), findsNothing);
   });
 }

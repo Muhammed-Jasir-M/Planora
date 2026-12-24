@@ -181,7 +181,7 @@ class DTaskTile extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               task.note,
-                              maxLines: 1,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
